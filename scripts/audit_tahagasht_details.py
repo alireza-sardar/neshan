@@ -23,7 +23,7 @@ from travel_crawlers.core.browser import validate_cdp_url
 
 def individual(url):
     p = urlsplit(url)
-    return p.scheme == 'https' and p.netloc == 'www.tahagasht.com' and p.path.startswith('/tours/item/')
+    return p.scheme == 'https' and p.netloc == 'www.tahagasht.com' and p.path.startswith('/tours/item/') and not p.query and not p.fragment
 
 
 def readonly(path):
@@ -62,7 +62,7 @@ async def run(args):
     catalog_urls = {r[0] for r in catalog.execute("SELECT canonical_url FROM products WHERE agency_id='tahagasht'") if individual(r[0])}
     urls |= catalog_urls
     if (args.out / 'inventory.json').exists():
-        urls.update(json.loads((args.out / 'inventory.json').read_text())['urls'])
+        urls.update(u for u in json.loads((args.out / 'inventory.json').read_text())['urls'] if individual(u))
     lane = BrowserLane(Path.home() / '.local/state/neshan-cdp', args.cdp_url)
     started = time.monotonic()
     try:

@@ -12,6 +12,7 @@ from travel_crawlers.domain import (
     DepartureOption,
     Evidence,
     Hotel,
+    ItineraryItem,
     Location,
     NormalizedTourBundle,
     Offer,
@@ -287,6 +288,10 @@ def normalize_observation(raw, agency, version):
     mapper.proof(product.id, "destination_stops", configs or payload.get("tour_flight_segments", []), source,
                  "$.listing_records.search_config_json", "derived")
     mapper.proof(product.id, "services", loaded(detail.get("inclusions_json"), []) if detail else [], source, "$.detail.inclusions_json")
+    for ordinal, day in enumerate(payload.get('tour_itinerary_days', [])):
+        product.itinerary.append(ItineraryItem(sequence=ordinal, title=day.get('title') or None,
+                                              description=day.get('description') or None))
+        mapper.proof(product.id, f'itinerary[{ordinal}]', day, source, f'$.tour_itinerary_days[{ordinal}]')
 
     variants, departures, hotels, accommodation, offers = [], [], [], [], []
     schedule, starts = parse_dates(info_values.get("تاریخ شروع تور", ""))

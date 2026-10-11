@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS tour_prices(page_url TEXT REFERENCES pages(url),ordin
 CREATE TABLE IF NOT EXISTS tour_hotels(page_url TEXT REFERENCES pages(url),ordinal INTEGER,name TEXT,description TEXT,links_json TEXT,images_json TEXT,PRIMARY KEY(page_url,ordinal));
 CREATE TABLE IF NOT EXISTS tour_hotel_attributes(page_url TEXT REFERENCES pages(url),hotel_ordinal INTEGER,attributes_json TEXT,PRIMARY KEY(page_url,hotel_ordinal));
 CREATE TABLE IF NOT EXISTS tour_flight_segments(page_url TEXT REFERENCES pages(url),ordinal INTEGER,tab_id TEXT,label TEXT,text TEXT,airlines_json TEXT,PRIMARY KEY(page_url,ordinal));
+CREATE TABLE IF NOT EXISTS tour_itinerary_days(page_url TEXT REFERENCES pages(url),ordinal INTEGER,title TEXT,description TEXT,PRIMARY KEY(page_url,ordinal));
 CREATE TABLE IF NOT EXISTS articles(page_url TEXT PRIMARY KEY REFERENCES pages(url),wordpress_id INTEGER,title TEXT,author_json TEXT,published_at TEXT,modified_at TEXT,body_text TEXT,body_html_gzip BLOB,metadata_json TEXT);
 CREATE TABLE IF NOT EXISTS contact_points(page_url TEXT REFERENCES pages(url),kind TEXT,value TEXT,label TEXT,PRIMARY KEY(page_url,kind,value));
 '''
@@ -43,9 +44,13 @@ EXTRACT = r'''({html,url,jsonld})=>{
   if(!components.length&&e.querySelector('.price'))components=[{amount_text:text(e.querySelector('.price')),text:text(e.querySelector('.price')),hotel_name:hotel?.getAttribute('data-hotel-name'),...priceUnit(e)}];
   return {label:text(e.querySelector('.priceItemTop,small')),text:text(e),components}
  }):[];
- const hotels=tour?all('.pi-content,.hotelPrice .card[data-hotel-name]',tour).map(e=>({name:text(e.querySelector('.pich-title,h6'))||e.getAttribute('data-hotel-name'),description:text(e),links:links(e),attributes:{...e.dataset},images:all('img',e).map(i=>({url:abs(i.getAttribute('data-src')||i.getAttribute('src')),alt:i.alt}))})):[];
+ const hotels=tour?all('#tourHotels .pi-content,.hotelPrice .card[data-hotel-name]',tour).map(e=>({name:text(e.querySelector('.pich-title,h6'))||e.getAttribute('data-hotel-name'),description:text(e),links:links(e),attributes:{...e.dataset},images:all('img',e).map(i=>({url:abs(i.getAttribute('data-src')||i.getAttribute('src')),alt:i.alt}))})):[];
+ const program=tour?all('#tourPlans .pi-content',tour).map(e=>{
+   const body=e.cloneNode(true);all('.pich-title',body).forEach(x=>x.remove());
+   return {title:text(e.querySelector('.pich-title')),description:text(body)};
+ }):[];
  const segments=tour?all('.tourFlightDetailsContent .tab-pane',tour).map(e=>({id:e.id,label:text(doc.getElementById(e.getAttribute('aria-labelledby'))),text:text(e),airlines:all('img',e).map(i=>({name:i.alt,url:abs(i.getAttribute('src'))}))})):[];
- const tourData=tour?{title:text(tour.querySelector('h1')),itinerary:text(tour.querySelector('.tourHeader h2')),info,inclusions:all('.tourServiceTitle',tour).map(text),conditions:text(tour.querySelector('.tourPackageDesc')),pdf_links:links(tour).filter(l=>/pdf|دانلود/.test(l.url+' '+l.text)),prices,hotels,segments}:null;
+ const tourData=tour?{title:text(tour.querySelector('h1')),itinerary:text(tour.querySelector('.tourHeader h2')),info,inclusions:all('.tourServiceTitle',tour).map(text),conditions:text(tour.querySelector('.tourPackageDesc')),pdf_links:links(tour).filter(l=>/pdf|دانلود/.test(l.url+' '+l.text)),prices,hotels,segments,program}:null;
  const nodes=[];
  function scan(x){if(Array.isArray(x)){x.forEach(scan)}else if(x&&typeof x==='object'){nodes.push(x);if(x['@graph'])scan(x['@graph'])}}
  jsonld.forEach(scan);
@@ -72,7 +77,7 @@ def amount(value):
 
 def save(db, url, sha, data):
     with db:
-        for table in ('tour_details', 'tour_prices', 'tour_hotels', 'tour_hotel_attributes', 'tour_flight_segments', 'articles', 'contact_points'):
+        for table in ('tour_details', 'tour_prices', 'tour_hotels', 'tour_hotel_attributes', 'tour_flight_segments', 'tour_itinerary_days', 'articles', 'contact_points'):
             db.execute(f'DELETE FROM {table} WHERE page_url=?', (url,))
         tour = data['tour']
         if tour:
@@ -89,6 +94,8 @@ def save(db, url, sha, data):
                 db.execute('INSERT INTO tour_hotel_attributes VALUES(?,?,?)', (url,i,jsdump(hotel['attributes'])))
             for i, segment in enumerate(tour['segments']):
                 db.execute('INSERT INTO tour_flight_segments VALUES(?,?,?,?,?,?)', (url,i,segment['id'],segment['label'],segment['text'],jsdump(segment['airlines'])))
+            for i, day in enumerate(tour.get('program', [])):
+                db.execute('INSERT INTO tour_itinerary_days VALUES(?,?,?,?)', (url,i,day['title'],day['description']))
         article = data['article']
         if article:
             catalog = db.execute('SELECT data_json FROM wordpress_entities WHERE wordpress_id=? AND kind IN (\'posts\',\'pages\')', (article['wordpress_id'],)).fetchone() if db.execute("SELECT 1 FROM sqlite_master WHERE name='wordpress_entities'").fetchone() else None

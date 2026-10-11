@@ -2,6 +2,7 @@
 import asyncio
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -11,7 +12,8 @@ from neshan_transport import BrowserLane
 from travel_crawlers.core.serialization import SECRET, utc
 
 OUT = Path('var/health/tahagasht-all-details')
-OPAQUE = re.compile(r'^(?:id)$|unique|transaction|client|requestId|responseId|searchId|resultId|tracking|signature|hash|key$|url$|uri$', re.I)
+BODY_LIMIT = 8_000_000
+OPAQUE = re.compile(r'^(?:id)$|unique|transaction|client|requestId|responseId|searchId|resultId|tracking|bookingData|hotelCodeContext|signature|hash|key$|url$|uri$', re.I)
 
 
 def safe(value):
@@ -35,8 +37,18 @@ def shape(value, path='$', out=None, depth=0):
     return out
 
 
+async def bounded_body(response):
+    body = bytearray()
+    async for chunk in response.content.iter_chunked(65536):
+        if len(body) + len(chunk) > BODY_LIMIT:
+            return None
+        body.extend(chunk)
+    return bytes(body)
+
+
 async def calendar(page, input_id, day):
-    await page.locator('#'+input_id).click()
+    if not await page.locator('span[ng-click="selectThisDay(day,\'currentDates\')"]:visible').count():
+        await page.locator('#'+input_id).click()
     target = page.locator('span[ng-click="selectThisDay(day,\'currentDates\')"]:visible:not(.disable)').filter(has_text=re.compile(r'^\s*'+day+r'(?:\s|$)'))
     await target.first.click(timeout=6000)
     return await page.locator('#'+input_id).input_value()
@@ -71,15 +83,28 @@ async def run():
                         # Only in-memory initiation payloads for anonymous replay.
                         if path.endswith('/airhotelsearch'):
                             payloads.setdefault(case,data)
+                        elif path.endswith('/hotelrooms'):
+                            payloads[case+'-rooms'] = data
                     except ValueError:
                         entry['request']='non-JSON body'
                 try:
+                    if int(response.headers.get('content-length','0')) > BODY_LIMIT:
+                        entry['omitted']='declared body over 8MB'
+                        entries.append(entry)
+                        return
                     body=await response.body()
                     entry['bytes']=len(body)
-                    if len(body)<=8_000_000:
+                    if len(body)<=BODY_LIMIT:
                         data=json.loads(body)
                         entry['schema']=shape(data)
                         entry['sample']=safe(data)
+                        items=data.get('items',{})
+                        hotels=items.get('hotelAvailRS',{}).get('hotelStays',[])
+                        flights=items.get('airLowFareSearchRS',{}).get('pricedItineraries',[])
+                        if hotels or flights:
+                            entry['inventory_counts']={'hotels':len(hotels),'flights':len(flights),
+                                'hotel_statuses':sorted(set(str(h.get('status')) for h in hotels)),
+                                'hotel_tag_fields':sorted(set(k for h in hotels for k in h if 'tag' in k.lower()))}
                     else:entry['omitted']='over 8MB'
                 except Exception as exc:entry['body_error']=type(exc).__name__
                 entries.append(entry)
@@ -119,11 +144,17 @@ async def run():
                         await button.click(timeout=10000)
                         await page.locator('#tourSearchModal').wait_for(state='visible',timeout=10000)
                         await page.wait_for_timeout(400)
-                        case['departure_jalali']=await calendar(page,'angCalTrDepEl','۲۱')
-                        case['return_jalali']=await calendar(page,'angCalTrArrEl','۲۴')
+                        # The site's search component reads these DOM attributes directly.
+                        # Set explicit public inputs in the owned anonymous context; the
+                        # earlier trace separately verified native calendar selection.
+                        dates=[['angCalTrDepEl','1405-07-21',int(datetime(2026,10,13,tzinfo=timezone.utc).timestamp())],
+                               ['angCalTrArrEl','1405-07-24',int(datetime(2026,10,16,tzinfo=timezone.utc).timestamp())]]
+                        await page.evaluate('''dates=>{for(const [id,value,unix] of dates){const e=document.querySelector('#tourSearchModal #'+id);e.value=value;e.setAttribute('data-unix',String(unix));e.dispatchEvent(new Event('change',{bubbles:true}));}}''',dates)
+                        case['date_selection']='explicit DOM values read by source SearchFlightHotel; native calendar verified in earlier trace'
                         case['dates_unix']=await page.locator('#tourSearchModal input[id*=angCal]').evaluate_all('(es)=>es.map(e=>({id:e.id,value:e.value,date:e.getAttribute("data-unix")}))')
                         search=page.locator('#search_flight_hotel_form button').filter(has_text=re.compile(r'^\s*جستجو\s*$')).first
-                        if name!='hotel-specific':
+                        case['source_final_path']=urlsplit(page.url).path
+                        if await page.evaluate("typeof _defines!=='undefined' && _defines.page==='tours'"):
                             async with page.expect_popup(timeout=15000) as pending:
                                 await search.click()
                             result=await pending.value;owned.append(result)
@@ -134,9 +165,17 @@ async def run():
                         parts=urlsplit(result.url).path.split('/')
                         case['result_route']='/'.join('<search-id>' if i==3 else x for i,x in enumerate(parts))
                         case['result_dom']=await result.evaluate('''()=>({title:document.title,headings:[...document.querySelectorAll('h1,h2,h3')].map(e=>e.textContent.trim()),text:document.querySelector('.asys-main,main,.t-content')?.innerText.slice(0,6000),scripts:[...document.scripts].map(e=>e.src).filter(s=>s.startsWith(location.origin)).map(s=>new URL(s).pathname)})''')
+                        room_button=result.locator('button[id^="showHotelRoomsBtn"]:visible').first
+                        case['visible_room_buttons']=await result.locator('button[id^="showHotelRoomsBtn"]:visible').count()
+                        if await room_button.count():
+                            await room_button.click(timeout=10000)
+                            await result.wait_for_timeout(15000)
+                            case['room_text']=await result.locator('body').inner_text()
+                            case['room_text']=case['room_text'][-6000:]
                         print(json.dumps({'case':name,'requests':len([e for e in entries if e['case']==name]),'result_route':case['result_route']},ensure_ascii=False),flush=True)
                     except Exception as exc:
                         case['error']=type(exc).__name__
+                        case['error_detail']=str(exc)[:400]
                     finally:
                         context.remove_listener('response',listen)
                         for child in owned:
@@ -150,9 +189,14 @@ async def run():
                 import aiohttp
                 async with aiohttp.ClientSession() as client:
                     for name,data in payloads.items():
-                        async with client.post('https://www.tahagasht.com/api/rest/airhotelsearch',json=data,timeout=aiohttp.ClientTimeout(total=60)) as response:
-                            body=await response.read()
-                            entry={'case':name+'-anonymous-http','path':'/api/rest/airhotelsearch','method':'POST','status':response.status,'bytes':len(body)}
+                        endpoint='/api/rest/hotelrooms' if name.endswith('-rooms') else '/api/rest/airhotelsearch'
+                        async with client.post('https://www.tahagasht.com'+endpoint,json=data,timeout=aiohttp.ClientTimeout(total=60)) as response:
+                            body=await bounded_body(response)
+                            entry={'case':name+'-anonymous-http','path':endpoint,'method':'POST','status':response.status}
+                            if body is None:
+                                entry['omitted']='body over 8MB';entries.append(entry)
+                                continue
+                            entry['bytes']=len(body)
                             try:
                                 data=json.loads(body);entry.update(schema=shape(data),sample=safe(data))
                             except ValueError:entry['omitted']='non-JSON body'

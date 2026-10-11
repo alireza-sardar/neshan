@@ -6,6 +6,7 @@ The previous live audit covered one package. The owner requests every individual
 
 - Add a reproducible, paced CDP audit of the complete discovered individual-page inventory with compact, sanitized comparisons and explicit failures.
 - Trace representative booking templates and date/party-specific request dependencies; test anonymous HTTP feasibility without reserving or paying.
+- Separate published daily programs from hotel entities and map them to the existing itinerary model/UI.
 - Record source findings, extraction gaps and efficient collection boundaries. Update planning before implementing any discovered extraction repairs.
 
 ## Capabilities
@@ -16,7 +17,7 @@ None.
 
 ### Modified Capabilities
 
-Confirmed detail-price icon omission requires a semantic detail-currency requirement in `tahagasht-archive`. `crawler-audits` receives an unchanged preservation delta for the installed CLI; sanitized capture and honest scope contracts remain.
+Confirmed detail-price icon omission and reused hotel/program markup require requirements in `tahagasht-archive` and `tour-normalization`. `crawler-audits` receives an unchanged preservation delta for the installed CLI; sanitized capture and honest scope contracts remain.
 
 ## Impact
 

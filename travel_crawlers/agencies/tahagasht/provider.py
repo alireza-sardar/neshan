@@ -97,6 +97,8 @@ class TahagashtCrawler(BaseTravelCrawler):
                 payload["snapshot"] = dict(snapshot) if snapshot else {}
                 for table in ("tour_prices", "tour_hotels", "tour_flight_segments"):
                     payload[table] = [dict(r) for r in connection.execute("SELECT * FROM " + table + " WHERE page_url=? ORDER BY ordinal", (reference.source_key,))]
+                if connection.execute("SELECT 1 FROM sqlite_master WHERE name='tour_itinerary_days'").fetchone():
+                    payload['tour_itinerary_days'] = [dict(r) for r in connection.execute('SELECT * FROM tour_itinerary_days WHERE page_url=? ORDER BY ordinal', (reference.source_key,))]
                 payload["tour_hotel_attributes"] = [dict(r) for r in connection.execute("SELECT * FROM tour_hotel_attributes WHERE page_url=? ORDER BY hotel_ordinal", (reference.source_key,))]
                 records = connection.execute("SELECT * FROM tour_listing_catalog WHERE item_url=? ORDER BY item_key", (reference.source_key,)).fetchall()
                 observed_at = payload["snapshot"].get("observed_at") or payload["page"].get("fetched_at")

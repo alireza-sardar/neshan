@@ -10,3 +10,10 @@ Detail price components SHALL retain original amount/text and use explicitly pub
 #### Scenario: Detail unit conflict
 - **WHEN** explicit currency text conflicts with its currency icon
 - **THEN** no unambiguous currency is invented
+
+### Requirement: Hotel and program section fidelity
+Archived detail entities SHALL distinguish hotel introductions from daily program blocks by their source section, retaining every program entry in source order.
+
+#### Scenario: Shared content class
+- **WHEN** hotel and program sections both use `.pi-content`
+- **THEN** only hotel-section blocks become hotels and program blocks retain their titles/descriptions as program entries

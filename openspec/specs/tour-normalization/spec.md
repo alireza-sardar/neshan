@@ -91,3 +91,10 @@ Category offers SHALL normalize explicitly captured price units with original-un
 - **WHEN** a captured amount is explicitly zero or missing
 - **THEN** zero remains a known amount and missing amounts remain unpriced
 
+### Requirement: Published daily program fidelity
+Tour products SHALL retain published daily program entries as ordered itinerary records with field evidence, without representing those entries as hotels or inventing locations, dates or price associations.
+
+#### Scenario: Source itinerary day
+- **WHEN** a published program lists a day title and description
+- **THEN** the normalized product itinerary contains that entry in order, and its text is not a hotel choice
+

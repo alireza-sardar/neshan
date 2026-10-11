@@ -2,13 +2,14 @@
 
 import asyncio
 import json
+import sqlite3
 import unittest
 
 from playwright.async_api import async_playwright
 
 from tests import test_travel_catalog
 from travel_crawlers.agencies.tahagasht.extract import EXTRACT
-from travel_crawlers.agencies.tahagasht.entities import EXTRACT as DETAIL_EXTRACT, save as save_entities
+from travel_crawlers.agencies.tahagasht.entities import EXTRACT as DETAIL_EXTRACT, SCHEMA, save as save_entities
 from travel_crawlers.normalization import money_component
 from travel_crawlers.agencies.tahagasht.provider import TahagashtCrawler
 from travel_crawlers.agencies.tahagasht.tours import CARDS
@@ -52,6 +53,19 @@ class CardPriceTests(unittest.TestCase):
                 legacy_html = '<div class="tours-item-page"><div class="hotelPrice"><div class="card" data-hotel-name="Hotel A"><div class="priceItem"><small>هر نفر</small><span class="price">100</span><i class="icon-toman"></i></div></div></div></div>'
                 legacy = (await page.evaluate(DETAIL_EXTRACT, {'html':legacy_html,'url':'https://www.tahagasht.com/tours/item/a','jsonld':[]}))['tour']['prices'][0]['components'][0]
                 self.assertEqual((legacy['hotel_name'], legacy['unit']), ('Hotel A','تومان'))
+                program_html = '''<div class="tours-item-page"><div id="tourHotels"><div class="pi-content"><h3 class="pich-title">Hotel A</h3><p>۴ ستاره</p></div></div><div id="tourPlans"><div class="pi-content"><h3 class="pich-title">روز اول: Hanoi</h3><div class="pi-desc"></div><p>ورود ساعت ۱۰</p></div><div class="pi-content"><h3 class="pich-title">روز دوم</h3><p>گشت شهر</p></div></div></div>'''
+                parsed = await page.evaluate(DETAIL_EXTRACT, {'html':program_html,'url':'https://www.tahagasht.com/tours/item/a','jsonld':[]})
+                self.assertEqual([h['name'] for h in parsed['tour']['hotels']], ['Hotel A'])
+                self.assertEqual(parsed['tour']['program'], [{'title':'روز اول: Hanoi','description':'ورود ساعت ۱۰'}, {'title':'روز دوم','description':'گشت شهر'}])
+                db = sqlite3.connect(':memory:')
+                try:
+                    db.execute('CREATE TABLE pages(url TEXT PRIMARY KEY)')
+                    db.executescript(SCHEMA)
+                    save_entities(db,'https://www.tahagasht.com/tours/item/a','sha',parsed)
+                    self.assertEqual(db.execute('SELECT ordinal,title,description FROM tour_itinerary_days ORDER BY ordinal').fetchall(), [(0,'روز اول: Hanoi','ورود ساعت ۱۰'),(1,'روز دوم','گشت شهر')])
+                    self.assertEqual(db.execute('SELECT name FROM tour_hotels').fetchall(), [('Hotel A',)])
+                finally:
+                    db.close()
             finally:
                 await browser.close()
 
@@ -82,3 +96,13 @@ class CardPriceTests(unittest.TestCase):
             self.assertNotIn('extra_attributes', public)
         self.assertEqual(cards[0].price_components[0].original_unit, 'تومان')
         self.assertIsNone(cards[2].price_components[0].currency_code)
+
+    def test_program_order_and_evidence_without_invented_stops(self):
+        observation = test_travel_catalog.TahagashtMappingTests().observation()
+        observation.payload['tour_itinerary_days'] = [{'ordinal':0,'title':'روز اول: Hanoi','description':'ورود ساعت ۱۰'}, {'ordinal':1,'title':'روز دوم','description':'گشت شهر'}]
+        mapped = TahagashtCrawler().normalize_tour(observation)
+        self.assertEqual([d.title for d in mapped.product.itinerary], ['روز اول: Hanoi','روز دوم'])
+        self.assertEqual([d.sequence for d in mapped.product.itinerary], [0,1])
+        self.assertTrue(all(d.date is None and d.location is None for d in mapped.product.itinerary))
+        self.assertTrue(any(e.field_path == 'itinerary[0]' and e.json_path == '$.tour_itinerary_days[0]' for e in mapped.evidence))
+        self.assertNotIn('روز اول: Hanoi', [h.name for h in mapped.hotels])
