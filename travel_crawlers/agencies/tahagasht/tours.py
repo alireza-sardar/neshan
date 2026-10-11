@@ -449,6 +449,18 @@ async def follow_items(store,pages,pacer):
 
 
 async def crawl(args):
+    if getattr(args, 'transport', 'http') == 'http':
+        from .http_crawl import run
+        return await run(args, categories=True)
+    from neshan_transport import BrowserLane
+    lane = BrowserLane(Path.home()/'.local/state/neshan-cdp', args.cdp_url)
+    try:
+        return await browser_crawl(args)
+    finally:
+        lane.close()
+
+
+async def browser_crawl(args):
     store=Store(args.db)
     store.db.executescript(SCHEMA)
     store.db.execute("UPDATE tour_category_seeds SET status='pending' WHERE status='running'");store.db.commit()
@@ -534,7 +546,7 @@ async def crawl(args):
                         await page.close()
                 preserved=all(not p.is_closed() for p in initial_pages)
                 store.meta('tour_category_operator_tabs_preserved',preserved)
-                await browser.close()
+                # Exiting Playwright detaches; the operator owns Chrome.
     finally:
         reconcile_offers(store)
         result=summary(store);store.meta('tour_category_crawl',result)
@@ -547,6 +559,8 @@ def main(argv=None):
     parser.add_argument('--db',type=Path,default=DEFAULT_DB)
     parser.add_argument('--cdp-url',default=DEFAULT_CDP_URL, type=validate_cdp_url)
     parser.add_argument('--workers',type=int,default=3)
+    parser.add_argument('--transport',choices=('http','browser'),default='http')
+    parser.add_argument('--max-requests',type=int,default=10000)
     parser.add_argument('--delay',type=float,default=0.8)
     parser.add_argument('--max-seeds',type=int,default=0,help='0 exhausts all sitemap tour categories; otherwise caps navigation attempts')
     parser.add_argument('--max-more',type=int,default=1000,help='Safety limit per category; hitting it records a failure, never completion')
@@ -554,8 +568,8 @@ def main(argv=None):
     parser.add_argument('--retry-failed',action='store_true',help='Retry failed categories without revisiting completed seeds')
     parser.add_argument('--no-follow-items',action='store_true',help='Skip downloading discovered detail links missing from the existing archive')
     args=parser.parse_args(argv)
-    if not 1<=args.workers<=4 or args.delay<0.5 or args.max_seeds<0 or args.max_more<1:
-        parser.error('Use 1–4 workers, delay >= 0.5 seconds, max-seeds >= 0 and max-more >= 1')
+    if not 1<=args.workers<=4 or args.delay<0.5 or args.max_seeds<0 or args.max_more<1 or args.max_requests<1:
+        parser.error('Use 1–4 workers, delay >= 0.5 seconds, max-seeds >= 0, max-more >= 1 and max-requests >= 1')
     validate_cdp_url(args.cdp_url)
     asyncio.run(crawl(args))
 

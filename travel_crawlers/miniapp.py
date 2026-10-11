@@ -158,12 +158,13 @@ def future_dates(bundle, offers, include_expired=False):
 class MiniAppTours:
     """Cache compact records; invalidate when the DB or its WAL changes."""
 
-    def __init__(self, path=DEFAULT_CATALOG):
+    def __init__(self, path=DEFAULT_CATALOG, *, quotes=None):
         self.path = Path(path)
         self.lock = asyncio.Lock()
         self.signature = None
         self.records = []
         self.metadata = {}
+        self.quotes = quotes
 
     def _signature(self):
         values = []
@@ -339,4 +340,20 @@ class MiniAppTours:
                 "offers": public_data([o for o in bundle.offers if o.availability_status not in {"sold_out", "expired"}
                                        and not offer_expired(o, bundle) and "excluded_by_source_page" not in o.quality_flags]),
                 "matching_offer_ids": [o.id for o in match[1]] if match else [],
+                "live_quote": self.quotes.describe(tour_id) if self.quotes else {"supported":False,"reason":"live_quote_service_unavailable"},
                 "requires_confirmation": True}
+
+    async def quote(self, request):
+        await self.ready()
+        bundle = next((b for b in self.records if b.product.id == request.tour_id),None)
+        if not bundle or not current_bundle(bundle):
+            return None
+        if not self.quotes:
+            raise ValueError('Live quotation unavailable')
+        result = await self.quotes.quote(request)
+        # Quote facts have a separate explicit whitelist from archive extra_attributes.
+        for offer in result['quote']['offers']:
+            live = offer.get('extra_attributes',{}).get('live',{})
+            public = public_data(offer)
+            offer.clear();offer.update(public,live_details=live)
+        return result

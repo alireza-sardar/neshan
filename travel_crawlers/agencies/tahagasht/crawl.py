@@ -104,6 +104,18 @@ async def seed(store, page):
 
 
 async def crawl(args):
+    if getattr(args, 'transport', 'http') == 'http':
+        from .http_crawl import run
+        return await run(args)
+    from neshan_transport import BrowserLane
+    lane = BrowserLane(Path.home()/'.local/state/neshan-cdp', args.cdp_url)
+    try:
+        return await browser_crawl(args)
+    finally:
+        lane.close()
+
+
+async def browser_crawl(args):
     store = Store(args.db)
     if args.retry_failed:
         store.db.execute("UPDATE frontier SET status='pending',attempts=0,error=NULL WHERE status='failed'")
@@ -190,7 +202,7 @@ async def crawl(args):
                         await page.close()
                 store.meta("operator_tabs_after_crawl", [p.url for p in context.pages])
                 store.meta("operator_tabs_before_crawl", initial_urls)
-                await browser.close()
+                # Exiting Playwright detaches; the operator owns Chrome.
     finally:
         report = store.report()
         output = store.path.parent / "crawl-report.json"
@@ -206,12 +218,14 @@ def main(argv=None):
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--cdp-url", default=DEFAULT_CDP_URL, type=validate_cdp_url)
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--transport", choices=("http", "browser"), default="http", help="HTTP by default; explicit attached-browser compatibility")
+    parser.add_argument("--max-requests", type=int, default=10000)
     parser.add_argument("--delay", type=float, default=0.6, help="Global interval between public page fetches")
     parser.add_argument("--max-pages", type=int, default=0, help="0 crawls until the discovered public frontier is exhausted")
     parser.add_argument("--retry-failed", action="store_true", help="Requeue failed URLs, retaining their upstream retry times")
     args = parser.parse_args(argv)
-    if not 1 <= args.workers <= 4 or args.delay < 0.5 or args.max_pages < 0:
-        parser.error("Use 1–4 workers, delay >= 0.5 seconds, and max-pages >= 0")
+    if not 1 <= args.workers <= 4 or args.delay < 0.5 or args.max_pages < 0 or args.max_requests < 1:
+        parser.error("Use 1–4 workers, delay >= 0.5 seconds, max-pages >= 0 and max-requests >= 1")
     if args.command == "crawl":
         asyncio.run(crawl(args))
     else:

@@ -225,6 +225,8 @@
   function renderDetail(data) {
     const root=$('tour-detail'), p=data.product;
     root.replaceChildren(elem('p','اطلاعات گردآوری‌شده؛ قیمت و ظرفیت نهایی باید با آژانس تأیید شوند.','notice'));
+    if(data.live_quote?.supported)liveQuoteForm(root,data);
+    else if(data.live_quote)root.append(elem('p','استعلام آنلاین تاریخ و اتاق برای این پکیج در دسترس نیست؛ برای ظرفیت و مبلغ نهایی با آژانس تماس بگیرید.','quiet'));
     const general=section(root,'دربارهٔ سفر');
     if(known(p.summary))general.append(elem('p',p.summary));
     if(known(p.description)) { const d=elem('details');d.append(elem('summary','توضیحات کامل منبع'),elem('p',p.description));general.append(d); }
@@ -344,6 +346,98 @@
     for(const item of [{url:data.source_link?.url||p.canonical_url,text:data.source_link?.kind==='listing'?'باز کردن فهرست تور در طاهاگشت ↗':'باز کردن صفحهٔ تور ↗'},...p.documents]) { const link=actionLink(item.text||item.name||'مدرک ↗',item.url);if(link){const line=elem('p');line.append(link);links.append(line);} }
     // Remove headings for sections containing no actual source data.
     for(const sectionNode of root.querySelectorAll('.tour-detail-section'))if(sectionNode.children.length===1)sectionNode.remove();
+  }
+  function liveQuoteForm(root, data) {
+    const panel=section(root,'استعلام پرواز و اتاق برای تاریخ شما'), form=elem('form',null,'tour-quote-form');
+    panel.append(elem('p','مبلغ‌ها برای همهٔ مسافران، همهٔ اتاق‌ها و کل اقامت است. نتیجه برای مدت کوتاهی معتبر است و رزرو قطعی نیست.','quiet'),form);
+    const field=(label,type,value)=> {
+      const box=elem('label'),input=elem(type==='select'?'select':'input');box.append(elem('span',label));
+      if(type!=='select')input.type=type;
+      input.required=true;if(value!=null)input.value=value;
+      box.append(input);form.append(box);return input;
+    };
+    const origin=field('مبدأ دقیق','select');
+    for(const place of data.live_quote.origins) {
+      const opt=elem('option',join([locationName(place),place.code]));opt.value=place.code;origin.append(opt);
+    }
+    const start=field('تاریخ رفت (میلادی)','date'),end=field('تاریخ برگشت (میلادی)','date');
+    const today=new Date(Date.now()+86400000).toISOString().slice(0,10);start.min=today;end.min=today;
+    start.addEventListener('change',()=>{end.min=start.value||today;});
+    const count=field('تعداد اتاق','select');
+    for(let n=1;n<=data.live_quote.max_rooms;n++){const opt=elem('option',number(n));opt.value=n;count.append(opt);}
+    const rooms=elem('div',null,'tour-quote-rooms');form.append(rooms);
+    function roomFields() {
+      rooms.replaceChildren();
+      for(let n=0;n<Number(count.value);n++) {
+        const box=elem('fieldset'),legend=elem('legend','اتاق '+number(n+1));box.append(legend);
+        const adultLabel=elem('label'),adults=elem('input');adultLabel.append(elem('span','بزرگسال (۱۲ سال به بالا)'));
+        adults.type='number';adults.min=1;adults.max=4;adults.value=2;adults.required=true;adults.className='quote-adults';adultLabel.append(adults);
+        const childLabel=elem('label'),ages=elem('input');childLabel.append(elem('span','سن کودکان؛ بین ۱ تا ۱۱، با فاصله جدا کنید'));
+        ages.type='text';ages.inputMode='numeric';ages.dir='ltr';ages.className='quote-ages';ages.placeholder='';childLabel.append(ages);
+        box.append(adultLabel,childLabel);rooms.append(box);
+      }
+    }
+    count.addEventListener('change',roomFields);roomFields();
+    const choose=elem('div',null,'tour-quote-choices'),hotel=elem('select'),flight=elem('select');choose.hidden=true;
+    for(const [label,input] of [['هتل',hotel],['پرواز رفت و برگشت',flight]]){const box=elem('label');box.append(elem('span',label),input);choose.append(box);}
+    form.append(choose);
+    const submit=elem('button','استعلام قیمت و ظرفیت','secondary');submit.type='submit';form.append(submit);
+    const output=elem('div');output.setAttribute('aria-live','polite');panel.append(output);
+    let selectionKey='',serial=0;
+    function populate(select,values,selected,label) {
+      select.replaceChildren();for(const value of values||[]){const opt=elem('option',label(value));opt.value=value.id;opt.selected=value.id===selected;select.append(opt);}
+    }
+    function flightLabel(f) {
+      return join([join([...new Set(f.segments.map(s=>s.airline_name||s.airline_code))],' / '),join(f.segments.map(s=>join([s.origin.code,s.destination.code,s.departure]),' ← '),' / '),f.price?money(f.price.amount,f.price.currency):'']);
+    }
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();if(submit.disabled)return;
+      const travelers=[],allocations=[];
+      try {
+        for(const box of rooms.children) {
+          const adults=Number(box.querySelector('.quote-adults').value);
+          const raw=box.querySelector('.quote-ages').value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          if(raw&&!/^[\d\s,،]+$/.test(raw))throw Error('سن کودکان را با عدد کامل و فاصله وارد کنید.');
+          const ages=raw?raw.split(/[\s,،]+/).filter(Boolean).map(Number):[];
+          if(!Number.isInteger(adults)||adults<1||adults>4||ages.length>3||ages.some(a=>!Number.isInteger(a)||a<1||a>11))throw Error('تعداد بزرگسال یا سن کودکان معتبر نیست.');
+          const ids=[];
+          for(const age of [...Array(adults).fill(null),...ages]){const id='p'+(travelers.length+1);ids.push(id);travelers.push({id,category:age==null?'adult':age<=2?'infant':'child',...(age==null?{}:{age})});}
+          allocations.push({traveler_ids:ids});
+        }
+        if(travelers.length>9)throw Error('در هر استعلام حداکثر ۹ مسافر قابل بررسی است.');
+        const request={start_date:start.value,end_date:end.value,origin:{code:origin.value,code_system:'IATA'},party:{travelers,rooms:allocations}};
+        const key=JSON.stringify(request);
+        if(key===selectionKey){if(hotel.value)request.accommodation_option_id=hotel.value;if(flight.value)request.transport_option_id=flight.value;}
+        const current=++serial,detail=detailSerial;submit.disabled=true;output.replaceChildren(elem('p','در حال بررسی پرواز و اتاق…','quiet'));
+        try {
+          const result=await api('/api/tours/'+encodeURIComponent(data.product.id)+'/quote',{method:'POST',body:JSON.stringify(request)});
+          if(current!==serial||detail!==detailSerial||!$('tour-dialog').open)return;
+          selectionKey=key;
+          populate(hotel,result.hotels,result.selected_hotel_id,h=>join([h.name_fa||h.name,h.stars!=null?number(h.stars)+' ستاره':'']));
+          populate(flight,result.flights,result.selected_flight_id,flightLabel);
+          choose.hidden=!hotel.options.length||!flight.options.length;
+          output.replaceChildren();const q=result.quote;
+          const status={failed:'استعلام انجام نشد؛ کمی بعد دوباره تلاش کنید.',unsupported:'این تاریخ یا ترکیب مسافران قابل استعلام نیست.',unavailable:'برای انتخاب فعلی اتاق یا پرواز مطابق پیدا نشد.',partial:'بخشی از گزینه‌ها یا شرایط نیازمند بررسی است.'};
+          if(status[q.status])output.append(elem('p',status[q.status],'notice'));
+          if(q.errors?.includes('selected_choice_changed_or_unavailable'))output.append(elem('p','گزینهٔ قبلی تغییر کرده است؛ هتل و پرواز را از فهرست تازه انتخاب و دوباره استعلام کنید.','notice'));
+          if(q.expires_at)output.append(elem('p','اعتبار این مشاهده تا '+new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(q.expires_at))+' · پس از آن دوباره استعلام کنید.','quiet'));
+          if(result.truncated)output.append(elem('p','بخشی از گزینه‌های منبع نمایش داده شده است. برای سایر گزینه‌ها صفحهٔ آژانس را بررسی کنید.','quiet'));
+          if(q.errors?.includes('hotel_tag_association_unverified'))output.append(elem('p','ارتباط این هتل با پکیج انتخاب‌شده تأیید نشده است.','notice'));
+          for(const offer of q.offers||[]) {
+            const live=offer.live_details,box=elem('div',null,'tour-choice');if(!live)continue;
+            const heading=elem('h4'),label=hotelLabel(live.hotel.name_fa||live.hotel.name,live.hotel.stars);if(label)heading.append(label);box.append(heading);
+            textList(box,live.rooms.map(r=>join([r.name,meals[r.meal_plan]||r.meal_plan])),true);
+            facts(box,[['رفت',dateText(start.value)],['برگشت',dateText(end.value)],['اقامت',number(live.nights)+' شب'],['مسافران',number(travelers.length)],['اتاق‌ها',number(live.rooms_count)]]);
+            if(live.flight.price)box.append(elem('p','پرواز رفت و برگشت، همهٔ مسافران: '+money(live.flight.price.amount,live.flight.price.currency)));
+            if(live.room_price)box.append(elem('p','اقامت، همهٔ اتاق‌ها و شب‌ها: '+money(live.room_price.amount,live.room_price.currency)));
+            if(priceText(live.source_display_total))box.append(elem('strong','جمع نمایش‌داده‌شده در منبع: '+priceText(live.source_display_total)));
+            for(const s of live.flight.segments)box.append(elem('p',join([s.direction==='outbound'?'رفت':'برگشت',s.airline_name||s.airline_code,s.flight_number,join([s.origin.name||s.origin.code,s.destination.name||s.destination.code],' ← '),s.departure,s.arrival])));
+            box.append(elem('p','قیمت و ظرفیت ممکن است تغییر کند؛ پیش از پرداخت با آژانس تأیید کنید.','quiet'));output.append(box);
+          }
+        } catch(e) {output.replaceChildren(elem('p',e.message,'notice'));}
+        finally {submit.disabled=false;}
+      } catch(e) {output.replaceChildren(elem('p',e.message,'notice'));}
+    });
   }
   async function openDetail(tour) {
     const serial=++detailSerial;

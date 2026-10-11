@@ -175,4 +175,5 @@ class Store:
         counts["http_statuses"] = dict(self.db.execute("SELECT http_status,COUNT(*) FROM frontier GROUP BY http_status").fetchall())
         counts["page_types"] = dict(self.db.execute("SELECT page_type,COUNT(*) FROM pages GROUP BY page_type").fetchall())
         return {"observed_at": utc(), "database": str(self.path), "counts": counts,
-                "coverage": "Discovered same-origin public canonical URLs; browser-fetch DOM plus rendered template audit. Search permutations and account/reservation flows are not an enumerable public content inventory."}
+                "coverage": "Discovered same-origin public canonical URLs; pooled HTTP parsing (explicit browser compatibility) with scoped rendered template audit. Search permutations and account/reservation flows are not an enumerable public content inventory.",
+                "http_metrics": json.loads(self.db.execute("SELECT value FROM meta WHERE key='http_collection_metrics'").fetchone()[0]) if self.db.execute("SELECT 1 FROM meta WHERE key='http_collection_metrics'").fetchone() else None}

@@ -677,9 +677,12 @@ def create_app(
     clock=time.time,
     bot_enabled=False,
     catalog_db=DEFAULT_CATALOG,
+    tour_quote_service=None,
 ):
     jobs = Jobs(state_dir, searcher, cdp_url, clock=clock)
-    tours = MiniAppTours(catalog_db)
+    from travel_crawlers.agencies.tahagasht.quotes import LiveQuotes
+    quote_service = tour_quote_service or LiveQuotes()
+    tours = MiniAppTours(catalog_db, quotes=quote_service)
     app = web.Application(client_max_size=20 * 1024)
     state = {
         "jobs": jobs,
@@ -965,6 +968,23 @@ def create_app(
                 503,
             )
 
+    async def tour_quote(request):
+        auth(request, write=True)
+        from travel_crawlers.domain import QuoteRequest
+        try:
+            body = await request.json()
+            if not isinstance(body,dict) or len(request.match_info['id']) > 100:
+                raise ValueError('Invalid quote request')
+            body.update(tour_id=request.match_info['id'], agency_id='tahagasht')
+            data = await tours.quote(QuoteRequest.model_validate(body))
+            if data is None:
+                return response({'message':'این تور اکنون در فهرست فعال نیست.'},404)
+            return response(data)
+        except (ValueError,TypeError,AttributeError):
+            return response({'message':'تاریخ‌ها و مسافران هر اتاق را بررسی کنید.'},400)
+        except (OSError,sqlite3.Error):
+            return response({'message':'استعلام موقتاً در دسترس نیست.'},503)
+
     @web.middleware
     async def headers(request, handler):
         try:
@@ -997,6 +1017,7 @@ def create_app(
     app.router.add_get("/api/health", health)
     app.router.add_get("/api/tours/meta", tour_catalog)
     app.router.add_post("/api/tours/search", tour_catalog)
+    app.router.add_post("/api/tours/{id}/quote", tour_quote)
     app.router.add_post("/api/tours/{id}", tour_catalog)
     app.router.add_static("/assets/", ROOT / "telegram_web/assets", show_index=False)
 
@@ -1008,6 +1029,7 @@ def create_app(
 
             bot_task = asyncio.create_task(poll_bot(state))
         yield
+        await quote_service.close()
         if bot_task:
             bot_task.cancel()
             with suppress(asyncio.CancelledError):

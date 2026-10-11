@@ -554,6 +554,10 @@ duration, hotel, meal, transport and published-price filters, sorting and full
 structured details. Only tours with fresh, positive evidence from current category listings are
 shown. Archive, hidden and expired tours cannot be enabled in the Mini App. Browsing tours does not spend the Google Maps demo quota.
 See [tour browser and deployment details](docs/TELEGRAM_MINIAPP.md#tahagasht-tours).
+Supported online packages expose date-selected flight and room quotations.
+Recurring Tahagasht collection uses bounded pooled HTTP and offline parsing;
+[supported scope and measured efficiency](docs/TAHAGASHT_LIVE_QUOTES_AND_EFFICIENCY.md)
+include the remaining static/group and inventory limitations.
 
 A Persian Telegram Mini App is available for **Tehran, Dubai and Istanbul**,
 with a free-text query, a lifetime maximum of five accepted searches per Telegram user

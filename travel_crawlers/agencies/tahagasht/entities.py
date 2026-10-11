@@ -125,19 +125,17 @@ async def run(args):
       LEFT JOIN entity_extractions e ON e.page_url=p.url
       WHERE e.html_sha256 IS NULL OR e.html_sha256!=v.sha256 OR e.version!=?''', (ENTITY_VERSION,))
     processed = 0
-    async with async_playwright() as pw:
-        browser = await pw.chromium.connect_over_cdp(args.cdp_url)
-        page = await browser.contexts[0].new_page()
-        try:
-            for url, sha, html, snapshot in rows:
-                data = await page.evaluate(EXTRACT, {'html':gzip.decompress(html).decode(),'url':url,'jsonld':json.loads(gzip.decompress(snapshot))['jsonld']})
-                save(db,url,sha,data)
-                processed += 1
-                if processed % 100 == 0:
-                    print(jsdump({'normalized':processed}),flush=True)
-        finally:
-            await page.close()
-            db.close()
+    from .html import entities as parse_entities
+    try:
+        for url, sha, html, snapshot in rows:
+            data = parse_entities(gzip.decompress(html).decode(),url,json.loads(gzip.decompress(snapshot))['jsonld'])
+            save(db,url,sha,data)
+            processed += 1
+            if processed % 100 == 0:
+                print(jsdump({'normalized':processed}),flush=True)
+            await asyncio.sleep(0)
+    finally:
+        db.close()
     print(jsdump({'normalized':processed}),flush=True)
 
 

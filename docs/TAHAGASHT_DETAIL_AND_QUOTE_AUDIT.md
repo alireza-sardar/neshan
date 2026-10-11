@@ -1,5 +1,10 @@
 # Tahagasht detail pages and dated inventory
 
+Historical audit: live quotation was not implemented at the time of this report.
+The subsequent [live quotes and HTTP collection change](TAHAGASHT_LIVE_QUOTES_AND_EFFICIENCY.md)
+documents the implemented scope and fresh verification. Production deployment
+is separate from the development checks.
+
 Observed through the existing operator Chrome/CDP on **11 October 2026**. This is a complete audit of the discovered individual URL inventory, plus bounded dated searches. It is not an inventory check for every possible date, party, hotel or flight.
 
 ## Coverage and source limitations

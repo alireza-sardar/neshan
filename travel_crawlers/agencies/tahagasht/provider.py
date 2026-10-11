@@ -12,6 +12,7 @@ from travel_crawlers.domain import (
     AgencyIdentity,
     CrawlerCapabilities,
     RawTourObservation,
+    QuoteResult,
     TourReference,
 )
 from travel_crawlers.normalization import stable_id, text_key
@@ -36,7 +37,16 @@ class TahagashtCrawler(BaseTravelCrawler):
     def capabilities(self):
         return CrawlerCapabilities(fixed_departures=True, date_windows=True, hotel_options=True,
                                    room_rates=True, traveler_rates=True, transport_details=True,
-                                   cancellation_rules=True, refresh_supported=True)
+                                   cancellation_rules=True, refresh_supported=True, dynamic_quotes=True, availability=True)
+
+    async def quote(self, request):
+        from .quotes import LiveQuotes
+        engine = LiveQuotes(self.archive_db)
+        try:
+            result = await engine.quote(request)
+            return QuoteResult.model_validate(result['quote'])
+        finally:
+            await engine.close()
 
     def _open(self):
         connection = sqlite3.connect(self.archive_db.as_uri() + "?mode=ro", uri=True, timeout=30)
@@ -56,8 +66,7 @@ class TahagashtCrawler(BaseTravelCrawler):
     async def discover_tours(self, scope):
         connection = self._open()
         try:
-            detail_urls = {r[0] for r in connection.execute("SELECT page_url FROM tour_details")}
-            for url in sorted(detail_urls):
+            for (url,) in connection.execute("SELECT page_url FROM tour_details ORDER BY page_url"):
                 if scope.urls and url not in scope.urls:
                     continue
                 memberships = connection.execute("SELECT i.excluded_by_page FROM tour_category_items i JOIN tour_listing_catalog c ON c.item_key=i.item_key WHERE c.item_url=?", (url,)).fetchall()
@@ -67,9 +76,7 @@ class TahagashtCrawler(BaseTravelCrawler):
                     continue
                 yield TourReference(id=stable_id(SLUG, "tour", url), agency_id=SLUG, source_url=url,
                                     source_kind="detail_page", source_key=url)
-            for row in connection.execute("SELECT * FROM tour_listing_catalog ORDER BY item_key"):
-                if row["item_url"] in detail_urls:
-                    continue
+            for row in connection.execute("SELECT * FROM tour_listing_catalog c WHERE NOT EXISTS(SELECT 1 FROM tour_details d WHERE d.page_url=c.item_url) ORDER BY item_key"):
                 members = connection.execute("SELECT seed_url,excluded_by_page FROM tour_category_items WHERE item_key=?", (row["item_key"],)).fetchall()
                 if scope.urls and row["item_url"] not in scope.urls and not any(m[0] in scope.urls for m in members):
                     continue
@@ -145,7 +152,9 @@ class TahagashtCrawler(BaseTravelCrawler):
                     "archive_path": str(self.archive_db), "category_statuses": statuses,
                     "incomplete_categories": sum(statuses.get(s, 0) for s in ("pending", "running", "failed")),
                     "missing_categories": statuses.get("not_found", 0),
-                    "global_completeness": "unknown", "live_quote_coverage": "unsupported"}
+                    "global_completeness": "unknown", "live_quote_coverage": "observed_online_combined_and_room_search",
+                    "live_quote_limits": "explicit dates, IR/IRR/Economy, exact source configuration; static/group flows unsupported",
+                    "collection_transport": "pooled_anonymous_http"}
         finally:
             connection.close()
 
@@ -156,7 +165,7 @@ def main(argv=None):
     parser.add_argument("--archive-db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--catalog", type=Path, default=None)
     parser.add_argument("--cdp-url", default=DEFAULT_CDP_URL, type=validate_cdp_url)
-    parser.add_argument("--refresh", action="store_true", help="Refresh category pages through CDP before importing")
+    parser.add_argument("--refresh", action="store_true", help="Refresh category pages through public HTTP before importing")
     parser.add_argument("--force", action="store_true", help="Renormalize unchanged archive records")
     parser.add_argument("--max-tours", type=int, default=0)
     parser.add_argument("--max-seeds", type=int, default=0)
