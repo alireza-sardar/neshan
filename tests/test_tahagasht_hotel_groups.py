@@ -1,4 +1,5 @@
 """Published card boundaries bind repeated hotel combinations to their rates."""
+from contextlib import closing
 import copy
 import json
 import sqlite3
@@ -15,7 +16,7 @@ URL = "https://www.tahagasht.com/tours/item/phuket-pattaya-mahan-7night"
 
 
 def observation(data):
-    with sqlite3.connect(":memory:") as db:
+    with closing(sqlite3.connect(":memory:")) as db:
         db.row_factory = sqlite3.Row
         db.execute("CREATE TABLE pages(url TEXT PRIMARY KEY)")
         db.execute("INSERT INTO pages VALUES(?)", (URL,))

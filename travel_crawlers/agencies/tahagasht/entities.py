@@ -16,7 +16,7 @@ from travel_crawlers.core.serialization import jsdump, safe_url, utc
 from .config import DEFAULT_DB
 from .prices import PRICE_UNIT_JS
 
-ENTITY_VERSION = 7
+ENTITY_VERSION = 8
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS entity_extractions(page_url TEXT PRIMARY KEY REFERENCES pages(url),html_sha256 TEXT,version INTEGER,extracted_at TEXT);
@@ -39,15 +39,24 @@ EXTRACT = r'''({html,url,jsonld})=>{
  const tour=doc.querySelector('#tourCaptureRoot,.tours-item-page');
  const info=tour?all('.tourInfoCon',tour).map(e=>({label:text(e.querySelector('.tourInfoSub')),value:text(e.querySelector('.tourInfoTitle'))})):[];
  const cards=tour?all('.hotelPrice .card[data-hotel-name]',tour):[];
+ const sections=tour?all('#tourHotels',tour):[];
+ const packageHotels=sections.length===1?all('.pi-content',sections[0]):[];
+ const boxes=tour?all('.pricesBoxes',tour):[],priceNodes=tour?all('.priceItem',tour):[];
+ const fixedPackage=tour?.id==='tourCaptureRoot'&&!cards.length&&sections.length===1&&
+  text(sections[0].querySelector('h2')).replace(/\u200c/g,' ')==='هتل های محل اقامت'&&
+  packageHotels.length&&packageHotels.every(h=>text(h.querySelector('.pich-title'))&&!/(?:^|\s)(?:یا|OR)(?:\s|$)/i.test(text(h.querySelector('.pich-title'))))&&
+  boxes.length===1&&priceNodes.length&&priceNodes.every(p=>p.closest('.pricesBoxes')===boxes[0]);
  const prices=tour?all('.priceItem',tour).map(e=>{
   let components=all('.priceItemDollar,.priceItemToman',e).map(c=>({amount_text:text(c.querySelector('span')),text:text(c),...priceUnit(c)}));
   const hotel=e.closest('.card[data-hotel-name]');
   if(!components.length&&e.querySelector('.price'))components=[{amount_text:text(e.querySelector('.price')),text:text(e.querySelector('.price')),hotel_name:hotel?.getAttribute('data-hotel-name'),...priceUnit(e)}];
   if(cards.includes(hotel))components.forEach(c=>Object.assign(c,{hotel_name:hotel.getAttribute('data-hotel-name'),hotel_group_ordinal:cards.indexOf(hotel)}));
+  else if(fixedPackage)components.forEach(c=>Object.assign(c,{hotel_group_ordinal:0,hotel_group_scope:'fixed_package'}));
   return {label:text(e.querySelector('.priceItemTop,small')),text:text(e),components}
  }):[];
  const hotels=tour?all('#tourHotels .pi-content,.hotelPrice .card[data-hotel-name]',tour).map(e=>{
   const attributes={...e.dataset};
+  if(fixedPackage&&packageHotels.includes(e))Object.assign(attributes,{priceGroupOrdinal:0,priceGroupScope:'fixed_package',priceGroupExpectedCount:packageHotels.length,priceGroupMemberCount:1});
   if(cards.includes(e)){
    attributes.priceGroupOrdinal=cards.indexOf(e);
    const headings=all('.rightM h6',e);

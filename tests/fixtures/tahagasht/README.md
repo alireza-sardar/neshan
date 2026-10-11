@@ -7,3 +7,5 @@ Scoped public DOM observed through the existing operator Chrome/CDP on 2026-10-1
 - `hotel-single.html`: first card from `https://www.tahagasht.com/tours/item/kusadasi-iran-air-tour-6n`; MELIKE, three stars, BB, six nights.
 
 Tests compare displayed price values, currencies, individual hotel facts and source card boundaries. Hidden sorting-price attributes must not replace rounded displayed prices. Live/source and saved-app verification is recorded in the OpenSpec hotel association change.
+
+`hotel-fixed-single.html` and `hotel-fixed-package.html` retain the public package header, one traveler rate table and explicitly labelled fixed hotel section from Greece and round-China pages observed through operator CDP on 2026-10-11. Scripts, event handlers and unrelated page content are omitted. They demonstrate package-level rates outside individual price cards; hotel descriptions do not supply inferred cities, stars or meals.

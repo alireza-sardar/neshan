@@ -333,11 +333,20 @@ def normalize_observation(raw, agency, version):
     accommodation_by_hotel = {}
     stays_by_price_group = defaultdict(list)
     accommodation_by_price_group = {}
+    fixed_groups = defaultdict(list)
+    for row in payload.get('tour_hotels', []):
+        attrs = attributes.get(row['ordinal'], {})
+        if attrs.get('priceGroupScope') == 'fixed_package':
+            fixed_groups[attrs.get('priceGroupOrdinal')].append(attrs)
+    valid_fixed_groups = {group for group, members in fixed_groups.items()
+                          if group is not None and all(m.get('priceGroupExpectedCount') == len(members) for m in members)}
     hotel_records = []
     for row in payload.get("tour_hotels", []):
         attrs = attributes.get(row["ordinal"], {})
         hotel_members = attrs.get("priceGroupMembers", [])
         group = attrs.get("priceGroupOrdinal")
+        if attrs.get('priceGroupScope') == 'fixed_package' and group not in valid_fixed_groups:
+            group = None
         if hotel_members and len(hotel_members) != attrs.get("priceGroupMemberCount", len(hotel_members)):
             group = None
         if hotel_members:
@@ -397,6 +406,8 @@ def normalize_observation(raw, agency, version):
     for group, stays in stays_by_price_group.items():
         if len(stays)==1:
             accommodation_by_price_group[group] = accommodation_by_hotel[stays[0].hotel_id]
+            if group in valid_fixed_groups:
+                next(a for a in accommodation if a.id == accommodation_by_price_group[group]).selection_mode = 'fixed'
         else:
             individual_ids = {accommodation_by_hotel[s.hotel_id] for s in stays}
             accommodation[:] = [a for a in accommodation if a.id not in individual_ids]
@@ -404,11 +415,12 @@ def normalize_observation(raw, agency, version):
             for stay in stays:
                 accommodation_by_hotel.pop(stay.hotel_id,None)
             option = AccommodationOption(**mapper.meta(mapper.id('accommodation','price_card',group),source),
-                                         tour_id=product.id,stay_items=stays,selection_mode='choice')
+                                         tour_id=product.id,stay_items=stays,selection_mode='fixed' if group in valid_fixed_groups else 'choice')
             accommodation.append(option)
             accommodation_by_price_group[group] = option.id
             mapper.proof(option.id,'stay_items',{'price_card_ordinal':group,'hotel_ids':[s.hotel_id for s in stays]},
-                         source,'$.tour_hotel_attributes', 'derived','Ordered rendered hotel blocks share this source price card')
+                         source,'$.tour_hotel_attributes', 'derived',
+                         'Explicit fixed package hotel section shares this package table' if group in valid_fixed_groups else 'Ordered rendered hotel blocks share this source price card')
 
     payment, policy = policies(conditions)
     groups = defaultdict(list)
@@ -460,7 +472,9 @@ def normalize_observation(raw, agency, version):
         offers.append(offer)
         if selected_accommodation:
             mapper.proof(offer.id,'accommodation_option_id',[loaded(r['components_json'],[]) for r in rows],source,
-                         '$.tour_prices','derived','Exact source card identity or unambiguous legacy hotel-name match')
+                         '$.tour_prices','derived','Explicit fixed package hotel section and complete membership' if selected_accommodation in
+                         {accommodation_by_price_group[g] for g in valid_fixed_groups if g in accommodation_by_price_group}
+                         else 'Exact source card identity or unambiguous legacy hotel-name match')
         mapper.proof(offer.id, "policies", conditions, source, "$.detail.conditions", "derived")
         mapper.proof(offer.id, "payment_policy", conditions, source, "$.detail.conditions", "derived")
 

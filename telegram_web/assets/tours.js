@@ -300,7 +300,8 @@
         textList(context,stayItems.map(stay=>join([stayItems.length>1?hotels.get(stay.hotel_id)?.name:'',locationName(hotels.get(stay.hotel_id)?.location),stay.nights!=null?number(stay.nights)+' شب اقامت':'',known(stay.meal_plan)?'غذا: '+join([stay.meal_plan,meals[stay.meal_plan]||stay.meal_plan_description]):''])),stayItems.length>1);
         if(context.children.length)box.append(context);
       } else if(rates.length||components(offer.price_components)||advertised.length) {
-        box.classList.add('tour-offer-unbound');box.append(elem('h4','نرخ اعلام‌شده بدون هتل مشخص'),elem('p','هتل و اتاقِ این نرخ در منبع مشخص نشده؛ آن را به هتل‌های بالا نسبت ندهید.','tour-rate-note'));
+        const category=!(offer.price_lines||[]).length&&/^(فهرست منتشرکننده:|برچسب نرخ در منبع:)/.test(offer.pricing_conditions||'');
+        box.classList.add('tour-offer-unbound');box.append(elem('h4',category?'آگهی نرخ پکیج در فهرست تورها':'نرخ اعلام‌شده بدون هتل مشخص'),elem('p',category?'هتل، اتاق و مبنای مسافر برای این آگهی مشخص نشده؛ به جدول پکیج یا استعلام از آژانس مراجعه کنید.':'هتل و اتاقِ این نرخ در منبع مشخص نشده؛ آن را به هتل‌های بالا نسبت ندهید.','tour-rate-note'));
         if(!rates.length&&known(offer.pricing_conditions))box.append(elem('p','آگهی این پکیج در فهرست تورها · '+offer.pricing_conditions,'tour-rate-note'));
       }
       const vehicle=vehicles.get(offer.transport_option_id);

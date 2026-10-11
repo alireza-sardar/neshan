@@ -175,11 +175,15 @@ Each price choice SHALL identify its evidenced hotel/stays and available meal/ni
 - **THEN** its table identifies every hotel in source order with arrows and each supplied city, stars and meal/night context
 
 ### Requirement: Category advertisement provenance
-Unbound category advertisements SHALL identify themselves as category observations of the package, display the original price label and evidenced currency, and link to their originating category page. The app SHALL not imply that repeated category occurrences represent different hotels or confirmed inventory.
+Unbound category advertisements SHALL identify themselves as category observations of the package, display the original price label and evidenced currency, and link to their originating category page. The app SHALL not imply that repeated category occurrences represent different hotels or confirmed inventory. Category observations SHALL use an advertisement heading distinct from unresolved detail hotel rates, retaining explicit unknown hotel/room and traveler context.
 
 #### Scenario: Three Kusadasi category pages
 - **WHEN** the same starting-price advertisement was captured on Kusadasi, Turkey and outbound-tour pages
 - **THEN** each displayed occurrence identifies its category provenance and starting-price label without inventing a hotel or per-person/per-room basis
+
+#### Scenario: Detail table and category advertisements
+- **WHEN** a package has a hotel-bound detail table and repeated unbound category starting prices
+- **THEN** the detail identifies its hotels and each category price is clearly identified as an advertisement, without implying a failed hotel extraction
 
 ### Requirement: Authenticated date-selected live quotes
 The tour detail UI SHALL expose supported source online quotation through an authenticated CSRF-protected route, accepting explicit dates, origin and room travelers without consuming Maps quota. It SHALL distinguish live results from published prices and display exact flight route/timing, hotel, room, meal, monetary basis, query dates/party, freshness, partial/error state and confirmation requirements when evidenced. Current eligibility SHALL also protect direct quote requests; unsupported tours SHALL have an informative explanation.

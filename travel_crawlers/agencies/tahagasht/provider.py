@@ -22,7 +22,7 @@ from .normalize import normalize_observation
 
 
 class TahagashtCrawler(BaseTravelCrawler):
-    normalizer_version = "tahagasht-1.11"
+    normalizer_version = "tahagasht-1.12"
 
     def __init__(self, archive_db=DEFAULT_DB, cdp_url=DEFAULT_CDP_URL):
         self.archive_db = Path(archive_db).expanduser().resolve()

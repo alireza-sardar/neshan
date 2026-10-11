@@ -257,8 +257,18 @@ def entities(body, url, jsonld):
     if tour:
         cards = tour.all('.hotelPrice .card[data-hotel-name]')
         card_ordinals = {id(card):i for i,card in enumerate(cards)}
+        sections = tour.all('#tourHotels')
+        package_hotels = sections[0].all('.pi-content') if len(sections) == 1 else []
+        boxes, price_nodes = tour.all('.pricesBoxes'), tour.all('.priceItem')
+        fixed_package = (attr(tour, 'id') == 'tourCaptureRoot' and not cards and
+            len(sections) == 1 and text(sections[0].one('h2')).replace('\u200c', ' ') == 'هتل های محل اقامت' and
+            package_hotels and all(text(h.one('.pich-title')) and not re.search(r'\b(?:یا|OR)\b', text(h.one('.pich-title')), re.I) for h in package_hotels) and
+            len(boxes) == 1 and price_nodes and all(n.closest('.pricesBoxes') is boxes[0] for n in price_nodes))
         def hotel_record(n):
             attrs = {re.sub(r'-([a-z])',lambda m:m[1].upper(),k[5:]):v for k,v in n.attrs.items() if k.startswith('data-')}
+            if fixed_package and n in package_hotels:
+                attrs.update(priceGroupOrdinal=0, priceGroupScope='fixed_package',
+                             priceGroupExpectedCount=len(package_hotels), priceGroupMemberCount=1)
             if id(n) in card_ordinals:
                 attrs['priceGroupOrdinal'] = card_ordinals[id(n)]
                 headings = n.all('.rightM h6')
@@ -287,6 +297,9 @@ def entities(body, url, jsonld):
             if hotel is not None and id(hotel) in card_ordinals:
                 for part in parts:
                     part.update(hotel_name=attr(hotel,'data-hotel-name'),hotel_group_ordinal=card_ordinals[id(hotel)])
+            elif fixed_package:
+                for part in parts:
+                    part.update(hotel_group_ordinal=0, hotel_group_scope='fixed_package')
             prices.append({'label':text(n.one('.priceItemTop,small')),'text':text(n),'components':parts})
         result = {'title':text(tour.one('h1')),'itinerary':text(tour.one('.tourHeader h2')),
             'info':[{'label':text(n.one('.tourInfoSub')),'value':text(n.one('.tourInfoTitle'))} for n in tour.all('.tourInfoCon')],
