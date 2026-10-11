@@ -55,7 +55,7 @@ class TravelCrawlerTests(unittest.TestCase):
         with contextlib.redirect_stderr(error), self.assertRaises(SystemExit) as exc:
             main(["unknown", "tours"])
         self.assertEqual(exc.exception.code, 2)
-        self.assertIn("available: tahagasht", error.getvalue())
+        self.assertIn("available: " + ", ".join(sorted(AGENCIES)), error.getvalue())
 
     def test_agency_archives_are_isolated_and_legacy_default_is_preserved(self):
         root = Path(__file__).resolve().parents[1]

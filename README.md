@@ -26,13 +26,14 @@ authorization headers are not exported into outputs or checkpoints.
 
 ## Travel agency crawler system
 
-Travel agency crawlers live in the `travel_crawlers` package. Tahagasht is the
-first registered agency. List agencies and available commands:
+Travel agency crawlers live in the `travel_crawlers` package. Tahagasht and
+Hipersia are registered. List agencies and available commands:
 
 ```bash
 .venv/bin/travel-crawl list
 .venv/bin/travel-crawl tahagasht --help
 .venv/bin/travel-crawl tahagasht tours --help
+.venv/bin/travel-crawl hipersia --help
 ```
 
 ### Directory layout
@@ -49,6 +50,7 @@ travel_crawlers/
     serialization.py       # Sanitization, JSON and compressed evidence files
     paths.py               # Separate archive directory for each agency
   agencies/
+    hipersia/              # Bounded public HTTP tours, private archive and shared provider
     tahagasht/
       adapter.py           # Agency identity and supported commands
       config.py, scope.py  # Site origin, data paths and URL scope rules
@@ -64,7 +66,19 @@ travel_crawlers/
       verify.py, report.py # Archive validation, HTML report and exports
 var/
   tahagasht/               # Existing database, captured evidence and exports
+  hipersia/                # Separate public-tour evidence and collection checkpoints
 ```
+
+### Run Hipersia
+
+```bash
+.venv/bin/python -m travel_crawlers hipersia crawl
+.venv/bin/python -m travel_crawlers hipersia normalize
+```
+
+See [Hipersia scope, requests, resume and verification](docs/HIPERSIA_CRAWLER.md).
+The native outbound/inbound Iran lists are collected using anonymous HTTP;
+published prices require agency confirmation and are not live inventory.
 
 ### Run Tahagasht
 
