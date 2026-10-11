@@ -112,6 +112,8 @@ evidence and resume state remain in the same database.
 
 ### Add another agency
 
+Use the project Codex skill family: [$agc](.codex/skills/agc/SKILL.md) provides shared rules and existing-provider workflows; [$agc-init](.codex/skills/agc-init/SKILL.md) develops a new agency crawler. Both maintained copies are tracked with the repository.
+
 The [permanent owner rules](AGENTS.md#mandatory-agency-crawler-architecture-and-investigation)
 apply to every agency addition and debugging change. Begin with OpenSpec planning.
 Use Playwright attached to the existing known-profile operator Chrome through the

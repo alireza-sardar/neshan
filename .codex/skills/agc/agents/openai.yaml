@@ -1,0 +1,4 @@
+interface:
+  display_name: "AGC"
+  short_description: "Shared agency crawler rules and development routing"
+  default_prompt: "Use $agc for agency crawler work in the Neshan project, routing a new provider to $agc-init."

@@ -8,6 +8,8 @@ Every feature or system change must begin with a named OpenSpec change or an upd
 
 ## Permanent agency crawler rules
 
+For agency provider work, use [$agc](../.codex/skills/agc/SKILL.md), with [$agc-init](../.codex/skills/agc-init/SKILL.md) for a new crawler. These custom project skills apply the policy below and are separate from generated OpenSpec integrations.
+
 Every subsequent agency crawler must inherit the shared `BaseTravelCrawler` ABC, implement `agency`, `capabilities`, `discover_tours`, `collect_tour` and `normalize_tour`, register through the shared registry and emit validated shared bundles. Source variations stay inside the agency implementation; shared orchestration, checkpoints, provenance and explicit unsupported capabilities remain common. See [agency-framework](../openspec/specs/agency-framework/spec.md) and [agency onboarding](../README.md#add-another-agency).
 
 Every new agency implementation or agency debugging change must directly observe the relevant website DOM/rendered states, pagination, traffic and website-used internal APIs through Playwright attached to the existing known-profile operator Chrome over the configured loopback CDP port (default `http://127.0.0.1:9339`). Preserve the operator profile, pre-existing tabs and shared lane; do not restart Chrome or launch a substitute profile. Record sanitized dated scope, request/response semantics, session dependencies, failures and limitations. If the required session is unavailable/busy, record the observation as pending and keep the affected change active; fixture checks cannot replace required source observation. See [crawler-audits](../openspec/specs/crawler-audits/spec.md).
