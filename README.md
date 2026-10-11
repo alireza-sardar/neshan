@@ -112,15 +112,35 @@ evidence and resume state remain in the same database.
 
 ### Add another agency
 
+The [permanent owner rules](AGENTS.md#mandatory-agency-crawler-architecture-and-investigation)
+apply to every agency addition and debugging change. Begin with OpenSpec planning.
+Use Playwright attached to the existing known-profile operator Chrome through the
+configured loopback CDP port (default `http://127.0.0.1:9339`) to directly observe
+the relevant DOM/rendered states, pagination, traffic and website-used internal
+APIs. Preserve the profile, operator tabs and shared lane. Record sanitized dated
+evidence and limitations; unavailable/busy sessions leave required observation
+pending rather than justify a substitute browser profile or a completion claim.
+
+Use that evidence to prefer efficient direct HTTP/API requests and parsing for
+recurring collection. Selenium and full-page/headful automation are not the
+default collection strategy. Document any necessary attached-browser operation
+with its observed reason and smallest feasible scope. CPU and memory management
+are critical: reuse connections, bound concurrency/queues/tabs/payloads, preserve
+pacing and request/pagination/time/retry budgets, stream or batch observations,
+persist incrementally and resume from checkpoints. Record the representative
+workload, request count, concurrency, elapsed time, available peak-memory/CPU
+observations and measurement limitations. Existing Google/Neshan browser
+transport requirements remain unchanged. See the [workflow guide](docs/OPENSPEC_WORKFLOW.md#permanent-agency-crawler-rules).
+
 1. Create `travel_crawlers/agencies/<agency_slug>/` with `__init__.py` and its
    site implementation. Keep its origin, URL scope, selectors, API interpretation,
    schema and extraction rules inside that package.
 2. Reuse `core` for CDP validation, pacing, sitemap/robots handling, sanitization
    and `agency_data_dir("<agency_slug>")`. Give the agency its own database.
-3. Implement `BaseTravelCrawler` from `travel_crawlers/base.py`: `agency`,
+3. Every new agency must inherit `BaseTravelCrawler` from `travel_crawlers/base.py`: `agency`,
    `capabilities`, `discover_tours`, `collect_tour` and `normalize_tour` are
    required. Return validated `NormalizedTourBundle` objects from
-   `travel_crawlers/domain.py`. Override `refresh` for live CDP collection and
+   `travel_crawlers/domain.py`. Override `refresh` for supported live collection and
    `quote` only when exact package quoting is implemented. The shared base owns
    crawl events, validation, normalization checkpoints and retry/resume behavior.
    Expose each supported console command as a synchronous `main(argv=None)` that parses
@@ -132,7 +152,9 @@ evidence and resume state remain in the same database.
    adapter in `travel_crawlers/registry.py`. `create_crawler` verifies inheritance
    and agency identity before returning an instance.
 5. Add fixture tests for that site's scope, fields, pagination/expansion and
-   persistence. Run the shared dispatch tests and install with `pip install -e .`.
+   persistence. Verify shared ABC/registry compliance, compare the output with
+   scoped CDP observations and record resource-use evidence/limitations. Run the
+   shared dispatch tests and install with `pip install -e .`.
    Package discovery automatically includes the new agency directory.
 
 The shared CLI then exposes `travel-crawl <agency_slug> <command>`. Agency

@@ -10,6 +10,8 @@ The [adoption proposal](changes/archive/2026-10-11-baseline-existing-neshan-syst
 
 Source and verification links below are starting points, not a claim that every scenario has an automated test. Browser audits, deployment behavior and OpenSpec process rules also need source/manual review. Live source observations remain dated evidence.
 
+The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-architecture-and-investigation) require shared ABC compliance, known-profile Playwright/CDP observation for implementation/debugging and efficient collection with explicit CPU/memory management. Their [policy change and verification](changes/archive/2026-10-11-establish-agency-crawler-rules/verification.md) record the documentation scope and limits.
+
 ## Capability inventory
 
 | Capability | Contract | Requirements / scenarios |
@@ -25,8 +27,8 @@ Source and verification links below are starting points, not a claim that every 
 | [google-enrichment](specs/google-enrichment/spec.md) | Collect identity-associated public Google place resources with durable progress and conservative completeness. | 8 / 15 |
 | [google-ranking](specs/google-ranking/spec.md) | Explain product-derived sorting of source candidates without implying Google verification or private analytics. | 6 / 8 |
 | [google-api](specs/google-api/spec.md) | Provide bounded Google Maps CLI and loopback HTTP search, geographic catalogs and browser readiness. | 6 / 8 |
-| [crawler-audits](specs/crawler-audits/spec.md) | Produce reproducible sanitized evidence for protocol behavior, state integrity and bounded acceptance. | 4 / 4 |
-| [agency-framework](specs/agency-framework/spec.md) | Register agency-specific collectors behind shared discovery, normalization and command contracts. | 5 / 8 |
+| [crawler-audits](specs/crawler-audits/spec.md) | Produce reproducible sanitized evidence for protocol behavior, state integrity and bounded acceptance. | 5 / 8 |
+| [agency-framework](specs/agency-framework/spec.md) | Register agency-specific collectors behind shared discovery, normalization and command contracts. | 5 / 10 |
 | [tahagasht-archive](specs/tahagasht-archive/spec.md) | Retain a resumable scoped archive of public Tahagasht pages, category cards, articles and source evidence. | 5 / 7 |
 | [tahagasht-search-observations](specs/tahagasht-search-observations/spec.md) | Preserve explicitly performed dated flight/hotel searches independently of published tour package offers. | 4 / 4 |
 | [tour-normalization](specs/tour-normalization/spec.md) | Represent tours as validated source-based products, choices, departures, transport, prices and evidence. | 8 / 13 |
@@ -38,7 +40,7 @@ Source and verification links below are starting points, not a claim that every 
 | [telegram-results](specs/telegram-results/spec.md) | Present private live/cached Maps results in the Persian interface and allow quota-free saved-result exploration. | 7 / 9 |
 | [telegram-tour-browser](specs/telegram-tour-browser/spec.md) | Browse the saved current Tahagasht catalog with exact filters and complete ordered routes without Maps quota. | 9 / 16 |
 | [deployment-operations](specs/deployment-operations/spec.md) | Operate the local Telegram service, bot/tunnel integration and scheduled catalog refresh with explicit deployment limits. | 7 / 9 |
-| [openspec-workflow](specs/openspec-workflow/spec.md) | Require reviewable OpenSpec artifacts for every future project change and keep canonical behavior synchronized with verified work. | 6 / 12 |
+| [openspec-workflow](specs/openspec-workflow/spec.md) | Require reviewable OpenSpec artifacts for every future project change and keep canonical behavior synchronized with verified work. | 7 / 17 |
 
 ## End-to-end flows
 

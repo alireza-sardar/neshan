@@ -6,6 +6,18 @@ Every feature or system change must begin with a named OpenSpec change or an upd
 
 [AGENTS.md](../AGENTS.md) is the durable owner rule. [config.yaml](../openspec/config.yaml) injects project context and artifact rules into OpenSpec instructions. These are agent/process requirements; no automatic code-edit blocker, Git hook or CI enforcement is installed.
 
+## Permanent agency crawler rules
+
+Every subsequent agency crawler must inherit the shared `BaseTravelCrawler` ABC, implement `agency`, `capabilities`, `discover_tours`, `collect_tour` and `normalize_tour`, register through the shared registry and emit validated shared bundles. Source variations stay inside the agency implementation; shared orchestration, checkpoints, provenance and explicit unsupported capabilities remain common. See [agency-framework](../openspec/specs/agency-framework/spec.md) and [agency onboarding](../README.md#add-another-agency).
+
+Every new agency implementation or agency debugging change must directly observe the relevant website DOM/rendered states, pagination, traffic and website-used internal APIs through Playwright attached to the existing known-profile operator Chrome over the configured loopback CDP port (default `http://127.0.0.1:9339`). Preserve the operator profile, pre-existing tabs and shared lane; do not restart Chrome or launch a substitute profile. Record sanitized dated scope, request/response semantics, session dependencies, failures and limitations. If the required session is unavailable/busy, record the observation as pending and keep the affected change active; fixture checks cannot replace required source observation. See [crawler-audits](../openspec/specs/crawler-audits/spec.md).
+
+Use those observations to design efficient recurring collection. Prefer verified HTTP/API requests and parsing with connection reuse, bounded concurrency and incremental persistence wherever feasible. Selenium or full-page/headful automation is not the default crawler architecture. Document any observed need for browser state/rendering and restrict attached-browser work to the smallest necessary scope. This policy leaves existing Google/Neshan browser contracts intact.
+
+CPU and memory management are critical, explicit design concerns: bound queues, tabs, response retention, request/pagination budgets, timeouts and retries; stream/batch, reuse valid caches/checkpoints and avoid repeated full scans or whole-archive memory loads. Keep pacing and truthful partial results. For new or changed crawler runtime behavior, verification records the representative workload, request count, concurrency, elapsed time, available peak-memory/CPU observations and measurement limitations. Record these decisions before dependent implementation and close only owned resources.
+
+These rules live in root agent instructions, OpenSpec context and canonical contracts, outside generated skills. Documentation-only policy work does not itself require website observation or a crawler benchmark, and cannot establish that existing implementations satisfy the new verification expectations.
+
 ## Where information belongs
 
 | Location | Role |
@@ -124,7 +136,7 @@ Review the affected areas:
 
 - Maps: exact scope, successful-read/action budgets, shared pacing, checkpoint compatibility, partial/completeness reporting and provenance.
 - Google: UI transport, original/translated resources, collection completeness, explained rankings and truthful coverage.
-- Agencies: scoped collection, private archives, normalized identities, field evidence and explicit unsupported capabilities.
+- Agencies: shared ABC/registry compliance, scoped known-profile Playwright/CDP DOM/traffic/internal API observation, efficient verified request-based collection, justified browser fallbacks, bounded CPU/memory use, private archives, normalized identities, field evidence and explicit unsupported capabilities.
 - Tours: fresh positive evidence, independent eligibility despite empty upcoming results, sold-out/past exclusions, same-offer price/currency, exact locations and every evidenced route stop in order with arrows.
 - Telegram: signed identity, private sessions/jobs, quotas/queue, cancellation, saved results, privacy and safe HTML rendering.
 - Operations: preserve credentials, operator-owned tabs, checkpoints and active jobs; record rollback/deployment evidence where needed.
