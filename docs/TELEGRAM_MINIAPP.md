@@ -19,6 +19,22 @@ The machine, network, user services and graphical Chrome session must remain
 available. Services are enabled in the user's systemd instance; they are not a
 cloud deployment or an uptime guarantee.
 
+The Tahagasht live quote/HTTP runtime (commit `6e06935`) was deployed on
+2026-10-11 at 15:31 UTC after the active search count reached zero. Scoped
+public HTTPS checks returned a matching hotel, flight choices and priced room
+offers; results were partial because the configured output limits were reached.
+Authentication, CSRF, short expiry/cache reuse and unchanged Maps quota passed.
+The production quote form rendered without overflow at 320/390/1280 pixels in
+the existing attached Chrome. This does not establish inventory for every tour
+or date. Private reports are under `var/health/tahagasht-live-quotes/deployment*.json`.
+
+To repeat the scoped checks (the first performs one live inventory search):
+
+```bash
+.venv/bin/python scripts/check_telegram_quote_deployment.py
+.venv/bin/python scripts/check_telegram_quote_deployment.py --ui-only
+```
+
 Telegram draws its native menu button outside the HTML app. Its label is a
 compact search icon to avoid the Persian text overlapping the message composer
 observed on an Android client. The inline launch button retains a Persian label.
@@ -76,8 +92,8 @@ This describes published offers. Final seat/hotel inventory requires confirmatio
 Exact date filters still require a published date with a known year. All price,
 date and capacity claims retain source timestamps and require agency confirmation.
 
-The `neshan-tour-refresh.timer` refreshes categories every six hours through the
-attached Chrome and then imports the archive. It defers when Maps searches are
+The `neshan-tour-refresh.timer` refreshes categories every six hours through
+pooled HTTP requests and then imports the archive. It defers when Maps searches are
 active. Opening the app does not start a crawler. If updates fail, stale tours
 expire from the app after 24 hours; raw archives remain available internally.
 

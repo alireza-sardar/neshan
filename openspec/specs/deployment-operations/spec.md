@@ -3,7 +3,6 @@
 ## Purpose
 
 Operate the local Telegram service, bot/tunnel integration and scheduled catalog refresh with explicit deployment limits.
-
 ## Requirements
 ### Requirement: Local restricted exposure
 Deployment SHALL expose the restricted Mini App through HTTPS while keeping unrestricted crawler APIs and CDP on loopback.
