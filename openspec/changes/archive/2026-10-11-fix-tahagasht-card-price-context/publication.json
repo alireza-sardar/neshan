@@ -1,0 +1,34 @@
+{
+  "pid_before": "MainPID=1299556",
+  "assets": [
+    {
+      "asset": "tours.js",
+      "status": 200,
+      "cache_control": "no-cache",
+      "matches_disk": true,
+      "sha256": "4d583d27c3d29cf8bd83fc38793b50bbbcda7bfe329d2e2e3c755e8066c3b722"
+    },
+    {
+      "asset": "app.js",
+      "status": 200,
+      "cache_control": "no-cache",
+      "matches_disk": true,
+      "sha256": "842e8077e5b991daa6c6c830ace9204ec06f79d17a87984ced4e469080a3e951"
+    },
+    {
+      "asset": "app.css",
+      "status": 200,
+      "cache_control": "no-cache",
+      "matches_disk": true,
+      "sha256": "c2b58be4227766eb243a411031f64221f5ecff4031b0ae1d7438b0b85372585d"
+    },
+    {
+      "asset": "tours.css",
+      "status": 200,
+      "cache_control": "no-cache",
+      "matches_disk": true,
+      "sha256": "46c57944d96d682a839090962998a6258b5dda77f25d45491bef0eb4b896c786"
+    }
+  ],
+  "pid_after": "MainPID=1299556"
+}

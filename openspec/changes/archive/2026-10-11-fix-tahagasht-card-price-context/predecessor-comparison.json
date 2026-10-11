@@ -1,0 +1,67 @@
+{
+  "previous_bundle_sha256": "cb90c4daa26214fc160c70b1733e2f60445f5bc54a61b8e387e3563407f1e31f",
+  "new_bundle_sha256": "dbad1b599ae5b63a01ff1926f8bfc48027d5d7d3f8aa136f6ac2c2717631fc89",
+  "all_ten_hotel_and_accommodation_values_unchanged": true,
+  "all_sixty_rate_values_unchanged": true,
+  "original_offer_times_and_availability_unchanged": true,
+  "provenance_changes": "new source hashes and extraction version for re-extracted observations; old evidence retained in previous immutable bundle",
+  "history_versions": 4741,
+  "original_advertisements": [
+    {
+      "offer_id": "tahagasht:offer:b87fc4c72340aa2e01e6625afd09",
+      "price_kind": "quote_required",
+      "booking_url": "https://www.tahagasht.com/tours/item/kusadasi-iran-air-tour-6n",
+      "original_amount_text": "69,090,000",
+      "original_unit": null,
+      "currency_code": null
+    },
+    {
+      "offer_id": "tahagasht:offer:b5e65b2614e5eed397bb7fbdbfd1",
+      "price_kind": "quote_required",
+      "booking_url": "https://www.tahagasht.com/tours/item/kusadasi-iran-air-tour-6n",
+      "original_amount_text": "69,090,000",
+      "original_unit": null,
+      "currency_code": null
+    },
+    {
+      "offer_id": "tahagasht:offer:e4cb3a37900b2256fcf6e6ec5d09",
+      "price_kind": "quote_required",
+      "booking_url": "https://www.tahagasht.com/tours/item/kusadasi-iran-air-tour-6n",
+      "original_amount_text": "69,090,000",
+      "original_unit": null,
+      "currency_code": null
+    }
+  ],
+  "original_card_prices": [
+    {
+      "category_url": "https://www.tahagasht.com/tours/kusadasi-tour",
+      "prices": [
+        {
+          "amount_text": "69,090,000",
+          "display": "69,090,000",
+          "label": "شروع قیمت از"
+        }
+      ]
+    },
+    {
+      "category_url": "https://www.tahagasht.com/tours/outboard-tours",
+      "prices": [
+        {
+          "amount_text": "69,090,000",
+          "display": "69,090,000",
+          "label": "شروع قیمت از"
+        }
+      ]
+    },
+    {
+      "category_url": "https://www.tahagasht.com/tours/turkey-tour",
+      "prices": [
+        {
+          "amount_text": "69,090,000",
+          "display": "69,090,000",
+          "label": "شروع قیمت از"
+        }
+      ]
+    }
+  ]
+}

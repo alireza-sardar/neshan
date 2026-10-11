@@ -1,0 +1,206 @@
+{
+  "repository": "https://github.com/Fission-AI/OpenSpec",
+  "commit": "9111a7654d7800391459431fff4eaf66e33a3d2e",
+  "reviewed_date": "2026-10-11",
+  "installed_version": "1.4.1",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "14a4fee5fce958d256221869f1a742c63171abb4c117dcdd6d2ad5853c572c42",
+      "lines": 269,
+      "reviewed": true
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "16ac193f15504f976c6f705411cdafe92bcdefcc51244d9e2772eab90b3966fa",
+      "lines": 115,
+      "reviewed": true
+    },
+    {
+      "path": "docs/agent-contract.md",
+      "sha256": "50aecbbf6e26972c36e47589d53cec7dcb4bfe5fbdf1c8b6851e5b9a32856d05",
+      "lines": 150,
+      "reviewed": true
+    },
+    {
+      "path": "docs/cli.md",
+      "sha256": "44b0302315f5aff23f3bcfb9d9390d81627e3842ca2f5c0ab0f9022d9b0a0c1e",
+      "lines": 1342,
+      "reviewed": true
+    },
+    {
+      "path": "docs/commands.md",
+      "sha256": "cae2992ccc2d2d6dad450e4f6f194bfd36581de40fff13abc09ade7c47ea8046",
+      "lines": 779,
+      "reviewed": true
+    },
+    {
+      "path": "docs/community.md",
+      "sha256": "bff00eb30e1e1f421acae70b0e97a2aa637b1e80c297c66696890d505f3b9054",
+      "lines": 21,
+      "reviewed": true
+    },
+    {
+      "path": "docs/concepts.md",
+      "sha256": "633cd98c457b59f4a14dc4e92e2ded89eccf5cbf858237e4e8bf0a801b468dcd",
+      "lines": 631,
+      "reviewed": true
+    },
+    {
+      "path": "docs/customization.md",
+      "sha256": "ceb466834cc558f06fb04cf8e3f77a3070c221a38e6ae5e8c80447fa24e9795f",
+      "lines": 433,
+      "reviewed": true
+    },
+    {
+      "path": "docs/editing-changes.md",
+      "sha256": "1630544975e75ebfba1d0b39862af5ff116d10891e2fa5ee66da556013d2bad2",
+      "lines": 91,
+      "reviewed": true
+    },
+    {
+      "path": "docs/examples.md",
+      "sha256": "0edc3d4ac3120eb5d583f42c33b673f9736e6bb8d9be733fab9b8345230cb5e3",
+      "lines": 224,
+      "reviewed": true
+    },
+    {
+      "path": "docs/existing-projects.md",
+      "sha256": "a07255134b8fe84a72c5b09468457e05a548d5785239c6fb009f0847d2b851ae",
+      "lines": 134,
+      "reviewed": true
+    },
+    {
+      "path": "docs/explore.md",
+      "sha256": "eada867f48036e9241dabf78e2514e8a1edcdb3819b3902ccd2cdce766703cb9",
+      "lines": 127,
+      "reviewed": true
+    },
+    {
+      "path": "docs/faq.md",
+      "sha256": "fcf1082f310d4af776e81cd3eafc8712a4d23ff2f24fdbb05af80a6ef67c944c",
+      "lines": 155,
+      "reviewed": true
+    },
+    {
+      "path": "docs/getting-started.md",
+      "sha256": "bc702cb87a6233d8df84dd397d6856f0d40dd2542d39def9f988852f05eaedc2",
+      "lines": 291,
+      "reviewed": true
+    },
+    {
+      "path": "docs/glossary.md",
+      "sha256": "8652de304188d6eacca5ee000cfa722488b41456c12e07dcf0efe327b053dbd6",
+      "lines": 91,
+      "reviewed": true
+    },
+    {
+      "path": "docs/how-commands-work.md",
+      "sha256": "6337792e67f865a0537bc0becddf34cf09ed721dea4517117f2adf507f6a488a",
+      "lines": 173,
+      "reviewed": true
+    },
+    {
+      "path": "docs/installation.md",
+      "sha256": "be278dc98a533975104dfbd87a5b4bd38cd73d297f9751de8e7ac9f8fdcf9e3a",
+      "lines": 206,
+      "reviewed": true
+    },
+    {
+      "path": "docs/migration-guide.md",
+      "sha256": "1f521f54dbb14126696057049f5a5f697791a578fe4e3e534d31cb87a475bdfa",
+      "lines": 604,
+      "reviewed": true
+    },
+    {
+      "path": "docs/multi-language.md",
+      "sha256": "04f41a72e82b7408109cd35db95e8b5cf0a53556d4e21e6770169044c3ae3b66",
+      "lines": 132,
+      "reviewed": true
+    },
+    {
+      "path": "docs/opsx.md",
+      "sha256": "bd9c88e81ad7d2aa86403e7e62c635f2b39d1fb4d21c0cea97d665e174808e22",
+      "lines": 675,
+      "reviewed": true
+    },
+    {
+      "path": "docs/overview.md",
+      "sha256": "b7495c8447810f5a6f1fc2000e7592e927b586dc89863766e7b45eb58215c688",
+      "lines": 91,
+      "reviewed": true
+    },
+    {
+      "path": "docs/reviewing-changes.md",
+      "sha256": "91b2b1b2ba4b31ff8f21b093d866178456cb17f7b6fe9ab0ba5ff3e32c7fda99",
+      "lines": 143,
+      "reviewed": true
+    },
+    {
+      "path": "docs/stores-beta/user-guide.md",
+      "sha256": "6c737a40c252ad9d849a7a6e88d04d686e6f7cc9cb9c1a9fc0a6a7572c82f0ab",
+      "lines": 462,
+      "reviewed": true
+    },
+    {
+      "path": "docs/supported-tools.md",
+      "sha256": "f8c7a2d30976ba1e925ebe6546d7df50081eaea7455c93a0e7829371c4350faf",
+      "lines": 257,
+      "reviewed": true
+    },
+    {
+      "path": "docs/team-workflow.md",
+      "sha256": "33bc93d4f08fc34c9c0684fa37546e18138c6d292981292e8916f30a7e13b409",
+      "lines": 74,
+      "reviewed": true
+    },
+    {
+      "path": "docs/troubleshooting.md",
+      "sha256": "8b27a62419733308589cb6ff14cb8a7d0b75ee47e68605db7321f63d4c6ce9da",
+      "lines": 195,
+      "reviewed": true
+    },
+    {
+      "path": "docs/workflows.md",
+      "sha256": "c5947da5d67e0dcd86e9881acee15966008e0f92dc598952d69d57afee64fc14",
+      "lines": 552,
+      "reviewed": true
+    },
+    {
+      "path": "docs/writing-specs.md",
+      "sha256": "526718e8ed257366b397da56c510ffcafa54fc40d0777374e9c44aaa43494792",
+      "lines": 103,
+      "reviewed": true
+    },
+    {
+      "path": "schemas/spec-driven/schema.yaml",
+      "sha256": "b6f28f305ab7f33b061949251bba82c79de66c82424cfed60582327db3f888f2",
+      "lines": 272,
+      "reviewed": true
+    },
+    {
+      "path": "schemas/spec-driven/templates/design.md",
+      "sha256": "6ccc87f5017fb190e69e8759dd4e20d5ac3320cc4dabf152708bf8f2aa5205f8",
+      "lines": 21,
+      "reviewed": true
+    },
+    {
+      "path": "schemas/spec-driven/templates/proposal.md",
+      "sha256": "0dd70e35db5c696ba8ac3cc3a53e2d6561865c1e4e7d49db5a1eaa3e4a6ad86e",
+      "lines": 34,
+      "reviewed": true
+    },
+    {
+      "path": "schemas/spec-driven/templates/spec.md",
+      "sha256": "1cccfb573f031c6352bed2a879b7035ff710bc909112fc23d10bdcfcdd8d4318",
+      "lines": 13,
+      "reviewed": true
+    },
+    {
+      "path": "schemas/spec-driven/templates/tasks.md",
+      "sha256": "fa67d99fb4a93b12d702f89ea83e1838219d1cad1c90a4192c402278001cd30e",
+      "lines": 11,
+      "reviewed": true
+    }
+  ]
+}

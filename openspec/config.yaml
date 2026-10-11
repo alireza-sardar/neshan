@@ -1,0 +1,44 @@
+schema: spec-driven
+
+context: |
+  Project: Python >=3.10 Neshan and Google Maps search utilities, travel agency
+  crawler framework, normalized tour catalog and private Telegram Mini App.
+  Stack: Playwright over loopback Chrome CDP, aiohttp, Pydantic, SQLite, jdatetime.
+  Read AGENTS.md, openspec/README.md and docs/OPENSPEC_WORKFLOW.md before changes.
+  Canonical contracts are openspec/specs/<capability>/spec.md; historical adoption
+  records existing behavior, not features newly implemented together.
+
+  PERMANENT OWNER RULE: Every feature or system change requires a named OpenSpec
+  change (or updates to the relevant active change) BEFORE implementation, with
+  proposal, appropriate spec deltas, design and numbered tasks. This includes
+  bugs, refactors, configuration/dependencies, schema/data migrations and docs.
+  Read-only investigation is exempt. Keep unchanged contracts unchanged; use the
+  installed-version preservation procedure in the workflow guide. Update artifacts
+  before dependent work when requirements/design evolve. Verify, strictly validate,
+  synchronize and archive completed work; keep unresolved required work active.
+
+  Preserve the running operator Chrome, operator-owned tabs and shared browser
+  lane. Provider checkpoints and agency archives remain separate. Never put
+  credentials, cookies, auth headers or private customer data into workflow files.
+  Bounded/partial collection must not be described as exhaustive. Use source/test
+  evidence and report live-check limitations. Tour offers need fresh positive
+  availability evidence; empty upcoming-filter responses cannot override qualified
+  future/flexible/individual offers. Published offers are not inventory confirmation.
+  Mini App location filters use exact source names/codes/aliases; ordered routes
+  preserve all evidenced stays with arrows, alternative origins and explicit returns.
+
+rules:
+  proposal:
+    - Identify scope, motivation, affected existing capability names and breaking changes; distinguish newly implemented behavior from retrospective documentation.
+    - Cover the complete user/data flow and compatibility impacts. State preserved contracts when behavior is unchanged.
+  specs:
+    - "Write observable SHALL/MUST requirements with at least one #### Scenario using WHEN/THEN per requirement."
+    - Reuse canonical capability names; MODIFIED must contain the full requirement and all retained scenarios. Never invent behavior to satisfy validation.
+    - Preserve exact locations, complete itinerary order, positive current-tour evidence, privacy, provenance and truthful partial/completeness behavior where affected.
+  design:
+    - Every project change needs a design, concise for small changes. Explain implementation, compatibility, verification and rollback where applicable.
+    - Resolve decisions that affect scope or implementation before dependent work; document source limitations and installed-version constraints.
+  tasks:
+    - Use numbered checkbox tasks grouped by dependency; include relevant verification and documentation with each affected area.
+    - Check tasks only after completion. Record actual test/manual outcomes and limitations; unresolved required verification stays active.
+    - Run strict change validation before completion; normal archive synchronizes canonical specs, followed by strict canonical validation.

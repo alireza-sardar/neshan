@@ -1,0 +1,20 @@
+{
+  "pid_before": "MainPID=1299556",
+  "assets": [
+    {
+      "asset": "tours.js",
+      "status": 200,
+      "cache_control": "no-cache",
+      "sha256": "eedde34a962d19be08373ac0e16ed43c2b62dace659ec2beb15503dae05f3f9c",
+      "matches_disk": true
+    },
+    {
+      "asset": "tours.css",
+      "status": 200,
+      "cache_control": "no-cache",
+      "sha256": "b79e0cdf1067f7cfdb7625a535cd7fd3de73b6608bfb71274ff6486e93a34671",
+      "matches_disk": true
+    }
+  ],
+  "pid_after": "MainPID=1299556"
+}

@@ -1,0 +1,48 @@
+.app-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:15px;margin:-12px 0 26px}
+.app-tabs button{border:0;border-radius:10px;background:transparent;color:var(--muted);padding:11px 8px;font-weight:700;font-size:13px;min-width:0}
+.app-tabs button[aria-selected=true]{background:var(--soft);color:var(--accent)}
+.app-tabs button:focus-visible{outline:2px solid var(--accent)}
+.tour-intro .eyebrow{color:var(--green)}
+.tour-form>label{display:block;font-weight:700;font-size:12px;margin-bottom:8px}
+.tour-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:17px 0}
+.tour-filter-grid label{display:flex;flex-direction:column;gap:6px;font-size:11px;min-width:0;color:var(--muted)}
+.tour-filter-grid select,.tour-filter-grid input{width:100%;padding:10px;font-size:12px}
+.tour-filter-grid input[type=date]{direction:ltr;min-height:43px}
+.tour-advanced{border-top:1px solid var(--line);margin-top:17px;padding-top:5px}
+.tour-advanced summary{padding:10px 0;cursor:pointer;color:var(--accent);font-weight:700;font-size:12px}
+.tour-advanced summary span{color:var(--muted);font-weight:400;display:block;font-size:10px}
+.tour-checks{display:flex;gap:9px;flex-direction:column;margin:12px 0}
+.tour-checks label{display:flex;align-items:center;gap:8px;font-size:11px}
+.tour-checks input[type=checkbox]{width:16px!important;height:16px;flex:0 0 16px;accent-color:var(--accent)}
+.tour-form-actions{display:flex;gap:10px;margin-top:17px;align-items:center}
+.tour-form-actions .primary{flex:1;font-size:13px;min-width:0}
+.tour-form-actions .secondary{flex:0 0 auto;font-size:11px}
+.tour-quota{text-align:center;margin:10px 0 0}
+.tour-catalog-note strong{font-size:12px}.tour-catalog-note p{margin:3px 0;font-size:11px}.tour-catalog-note span{font-size:11px}
+.tour-results-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 0 10px}
+.tour-results-heading h2{font-size:16px}.tour-results-heading label{display:flex;align-items:center;gap:6px;font-size:11px;min-width:0}
+.tour-results-heading select{max-width:160px;font-size:11px;padding:8px}
+.tour-loading{display:flex;align-items:center;gap:13px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:15px 0}
+.tour-loading strong{font-size:13px}.tour-loading p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.tour-spinner{display:block;width:27px;height:27px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:tour-spin .9s linear infinite;flex:0 0 27px}
+.tour-card{display:flex;flex-direction:column;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere}
+.tour-card h3{font-size:15px;line-height:1.7}.tour-card .tour-route{font-size:12px;color:var(--muted);margin:0}.tour-card .tour-meta{display:flex;flex-wrap:wrap;gap:6px}
+.tour-card .tour-hotel{font-size:11px;color:var(--muted);margin:0}.tour-card .tour-price{background:var(--bg);border-radius:11px;padding:10px;margin-top:auto}
+.tour-hotel-label{unicode-bidi:isolate}.tour-star-rating{display:inline-flex;direction:ltr;unicode-bidi:isolate;align-items:center;gap:.25em;white-space:nowrap;vertical-align:baseline;line-height:1}.tour-star-icon{width:1em;height:1em;flex:none;fill:#d99222}
+@media(prefers-color-scheme:dark){.tour-star-icon{fill:#ffc667}}
+.tour-price small{display:block;font-size:10px;color:var(--muted)}.tour-price strong{font-size:17px;line-height:1.8}.tour-price p{font-size:11px;margin:0;color:var(--muted)}
+.tour-card .card-actions{margin:1px 0 0;gap:10px;align-items:center;justify-content:space-between}.tour-card .card-actions button{color:var(--accent);font-weight:700;min-height:39px}.tour-card .card-actions a{font-size:11px}
+#tour-error{background:#fff3e9;color:#784c25}#tour-empty{margin:24px 0}#tour-active-filters{margin-top:12px}
+#tour-dialog{width:min(760px,calc(100vw - 24px));max-height:90vh;max-height:90dvh;padding:0;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:auto;overscroll-behavior:contain}
+#tour-dialog::backdrop{background:#18264099;backdrop-filter:blur(3px)}
+.tour-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:1}.tour-dialog-header h2{font-size:16px;line-height:1.7}.tour-dialog-header button{flex-shrink:0}
+#tour-detail{padding:18px 20px;overflow-wrap:anywhere}.tour-detail-section{margin-bottom:20px}.tour-detail-section h3{font-size:14px;margin-bottom:8px}.tour-detail-section p,.tour-detail-section li{font-size:12px;white-space:pre-line}.tour-detail-section ul{padding-right:19px;margin:5px 0}
+.tour-choice{border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:11px}.tour-choice h4{font-size:13px;margin:0 0 5px}.tour-choice details{margin-top:8px}.tour-choice summary{font-size:11px;color:var(--accent);cursor:pointer}.tour-choice p{font-size:11px;margin:4px 0;white-space:pre-line}
+.tour-matched{border-color:var(--accent);background:var(--soft)}
+.tour-rate-table{width:100%;border-collapse:collapse;font-size:11px;margin:10px 0}.tour-rate-table td,.tour-rate-table th{text-align:right;border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:top;overflow-wrap:anywhere}.tour-rate-table th{font-weight:700;color:var(--muted)}
+.tour-detail-section .badge{margin:2px}.tour-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tour-facts p{background:var(--bg);padding:8px 10px;border-radius:9px;margin:0}
+.tour-detail-section p,.tour-detail-section li,.tour-rate-table td,.tour-rate-table th{direction:rtl;text-align:start}.tour-detail-section ul,.tour-detail-section ol{direction:rtl;padding-inline-start:19px;padding-inline-end:0}.tour-offer-context{margin:8px 0}.tour-offer-unbound{border-style:dashed}.tour-rate-source{margin-top:10px}.tour-rate-basis{display:block;color:var(--muted);font-size:10px}.tour-rate-table td{width:50%}.tour-rate-note{color:var(--muted)}
+@keyframes tour-spin{to{transform:rotate(360deg)}}
+@media(max-width:560px){.tour-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tour-filter-grid>label:last-child:nth-child(odd){grid-column:1/-1}.tour-results-heading{align-items:flex-start;flex-direction:column}.tour-results-heading label{width:100%;justify-content:space-between}.tour-results-heading select{max-width:190px;flex:1}.app-tabs button{font-size:12px}.tour-form{padding:17px}.tour-dialog-header{padding:14px}#tour-detail{padding:14px}.tour-facts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.tour-spinner{animation:none}}
+[hidden]{display:none!important}

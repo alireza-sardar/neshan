@@ -1,0 +1,63 @@
+## Purpose
+
+Filter coherent offer choices and calculate only supported published costs for an exact traveler party.
+
+## ADDED Requirements
+
+### Requirement: Same-offer filters
+Hotel, stars, meals, duration, transport, departure and price constraints SHALL be satisfied by one associated offer rather than by mixing incompatible options.
+
+#### Scenario: Split hotel and meal matches
+- **WHEN** one offer has five stars and another has BB but neither has both
+- **THEN** a five-star BB query does not match
+
+#### Scenario: Unknown exact departure
+- **WHEN** an offer has only a month/window or unknown-year date
+- **THEN** it does not match an exact departure day
+
+### Requirement: Traveler rate applicability
+Party pricing SHALL select an unambiguous rate matching traveler category, explicit child/infant age boundaries, bed requirement and room sharing.
+
+#### Scenario: Missing child age
+- **WHEN** a child rate is requested without a known applicable age range
+- **THEN** pricing reports missing information and requires a quote
+
+#### Scenario: Occupancy mismatch
+- **WHEN** the party cannot satisfy an advertised double-room sharing rate
+- **THEN** the cheapest incompatible adult rate is not selected
+
+### Requirement: Currency separation
+Calculations SHALL accumulate known decimal monetary components separately by currency without inferred foreign exchange.
+
+#### Scenario: Mixed currencies
+- **WHEN** mandatory USD and IRR components are published
+- **THEN** the totals stay separate and no single converted total is invented
+
+### Requirement: Unknown and discount handling
+Unknown/unpriced components and unverified discounts SHALL prevent a confirmed complete total rather than becoming zero or being applied automatically.
+
+#### Scenario: Unpriced flight
+- **WHEN** a mandatory flight component says نرخ پرواز
+- **THEN** the known land amount can be reported as partial while the flight remains unpriced
+
+#### Scenario: Discount policy text
+- **WHEN** a policy mentions a possible discount without applicability evidence
+- **THEN** it is not deducted
+
+### Requirement: Complete total conditions
+complete_total SHALL be populated only for an exact applicable offer with complete mandatory-cost coverage, no missing allocation information and no confirmation requirement.
+
+#### Scenario: Exact amount incomplete coverage
+- **WHEN** an exact advertised amount lacks a complete mandatory-cost assertion
+- **THEN** complete_total is absent
+
+#### Scenario: Complete exact party
+- **WHEN** all exact party rates and mandatory costs are known and confirmation is not required
+- **THEN** separate currency totals can be complete
+
+### Requirement: Internal historical inspection boundary
+Internal catalog queries SHALL distinguish expired/excluded options and explicit historical inspection from current-only Mini App browsing.
+
+#### Scenario: Internal include-expired
+- **WHEN** a local catalog consumer deliberately requests historical departures
+- **THEN** historical records can be inspected without changing public eligibility

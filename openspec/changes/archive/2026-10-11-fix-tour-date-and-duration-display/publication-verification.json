@@ -1,0 +1,9 @@
+{
+  "url": "http://127.0.0.1:8787/assets/tours.js",
+  "status": 200,
+  "cache_control": "no-cache",
+  "sha256": "841726cdc24ffedd0f154f5138d9ff54cd8d809702f4c54327f0469de4f02abe",
+  "matches_disk": true,
+  "service_pid_before": "MainPID=1299556",
+  "service_pid_after": "MainPID=1299556"
+}

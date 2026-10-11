@@ -1,0 +1,180 @@
+{
+  "tour_id": "tahagasht:tour:ca3b5df0572b7a00248e6987b49f",
+  "catalog_bundle_sha256": "dbad1b599ae5b63a01ff1926f8bfc48027d5d7d3f8aa136f6ac2c2717631fc89",
+  "archive_captures_unchanged": {
+    "rows": 7427,
+    "sha256": "ddc58ec8c0860e930da1176136ded8c67603c592006b934835bfb6a75d18466e"
+  },
+  "other_products_unchanged": {
+    "rows": 471,
+    "sha256": "005781a295b89c9279c4ec60f785564a5cbf5658573eedc8884d95ac7129f511"
+  },
+  "hotel_rate_rows_unchanged": 60,
+  "offer_observation_times_unchanged": true,
+  "listing_checked_at_unchanged": "2026-10-11T11:17:08.678166+00:00",
+  "previous_bundle_versions_retained": 4741,
+  "added_bundle_versions": 0,
+  "saved_members": [
+    {
+      "seed_url": "https://www.tahagasht.com/tours/kusadasi-tour",
+      "ordinal": 0,
+      "item_key": "detail_page:4f5df88c74d74b2637cdcd2faa1bb6a3f426945663071d337b76e7b70fb5e87f",
+      "old_prices": [
+        {
+          "label": "شروع قیمت از",
+          "amount_text": "69,090,000",
+          "display": "69,090,000",
+          "unit": "تومان",
+          "unit_evidence": [
+            {
+              "kind": "icon",
+              "value": "icon-toman",
+              "unit": "تومان",
+              "archive_version": {
+                "id": 5533,
+                "observed_at": "2026-10-11T10:08:29.544698+00:00",
+                "sha256": "a54acf2490a95516afea9f6bc3a73f1f1419e16d8d8fc28a4949751352a9e301"
+              }
+            }
+          ],
+          "unit_conflict": false
+        }
+      ],
+      "prices": [
+        {
+          "label": "شروع قیمت از",
+          "amount_text": "69,090,000",
+          "display": "69,090,000",
+          "unit": "تومان",
+          "unit_evidence": [
+            {
+              "kind": "icon",
+              "value": "icon-toman",
+              "unit": "تومان",
+              "archive_version": {
+                "id": 5533,
+                "observed_at": "2026-10-11T10:08:29.544698+00:00",
+                "sha256": "a54acf2490a95516afea9f6bc3a73f1f1419e16d8d8fc28a4949751352a9e301"
+              }
+            }
+          ],
+          "unit_conflict": false
+        }
+      ]
+    },
+    {
+      "seed_url": "https://www.tahagasht.com/tours/turkey-tour",
+      "ordinal": 11,
+      "item_key": "detail_page:4f5df88c74d74b2637cdcd2faa1bb6a3f426945663071d337b76e7b70fb5e87f",
+      "old_prices": [
+        {
+          "label": "شروع قیمت از",
+          "amount_text": "69,090,000",
+          "display": "69,090,000",
+          "unit": "تومان",
+          "unit_evidence": [
+            {
+              "kind": "icon",
+              "value": "icon-toman",
+              "unit": "تومان",
+              "archive_version": {
+                "id": 5505,
+                "observed_at": "2026-10-11T10:07:52.641219+00:00",
+                "sha256": "872f7c104d28b3b09ffc14be828b61bb14106c1137b7ea49ffa2f43eb68d568c"
+              }
+            }
+          ],
+          "unit_conflict": false
+        }
+      ],
+      "prices": [
+        {
+          "label": "شروع قیمت از",
+          "amount_text": "69,090,000",
+          "display": "69,090,000",
+          "unit": "تومان",
+          "unit_evidence": [
+            {
+              "kind": "icon",
+              "value": "icon-toman",
+              "unit": "تومان",
+              "archive_version": {
+                "id": 5505,
+                "observed_at": "2026-10-11T10:07:52.641219+00:00",
+                "sha256": "872f7c104d28b3b09ffc14be828b61bb14106c1137b7ea49ffa2f43eb68d568c"
+              }
+            }
+          ],
+          "unit_conflict": false
+        }
+      ]
+    },
+    {
+      "seed_url": "https://www.tahagasht.com/tours/outboard-tours",
+      "ordinal": 174,
+      "item_key": "detail_page:4f5df88c74d74b2637cdcd2faa1bb6a3f426945663071d337b76e7b70fb5e87f",
+      "old_prices": [
+        {
+          "label": "شروع قیمت از",
+          "amount_text": "69,090,000",
+          "display": "69,090,000",
+          "unit": "تومان",
+          "unit_evidence": [
+            {
+              "kind": "icon",
+              "value": "icon-toman",
+              "unit": "تومان",
+              "archive_version": {
+                "id": 6362,
+                "observed_at": "2026-10-11T10:26:45.078821+00:00",
+                "sha256": "7dfbd908fd644f6162f693a21c442d445f439ab28c94a4e362da52fa9790d044"
+              }
+            }
+          ],
+          "unit_conflict": false
+        }
+      ],
+      "prices": [
+        {
+          "label": "شروع قیمت از",
+          "amount_text": "69,090,000",
+          "display": "69,090,000",
+          "unit": "تومان",
+          "unit_evidence": [
+            {
+              "kind": "icon",
+              "value": "icon-toman",
+              "unit": "تومان",
+              "archive_version": {
+                "id": 6362,
+                "observed_at": "2026-10-11T10:26:45.078821+00:00",
+                "sha256": "7dfbd908fd644f6162f693a21c442d445f439ab28c94a4e362da52fa9790d044"
+              }
+            }
+          ],
+          "unit_conflict": false
+        }
+      ]
+    }
+  ],
+  "corrected_advertisements": [
+    {
+      "offer_id": "tahagasht:offer:b5e65b2614e5eed397bb7fbdbfd1",
+      "source_url": "https://www.tahagasht.com/tours/outboard-tours",
+      "price_kind": "from",
+      "components_json": "[{\"id\":\"tahagasht:component:348e2c1c750aebc9b1c701a44941\",\"component_type\":\"package\",\"amount_decimal\":\"690900000\",\"amount_min\":null,\"amount_max\":null,\"currency_code\":\"IRR\",\"original_amount_text\":\"69,090,000\",\"original_unit\":\"تومان\",\"canonical_unit_factor\":\"10\",\"charge_basis\":\"unknown\",\"quantity\":null,\"mandatory\":true,\"included_in_displayed_total\":false,\"amount_status\":\"known\",\"tax_status\":\"unknown\",\"payable_to\":null,\"conditions\":null,\"source_ids\":[\"tahagasht:source:de1eb92f4409008c3e801fb1cf2b\"]}]"
+    },
+    {
+      "offer_id": "tahagasht:offer:b87fc4c72340aa2e01e6625afd09",
+      "source_url": "https://www.tahagasht.com/tours/kusadasi-tour",
+      "price_kind": "from",
+      "components_json": "[{\"id\":\"tahagasht:component:de616c1acee65215126707710327\",\"component_type\":\"package\",\"amount_decimal\":\"690900000\",\"amount_min\":null,\"amount_max\":null,\"currency_code\":\"IRR\",\"original_amount_text\":\"69,090,000\",\"original_unit\":\"تومان\",\"canonical_unit_factor\":\"10\",\"charge_basis\":\"unknown\",\"quantity\":null,\"mandatory\":true,\"included_in_displayed_total\":false,\"amount_status\":\"known\",\"tax_status\":\"unknown\",\"payable_to\":null,\"conditions\":null,\"source_ids\":[\"tahagasht:source:ad3305eede90152d1dd2b1e657fe\"]}]"
+    },
+    {
+      "offer_id": "tahagasht:offer:e4cb3a37900b2256fcf6e6ec5d09",
+      "source_url": "https://www.tahagasht.com/tours/turkey-tour",
+      "price_kind": "from",
+      "components_json": "[{\"id\":\"tahagasht:component:9654c1b9a145d65f03a8b714a9f2\",\"component_type\":\"package\",\"amount_decimal\":\"690900000\",\"amount_min\":null,\"amount_max\":null,\"currency_code\":\"IRR\",\"original_amount_text\":\"69,090,000\",\"original_unit\":\"تومان\",\"canonical_unit_factor\":\"10\",\"charge_basis\":\"unknown\",\"quantity\":null,\"mandatory\":true,\"included_in_displayed_total\":false,\"amount_status\":\"known\",\"tax_status\":\"unknown\",\"payable_to\":null,\"conditions\":null,\"source_ids\":[\"tahagasht:source:c0b2236288844fa233e674c64444\"]}]"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+# telegram-tour-browser Specification
+
+## Purpose
+
+Browse the saved current Tahagasht catalog with exact filters and complete ordered routes without Maps quota.
+## Requirements
+### Requirement: Cached authenticated routes
+The tour tab SHALL expose authenticated GET /api/tours/meta, CSRF-protected POST /api/tours/search and POST /api/tours/{id} using the saved catalog without starting a crawl or spending Maps quota.
+
+#### Scenario: Exhausted Maps quota
+- **WHEN** a user has spent all five Maps turns and opens tours
+- **THEN** current catalog browsing remains available
+
+#### Scenario: Deep link
+- **WHEN** an authenticated user opens #tours
+- **THEN** the tour tab can open directly
+
+### Requirement: Current-only access boundary
+Search, facets and direct detail access SHALL enforce current eligibility regardless of legacy include-expired, include-excluded or listing-scope flags.
+
+#### Scenario: Archive reopen attempt
+- **WHEN** a caller requests all/unlisted or expired scope
+- **THEN** stale/unverified/sold-out records stay hidden
+
+#### Scenario: Inactive ID
+- **WHEN** an archived inactive tour ID is requested directly
+- **THEN** detail is unavailable
+
+### Requirement: Exact location filters
+Origin/destination filters SHALL require normalized equality against supplied city/name/code/bilingual aliases rather than partial-name or inferred country matches.
+
+#### Scenario: Exact alias
+- **WHEN** a source location publishes Beijing and پکن aliases
+- **THEN** either exact alias can match
+
+#### Scenario: Partial destination
+- **WHEN** only part of a location name is submitted
+- **THEN** it does not match an exact destination filter
+
+### Requirement: Coherent offer browsing
+Text, duration, exact departure, hotel, stars, meal, transport and price filters SHALL retain only same-offer matches and identify matching offers separately from other current detail choices.
+
+#### Scenario: Dubai four nights five stars BB
+- **WHEN** a query combines these requirements
+- **THEN** a card matches only if one current associated offer satisfies all of them
+
+### Requirement: Comparable published prices
+Price filters SHALL use complete known single-currency adult per-person double-room components, displaying IRR in toman and never using mixed/incomplete currency amounts as a comparable single price.
+
+#### Scenario: Mixed currency no price filter
+- **WHEN** an offer has EUR and unpriced flight components
+- **THEN** it can remain visible with confirmation/price context
+
+#### Scenario: Toman limit
+- **WHEN** an IRR rate is filtered against a toman amount
+- **THEN** the comparison divides IRR by ten
+
+#### Scenario: Uncomparable sorted rate
+- **WHEN** price order includes missing or mixed amounts
+- **THEN** uncomparable rates follow comparable ones
+
+### Requirement: All ordered route stops
+Cards and details SHALL show every explicitly ordered destination stop with arrows in source order, retaining alternative origins separately and adding only explicit return destinations.
+
+#### Scenario: China route in RTL
+- **WHEN** the route is Tehran, Beijing, Zhangjiajie, Hangzhou, Shanghai
+- **THEN** the Persian UI displays تهران ← پکن ← ژانگجیاجی ← هانگژو ← شانگهای
+
+#### Scenario: Unknown order
+- **WHEN** only an unordered hotel-city fallback exists
+- **THEN** the UI does not present it as a confirmed ordered itinerary
+
+### Requirement: Pagination and sort controls
+Tour browsing SHALL default to 20 cards per page with a server maximum of 50 and support title, newest, departure, price ascending/descending and stars sorts.
+
+#### Scenario: Next page
+- **WHEN** a user requests the next offset
+- **THEN** the response retains total/offset/limit metadata and returns the corresponding matches
+
+### Requirement: Source facts and private boundary
+Details SHALL show supplied domain facts and appropriately labelled package/listing links while omitting raw payloads, filesystem paths, archive exports and missing/filler fields.
+
+#### Scenario: Listing-only offer
+- **WHEN** no direct package URL exists but a source category listing does
+- **THEN** the listing link remains available with its distinct label
+
+#### Scenario: Explicit zero or negative fact
+- **WHEN** a meaningful zero price or false attribute is supplied
+- **THEN** it remains distinguishable from missing data
+
+### Requirement: Cache invalidation
+Catalog views SHALL invalidate on database/WAL changes and advancing freshness time so expired evidence cannot remain visible indefinitely.
+
+#### Scenario: No database write but age advances
+- **WHEN** listing evidence crosses the 24-hour freshness limit
+- **THEN** current search/facets stop admitting it
+
+### Requirement: Clear date provenance labels
+Tour details SHALL distinguish converted source calendar dates, derived published-window boundaries and return estimates based on nights. They SHALL retain unique original schedule text and avoid describing estimates or window boundaries as confirmed flight dates.
+
+#### Scenario: Explicit Jalali departure
+- **WHEN** a departure date was converted from a valid year-qualified Jalali source date
+- **THEN** the displayed departure identifies the calendar conversion and the original schedule is available
+
+#### Scenario: Estimated return
+- **WHEN** a return was computed from the departure plus published nights
+- **THEN** the displayed return says it is an estimate based on nights and does not confirm flight timing
+
+#### Scenario: Published seasonal window
+- **WHEN** dates were derived as endpoints of a published month or season
+- **THEN** they appear as window boundaries and are not presented as exact departure dates
+
+#### Scenario: Unknown date mechanism
+- **WHEN** a derived date has no recognized conversion method or only yearless source text exists
+- **THEN** the UI uses cautious source-derived wording or original text without implying a validated calendar conversion
+
+### Requirement: Nonredundant duration summaries
+The general trip summary SHALL omit unnamed variant durations equal to the main duration and show each remaining distinct name/duration fact once, preserving named options, genuinely different durations and all hotel/offer associations.
+
+#### Scenario: Kusadasi hotel variants
+- **WHEN** ten unnamed hotel variants share the main six-night/seven-day duration
+- **THEN** the general trip summary shows that duration once and hotel/price choices remain available
+
+#### Scenario: Different duration option
+- **WHEN** a variant has a different duration or a meaningful name
+- **THEN** its distinct summary fact remains visible without duplicate identical labels
+
+#### Scenario: Equivalent localized text
+- **WHEN** repeated duration facts differ only in Persian/Arabic digits or whitespace
+- **THEN** those equivalent facts are deduplicated
+
+### Requirement: Stable hotel star ratings
+Tour cards and hotel detail headings SHALL display known hotel star counts in Persian digits beside a consistently aligned star symbol. Each number/star pair SHALL retain its visual order and stay together when surrounding hotel names mix RTL/LTR text or wrap. Rating values, name spelling and associated choices SHALL remain unchanged, and an accessible Persian rating label SHALL be available.
+
+#### Scenario: English and Persian hotel names
+- **WHEN** a card or detail shows English, Persian or mixed-language hotel names with known stars
+- **THEN** each Persian count and its star stay adjacent in the same visual order, independent of name direction
+
+#### Scenario: Narrow screen wrapping
+- **WHEN** long hotel names wrap on a narrow mobile screen
+- **THEN** the complete number/star pair remains on one line without horizontal overflow
+
+#### Scenario: Unknown and zero rating
+- **WHEN** a hotel's stars are absent or explicitly zero
+- **THEN** absent stars are omitted and a supplied zero remains distinct from missing data
+
+### Requirement: Mixed-direction tour text fidelity
+Tour descriptions, ordered/unordered list items and structured facts SHALL retain original logical text and source order while isolating Latin phrases and numeric expressions in the RTL interface. List markers SHALL align on the RTL side and text SHALL wrap without horizontal overflow or treating source text as HTML.
+
+#### Scenario: Hotel introduction with rates
+- **WHEN** a description combines a Latin hotel name or meal code with Persian words, dates and slash/comma-separated numbers
+- **THEN** Latin phrases and numeric expressions retain their internal order within correctly aligned RTL text
+
+#### Scenario: Mixed list items and literal markup
+- **WHEN** an ordered or unordered item mixes Persian, English, numbers and HTML-like source text
+- **THEN** the item order and literal text remain intact, markers appear on the RTL side and no source markup executes
+
+### Requirement: Explained hotel rate choices
+Each price choice SHALL identify its evidenced hotel/stays and available meal/night context, explain known traveler/room/bed/age and charge-basis facts, and retain original row text access. Unbound advertisements SHALL explicitly state that a hotel/room is not specified. Missing facts SHALL not be guessed; explicitly unpriced meaningful source rows SHALL request confirmation instead of presenting a numeric amount.
+
+#### Scenario: Different hotels and room rates
+- **WHEN** hotels A and B each publish double/single-room or child rates
+- **THEN** their tables appear under their own hotel headings, with per-person/per-room basis distinguished and no cross-hotel association
+
+#### Scenario: Unbound starting price
+- **WHEN** a category advertisement has no accommodation association
+- **THEN** it is labelled as an advertised rate without a specified hotel/room, not as another hotel package
+
+#### Scenario: Unknown or partially priced row
+- **WHEN** a meaningful source row is explicitly unpriced or has partial/mixed components
+- **THEN** its uncertainty is stated without a fabricated total and original rate text remains accessible
+
+### Requirement: Category advertisement provenance
+Unbound category advertisements SHALL identify themselves as category observations of the package, display the original price label and evidenced currency, and link to their originating category page. The app SHALL not imply that repeated category occurrences represent different hotels or confirmed inventory.
+
+#### Scenario: Three Kusadasi category pages
+- **WHEN** the same starting-price advertisement was captured on Kusadasi, Turkey and outbound-tour pages
+- **THEN** each displayed occurrence identifies its category provenance and starting-price label without inventing a hotel or per-person/per-room basis
+

@@ -1,0 +1,81 @@
+## Purpose
+
+Represent tours as validated source-based products, choices, departures, transport, prices and evidence.
+
+## ADDED Requirements
+
+### Requirement: Associated domain entities
+Normalized bundles SHALL distinguish product, variant, departure, accommodation, transport and offer entities with validated same-bundle references.
+
+#### Scenario: Mismatched offer
+- **WHEN** an offer references an absent accommodation or another product
+- **THEN** bundle validation rejects the association
+
+### Requirement: Source exact locations
+Normalization SHALL retain supplied origin city/airport codes, bilingual names and published aliases without guessing departure or destination from a tour title.
+
+#### Scenario: Blank detail origin
+- **WHEN** the detail page lacks an origin but an actual card supplies source airport metadata
+- **THEN** the exact card origin is retained
+
+#### Scenario: Missing source location
+- **WHEN** no explicit location data exists
+- **THEN** the location remains unknown
+
+### Requirement: Ordered destination stays
+Explicit itinerary nights/city clauses SHALL define all destination stays in source order, overriding connecting-flight arrival cities.
+
+#### Scenario: Four China stops
+- **WHEN** the itinerary lists Beijing, Zhangjiajie, Hangzhou and Shanghai in that order
+- **THEN** all four destination stops remain in that order
+
+#### Scenario: Connecting flight
+- **WHEN** a flight connects through another city before an itinerary stay
+- **THEN** the layover is not added as a tour stop
+
+### Requirement: Origin alternatives and returns
+Multiple source origins SHALL remain alternatives, and a return destination SHALL be added only from explicit inbound evidence.
+
+#### Scenario: Alternate departure cities
+- **WHEN** cards offer Tehran and Tabriz departures
+- **THEN** they are represented as alternatives rather than sequential itinerary stops
+
+#### Scenario: No inbound segment
+- **WHEN** only outbound transport is published
+- **THEN** no return city is invented
+
+### Requirement: Unknown route order
+Hotel-city fallback sets SHALL retain unknown route order where no explicit itinerary sequence exists.
+
+#### Scenario: Alternative hotels
+- **WHEN** hotels in several cities lack a published itinerary order
+- **THEN** the cities stay unordered and are not presented as a confirmed ordered route
+
+### Requirement: Calendar fidelity
+Date normalization SHALL retain original text/calendar/precision and convert only valid explicitly year-qualified dates, never assigning a missing year.
+
+#### Scenario: Yearless month
+- **WHEN** a source says ویژه دی without a year
+- **THEN** no exact Gregorian departure is fabricated
+
+#### Scenario: Explicit Jalali day
+- **WHEN** a valid Jalali date with its year is supplied
+- **THEN** the derived Gregorian date records the conversion method
+
+### Requirement: Money and unknown fidelity
+Money SHALL use decimal strings with original units/conversion evidence, preserving unknown amounts and explicit zero distinctly.
+
+#### Scenario: Toman source
+- **WHEN** a known source amount is in toman
+- **THEN** its IRR normalization records the factor of ten and original amount
+
+#### Scenario: Float money input
+- **WHEN** a bundle supplies a floating-point money value where an exact decimal is required
+- **THEN** validation rejects it
+
+### Requirement: Unmapped facts and provenance
+Internal bundles SHALL retain unmapped source fields and field evidence while leaving unsupported hotels, services, policies and price facts unknown.
+
+#### Scenario: Payment text
+- **WHEN** a source publishes a payment condition
+- **THEN** it is retained as policy rather than interpreted as a discount

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f8fb"><title>نقشه خوان · جست‌وجوی مکان</title>
+  <script src="https://telegram.org/js/telegram-web-app.js?64"></script>
+  <link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/tours.css">
+  <script src="/assets/app.js" defer></script><script src="/assets/tours.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="brand"><div class="brandmark" aria-hidden="true">⌖</div><div class="brand-title"><b>نقشه خوان</b></div><span class="source">Google Maps</span></header>
+  <nav class="app-tabs" role="tablist" aria-label="بخش‌های برنامه">
+    <button id="map-tab" type="button" role="tab" aria-selected="true" aria-controls="map-view">⌖ جست‌وجوی مکان</button>
+    <button id="tours-tab" type="button" role="tab" aria-selected="false" aria-controls="tours-view" tabindex="-1" disabled>✦ تورهای طاهاگشت</button>
+  </nav>
+  <div id="map-view" role="tabpanel" aria-labelledby="map-tab">
+  <section class="intro"><span class="eyebrow">جست‌وجوی مکان هوشمند</span><h1>کجا را می‌خواهید پیدا کنید؟</h1><p>شهر را انتخاب کنید، عبارت دلخواهتان را بنویسید و نتایج را یک‌جا ببینید.</p></section>
+  <section class="search-panel" aria-label="فرم جست‌وجو">
+    <form id="search-form">
+      <fieldset><legend>۱. شهر مورد نظر</legend><div class="cities">
+        <label class="city"><input type="radio" name="city" value="tehran" checked><span><strong>تهران</strong><small>ایران</small></span></label>
+        <label class="city"><input type="radio" name="city" value="dubai"><span><strong>دبی</strong><small>امارات</small></span></label>
+        <label class="city"><input type="radio" name="city" value="istanbul"><span><strong>استانبول</strong><small>ترکیه</small></span></label>
+      </div></fieldset>
+      <button type="button" class="text-button" id="other-city">شهر دیگری می‌خواهم <span aria-hidden="true">←</span></button>
+      <div id="other-panel" hidden><label for="other-input">نام شهر دیگر</label><input id="other-input" placeholder="مثلاً شیراز یا Paris" maxlength="80"><p class="notice">این قابلیت در دست ساخت است. فعلاً تهران، دبی و استانبول فعال هستند.</p></div>
+      <label for="query" class="query-label">۲. چه چیزی جست‌وجو کنیم؟</label>
+      <input id="query" name="query" maxlength="200" autocomplete="off" placeholder="مثلاً پارک، موزه یا نام دقیق یک مکان" required>
+      <div id="saved-searches" class="saved-searches" hidden><strong>نتایج آماده</strong><p class="quiet">اگر این عبارت و شهر همان چیزی است که می‌خواهید، فهرست ذخیره‌شده را بدون مصرف نوبت باز کنید.</p><div id="saved-search-options"></div></div>
+      <div class="examples"><span>پیشنهاد:</span><button type="button" data-query="پارک">پارک</button><button type="button" data-query="موزه">موزه</button><button type="button" data-query="ایستگاه مترو">ایستگاه مترو</button></div>
+      <button id="submit" class="primary" type="submit"><span class="button-label">جست‌وجوی مکان</span><span class="button-icon" aria-hidden="true">⌕</span></button>
+      <p id="quota" class="quiet">حداکثر ۵ جست‌وجو برای هر کاربر · هر ۱۰ دقیقه یک نوبت</p>
+    </form>
+    <div id="guest" hidden><p>برای جست‌وجو، برنامه را از داخل تلگرام باز کنید.</p><a id="bot-link" class="primary" href="https://t.me/Naghshehbot" target="_blank" rel="noopener">باز کردن ربات در تلگرام ↗</a></div>
+  </section>
+  <div id="alert" role="alert" hidden></div>
+  <section id="progress" class="progress-panel" aria-live="polite" hidden>
+    <div class="progress-title"><div class="radar" aria-hidden="true"><i></i><span>⌖</span></div><div class="progress-copy"><h2 id="progress-heading">جست‌وجوی شما شروع شد</h2><p id="progress-message">در حال آماده‌سازی جست‌وجو…</p></div><span id="elapsed" class="elapsed">۰۰:۰۰</span></div>
+    <div class="progress-track" role="progressbar" aria-label="جست‌وجو در حال انجام است"><i></i></div>
+    <ol class="steps"><li id="step-queue">آماده‌سازی</li><li id="step-discovery">یافتن مکان‌ها</li><li id="step-enrichment">تکمیل اطلاعات</li><li id="step-done">نتایج آماده</li></ol>
+    <div class="progress-stats"><span><b id="found-count">۰</b> مکان پیدا شده</span><span id="live-status">به‌روزرسانی زنده</span></div>
+    <button id="stop-search" type="button" class="secondary stop-search" hidden>توقف جست‌وجو</button>
+    <p class="quiet" id="progress-note">حداکثر زمان جست‌وجو ۱۵ دقیقه است. اگر ۵ دقیقه مکان جدیدی پیدا نشود، جست‌وجو پایان می‌یابد. نتایج تدریجی نمایش داده می‌شوند؛ بستن برنامه جست‌وجو را متوقف نمی‌کند.</p>
+  </section>
+  <section id="results" hidden>
+    <div class="results-heading"><div><span class="eyebrow" id="results-context"></span><h2>نتایج جست‌وجو <span id="result-count" class="count">۰</span></h2></div></div>
+    <div id="coverage" class="notice" hidden></div>
+    <div class="results-tools"><label>مرتب‌سازی <select id="sort"><option value="reputation">امتیاز تعدیل‌شده</option><option value="visibility">تعداد رأی</option><option value="nearby">نزدیک به مرکز شهر</option><option value="title">نام مکان</option></select></label><input id="filter" type="search" placeholder="فیلتر در نتایج موجود" aria-label="فیلتر در نتایج موجود"></div>
+    <p id="ranking-note" class="quiet">رتبه‌بندی محصول بر اساس امتیاز و تعداد رأی عمومی گوگل است؛ ارزیابی قطعی کیفیت نیست.</p>
+    <div id="cards" class="cards"></div><button id="more" type="button" class="secondary more" hidden>نمایش نتایج بیشتر</button>
+    <div id="empty" class="empty" hidden><span aria-hidden="true">⌕</span><h3>مکانی با این عبارت پیدا نشد</h3><p>یک نام دقیق‌تر یا عبارت دیگری را در نوبت بعدی امتحان کنید.</p></div>
+  </section>
+  </div>
+  <section id="tours-view" role="tabpanel" aria-labelledby="tours-tab" hidden>
+    <div class="intro tour-intro"><span class="eyebrow">سفر بعدی شما</span><h1>تور دلخواهتان را پیدا کنید</h1><p>مقصد، زمان و شرایط سفرتان را انتخاب کنید؛ پیشنهادهای فعلی طاهاگشت را یک‌جا ببینید.</p></div>
+    <div id="tour-guest" class="notice" hidden>برای دیدن تورها، برنامه را از داخل تلگرام باز کنید. <a href="https://t.me/Naghshehbot" target="_blank" rel="noopener">باز کردن ربات ↗</a></div>
+    <form id="tour-form" class="search-panel tour-form">
+      <label for="tour-query">نام تور یا عبارت دلخواه</label><input id="tour-query" type="search" maxlength="200" placeholder="مثلاً استانبول، دبی یا نام یک هتل">
+      <div class="tour-filter-grid">
+        <label>مبدأ<select id="tour-origin"><option value="">همهٔ مبدأها</option></select></label>
+        <label>مقصد<select id="tour-destination"><option value="">همهٔ مقصدها</option></select></label>
+        <label>مدت سفر<select id="tour-nights"><option value="">هر تعداد شب</option></select></label>
+      </div>
+      <details class="tour-advanced"><summary>فیلترهای بیشتر <span>هتل، تاریخ، قیمت و حمل‌ونقل</span></summary>
+        <div class="tour-filter-grid">
+          <label>حداقل ستارهٔ هتل<select id="tour-stars"><option value="">همه</option><option value="3">۳ ستاره و بیشتر</option><option value="4">۴ ستاره و بیشتر</option><option value="5">۵ ستاره</option></select></label>
+          <label>وعده‌های غذایی<select id="tour-meal"><option value="">همه</option></select></label>
+          <label>وسیلهٔ سفر<select id="tour-transport"><option value="">همه</option></select></label>
+          <label>نام هتل<input id="tour-hotel" maxlength="100" placeholder="نام کامل یا بخشی از نام"></label>
+          <label>تاریخ دقیق حرکت (میلادی)<input id="tour-date" type="date"></label>
+          <label>واحد قیمت<select id="tour-currency"><option value="">همهٔ ارزها</option><option value="IRR">تومان</option><option value="USD">دلار آمریکا</option><option value="EUR">یورو</option></select></label>
+          <label>حداقل قیمت<input id="tour-price-min" type="text" inputmode="decimal" maxlength="20" placeholder="مثلاً ۲۰۰۰۰۰۰۰"></label>
+          <label>حداکثر قیمت<input id="tour-price-max" type="text" inputmode="decimal" maxlength="20" placeholder="مثلاً ۵۰۰۰۰۰۰۰"></label>
+        </div>
+        <p class="quiet">قیمت و مرتب‌سازی بر اساس نرخ منتشرشدهٔ هر بزرگسال در اتاق دو‌تخته است. با انتخاب «همهٔ ارزها»، بازهٔ قیمت به تومان محاسبه می‌شود. نرخ‌های چندارزی یا نامشخص قابل مقایسه نیستند. فیلتر تاریخ فقط تاریخ دقیقِ دارای سال را می‌پذیرد.</p>
+      </details>
+      <div class="tour-form-actions"><button id="tour-submit" type="submit" class="primary">نمایش تورها <span aria-hidden="true">⌕</span></button><button id="tour-reset" type="button" class="secondary">پاک کردن فیلترها</button></div>
+      <p class="quiet tour-quota">مرور تورهای فعلی از سهمیهٔ جست‌وجوی مکان شما کم نمی‌کند.</p>
+    </form>
+    <div class="tour-catalog-note notice"><strong>تورهای فعلی طاهاگشت</strong><p id="tour-freshness">در حال دریافت اطلاعات فهرست…</p><span>قیمت، زمان حرکت و ظرفیت باید با آژانس تأیید شوند.</span></div>
+    <div id="tour-error" class="notice" role="alert" hidden></div>
+    <div id="tour-loading" class="tour-loading" role="status" aria-live="polite" hidden><span class="tour-spinner" aria-hidden="true"></span><div><strong>در حال آماده‌سازی پیشنهادها</strong><p>تورهای فعلی را با فیلترهای شما بررسی می‌کنیم…</p></div></div>
+    <div class="tour-results-heading"><h2>پیشنهادهای سفر <span id="tour-count" class="count">۰</span></h2><label>مرتب‌سازی<select id="tour-sort"><option value="title">نام تور</option><option value="price_asc">قیمت کمتر</option><option value="price_desc">قیمت بیشتر</option><option value="departure">نزدیک‌ترین تاریخ حرکت</option><option value="stars">ستارهٔ هتل</option><option value="newest">تازه‌ترین گردآوری</option></select></label></div>
+    <p id="tour-sort-note" class="quiet"></p><div id="tour-active-filters" class="badges" aria-live="polite"></div>
+    <div id="tour-cards" class="cards tour-cards"></div>
+    <div id="tour-empty" class="empty" hidden><span aria-hidden="true">✦</span><h3>توری با این فیلترها پیدا نشد</h3><p>یک فیلتر را حذف کنید یا فیلترها را پاک کنید.</p></div>
+    <button id="tour-more" class="secondary more" type="button" hidden>نمایش تورهای بیشتر</button>
+  </section>
+  <dialog id="tour-dialog" aria-labelledby="tour-detail-title"><div class="tour-dialog-header"><h2 id="tour-detail-title">جزئیات تور</h2><button id="tour-close" type="button" class="secondary" aria-label="بستن جزئیات">✕</button></div><div id="tour-detail"></div></dialog>
+  <footer><div>داده ها از اطلاعات عمومی گوگل مپ گردآوری می‌شوند.</div><div>توسعه داده شود توسط: علیرضا</div></footer>
+</main>
+</body></html>

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+.env.*
+var/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Generated local search exports; bundled geography and test fixtures stay tracked.
+/locations.json
+/google-locations*.json
+/shoes.json

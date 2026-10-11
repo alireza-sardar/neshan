@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neshan-cdp-search"
+version = "0.7.0"
+description = "Attached Chrome crawlers for map search and travel agency content"
+requires-python = ">=3.10"
+dependencies = ["playwright>=1.50,<2", "aiohttp>=3.10,<4", "pydantic>=2.10,<3", "jdatetime>=5,<6"]
+
+[project.scripts]
+travel-crawl = "travel_crawlers.cli:main"
+travel-catalog = "travel_crawlers.catalog_cli:main"
+neshan-search = "neshan_search:main"
+neshan-search-api = "neshan_api:main"
+google-maps-search = "google_maps_search:main"
+google-maps-search-api = "google_maps_api:main"
+google-maps-rank = "google_maps_ranking:main"
+google-maps-miniapp = "telegram_app:main"
+tahagasht-crawl = "travel_crawlers.agencies.tahagasht.crawl:main"
+tahagasht-audit = "travel_crawlers.agencies.tahagasht.audit:main"
+tahagasht-report = "travel_crawlers.agencies.tahagasht.report:main"
+tahagasht-tours = "travel_crawlers.agencies.tahagasht.tours:main"
+
+[tool.setuptools]
+py-modules = ["neshan_search", "neshan_api", "neshan_store", "neshan_crawl", "neshan_fields", "neshan_transport", "neshan_regions", "google_maps_search", "google_maps_api", "google_maps_browser", "google_maps_fields", "google_maps_enrichment", "google_maps_regions", "google_maps_ranking", "telegram_app", "telegram_bot", "telegram_tunnel"]
+[tool.setuptools.packages.find]
+include = ["neshan_data", "telegram_web", "travel_crawlers*"]
+
+[tool.setuptools.package-data]
+neshan_data = ["iran.geojson", "iran-provinces.geojson", "global-countries.geojson.gz", "global-regions.geojson.gz"]
+telegram_web = ["index.html", "assets/*"]

@@ -1,0 +1,22 @@
+{
+  "checked_at": "2026-10-11T12:09:04.054689+00:00",
+  "explicit_jalali_dates": 149,
+  "night_return_estimates": 47,
+  "window_boundaries": 110,
+  "mismatches": [],
+  "live_detail": {
+    "url": "https://www.tahagasht.com/tours/item/kusadasi-iran-air-tour-6n",
+    "status": 200,
+    "facts": {
+      "تاریخ شروع تور": "تاریخ شروع تور 6 شب و 7 روز تعداد شب و روز Iran Airtour ایرلاین اقامت هتل 3 تا 5 ستاره هتل پرواز تور جدول قیمت تور مشخصات تو",
+      "تعداد شب و روز": "تعداد شب و روز Iran Airtour ایرلاین اقامت هتل 3 تا 5 ستاره هتل پرواز تور جدول قیمت تور مشخصات تور پرواز iranair tour 25 iran",
+      "تور کوش آداسی پاییز": "تور کوش آداسی پاییز 1405 لطفا منتظر بمانید... خانه بلیط هواپیما هتل تورهای خارجی تورهای اروپایی تور اروپا تور یونان تورهای ترکیه "
+    }
+  },
+  "live_category": {
+    "url": "https://www.tahagasht.com/tours/kusadasi-tour",
+    "status": 200,
+    "card_found": true,
+    "card_text": "تور کوش آداسی پرواز ایران ایر تور اقامت هتل 3 تا 5 ستاره 6 شب و 7 روز ویژه پاییز 1405 ویژه 22 و 24 مهر شروع قیمت از 69,090,000 مشاهده پکیج"
+  }
+}

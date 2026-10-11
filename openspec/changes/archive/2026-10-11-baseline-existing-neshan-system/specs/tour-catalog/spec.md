@@ -1,0 +1,55 @@
+## Purpose
+
+Store validated immutable tour history and serve interoperable source/evidence interfaces separately from raw agency archives.
+
+## ADDED Requirements
+
+### Requirement: Separate catalog and atomic history
+The shared catalog SHALL store validated bundles separately from agency archives and atomically preserve immutable bundle versions and current projections.
+
+#### Scenario: Bundle update
+- **WHEN** a changed tour is imported
+- **THEN** the current bundle updates while the old version and source evidence remain
+
+#### Scenario: Save failure
+- **WHEN** an update fails during association persistence
+- **THEN** a partial current version is not committed
+
+### Requirement: Source and field evidence access
+Catalog consumers SHALL be able to retrieve an entity's field evidence and original source observations with checksums and observation/extraction metadata.
+
+#### Scenario: Price evidence
+- **WHEN** amount_decimal evidence is requested for a price entity
+- **THEN** its supporting source and field path are returned
+
+### Requirement: Schema and exports
+The catalog SHALL publish JSON Schema/tool request contracts and export bundles retaining unknown and raw internal source values.
+
+#### Scenario: Round-trip export
+- **WHEN** an exported bundle is validated again
+- **THEN** unknown values and extra source attributes survive
+
+### Requirement: CLI and local agent interface
+Catalog interfaces SHALL support import, search, get, offers, evidence, source, compare, quote, schema, export, verify and report through documented CLI/local HTTP routes.
+
+#### Scenario: Local tooling
+- **WHEN** GET /v1/tools and POST /v1/search are requested
+- **THEN** tool schemas and validated search responses are available
+
+#### Scenario: Invalid request
+- **WHEN** a malformed comparison or quotation request is posted
+- **THEN** a validation error is returned
+
+### Requirement: Quote request identity
+Quote results SHALL retain the original exact request and its fingerprint, including an explicit unsupported status when no provider quotation exists.
+
+#### Scenario: Unsupported quote
+- **WHEN** Tahagasht is asked for a live package quote
+- **THEN** the response preserves the request and returns unsupported
+
+### Requirement: Catalog verification
+Catalog verification SHALL check referential integrity, stored checksums and projection/version consistency.
+
+#### Scenario: Tampered source
+- **WHEN** an original source payload is modified without its recorded checksum
+- **THEN** verification fails that source
