@@ -255,21 +255,44 @@ def entities(body, url, jsonld):
     tour = doc.one('#tourCaptureRoot,.tours-item-page')
     result = None
     if tour:
+        cards = tour.all('.hotelPrice .card[data-hotel-name]')
+        card_ordinals = {id(card):i for i,card in enumerate(cards)}
+        def hotel_record(n):
+            attrs = {re.sub(r'-([a-z])',lambda m:m[1].upper(),k[5:]):v for k,v in n.attrs.items() if k.startswith('data-')}
+            if id(n) in card_ordinals:
+                attrs['priceGroupOrdinal'] = card_ordinals[id(n)]
+                headings = n.all('.rightM h6')
+                attrs['priceGroupMemberCount'] = len(headings) or 1
+                if len(headings)>1:
+                    members = []
+                    for heading in headings:
+                        row = heading.closest('.row')
+                        if row is None or len(row.all('h6')) != 1:
+                            members = []; break
+                        stars = re.search(r'([۰-۹٠-٩\d]+)\s*ستاره',text(row.one('.starHotelTheme2')))
+                        members.append({'name':text(heading),'description':row.text(skip=('.prices',)),
+                            'attributes':{'city':text(row.one('.city')),'stars':stars[1] if stars else None,
+                                          'roomService':text(row.one('.badge'))},
+                            'links':links(row,url), 'images':[{'url':urljoin(url,attr(im,'data-src') or attr(im,'src')),'alt':attr(im,'alt')} for im in row.all('img')]})
+                    if members: attrs['priceGroupMembers'] = members
+            return {'name':text(n.one('.pich-title,h6')) or attr(n,'data-hotel-name'),'description':text(n),
+                    'links':links(n,url),'attributes':attrs,
+                    'images':[{'url':urljoin(url,attr(im,'data-src') or attr(im,'src')),'alt':attr(im,'alt')} for im in n.all('img')]}
         prices = []
         for n in tour.all('.priceItem'):
             parts = [{'amount_text':text(c.one('span')), 'text':text(c), **unit(c)} for c in n.all('.priceItemDollar,.priceItemToman')]
             hotel = n.closest('.card[data-hotel-name]')
             if not parts and n.one('.price'):
                 parts = [{'amount_text':text(n.one('.price')), 'text':text(n.one('.price')), 'hotel_name':attr(hotel,'data-hotel-name') or None, **unit(n)}]
+            if hotel is not None and id(hotel) in card_ordinals:
+                for part in parts:
+                    part.update(hotel_name=attr(hotel,'data-hotel-name'),hotel_group_ordinal=card_ordinals[id(hotel)])
             prices.append({'label':text(n.one('.priceItemTop,small')),'text':text(n),'components':parts})
         result = {'title':text(tour.one('h1')),'itinerary':text(tour.one('.tourHeader h2')),
             'info':[{'label':text(n.one('.tourInfoSub')),'value':text(n.one('.tourInfoTitle'))} for n in tour.all('.tourInfoCon')],
             'inclusions':[text(n) for n in tour.all('.tourServiceTitle')], 'conditions':text(tour.one('.tourPackageDesc')),
             'pdf_links':[l for l in links(tour,url) if 'pdf' in l['url'] or 'دانلود' in l['text']], 'prices':prices,
-            'hotels':[{'name':text(n.one('.pich-title,h6')) or attr(n,'data-hotel-name'), 'description':text(n), 'links':links(n,url),
-                       'attributes':{re.sub(r'-([a-z])',lambda m:m[1].upper(),k[5:]):v for k,v in n.attrs.items() if k.startswith('data-')},
-                       'images':[{'url':urljoin(url,attr(im,'data-src') or attr(im,'src')),'alt':attr(im,'alt')} for im in n.all('img')]}
-                      for n in tour.all('#tourHotels .pi-content,.hotelPrice .card[data-hotel-name]')],
+            'hotels':[hotel_record(n) for n in tour.all('#tourHotels .pi-content,.hotelPrice .card[data-hotel-name]')],
             'segments':[{'id':attr(n,'id'),'label':text(doc.one('#'+attr(n,'aria-labelledby'))) if attr(n,'aria-labelledby') else '',
                          'text':text(n),'airlines':[{'name':attr(im,'alt'),'url':urljoin(url,attr(im,'src'))} for im in n.all('img')]}
                         for n in tour.all('.tourFlightDetailsContent .tab-pane')],

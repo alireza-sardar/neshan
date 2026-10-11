@@ -170,6 +170,10 @@ Each price choice SHALL identify its evidenced hotel/stays and available meal/ni
 - **WHEN** a meaningful source row is explicitly unpriced or has partial/mixed components
 - **THEN** its uncertainty is stated without a fabricated total and original rate text remains accessible
 
+#### Scenario: Multi-city accommodation choice
+- **WHEN** a rate belongs to an evidenced hotel combination across several cities
+- **THEN** its table identifies every hotel in source order with arrows and each supplied city, stars and meal/night context
+
 ### Requirement: Category advertisement provenance
 Unbound category advertisements SHALL identify themselves as category observations of the package, display the original price label and evidenced currency, and link to their originating category page. The app SHALL not imply that repeated category occurrences represent different hotels or confirmed inventory.
 

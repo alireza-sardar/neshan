@@ -22,7 +22,7 @@ from .normalize import normalize_observation
 
 
 class TahagashtCrawler(BaseTravelCrawler):
-    normalizer_version = "tahagasht-1.10"
+    normalizer_version = "tahagasht-1.11"
 
     def __init__(self, archive_db=DEFAULT_DB, cdp_url=DEFAULT_CDP_URL):
         self.archive_db = Path(archive_db).expanduser().resolve()
@@ -124,7 +124,12 @@ class TahagashtCrawler(BaseTravelCrawler):
                 payload["memberships"].extend({"item_key": record["item_key"], **dict(m)} for m in members)
             # Other published search cards supply bilingual city names. Retain
             # the exact supporting configuration, rather than title guessing.
-            city_names = {text_key(json.loads(r["attributes_json"]).get("city")) for r in payload.get("tour_hotel_attributes", [])} - {""}
+            city_names = set()
+            for row in payload.get("tour_hotel_attributes", []):
+                attrs = json.loads(row["attributes_json"])
+                individual = [m["attributes"] for m in attrs.get("priceGroupMembers", [])] or [attrs]
+                city_names.update(text_key(a.get("city")) for a in individual)
+            city_names.discard("")
             seen_aliases = set()
             if city_names:
                 for r in connection.execute("SELECT item_key,search_config_json,(SELECT seed_url FROM tour_category_items i WHERE i.item_key=c.item_key LIMIT 1) AS source_url FROM tour_listing_catalog c"):

@@ -331,8 +331,28 @@ def normalize_observation(raw, agency, version):
     attributes = {row["hotel_ordinal"]: loaded(row["attributes_json"], {}) for row in payload.get("tour_hotel_attributes", [])}
     hotel_by_name = defaultdict(list)
     accommodation_by_hotel = {}
+    stays_by_price_group = defaultdict(list)
+    accommodation_by_price_group = {}
+    hotel_records = []
     for row in payload.get("tour_hotels", []):
         attrs = attributes.get(row["ordinal"], {})
+        hotel_members = attrs.get("priceGroupMembers", [])
+        group = attrs.get("priceGroupOrdinal")
+        if hotel_members and len(hotel_members) != attrs.get("priceGroupMemberCount", len(hotel_members)):
+            group = None
+        if hotel_members:
+            for i, member in enumerate(hotel_members):
+                individual = {k:v for k,v in attrs.items() if k not in {"id","city","stars","hotelName","priceGroupMembers","roomService","roomServices"}}
+                individual.update(member["attributes"])
+                member_row = {**row, "ordinal": f"{row['ordinal']}:member:{i}", "name": member['name'],
+                              "description": member['description'], "links_json": json.dumps(member['links']),
+                              "images_json": json.dumps(member['images'])}
+                hotel_records.append((member_row, individual, group,
+                                      f"$.tour_hotel_attributes[{row['ordinal']}].attributes_json.priceGroupMembers[{i}]"))
+        else:
+            hotel_records.append((row,attrs,group if attrs.get('priceGroupMemberCount',1)==1 else None,
+                                  f"$.tour_hotel_attributes[{row['ordinal']}].attributes_json"))
+    for row, attrs, price_group, hotel_path in hotel_records:
         stars = attrs.get("stars")
         try:
             stars = float(stars) if stars is not None and 0 <= float(stars) <= 5 else None
@@ -366,22 +386,46 @@ def normalize_observation(raw, agency, version):
                                      selection_mode="choice")
         accommodation.append(option)
         accommodation_by_hotel[hotel.id] = option.id
-        mapper.proof(hotel.id, "star_rating", attrs.get("stars"), source, f"$.tour_hotel_attributes[{row['ordinal']}].stars", "derived")
-        mapper.proof(hotel.id, "location", attrs.get("city"), source, f"$.tour_hotel_attributes[{row['ordinal']}].city")
-        mapper.proof(option.id, "stay_items", {"description": row["description"], "attributes": attrs}, source, f"$.tour_hotels[{row['ordinal']}]", "derived")
+        if price_group is not None:
+            stays_by_price_group[price_group].extend(option.stay_items)
+        attribute_path = hotel_path + (".attributes" if ":member:" in str(row['ordinal']) else "")
+        mapper.proof(hotel.id, "star_rating", attrs.get("stars"), source, attribute_path + ".stars", "derived")
+        mapper.proof(hotel.id, "location", attrs.get("city"), source, attribute_path + ".city")
+        mapper.proof(option.id, "stay_items", {"description": row["description"], "attributes": attrs}, source, hotel_path, "derived")
+
+    # Source price-card boundaries distinguish repeated names and multi-city combinations.
+    for group, stays in stays_by_price_group.items():
+        if len(stays)==1:
+            accommodation_by_price_group[group] = accommodation_by_hotel[stays[0].hotel_id]
+        else:
+            individual_ids = {accommodation_by_hotel[s.hotel_id] for s in stays}
+            accommodation[:] = [a for a in accommodation if a.id not in individual_ids]
+            mapper.evidence[:] = [e for e in mapper.evidence if e.entity_id not in individual_ids]
+            for stay in stays:
+                accommodation_by_hotel.pop(stay.hotel_id,None)
+            option = AccommodationOption(**mapper.meta(mapper.id('accommodation','price_card',group),source),
+                                         tour_id=product.id,stay_items=stays,selection_mode='choice')
+            accommodation.append(option)
+            accommodation_by_price_group[group] = option.id
+            mapper.proof(option.id,'stay_items',{'price_card_ordinal':group,'hotel_ids':[s.hotel_id for s in stays]},
+                         source,'$.tour_hotel_attributes', 'derived','Ordered rendered hotel blocks share this source price card')
 
     payment, policy = policies(conditions)
     groups = defaultdict(list)
     for row in payload.get("tour_prices", []):
         components = loaded(row["components_json"], [])
         hotel_names = {text_key(c["hotel_name"]) for c in components if c.get("hotel_name")}
-        ids = hotel_by_name[next(iter(hotel_names))] if len(hotel_names) == 1 else []
-        associated = ids[0] if len(ids) == 1 else None
+        card_groups = {c['hotel_group_ordinal'] for c in components if c.get('hotel_group_ordinal') is not None}
+        if card_groups:
+            associated = accommodation_by_price_group.get(next(iter(card_groups))) if len(card_groups)==1 and all(c.get('hotel_group_ordinal') in card_groups for c in components) else None
+        else:
+            ids = hotel_by_name[next(iter(hotel_names))] if len(hotel_names) == 1 else []
+            associated = accommodation_by_hotel.get(ids[0]) if len(ids)==1 else None
         groups[associated].append(row)
         if hotel_names and not associated:
             product.quality_flags.append("hotel_price_association_ambiguous")
-    for hotel_id, rows in groups.items():
-        offer_id = mapper.id("offer", "detail", hotel_id or "unspecified_accommodation")
+    for selected_accommodation, rows in groups.items():
+        offer_id = mapper.id("offer", "detail", selected_accommodation or "unspecified_accommodation")
         lines = [traveler_line(mapper, offer_id, row["ordinal"], row, source) for row in rows]
         infant = re.search(r"کودک\s*زیر\s*(\d+)\s*سال\s*([\d/,٬]+)\s*تومان", conditions.translate(DIGITS))
         if infant:
@@ -397,8 +441,7 @@ def normalize_observation(raw, agency, version):
             lines.append(line)
             mapper.proof(line.id, "traveler_rules", infant[0], source, "$.detail.conditions", "derived", "Explicit under-age policy; category mapped to infant")
             mapper.proof(component.id, "amount_decimal", infant[0], source, "$.detail.conditions", "derived", "Slash-separated groups of exactly three digits with explicit toman unit; convert toman to IRR")
-        variant_id = mapper.id("variant", hotel_id or "published")
-        selected_accommodation = accommodation_by_hotel.get(hotel_id)
+        variant_id = mapper.id("variant", selected_accommodation or "published")
         variant = TourVariant(**mapper.meta(variant_id, source), tour_id=product.id, duration=duration,
                               departure_ids=[d.id for d in departures],
                               accommodation_option_ids=[selected_accommodation] if selected_accommodation else [],
@@ -415,6 +458,9 @@ def normalize_observation(raw, agency, version):
         if not selected_accommodation and hotels:
             offer.quality_flags.append("accommodation_not_bound_to_price")
         offers.append(offer)
+        if selected_accommodation:
+            mapper.proof(offer.id,'accommodation_option_id',[loaded(r['components_json'],[]) for r in rows],source,
+                         '$.tour_prices','derived','Exact source card identity or unambiguous legacy hotel-name match')
         mapper.proof(offer.id, "policies", conditions, source, "$.detail.conditions", "derived")
         mapper.proof(offer.id, "payment_policy", conditions, source, "$.detail.conditions", "derived")
 

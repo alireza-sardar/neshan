@@ -293,11 +293,11 @@
       const stayItems=accommodation?.stay_items||[];
       const bound=stayItems.some(stay=>known(hotels.get(stay.hotel_id)?.name));
       if(bound) {
-        const heading=elem('h4','هتل: ');
-        stayItems.forEach((stay,i)=> { const hotel=hotels.get(stay.hotel_id),label=hotelLabel(hotel?.name,hotel?.star_rating);if(label){if(i)heading.append(document.createTextNode(' / '));heading.append(label);} });
+        const heading=elem('h4',stayItems.length>1?'ترکیب هتل‌ها: ':'هتل: ');
+        stayItems.forEach((stay,i)=> { const hotel=hotels.get(stay.hotel_id),label=hotelLabel(hotel?.name,hotel?.star_rating);if(label){if(i)heading.append(document.createTextNode(' ← '));heading.append(label);} });
         box.append(heading);
         const context=elem('div',null,'tour-offer-context');
-        textList(context,stayItems.map(stay=>join([stayItems.length>1?hotels.get(stay.hotel_id)?.name:'',stay.nights!=null?number(stay.nights)+' شب اقامت':'',known(stay.meal_plan)?'غذا: '+join([stay.meal_plan,meals[stay.meal_plan]||stay.meal_plan_description]):''])),stayItems.length>1);
+        textList(context,stayItems.map(stay=>join([stayItems.length>1?hotels.get(stay.hotel_id)?.name:'',locationName(hotels.get(stay.hotel_id)?.location),stay.nights!=null?number(stay.nights)+' شب اقامت':'',known(stay.meal_plan)?'غذا: '+join([stay.meal_plan,meals[stay.meal_plan]||stay.meal_plan_description]):''])),stayItems.length>1);
         if(context.children.length)box.append(context);
       } else if(rates.length||components(offer.price_components)||advertised.length) {
         box.classList.add('tour-offer-unbound');box.append(elem('h4','نرخ اعلام‌شده بدون هتل مشخص'),elem('p','هتل و اتاقِ این نرخ در منبع مشخص نشده؛ آن را به هتل‌های بالا نسبت ندهید.','tour-rate-note'));
