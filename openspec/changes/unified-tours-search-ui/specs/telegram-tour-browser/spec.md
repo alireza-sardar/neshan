@@ -41,6 +41,18 @@ Offer cards SHALL identify agency, trip kind, ordered route or meeting point, da
 - **WHEN** a route has more than the compact card can show
 - **THEN** the complete evidenced source order remains available through an expansion control
 
+#### Scenario: Generic or missing image
+- **WHEN** an offer image is missing or explicitly marked generic
+- **THEN** the card omits the image region; otherwise a lazy-loaded 16:9 thumbnail no taller than 140 px is shown
+
+#### Scenario: Indistinguishable detail choices
+- **WHEN** multiple offers of a tour have the same displayed distinguishing facts
+- **THEN** the detail shows one choice and explains that the similar options need inquiry, while distinct offers remain separately selectable
+
+#### Scenario: Immediate quote wording
+- **WHEN** a detail presents quote support or its unavailable state
+- **THEN** its Persian wording uses «استعلام آنی»
+
 ### Requirement: Recoverable unified search states
 The preview SHALL show delayed-load skeletons, empty-result filter removal, dismissible agency warnings, network retry, catalog-version refresh and cursor pagination. Closing details or using Telegram BackButton SHALL preserve scroll and filter state.
 

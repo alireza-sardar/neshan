@@ -26,6 +26,10 @@ async function main(){
   assert.equal(core.groupOffers([groupSeed,{...otherDate,price:{...otherDate.price,kind:'indicative'}}]).length,2);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,tour_id:'another-departure-id'}]).length,2);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,agency:{...otherDate.agency,id:'another-agency'}}]).length,2);
+  const twin={...groupSeed,offer_id:'another-identical-offer'};
+  assert.deepEqual(core.distinctDetailChoices([groupSeed,twin],twin.offer_id),{choices:[twin],similar:true});
+  assert.equal(core.distinctDetailChoices([groupSeed,{...twin,hotel:{name_fa:'هتل دیگر'}}],groupSeed.offer_id).choices.length,2);
+  assert.equal(core.distinctDetailChoices([groupSeed,otherDate],groupSeed.offer_id).choices.length,2);
   const state=core.state({agency_ids:['dalahoo'],match_mode:'strict',destination_ids:['place:thr']});
   assert.deepEqual(core.fromHash(core.hashState(state)).agency_ids,['dalahoo']);
   assert.equal(core.fromHash('#tours?state=%ZZ').match_mode,'relaxed');

@@ -121,6 +121,7 @@ async def main():
                 await page.locator("#tour-detail .detail-summary").wait_for()
                 await page.screenshot(path=str(OUT / "detail-offers-390-light.png"))
                 await page.locator(".unified-quote-form").wait_for(timeout=15000)
+                assert "استعلام آنی" in await page.locator("#tour-detail .live-quote h3").inner_text()
                 await page.locator(".unified-quote-form").scroll_into_view_if_needed()
                 await page.screenshot(path=str(OUT / "quote-form-390-light.png"))
                 await page.locator("#tour-close").click()
@@ -142,6 +143,9 @@ async def main():
                         await page.wait_for_timeout(300)
                 assert await page.locator(".unified-card .offer-top").filter(has_text="طاهاگشت").count()
                 await page.locator(".unified-card .offer-top").filter(has_text="طاهاگشت").first.scroll_into_view_if_needed()
+                for image in await page.locator(".unified-card .offer-image").all():
+                    box = await image.bounding_box()
+                    assert box and box["height"] <= 140.5 and abs(box["width"] / box["height"] - 16 / 9) < .02, box
                 await page.screenshot(path=str(OUT / "mixed-agencies-1280-light.png"))
                 await page.set_viewport_size({"width": 390, "height": 600})
                 await page.locator(".unified-card .offer-top").filter(has_text="طاهاگشت").first.evaluate(

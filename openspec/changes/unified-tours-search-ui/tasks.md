@@ -35,3 +35,10 @@
 
 - [x] 6.1 Update the hero and distinct minimum/maximum night placeholders in the isolated worktree.
 - [x] 6.2 Verify the rendered copy and unchanged empty filter values, run focused checks and strict OpenSpec validation, and commit on the preview branch while leaving the change active.
+
+## 7. Controller review round 3
+
+- [x] 7.1 Limit card images to evidenced compact thumbnails and omit generic images.
+- [x] 7.2 Collapse visually identical detail choices with a truthful inquiry note; use «استعلام آنی» wording.
+- [x] 7.3 Run focused and baseline verification, strict OpenSpec validation, and visual checks on the isolated preview.
+- [ ] 7.4 After the backend follow-up is committed to main, rebase this branch, refresh its private catalog snapshot, rerun the relevant checks and recapture real-data screenshots. Keep the preview server running and the OpenSpec change active.
