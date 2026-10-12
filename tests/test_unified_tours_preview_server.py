@@ -26,6 +26,7 @@ class PreviewServerTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(me.status, 200)
                 body = await me.json()
                 self.assertTrue(body["csrf"])
+                self.assertTrue(body["features"]["tours_v2_enabled"])
                 denied = await client.post("/api/tours/v2/search", json={})
                 self.assertEqual(denied.status, 403)
                 map_denied = await client.post("/api/search", json={})

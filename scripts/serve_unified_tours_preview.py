@@ -33,6 +33,7 @@ def create_preview_app(catalog: Path, archive: Path, state_dir: Path):
         bot_enabled=False,
         catalog_db=catalog,
         tour_quote_service=quote_service,
+        tours_v2_enabled=True,
     )
     jobs = app[APP_STATE]["jobs"]
     jobs.db.execute(

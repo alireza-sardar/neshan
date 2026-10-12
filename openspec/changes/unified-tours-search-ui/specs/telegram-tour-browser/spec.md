@@ -45,6 +45,10 @@ Offer cards SHALL identify agency, trip kind, ordered route or meeting point, da
 - **WHEN** an offer image is missing or explicitly marked generic
 - **THEN** the card omits the image region; otherwise a lazy-loaded 16:9 thumbnail no taller than 140 px is shown
 
+#### Scenario: Tahagasht promotional image
+- **WHEN** a Tahagasht offer carries its repeated promotional image
+- **THEN** the preview card omits that image entirely without leaving an empty region
+
 #### Scenario: Indistinguishable detail choices
 - **WHEN** multiple offers of a tour have the same displayed distinguishing facts
 - **THEN** the detail shows one choice and explains that the similar options need inquiry, while distinct offers remain separately selectable
@@ -52,6 +56,10 @@ Offer cards SHALL identify agency, trip kind, ordered route or meeting point, da
 #### Scenario: Immediate quote wording
 - **WHEN** a detail presents quote support or its unavailable state
 - **THEN** its Persian wording uses «استعلام آنی»
+
+#### Scenario: Readable quote expiry
+- **WHEN** a quote returns an offset-bearing expiry instant
+- **THEN** the preview states its validity through a Jalali date and 24-hour time labelled Tehran, without showing raw ISO text
 
 ### Requirement: Recoverable unified search states
 The preview SHALL show delayed-load skeletons, empty-result filter removal, dismissible agency warnings, network retry, catalog-version refresh and cursor pagination. Closing details or using Telegram BackButton SHALL preserve scroll and filter state.

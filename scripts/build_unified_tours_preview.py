@@ -9,12 +9,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from travel_crawlers.search_v2 import DetailFilters, SearchFilters, UnifiedTours
+from travel_crawlers.agencies.tahagasht.quotes import LiveQuotes
 
 RESULT_KEYS = (
     "result_id", "tour_id", "offer_id", "agency", "title", "image", "trip_kind",
     "route", "date", "dates", "duration", "transport_modes", "hotel", "hotels",
     "meal_plan", "meal_plans", "price", "availability", "match", "freshness",
-    "capabilities", "source_url", "matches_filters",
+    "capabilities", "source_url", "matches_filters", "quote_inputs",
 )
 DETAIL_KEYS = ("agency", "source_url", "preselected_offer_id", "matching_offer_ids",
                "itinerary_days", "services", "hotels", "catalog_version")
@@ -30,8 +31,8 @@ def detail_public(detail):
     return result
 
 
-async def build(catalog):
-    service = UnifiedTours(catalog)
+async def build(catalog, archive):
+    service = UnifiedTours(catalog, quotes=LiveQuotes(archive_db=archive, persist=False))
     meta = await service.meta()
     selected = []
     seen = set()
@@ -91,9 +92,10 @@ async def build(catalog):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, required=True)
+    parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    fixture = asyncio.run(build(args.catalog))
+    fixture = asyncio.run(build(args.catalog, args.archive))
     args.output.write_text(json.dumps(fixture, ensure_ascii=False, separators=(",", ":")) + "\n")
     print("offers", fixture["search"]["total"], "agencies", fixture["search"]["agency_counts"],
           "bytes", args.output.stat().st_size)

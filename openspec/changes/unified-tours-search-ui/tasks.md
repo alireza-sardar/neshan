@@ -41,4 +41,10 @@
 - [x] 7.1 Limit card images to evidenced compact thumbnails and omit generic images.
 - [x] 7.2 Collapse visually identical detail choices with a truthful inquiry note; use «استعلام آنی» wording.
 - [x] 7.3 Run focused and baseline verification, strict OpenSpec validation, and visual checks on the isolated preview.
-- [ ] 7.4 After the backend follow-up is committed to main, rebase this branch, refresh its private catalog snapshot, rerun the relevant checks and recapture real-data screenshots. Keep the preview server running and the OpenSpec change active.
+- [x] 7.4 After the backend follow-up is committed to main, rebase this branch, refresh its private catalog snapshot, rerun the relevant checks and recapture real-data screenshots. Keep the preview server running and the OpenSpec change active.
+
+## 8. Owner quote and image refinements
+
+- [x] 8.1 Omit Tahagasht card images and render quote expiry as a readable Jalali date/time labelled Tehran.
+- [x] 8.2 Reconcile the committed v2 follow-up fields, including offer-owned quote inputs, places, facets and distinct detail choices, without backend edits.
+- [x] 8.3 Add focused checks for expiry formatting and image policy, then run the baseline, strict OpenSpec validation and real-data CDP screenshot set. Commit only this branch and keep the preview server running.

@@ -9,7 +9,16 @@
 - Browser-computed document scroll width was below each viewport width. Representative buttons were at least 44 px high, card body 14 px, inputs 16 px. Text/surface contrast: 14.70:1 light and 13.95:1 dark; muted/surface 6.31:1 and 8.90:1. This was a measured preview inspection, not a full automated accessibility audit.
 - Browser check: six loopback navigations; 8.578 seconds elapsed, 0.219 seconds Python CPU, peak Python VmHWM 43,876 KiB. Chrome and driver resource use excluded.
 
-The change stays active for owner preview approval and final backend contract alignment. Contract gaps and limitations are documented in `docs/UNIFIED_TOURS_UI_PREVIEW.md` and `design.md`.
+The change stays active for owner preview approval; current scope and limitations are documented in `docs/UNIFIED_TOURS_UI_PREVIEW.md` and `design.md`.
+
+## Backend follow-up and owner refinements, 2026-10-12
+
+- Rebasing `unified-tours-ui` onto main commit `8d414be` completed without conflicts. A read-only SQLite backup of the main catalog produced the ignored 436,883,456-byte `offer-search-3` private snapshot in 1.72 seconds. The separate preview server reads that copy on port 8790; no main catalog write or deployed-service restart occurred.
+- Regenerated a bounded sanitized fixture from real v2 services and the local non-persisting quote descriptor: 58 eligible offer results (30 Tahagasht, 28 Dalahoo), 78 retained detail offers, 25 supported quote inputs. The sample is not exhaustive or a booking-capacity guarantee.
+- `.venv/bin/python -m unittest tests.test_unified_tours_ui tests.test_unified_tours_preview_server -v`: 4 tests passed. `.venv/bin/python -m unittest discover -s tests -v`: 398 tests passed, 1 skipped, 48.346 seconds. The backend follow-up's v2 tests were included in that baseline.
+- CDP check in one owned tab against the real worktree backend: 320/390/1280 px, both themes and named states; no horizontal overflow, visible buttons at least 44 px, card/input font sizes 14/16 px. Computed text/surface contrast was 14.70:1 light and 13.95:1 dark; muted/surface was 6.31:1 and 8.90:1. All two pre-existing tabs remained open. Seven loopback navigations took 8.341 seconds, 0.283 seconds Python CPU, and 40,788 KiB peak Python VmHWM; Chrome/driver resource use is excluded.
+- The script confirmed no loaded Tahagasht card has an image and that quote requests carry an offer-owned source origin but omit `offer_id`. `quote-expiry-fixture-390-light.png` uses a synthetic response to verify the Jalali/Tehran validity label. No live source quote was made in this check. All other screenshots were refreshed from real v2 responses.
+- The v2 follow-up resolves the previously recorded `/places` failure and missing zero/availability facet counts. The separate preview runner sets its existing v2-enable option; production keeps the default disabled. Source-unknown dates/origins and native quote date inputs remain as described in `design.md`.
 
 ## Controller review round 1
 

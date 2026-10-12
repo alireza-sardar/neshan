@@ -124,6 +124,27 @@ async def main():
                 assert "استعلام آنی" in await page.locator("#tour-detail .live-quote h3").inner_text()
                 await page.locator(".unified-quote-form").scroll_into_view_if_needed()
                 await page.screenshot(path=str(OUT / "quote-form-390-light.png"))
+                quote_requests = []
+
+                async def sample_quote(route):
+                    quote_requests.append(json.loads(route.request.post_data))
+                    await route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                        "quote": {"status": "partial", "offers": [],
+                                  "expires_at": "2026-10-12T14:42:51.435818+00:00"},
+                        "hotels": [], "flights": [],
+                    }))
+
+                await page.route("**/api/tours/**/quote", sample_quote)
+                await page.locator(".unified-quote-form input[type=date]").nth(0).fill("2026-10-23")
+                await page.locator(".unified-quote-form input[type=date]").nth(1).fill("2026-10-26")
+                await page.locator(".unified-quote-form button[type=submit]").click()
+                await page.locator(".quote-output").get_by_text("اعتبار این نتیجه تا دوشنبه ۲۰ مهر ۱۴۰۵، ساعت ۱۸:۱۲ به وقت تهران است.").wait_for()
+                assert quote_requests and quote_requests[0]["agency_id"] == "tahagasht"
+                assert quote_requests[0]["origin"]["code_system"] == "IATA"
+                assert "offer_id" not in quote_requests[0]
+                await page.locator(".quote-output").scroll_into_view_if_needed()
+                await page.screenshot(path=str(OUT / "quote-expiry-fixture-390-light.png"))
+                await page.unroute("**/api/tours/**/quote", sample_quote)
                 await page.locator("#tour-close").click()
                 empty_state = quote(json.dumps({"date_from": "2099-01-01", "date_to": "2099-01-03",
                                                 "include_on_request_dates": False, "match_mode": "strict"}))
@@ -142,6 +163,9 @@ async def main():
                         await page.locator("#u-more").evaluate("button => button.click()")
                         await page.wait_for_timeout(300)
                 assert await page.locator(".unified-card .offer-top").filter(has_text="طاهاگشت").count()
+                assert await page.evaluate("""() => [...document.querySelectorAll('.unified-card')]
+                    .filter(card => card.querySelector('.offer-top')?.textContent.includes('طاهاگشت'))
+                    .every(card => !card.querySelector('.offer-image'))""")
                 await page.locator(".unified-card .offer-top").filter(has_text="طاهاگشت").first.scroll_into_view_if_needed()
                 for image in await page.locator(".unified-card .offer-image").all():
                     box = await image.bounding_box()

@@ -13,6 +13,12 @@ async function main(){
   assert.equal(core.money({kind:'indicative',original:{amount:'1750',currency:'USD'}}),'۱٬۷۵۰ دلار');
   assert.equal(core.money({kind:'exact',original:{amount:'90071992547409930',currency:'IRR'}}),'۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳ تومان');
   assert.equal(core.money({kind:'exact',original:{amount:'123',currency:'IRR'}}),'۱۲٫۳ تومان');
+  assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51.435818+00:00'),'دوشنبه ۲۰ مهر ۱۴۰۵، ساعت ۱۸:۱۲ به وقت تهران');
+  assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51'),null);
+  assert.equal(core.quoteExpiryLabel('invalid'),null);
+  assert.equal(core.cardImageSource({agency:{id:'tahagasht'},image:{url:'https://example.test/promo.png'}}),null);
+  assert.equal(core.cardImageSource({agency:{id:'dalahoo'},image:{url:'https://example.test/photo.png',generic:true}}),null);
+  assert.equal(core.cardImageSource({agency:{id:'dalahoo'},image:{url:'https://example.test/photo.png'}}),'https://example.test/photo.png');
   assert.equal(core.durationLabel({nights:0,days:1,flexible:false}),'یک‌روزه');
   assert.equal(core.durationLabel({nights:0,days:null,flexible:false}),'مدت نامشخص');
   assert.deepEqual(core.jalali('2026-10-16'),{y:1405,m:7,d:24});
@@ -54,6 +60,7 @@ async function main(){
   assert.equal(search.results.length,5);
   const detail=await adapter.detail(search.results[0].tour_id,search.results[0].offer_id);
   assert.equal(detail.preselected_offer_id,search.results[0].offer_id);
+  assert.ok(Object.values(fixture.details).some(item=>item.offers.some(offer=>offer.quote_inputs?.supported&&offer.quote_inputs.origins?.length)));
   const adapterPath=path.join(root,'telegram_web/assets/unified-tours-adapter.js');
   delete require.cache[require.resolve(adapterPath)];
   global.window={UnifiedToursCore:core};global.location={search:''};

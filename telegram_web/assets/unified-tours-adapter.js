@@ -18,7 +18,6 @@
     async search(body){if(preview){const data=await fixture();const mode=new URLSearchParams(location.search).get('demo')||'';if(mode==='network_error')throw Error(data.states.network_error.message);return core.mockSearch(data,body,mode);}return request('/search',body);},
     async detail(tourId,offerId,filters={}){if(preview){const data=await fixture();const result=data.details[tourId];if(!result)throw Error('جزئیات این تور در نمونه موجود نیست.');return {...result,preselected_offer_id:offerId};}
       return request('/'+encodeURIComponent(tourId),{...core.state(filters),offer_id:offerId||null});},
-    async quoteConfig(tourId){return requestLegacy('/'+encodeURIComponent(tourId),{agency_id:'tahagasht'});},
     async quote(tourId,body){return requestLegacy('/'+encodeURIComponent(tourId)+'/quote',body);}
   };
   async function requestLegacy(path,body){const response=await fetch('/api/tours'+path,{method:'POST',credentials:'same-origin',

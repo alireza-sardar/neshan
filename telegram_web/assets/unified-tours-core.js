@@ -30,6 +30,13 @@
     const day=value.start?new Intl.DateTimeFormat('fa-IR',{weekday:'long',timeZone:'UTC'}).format(new Date(value.start+'T12:00:00Z')):'';
     return (value.kind==='window'?'از ':'')+day+' '+digit(j.d)+' '+j.month_name;
   }
+  function quoteExpiryLabel(value){
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value))return null;
+    const instant=new Date(value);if(Number.isNaN(instant.getTime()))return null;
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant).map(part=>[part.type,part.value]));
+    return `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}، ساعت ${parts.hour}:${parts.minute} به وقت تهران`;
+  }
+  function cardImageSource(result){if(result.agency?.id==='tahagasht'||result.image?.generic===true)return null;return typeof result.image==='string'?result.image:result.image?.url||null;}
   function durationLabel(v) {
     if(!v)return 'مدت نامشخص';
     if(v.flexible)return 'مدت انتخابی';
@@ -139,7 +146,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,durationLabel,detailChoiceFacts,distinctDetailChoices,jalali,jalaliMonth,jalaliMonthStart,nextJalaliMonth,routeNodes,groupOffers,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,durationLabel,detailChoiceFacts,distinctDetailChoices,jalali,jalaliMonth,jalaliMonthStart,nextJalaliMonth,routeNodes,groupOffers,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);
