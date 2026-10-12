@@ -57,6 +57,7 @@ async def main():
                 await visit()
                 assert await page.locator("#unified-form").count() == 1
                 assert await page.locator("#tour-form").count() == 0
+                assert await page.locator("#u-date-note").is_hidden()
                 assert (await page.evaluate("async () => (await (await fetch('/api/me')).json()).features.tours_v2_enabled")) is True
                 for width in (320, 390, 1280):
                     await page.set_viewport_size({"width": width, "height": 850})
@@ -125,6 +126,9 @@ async def main():
                 await page.locator(".unified-card").first.wait_for()
                 assert await page.locator(".unified-card").first.get_by_text("تاریخ نامشخص").count()
                 assert await page.locator(".unified-card").first.get_by_text("؟ تاریخ", exact=True).count()
+                assert await page.locator("#u-compact-text bdi").count() == 3
+                assert await page.locator("#u-compact-text bdi").nth(1).inner_text() == "۱۲ دی ۱۴۷۷"
+                assert await page.locator("#u-date-note").inner_text() == "۱۲ دی ۱۴۷۷"
                 await page.locator(".unified-card").first.scroll_into_view_if_needed()
                 await page.screenshot(path=str(OUT / "unknown-date-390-light.png"))
                 await visit()

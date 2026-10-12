@@ -29,6 +29,34 @@ async function main(){
   assert.equal(core.dateLabel({kind:'unknown',start:null,end:null,start_jalali:null}),'تاریخ نامشخص');
   assert.equal(core.dateLabel({kind:'on_request',start:null,end:null,start_jalali:null}),'تاریخ دلخواه');
   assert.deepEqual(core.jalali('2026-10-16'),{y:1405,m:7,d:24});
+  assert.deepEqual(core.jalali('2025-03-20'),{y:1403,m:12,d:30});
+  assert.deepEqual(core.jalali('2025-03-21'),{y:1404,m:1,d:1});
+  assert.equal(core.jalaliDateLabel('2099-01-01'),'۱۲ دی ۱۴۷۷');
+  for(const value of ['2025-03-20','2025-03-21','2026-03-20','2026-03-21','2027-03-20','2027-03-21','2099-01-01','9999-12-31']){
+    assert.equal(core.jalaliToIso(...Object.values(core.jalali(value))),value);
+  }
+  for(let year=2024;year<=2028;year++)for(let month=1;month<=12;month++){
+    const last=new Date(Date.UTC(year,month,0)).getUTCDate();
+    for(const day of [1,last]){
+      const value=[year,month,day].map((x,index)=>index?String(x).padStart(2,'0'):String(x)).join('-');
+      assert.equal(core.jalaliToIso(...Object.values(core.jalali(value))),value);
+    }
+  }
+  for(let year=1402;year<=1406;year++)for(let month=1;month<=12;month++){
+    const info=core.jalaliMonth(year,month);
+    assert.deepEqual(core.jalali(core.jalaliToIso(year,month,1)),{y:year,m:month,d:1});
+    assert.deepEqual(core.jalali(core.jalaliToIso(year,month,info.days)),{y:year,m:month,d:info.days});
+  }
+  for(const value of ['2026-02-30','2025-02-29','2026-00-01','2026-13-01','2026-03-00','2026-3-01','0000-01-01','bad']){
+    assert.equal(core.validIso(value),false);
+    assert.throws(()=>core.jalali(value),RangeError);
+    assert.equal(core.fromHash('#tours?state='+encodeURIComponent(JSON.stringify({date_from:value}))).date_from,null);
+  }
+  assert.throws(()=>core.jalaliToIso(1404,12,30),RangeError);
+  assert.equal(core.jalaliToIso(1403,12,30),'2025-03-20');
+  assert.throws(()=>core.jalaliToIso(1405,13,1),RangeError);
+  assert.throws(()=>core.jalaliToIso(1405,1,0),RangeError);
+  assert.equal(core.state({date_from:'2026-03-21',date_to:'2026-03-20'}).date_to,null);
   assert.deepEqual(core.jalaliMonth(1405,7),{first:'2026-09-23',days:30,offset:4});
   assert.equal(core.jalaliMonth(1405,12).days>=29,true);
   assert.deepEqual(core.routeNodes({origin:{city:null,meeting_point:'پردیس سینمایی هدیش مال'},stops:[{name_fa:'پردیس سینمایی هدیش مال'},{name_fa:'تهران'}],return_to_origin:false}),['تهران']);

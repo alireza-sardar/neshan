@@ -49,11 +49,22 @@
     return 'مدت نامشخص';
   }
   const persianParts=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+  const jalaliMonths=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
   const iso=d=>d.toISOString().slice(0,10);
-  const fromIso=value=>new Date(value+'T12:00:00Z');
-  function jalali(value){const parts=Object.fromEntries(persianParts.formatToParts(fromIso(value)).map(x=>[x.type,Number(x.value)]));return {y:parts.year,m:parts.month,d:parts.day};}
-  function jalaliMonthStart(y,m){let date=new Date(Date.UTC(y+621,2,20+(m-1)*30,12));for(let n=-20;n<=20;n++){const candidate=new Date(date.getTime()+n*86400000),p=jalali(iso(candidate));if(p.y===y&&p.m===m&&p.d===1)return iso(candidate);}throw Error('Jalali month unavailable');}
+  function fromIso(value){
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))throw RangeError('Invalid ISO date');
+    const [y,m,day]=value.split('-').map(Number),date=new Date(0);
+    if(y<1)throw RangeError('Invalid ISO date');
+    date.setUTCHours(12,0,0,0);date.setUTCFullYear(y,m-1,day);
+    if(date.getUTCFullYear()!==y||date.getUTCMonth()+1!==m||date.getUTCDate()!==day)throw RangeError('Invalid ISO date');
+    return date;
+  }
+  function validIso(value){try{fromIso(value);return true;}catch{return false;}}
+  function jalali(value){const parts=Object.fromEntries(persianParts.formatToParts(fromIso(value)).map(x=>[x.type,Number(x.value)]));if(![parts.year,parts.month,parts.day].every(Number.isInteger))throw RangeError('Jalali date unavailable');return {y:parts.year,m:parts.month,d:parts.day};}
+  function jalaliDateLabel(value){const {y,m,d}=jalali(value);return digit(d)+' '+jalaliMonths[m-1]+' '+digit(y);}
+  function jalaliMonthStart(y,m){if(!Number.isInteger(y)||y<1||!Number.isInteger(m)||m<1||m>12)throw RangeError('Invalid Jalali month');let date=new Date(Date.UTC(y+621,2,20+(m-1)*30,12));for(let n=-20;n<=20;n++){const candidate=new Date(date.getTime()+n*86400000),value=iso(candidate);if(!validIso(value))continue;const p=jalali(value);if(p.y===y&&p.m===m&&p.d===1)return value;}throw RangeError('Jalali month unavailable');}
   function jalaliMonth(y,m){const first=jalaliMonthStart(y,m),next=m===12?jalaliMonthStart(y+1,1):jalaliMonthStart(y,m+1);return {first,days:Math.round((fromIso(next)-fromIso(first))/86400000),offset:(fromIso(first).getUTCDay()+1)%7};}
+  function jalaliToIso(y,m,d){if(!Number.isInteger(d)||d<1||d>31)throw RangeError('Invalid Jalali date');const first=jalaliMonthStart(y,m),value=iso(new Date(fromIso(first).getTime()+(d-1)*86400000));if(!validIso(value))throw RangeError('Invalid Jalali date');const back=jalali(value);if(back.y!==y||back.m!==m||back.d!==d)throw RangeError('Invalid Jalali date');return value;}
   function nextJalaliMonth(y,m,step){const n=y*12+m-1+step;return {y:Math.floor(n/12),m:(n%12+12)%12+1};}
   function routeNodes(route){const point=String(route?.origin?.meeting_point||'').trim().replace(/\s*\([^)]*\)\s*$/u,'').replace(/[‌\s]+/gu,' ');const nodes=[];const city=route?.origin?.city?.name_fa;if(city)nodes.push(city);for(const stop of route?.stops||[]){const name=String(stop.name_fa||'').trim();if(name&&name.replace(/[‌\s]+/gu,' ')!==point)nodes.push(name);}if(route?.return_to_origin&&city&&nodes.length>1)nodes.push(city);return nodes;}
   function groupKey(r){return JSON.stringify([r.agency?.id,r.tour_id,norm(r.title),r.trip_kind,r.route,r.duration,r.transport_modes,r.hotel,r.meal_plan,r.price,r.availability?.status,r.capabilities]);}
@@ -76,6 +87,8 @@
     s.cursor=null;s.limit=Math.min(50,Math.max(1,Number(s.limit)||20));
     if(!['relaxed','strict'].includes(s.match_mode))s.match_mode='relaxed';
     if(!['best','price_asc','price_desc','departure','duration'].includes(s.sort))s.sort='best';
+    if(!validIso(s.date_from))s.date_from=null;
+    if(!validIso(s.date_to)||s.date_from&&s.date_to<s.date_from)s.date_to=null;
     return s;
   }
   function hashState(s) {
@@ -149,7 +162,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,durationLabel,detailChoiceFacts,distinctDetailChoices,jalali,jalaliMonth,jalaliMonthStart,nextJalaliMonth,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,durationLabel,detailChoiceFacts,distinctDetailChoices,validIso,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);

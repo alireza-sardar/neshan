@@ -56,3 +56,9 @@
 - [x] 9.3 Reconcile unknown dates, API facets/places, generic images, consolidated detail choices, repeated search rows and `projection_rebuild_needed` recovery.
 - [x] 9.4 Refresh bounded real-response fixtures, run focused and baseline tests plus strict OpenSpec validation, capture the full CDP set including flag-off v1, and record measured scope.
 - [x] 9.5 Commit on `unified-tours-ui`, keep this OpenSpec change active and the enabled preview server running, and give the controller a reviewed merge/deploy/rollback runbook without deploying.
+
+## 10. Date-boundary and compact-summary review
+
+- [x] 10.1 Validate and round-trip ISO/Jalali dates, reject impossible restored or calendar dates, and isolate the compact summary date from adjacent RTL text.
+- [x] 10.2 Remove the duplicate empty-date helper while retaining selected-range feedback; add boundary/leap/invalid-state tests.
+- [x] 10.3 Re-shoot affected preview screenshots through an owned CDP tab, run focused and baseline tests plus strict OpenSpec validation, then commit only the worktree branch. Keep preview and change active.

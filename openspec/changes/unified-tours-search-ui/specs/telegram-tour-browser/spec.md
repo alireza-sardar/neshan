@@ -81,7 +81,7 @@ The preview SHALL show delayed-load skeletons, empty-result filter removal, dism
 - **THEN** available offers remain visible with a named dismissible warning
 
 ### Requirement: Reviewable compact mobile search and calendar
-The preview SHALL keep search controls reachable without obscuring results, show a compact search summary while scrolling, and collect dates in a Saturday-first Jalali range picker while sending ISO dates to the API. Its theme SHALL follow Telegram's explicit scheme first and the device preference otherwise.
+The preview SHALL keep search controls reachable without obscuring results, show a compact search summary while scrolling, and collect dates in a Saturday-first Jalali range picker while sending valid ISO dates to the API. It SHALL reject impossible Gregorian or Jalali dates rather than rolling them into a different date. Its theme SHALL follow Telegram's explicit scheme first and the device preference otherwise.
 
 #### Scenario: Mobile scroll
 - **WHEN** results are scrolled on a narrow screen
@@ -90,6 +90,18 @@ The preview SHALL keep search controls reachable without obscuring results, show
 #### Scenario: Date selection
 - **WHEN** the user picks a Jalali range or quick date chip
 - **THEN** Persian calendar dates are displayed and corresponding ISO dates are submitted
+
+#### Scenario: Date conversion and restored state
+- **WHEN** a valid ISO date crosses a Gregorian or Jalali month/year boundary, including leap Esfand
+- **THEN** converting ISO to Jalali and back preserves that exact date; an impossible date in a restored hash is rejected before display or submission
+
+#### Scenario: Compact RTL date summary
+- **WHEN** a selected date appears beside destination and filter-count text in the compact bar
+- **THEN** its Jalali day, month and year remain visually distinct from separators and neighboring numbers
+
+#### Scenario: Empty date control
+- **WHEN** no date range has been selected
+- **THEN** the date field has no duplicate «تاریخ دلخواه» helper below it, while the on-request checkbox remains labelled
 
 ### Requirement: Concise truthful offer presentation
 The preview SHALL render only evidenced route nodes, compact unknown facts, meaningful duration and availability labels, and one card for otherwise identical same-tour offers differing only by date. It SHALL retain all offers in the detail picker and shall not merge across agencies or merge offers with different origin, price or hotel.

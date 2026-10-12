@@ -1,5 +1,13 @@
 # Verification, 2026-10-12
 
+## Controller date-boundary review
+
+- The restored URL hash for `unknown-date-390-light.png` contains `date_from=2099-01-01`. Before this fix, Chrome's actual compact-bar text and the formatter both returned `۱۲ دی ۱۴۷۷`; there was no date-conversion overflow or hash corruption. The single inline RTL text run visually joined the middle-dot separator to the small Persian day number. The compact bar now renders separately isolated, bordered segments. The default empty-date note is hidden; its checkbox retains the on-request wording.
+- Added strict ISO validation before state serialization/display and a Jalali-to-ISO inverse with round-trip checks. Unit cases cover 2025 leap Esfand ۳۰, 2026 and 2027 March ۲۰/۲۱, both ends of every Gregorian month in 2024–2028, every Jalali month boundary in 1402–1406, the sample date in 2099, the representable upper ISO date, and impossible Gregorian/Jalali dates. Invalid restored hash dates become null rather than rolling into another day.
+- `.venv/bin/python -m unittest tests.test_unified_tours_ui tests.test_unified_tours_preview_server -v`: 5 passed. `.venv/bin/python -m unittest discover -s tests -v`: 405 ran in 46.024 seconds; 1 skipped, otherwise passed. JavaScript syntax and `git diff --check` passed.
+- `openspec validate unified-tours-search-ui --strict`: valid; `openspec validate --specs --strict`: 27 passed, 0 failed.
+- Re-shot `unknown-date-390-light.png` and `default-390-dark.png` with the full owned-tab CDP script. It asserted the isolated date segment reads exactly `۱۲ دی ۱۴۷۷` and the default note is hidden. The last capture covered 11 loopback navigations in 9.248 seconds, 0.315 seconds Python CPU, 41,444 KiB peak Python VmHWM; both pre-existing operator tabs stayed open. Chrome/driver use is excluded. The v2 preview remains on port 8790; there was no merge, deployment, production catalog write, or deployed-service restart.
+
 ## Final gated v2 preview against `4d097ea`
 
 - Rebasing onto main `4d097ea` completed without conflict. A read-only SQLite backup of the shared catalog produced a 436,883,456-byte ignored private snapshot in 1.05 seconds. The streamed rebuild ran only on that copy: `products_rebuilt=1381`, `offers_indexed=2402`, both agencies ready at `offer-search-4`. The shared catalog remained at `offer-search-3`.

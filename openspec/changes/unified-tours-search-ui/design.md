@@ -36,12 +36,14 @@ The main checkout serves `telegram_web/` live. The backend v2 and Persian agency
 - Use real `/places` item/parent fields and live zero-count/availability facets. Keep the bounded meta fallback only for an actual server failure. Treat `date.kind=unknown` as “تاریخ نامشخص” and a compact “؟ تاریخ” chip, distinct from on-request dates. Suppress `image.generic` for every agency.
 - Group list rows by agency, tour and all non-date displayed offer facts. Identical rows become one card; genuinely different dates contribute to the “تاریخ دیگر” count, while different price, origin or hotel remain separate. A backend detail choice's `offer_ids` covers its repeated source rows, so do not reinsert those rows as extra choices.
 - Map 503 `projection_rebuild_needed` to a recoverable “در حال به‌روزرسانی نتایج” message with retry; keep unrelated network/server errors distinct.
+- Parse ISO calendar dates strictly before formatting or serializing filter state; do not let JavaScript `Date` roll impossible dates into another month. Derive displayed Jalali day/month/year from validated calendar parts and provide a strict Jalali-to-ISO inverse that verifies its round trip, including leap Esfand. Isolate the compact summary's date segment in a bidi element so adjacent separators and filter counts cannot visually merge with the day. Keep the optional date note only when a range exists; the default checkbox already explains on-request dates.
 
 ## Risks / Trade-offs
 
 - The backend follow-up resolves the previously recorded places and facet gaps. Keep source-unknown facts explicit and do not alter backend in this branch.
 - The 58-offer fixture is a bounded catalog snapshot for tests only. Normal preview uses live local backend responses.
 - The CDP lane may be busy. If so, retain the change active and report pending visual checks without starting another Chrome.
+- The real hash sample uses `2099-01-01` as a bounded test constraint, which correctly converts to ۱۲ دی ۱۴۷۷. The observed “۱۲۰” is a compact RTL presentation ambiguity, not an ISO/Jalali conversion overflow; regression checks cover both the text value and screenshot rendering.
 
 ## Migration Plan
 
