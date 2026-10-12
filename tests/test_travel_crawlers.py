@@ -57,6 +57,29 @@ class TravelCrawlerTests(unittest.TestCase):
         self.assertEqual(exc.exception.code, 2)
         self.assertIn("available: " + ", ".join(sorted(AGENCIES)), error.getvalue())
 
+    def test_hipersia_is_retired_from_shared_and_direct_write_entrypoints(self):
+        from travel_crawlers.agencies.hipersia.cli import main as archive_main, normalize_main
+        from travel_crawlers.catalog_cli import main as catalog_main
+        from travel_crawlers.registry import create_crawler
+
+        self.assertNotIn("hipersia", AGENCIES)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(main(["list", "--json"]), 0)
+        self.assertNotIn("hipersia", [row["slug"] for row in json.loads(output.getvalue())])
+        with patch("sqlite3.connect", side_effect=AssertionError("Retired command opened database")), \
+             patch("aiohttp.ClientSession", side_effect=AssertionError("Retired command started HTTP")):
+            with self.assertRaises(ValueError):
+                create_crawler("hipersia")
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+                main(["hipersia", "crawl"])
+            self.assertEqual(exc.exception.code, 2)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(catalog_main(["import", "hipersia"]), 2)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(archive_main(["crawl"]), 2)
+                self.assertEqual(normalize_main([]), 2)
+
     def test_agency_archives_are_isolated_and_legacy_default_is_preserved(self):
         root = Path(__file__).resolve().parents[1]
         with patch.dict(os.environ, {}, clear=True):

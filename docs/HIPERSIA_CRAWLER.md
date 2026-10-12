@@ -1,23 +1,24 @@
 # Hipersia crawler
 
-`hipersia` implements the shared `BaseTravelCrawler` contract. It collects the
+**Retired on 2026-10-12.** Hipersia is not an active registered agency. Shared
+`travel-crawl hipersia` and `travel-catalog import hipersia` reject it. The
+historical `HipersiaCrawler` implementation, sanitized fixtures, OpenSpec history
+and private archives are retained for review. Direct Hipersia `crawl` and
+normalization entrypoints reject execution; direct archive `status` and `verify`
+remain read-only. The active shared catalog had zero Hipersia rows at retirement.
+No deployed service was restarted as part of this source change.
+
+The retained `hipersia` provider implements the shared `BaseTravelCrawler` contract. It collected the
 public outbound (`menuId=5`) and inbound Iran (`menuId=7`) tour lists and their
 numeric service detail pages. On 2026-10-11 those lists displayed six tours each.
 This scope excludes visas, embassy appointments, standalone hotels/flights,
 English duplicates, sitemap-only historical services and booking flows.
 
-```bash
-# Resume; complete discovery and successful details are reused.
-.venv/bin/python -m travel_crawlers hipersia crawl --max-tours 20
-# Recheck successful details as well.
-.venv/bin/python -m travel_crawlers hipersia crawl --refresh
-# Tighter total attempt/deadline/frontier limits (cutoff remains resumable).
-.venv/bin/python -m travel_crawlers hipersia crawl --max-requests 10 --operation-seconds 60 --max-pending-pages 5
-.venv/bin/python -m travel_crawlers hipersia status
-.venv/bin/python -m travel_crawlers hipersia verify
-# Offline, resumable shared catalog import.
-.venv/bin/python -m travel_crawlers hipersia normalize
-```
+The archived collection and normalization procedures described below document
+the previous implementation. They are disabled as active commands. Any future
+reactivation needs its own OpenSpec change, fresh Playwright observation through
+the existing operator Chrome/CDP session, a current availability and filter
+congruence audit, and explicit registry/catalog/app enablement.
 
 Archive default: `var/hipersia/archive.sqlite3`. `--db` overrides it on archive
 commands; `--archive-db` overrides it on normalization. `TRAVEL_CRAWL_DATA_DIR`

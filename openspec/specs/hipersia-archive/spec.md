@@ -1,7 +1,7 @@
 # hipersia-archive Specification
 
 ## Purpose
-Collect scoped public Hipersia tours with bounded resumable requests, private source evidence and source-faithful shared normalization.
+Retain the retired Hipersia collector, private source evidence and source-faithful normalization for historical review without active agency registration or collection.
 ## Requirements
 ### Requirement: Hipersia scoped public tour discovery
 The Hipersia provider SHALL discover tour cards from the native outbound and inbound Iran tour lists, deduplicate numeric service identities, reject non-agency/non-tour scope, and report selected-list completeness separately from site-wide coverage. Declared totals, observed pagination, cycles, limits and failures SHALL determine complete, partial or unknown status.
@@ -46,15 +46,27 @@ The provider SHALL use bounded paced pooled requests for verified public HTML, o
 - **THEN** idle access creates no HTTP client and interruption closes owned clients and joins owned workers while retaining resumable checkpoints
 
 ### Requirement: Hipersia shared provider integration
-Hipersia SHALL inherit BaseTravelCrawler, register through the shared registry, use base orchestration and normalization checkpoints, and emit validated source-associated common bundles. Supported crawl, status, verify and normalization commands SHALL expose help without collection. Exact live package quotes and unobserved inventory SHALL remain explicitly unsupported.
+The retained Hipersia implementation SHALL continue to inherit BaseTravelCrawler, use base orchestration and normalization checkpoints for historical offline replay, and emit validated source-associated common bundles when invoked directly by archival tests. Hipersia SHALL NOT be registered as an active agency or be accessible through shared crawler, catalog import or provider quotation entrypoints. The direct Hipersia crawl and normalization command entrypoints SHALL reject execution before HTTP collection or catalog writes; direct status and integrity verification SHALL remain read-only. Exact live package quotes and unobserved inventory SHALL remain explicitly unsupported.
 
 #### Scenario: Unchanged offline import
-- **WHEN** archived input and normalizer version match a complete normalization checkpoint
-- **THEN** the base import emits skipped events without live requests
+- **WHEN** archived input and normalizer version match a complete normalization checkpoint in an isolated historical replay
+- **THEN** the retained base implementation emits skipped events without live requests
 
 #### Scenario: Unsupported quote
-- **WHEN** an exact date-and-party Hipersia quote is requested
+- **WHEN** an exact date-and-party Hipersia quote is requested directly from the retained provider
 - **THEN** status unsupported is returned with the original request retained
+
+#### Scenario: Retired shared entrypoints
+- **WHEN** Hipersia is listed, dispatched, imported or quoted through shared active-agency interfaces
+- **THEN** it is absent from the listing or rejected as unregistered before a collection, import or provider quote starts
+
+#### Scenario: Historical direct commands
+- **WHEN** the direct Hipersia command entrypoint receives crawl or normalize
+- **THEN** it reports retirement without opening HTTP clients, writing an archive or importing a catalog
+
+#### Scenario: Archived evidence inspection
+- **WHEN** direct status or verify is invoked on an existing Hipersia archive
+- **THEN** it inspects the archive read-only without crawling or normalizing
 
 ### Requirement: Hipersia source-fidelity normalization
 Normalization SHALL retain separate mixed-currency amounts, original units, unknown prices and unlabeled rate alternatives; preserve explicit dates without supplying missing years; preserve ordered published programs and explicitly evidenced stays, origins, accommodation, services and policies with field provenance and unmapped public text. Extraction SHALL capture meaningful source groups, member identities, parent references, cardinality, order and scoped value ownership before flattening. Normalization, persistence and exports SHALL preserve complete evidenced accommodation combinations and individual member facts, keep repeated labels in different groups distinct, and bind rates or dates only through demonstrated structural ownership or explicit references. Header/span scope SHALL determine price basis; incomplete or ambiguous associations SHALL remain explicit unknown/partial facts without borrowing neighboring or global values. Structural ordinals SHALL remain capture-scoped and DOM display order alone SHALL NOT define travel chronology.

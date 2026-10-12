@@ -30,7 +30,7 @@ The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-archi
 | [crawler-audits](specs/crawler-audits/spec.md) | Produce reproducible sanitized evidence for protocol behavior, state integrity and bounded acceptance. | 5 / 8 |
 | [agency-framework](specs/agency-framework/spec.md) | Register agency-specific collectors behind shared discovery, normalization and command contracts. | 5 / 10 |
 | [tahagasht-archive](specs/tahagasht-archive/spec.md) | Retain a resumable scoped archive of public Tahagasht pages, category cards, articles and source evidence. | 5 / 7 |
-| [hipersia-archive](specs/hipersia-archive/spec.md) | Collect scoped public Hipersia tours with bounded resumable requests and source-evidenced shared normalization. | 6 / 28 |
+| [hipersia-archive](specs/hipersia-archive/spec.md) | Retain the retired Hipersia implementation and historical evidence without active registration or collection. | 6 / 31 |
 | [tahagasht-search-observations](specs/tahagasht-search-observations/spec.md) | Preserve explicitly performed dated flight/hotel searches independently of published tour package offers. | 4 / 4 |
 | [tour-normalization](specs/tour-normalization/spec.md) | Represent tours as validated source-based products, choices, departures, transport, prices and evidence. | 8 / 13 |
 | [tour-current-availability](specs/tour-current-availability/spec.md) | Admit only tours supported by fresh positive main-list evidence while excluding sold-out and expired offers. | 8 / 17 |
@@ -138,6 +138,9 @@ Implementation / policy: [travel_crawlers/agencies/tahagasht/scope.py](../travel
 Verification / supporting evidence: [tests/test_tahagasht.py](../tests/test_tahagasht.py), [tests/test_tahagasht_availability.py](../tests/test_tahagasht_availability.py).
 
 ### hipersia-archive
+
+Hipersia is retired from active agency dispatch and catalog import. The links below
+document the retained historical implementation, source evidence and regressions.
 
 Implementation / policy: [Hipersia provider](../travel_crawlers/agencies/hipersia/provider.py), [collector](../travel_crawlers/agencies/hipersia/crawl.py), [parsers](../travel_crawlers/agencies/hipersia/extract.py), [archive](../travel_crawlers/agencies/hipersia/store.py), [mapping](../travel_crawlers/agencies/hipersia/normalize.py), [usage](../docs/HIPERSIA_CRAWLER.md).
 

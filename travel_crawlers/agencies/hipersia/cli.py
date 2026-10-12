@@ -1,20 +1,16 @@
 import argparse
-import asyncio
 import json
 import sqlite3
 from pathlib import Path
 
-from travel_crawlers.domain import CrawlBudget
-
 from .config import default_archive
-from .crawl import CollectionLimits, collect
 from .store import Store
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Hipersia public tour archive; routine collection uses anonymous HTTP.")
+    parser = argparse.ArgumentParser(description="Retired Hipersia archive; status and verify remain read-only.")
     sub = parser.add_subparsers(dest="command", required=True)
-    crawl = sub.add_parser("crawl", help="Resume public native-list tours; --refresh rechecks successful details")
+    crawl = sub.add_parser("crawl", help="Retired: collection is disabled")
     crawl.add_argument("--refresh", action="store_true")
     crawl.add_argument("--seed", action="append", help="Native tour-list URL; defaults to outbound and inbound Iran")
     crawl.add_argument("--max-tours", type=int, default=0)
@@ -28,17 +24,13 @@ def main(argv=None):
     for p in (crawl, sub.add_parser("status", help="Read existing archive status"), sub.add_parser("verify", help="Check archive snapshot checksums")):
         p.add_argument("--db", default=default_archive(), type=Path)
     args = parser.parse_args(argv)
+    if args.command == "crawl":
+        print(json.dumps({"error": "Hipersia is archived; collection is disabled"}))
+        return 2
     try:
-        if args.command == "crawl":
-            budget = CrawlBudget(max_tours=args.max_tours, max_seeds=args.max_seeds, workers=args.workers, delay=args.delay)
-            limits = CollectionLimits(max_requests=args.max_requests, operation_seconds=args.operation_seconds,
-                max_pages=args.max_pages, max_pending_pages=args.max_pending_pages)
-            report = asyncio.run(collect(args.db, budget=budget, seeds=args.seed, refresh=args.refresh, limits=limits))
-            code = 0 if report["completeness"] == "complete" else 2
-        else:
-            with Store(args.db, readonly=True) as store:
-                report = store.status() if args.command == "status" else store.verify()
-            code = 0 if report.get("passed", True) else 2
+        with Store(args.db, readonly=True) as store:
+            report = store.status() if args.command == "status" else store.verify()
+        code = 0 if report.get("passed", True) else 2
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
         print(json.dumps({"error": f"{type(exc).__name__}: Hipersia command failed; check archive path/source scope"}))
         return 2
@@ -47,5 +39,5 @@ def main(argv=None):
 
 
 def normalize_main(argv=None):
-    from travel_crawlers.catalog_cli import main as catalog_main
-    return catalog_main(["import", "hipersia", *(argv or [])])
+    print(json.dumps({"error": "Hipersia is archived; catalog import is disabled"}))
+    return 2

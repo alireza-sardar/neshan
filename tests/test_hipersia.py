@@ -11,13 +11,13 @@ from unittest.mock import AsyncMock
 from travel_crawlers.base import BaseTravelCrawler
 from travel_crawlers.catalog import TourCatalog
 from travel_crawlers.catalog_verify import verify_catalog
-from travel_crawlers.cli import main
 from travel_crawlers.domain import CrawlBudget, CrawlScope, Party, QuoteRequest, TourReference, Traveler
-from travel_crawlers.registry import AGENCIES, create_crawler
+from travel_crawlers.registry import create_crawler
 from travel_crawlers.agencies.hipersia.config import ORIGIN, SEEDS
 from travel_crawlers.agencies.hipersia.crawl import MAX_BYTES, PublicHTTP, collect
 from travel_crawlers.agencies.hipersia.extract import clean, parse_detail, parse_listing, scoped_url
 from travel_crawlers.agencies.hipersia.normalize import date_value, price_components, program
+from travel_crawlers.agencies.hipersia.provider import HipersiaCrawler
 from travel_crawlers.agencies.hipersia.store import Store, digest, writer_lock
 
 FIXTURES = Path(__file__).parent / "fixtures" / "hipersia"
@@ -104,7 +104,7 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / "archive.sqlite3"
         seed_archive(self.path)
-        self.crawler = create_crawler("hipersia", archive_db=self.path)
+        self.crawler = HipersiaCrawler(archive_db=self.path)
 
     async def asyncTearDown(self):
         self.tmp.cleanup()
@@ -114,20 +114,32 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
                             source_kind="public_tour", source_key=sid)
         return self.crawler.validate(self.crawler.normalize_tour(await self.crawler.collect_tour(ref)))
 
-    async def test_abc_registration_and_help_without_io(self):
+    async def test_retained_abc_and_archive_help_without_io(self):
         self.assertIsInstance(self.crawler, BaseTravelCrawler)
         self.assertEqual(self.crawler.agency.id, "hipersia")
         self.assertFalse(self.crawler.capabilities.dynamic_quotes)
+        from travel_crawlers.agencies.hipersia.cli import main as archive_main
         with patch("sqlite3.connect", side_effect=AssertionError("Help opened DB")), patch("aiohttp.ClientSession", side_effect=AssertionError("Help started HTTP")):
-            for command in AGENCIES["hipersia"].commands:
+            for command in ("crawl", "status", "verify"):
                 with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as exc:
-                    main(["hipersia", command, "--help"])
+                    archive_main([command, "--help"])
                 self.assertEqual(exc.exception.code, 0)
-            create_crawler("hipersia").agency
+            with self.assertRaises(ValueError):
+                create_crawler("hipersia")
         request = QuoteRequest(agency_id="hipersia", tour_id="x", party=Party(travelers=[Traveler(id="a", category="adult")]))
         result = await self.crawler.quote(request)
         self.assertEqual(result.status, "unsupported")
         self.assertEqual(result.request, request)
+
+    async def test_archived_status_and_verify_are_read_only(self):
+        from travel_crawlers.agencies.hipersia.cli import main as archive_main
+
+        with patch("aiohttp.ClientSession", side_effect=AssertionError("Archive inspection started HTTP")):
+            for command in ("status", "verify"):
+                output = io.StringIO()
+                with self.subTest(command=command), contextlib.redirect_stdout(output):
+                    self.assertEqual(archive_main([command, "--db", str(self.path)]), 0)
+                self.assertIsInstance(json.loads(output.getvalue()), dict)
 
     async def test_source_based_bundles(self):
         brazil = await self.bundle("90907")

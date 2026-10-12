@@ -1,7 +1,9 @@
 # Hipersia / Tahagasht Tours congruence audit
 
 Audited 2026-10-12. Mapping defects are repaired in `hipersia-public-v4`, but full
-filter congruence is **not established**. Hipersia remains disabled in the app.
+filter congruence is **not established**. Hipersia was subsequently retired from
+the active agency registry and remains disabled in the app; this audit is retained
+as historical evidence.
 Missing source facts and unresolved associations are unknown, not invented defaults.
 
 ## Evidence and scope
