@@ -2,6 +2,10 @@
 
 Use this review **before** implementing or registering a new agency crawler. A high map rating, many tour URLs or rich descriptive prose does not establish suitability for the Tours search and booking experience. Audit the requested source scope through the existing operator Chrome/CDP session and record a dated, sanitized sample of each active listing, detail, schedule, price and booking template. Count examined/qualifying/unknown/rejected records per template; a bounded sample never establishes site-wide coverage.
 
+## Primary seed inventory
+
+The implementer must discover the source's primary tour listing/category entry points, even when the owner supplies only detail examples. Inspect homepage/navigation, published category/filter/pagination links and relevant requests through the required operator CDP observation. Record each sanitized seed URL, source label/scope, discovery provenance and capture time, membership selector/API, pagination/termination, overlaps and included/excluded/pending coverage. Follow evidenced parameters; sitemap/navigation candidates alone do not establish current offers. Account for unvisited or failed families explicitly and distinguish listing discovery from detail interpretation, normalization and current qualification. See [Dalahoo's three primary seeds](DALAHOO_CRAWLER.md#primary-discovery-seeds).
+
 ## Acceptance matrix
 
 Record each cell as **evidenced**, **unsupported**, **ambiguous/conflicting** or **not applicable**, with source URL, capture time, section/row/text evidence and field ownership. Do not convert a missing field into a source default. A provider may be restricted to the templates that pass; decline it for the requested Tours scope if no representative current template passes all applicable gates.

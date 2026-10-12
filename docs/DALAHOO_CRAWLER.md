@@ -30,6 +30,28 @@ catalog CLI closes provider resources in a `finally` block. Raw observations,
 content-addressed capture history and pending frontier stay in the agency database;
 normalized entities, evidence and orchestration checkpoints stay in the catalog.
 
+## Primary discovery seeds
+
+The three main Persian tour listings are:
+
+| Seed | Observed source scope |
+| --- | --- |
+| [tourlist.cfm?type=1](https://dalahoo.com/tourlist.cfm?type=1) | Foreign tours |
+| [tourlist.cfm?type=2](https://dalahoo.com/tourlist.cfm?type=2) | Domestic tours |
+| [tourlist.cfm?type=3](https://dalahoo.com/tourlist.cfm?type=3) | One-day and short experiences |
+
+These entry points were mapped in the [source audit](DALAHOO_SOURCE_AUDIT.md#1-discovery-map)
+and compared with HTTP discovery in the dated [operator CDP capture](../tests/fixtures/dalahoo/cdp-semantics-final.json).
+The provider already refreshes all three during live discovery, including with
+an explicit detail URL. It deduplicates dated trip IDs while retaining every
+owning listing URL, and commits replacement membership only after all three
+listings succeed. View switches reveal loaded cards.
+
+All-seed discovery does not mean all-seed detail qualification. The latest
+[narrative review](DALAHOO_NARRATIVE_REVIEW.md) processed all 66 observed type-2
+executions plus two foreign examples; it did not qualify every type-1/type-3
+candidate. These captures are dated evidence, not present inventory guarantees.
+
 ## Source ownership and supported publication
 
 Discovery reads only `#moreInfo .trippack` in types 1/2/3, deduplicated by dated trip
