@@ -40,7 +40,7 @@ The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-archi
 | [telegram-auth](specs/telegram-auth/spec.md) | Authenticate Telegram users and protect private job/tour access and mutations. | 5 / 8 |
 | [telegram-search-jobs](specs/telegram-search-jobs/spec.md) | Run bounded serialized city searches with durable per-user quota, cancellation and partial-result recovery. | 7 / 12 |
 | [telegram-results](specs/telegram-results/spec.md) | Present private live/cached Maps results in the Persian interface and allow quota-free saved-result exploration. | 7 / 9 |
-| [telegram-tour-browser](specs/telegram-tour-browser/spec.md) | Browse current tour offers with exact routes and filters; show the unified multi-agency v2 UI only when enabled, preserving the Tahagasht v1 default. | 25 / 100 |
+| [telegram-tour-browser](specs/telegram-tour-browser/spec.md) | Browse current tour offers with exact routes and filters; show the agency-neutral unified v2 UI only when enabled, preserving the Tahagasht v1 default. | 26 / 106 |
 | [deployment-operations](specs/deployment-operations/spec.md) | Operate the local Telegram service, bot/tunnel integration and scheduled catalog refresh with explicit deployment limits. | 7 / 9 |
 | [openspec-workflow](specs/openspec-workflow/spec.md) | Require reviewable OpenSpec artifacts for every future project change and keep canonical behavior synchronized with verified work. | 7 / 17 |
 
