@@ -5,19 +5,20 @@ from travel_crawlers.core.browser import DEFAULT_CDP_URL, validate_cdp_url
 from travel_crawlers.domain import CrawlerCapabilities, RawTourObservation, TourReference
 
 from .config import IDENTITY, ORIGIN, SLUG, default_archive
-from .crawl import collect
+from .crawl import CollectionLimits, collect
 from .normalize import VERSION, normalize
 from .extract import scoped_url
-from .store import Store
+from .store import Store, writer_lock
 
 
 class HipersiaCrawler(BaseTravelCrawler):
     normalizer_version = VERSION
 
-    def __init__(self, *, archive_db=None, cdp_url=DEFAULT_CDP_URL):
+    def __init__(self, *, archive_db=None, cdp_url=DEFAULT_CDP_URL, limits=None):
         self.archive_db = Path(archive_db) if archive_db else default_archive()
         self.cdp_url = validate_cdp_url(cdp_url)
         self._report = None
+        self.limits = limits or CollectionLimits()
 
     @property
     def agency(self):
@@ -31,8 +32,12 @@ class HipersiaCrawler(BaseTravelCrawler):
     async def refresh(self, scope, budget):
         if scope.archive_only:
             self._report = None
+            if not self.archive_db.is_file():
+                raise FileNotFoundError("Hipersia archive does not exist; collect first")
+            with writer_lock(self.archive_db), Store(self.archive_db) as store:
+                store.reprocess()
         else:
-            self._report = await collect(self.archive_db, budget=budget, seeds=scope.urls or None, refresh=True)
+            self._report = await collect(self.archive_db, budget=budget, seeds=scope.urls or None, refresh=True, limits=self.limits)
 
     def coverage(self):
         if self._report is not None:

@@ -306,7 +306,7 @@ class CollectionTests(unittest.IsolatedAsyncioTestCase):
             async def partial(http, url, *, robots=False):
                 return ("User-agent: *", "robots") if robots else (partial_html, digest(partial_html))
             with patch("travel_crawlers.agencies.hipersia.crawl.PublicHTTP.get", new=partial):
-                third = await collect(path, seeds=[SEEDS[0]], budget=CrawlBudget(max_tours=1))
+                third = await collect(path, seeds=[SEEDS[0]], budget=CrawlBudget(max_tours=1), refresh=True)
                 self.assertEqual(third["lists"][0]["completeness"], "partial")
             with Store(path, readonly=True) as store:
                 self.assertEqual(store.status()["visible_tours"], 6)
