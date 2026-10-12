@@ -72,6 +72,6 @@
 
 ## 12. Controller picker review
 
-- [ ] 12.1 Rebase the isolated branch onto `d7d0df2`, refresh only the private catalog copy and projection, and confirm the real `/places` parent for «استانبول».
-- [ ] 12.2 Replace the nested popular-group scrollers with one bounded list and sticky headings; give both picker fields one 2 px focus ring and matching in-field labelled icon buttons.
-- [ ] 12.3 Re-shoot the three destination screenshots, verify scrolling/rows, themes and parent text through owned CDP, run focused/baseline tests and strict OpenSpec, then commit only the UI worktree branch while leaving the preview running and change active.
+- [x] 12.1 Rebase the isolated branch onto `d7d0df2`, refresh only the private catalog copy and projection, and confirm the real `/places` parent for «استانبول».
+- [x] 12.2 Replace the nested popular-group scrollers with one bounded list and sticky headings, landing on complete rows at short heights; give both picker fields one 2 px focus ring and matching in-field labelled icon buttons.
+- [x] 12.3 Re-shoot the three destination screenshots, verify scrolling/rows, themes and parent text through owned CDP, run focused/baseline tests and strict OpenSpec, then commit only the UI worktree branch while leaving the preview running and change active.

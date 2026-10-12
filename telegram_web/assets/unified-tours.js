@@ -217,8 +217,20 @@
     places.forEach(place=>group.append(placeOption(place,kind,startIndex++,true)));list.append(group);return startIndex;
   }
   function placeMessage(list,text){list.replaceChildren(el('div',text,'place-empty'));}
+  function fitPickerRows(kind){
+    const {panel,list}=picker(kind);panel.style.maxHeight='';
+    if(panel.hidden||!list.querySelector('.place-option'))return;
+    const cap=Math.min(window.innerHeight*.6,420);
+    const fixed=panel.getBoundingClientRect().height-list.getBoundingClientRect().height;
+    let used=0,complete=0;
+    for(const item of list.querySelectorAll('.place-group-title,.place-option')){
+      used+=item.getBoundingClientRect().height;
+      if(item.classList.contains('place-option')&&used<=cap-fixed+.5)complete=used;
+    }
+    if(complete)panel.style.maxHeight=Math.min(cap,complete+fixed)+'px';
+  }
   function renderPopular(kind){
-    const {list}=picker(kind);list.classList.toggle('popular-destinations',kind==='destination');list.replaceChildren();if(!meta){placeMessage(list,'در حال آماده‌سازی مکان‌ها…');return;}
+    const {list}=picker(kind);list.replaceChildren();list.scrollTop=0;if(!meta){placeMessage(list,'در حال آماده‌سازی مکان‌ها…');return;}
     if(kind==='origin'){
       const origins=[...(meta.facets.origin_cities||[])].filter(x=>Number(x.count)>0).sort((a,b)=>b.count-a.count).slice(0,8);
       placeGroup(list,'مبدأهای پرطرفدار',origins,kind,0);
@@ -228,11 +240,13 @@
       placeGroup(list,'داخلی',C.popularPlaces(meta.facets.destinations,placeCountries,'domestic'),kind,index);
     }
     if(!list.querySelector('[role=option]'))placeMessage(list,'مقصدهای پرطرفدار در حال آماده‌سازی‌اند. فهرست کامل را باز کنید.');
+    fitPickerRows(kind);
   }
   function renderTyped(kind,rows){
-    const {list}=picker(kind);list.classList.remove('popular-destinations');list.replaceChildren();
+    const {list}=picker(kind);list.replaceChildren();list.scrollTop=0;
     if(!rows.length){placeMessage(list,'نتیجه‌ای پیدا نشد. املای مکان را بررسی کنید یا فهرست کامل را باز کنید.');return;}
     placeGroup(list,'نتایج جست‌وجو',rows,kind,0);
+    fitPickerRows(kind);
   }
   function startPlaceSearch(kind){
     const {input,list}=picker(kind),query=input.value.trim();
@@ -329,6 +343,7 @@
     field.addEventListener('focusout',()=>{setTimeout(()=>{if(!field.contains(document.activeElement)&&!$('u-places').open)closePicker(kind);},0);});
   }
   document.addEventListener('pointerdown',event=>{for(const kind of Object.keys(pickerIds))if(!picker(kind).field.contains(event.target))closePicker(kind);});
+  window.addEventListener('resize',()=>{for(const kind of Object.keys(pickerIds))if(!picker(kind).panel.hidden)fitPickerRows(kind);});
   window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#tours')){s=C.fromHash(location.hash);showTab(true);renderSelections();if(loaded)load(false);}else showTab(false);});
   let scrollQueued=false;function updateCompactVisibility(){const compact=activeTab&&$('unified-form').getBoundingClientRect().bottom<0;$('u-compact-bar').hidden=!compact;}
   window.addEventListener('scroll',()=>{if(scrollQueued)return;scrollQueued=true;requestAnimationFrame(()=>{updateCompactVisibility();scrollQueued=false;});},{passive:true});
