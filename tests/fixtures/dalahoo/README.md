@@ -1,0 +1,21 @@
+# Dalahoo public evidence
+
+`manifest.json` records timestamps/URLs and SHA-256 for 12 anonymous HTTP semantic
+JSON captures and minimal sanitized actual HTML. Owner selectors and group/member
+ordinals appear in JSON. Full page/private input/script/review/bank data is excluded.
+Hotel external links and unrelated compare controls are omitted. No cookies,
+headers, identity, booking response or user data is retained.
+
+Parser version 2 reprocesses captured safe HTML to retain every activity block
+under its owning day. Original source hash and capture timestamp are preserved.
+`cdp-semantics-initial.json` independently compares three native listings and nine
+persisted bundles. All checks except cultural venue wording passed there;
+`cdp-venue-final.json` records the passing targeted recheck after the venue-name fix.
+The browser rewrites venue/start/end labels locally; HTTP retains older labels.
+Each CDP detail includes URL, observation time, selectors and a sanitized capture
+checksum. Both variants are tested. These are dated evidence, not current inventory.
+
+`cdp-semantics-final.json` repeats all three listings and nine details after the
+venue normalization fix and redirect hardening. All recorded checks pass; the
+initial mismatch remains retained above as debugging evidence. Operator tabs were
+preserved in every scoped check.

@@ -26,8 +26,8 @@ authorization headers are not exported into outputs or checkpoints.
 
 ## Travel agency crawler system
 
-Travel agency crawlers live in the `travel_crawlers` package. Tahagasht is
-registered. Hipersia is retired and retained only for historical archive review.
+Travel agency crawlers live in the `travel_crawlers` package. Tahagasht and
+the restricted Dalahoo provider are registered. Hipersia is retired and retained only for historical archive review.
 List active agencies and available commands:
 
 ```bash
@@ -68,6 +68,14 @@ var/
   tahagasht/               # Existing database, captured evidence and exports
   hipersia/                # Historical evidence and checkpoints, if present
 ```
+
+### Dalahoo fixed departures
+
+Dalahoo uses bounded anonymous HTTP collection and a separate resumable archive.
+Current publication is restricted to individually qualified source programs; foreign
+partial fares and unsupported routes stay noncurrent. See [scope, commands and
+qualification evidence](docs/DALAHOO_CRAWLER.md). The Telegram browser still exposes
+only Tahagasht; this provider registration does not deploy a new Mini App agency.
 
 ### Archived Hipersia
 

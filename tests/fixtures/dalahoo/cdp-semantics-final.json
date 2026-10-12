@@ -1,0 +1,1094 @@
+{
+  "observed_at": "2026-10-12T08:26:19.376360+00:00",
+  "rows": [
+    {
+      "observed_at": "2026-10-12T08:25:19.610804+00:00",
+      "url": "https://dalahoo.com/tourlist.cfm?type=1",
+      "selector": "#moreInfo .trippack a[href]",
+      "candidate_urls": [
+        "https://dalahoo.com/trip.cfm?id=33374",
+        "https://dalahoo.com/trip.cfm?id=33375"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/tourlist.cfm?type=1",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "observed_at": "2026-10-12T08:25:23.937478+00:00",
+      "url": "https://dalahoo.com/tourlist.cfm?type=2",
+      "selector": "#moreInfo .trippack a[href]",
+      "candidate_urls": [
+        "https://dalahoo.com/trip.cfm?id=33385",
+        "https://dalahoo.com/trip.cfm?id=33386",
+        "https://dalahoo.com/trip.cfm?id=33387",
+        "https://dalahoo.com/trip.cfm?id=33388",
+        "https://dalahoo.com/trip.cfm?id=33389",
+        "https://dalahoo.com/trip.cfm?id=33390",
+        "https://dalahoo.com/trip.cfm?id=33392",
+        "https://dalahoo.com/trip.cfm?id=33396",
+        "https://dalahoo.com/trip.cfm?id=33399",
+        "https://dalahoo.com/trip.cfm?id=33411",
+        "https://dalahoo.com/trip.cfm?id=33412",
+        "https://dalahoo.com/trip.cfm?id=33545",
+        "https://dalahoo.com/trip.cfm?id=33547",
+        "https://dalahoo.com/trip.cfm?id=33550",
+        "https://dalahoo.com/trip.cfm?id=33551",
+        "https://dalahoo.com/trip.cfm?id=33553",
+        "https://dalahoo.com/trip.cfm?id=33554",
+        "https://dalahoo.com/trip.cfm?id=33555",
+        "https://dalahoo.com/trip.cfm?id=33556",
+        "https://dalahoo.com/trip.cfm?id=33557",
+        "https://dalahoo.com/trip.cfm?id=33558",
+        "https://dalahoo.com/trip.cfm?id=33560",
+        "https://dalahoo.com/trip.cfm?id=33561",
+        "https://dalahoo.com/trip.cfm?id=33564",
+        "https://dalahoo.com/trip.cfm?id=33566",
+        "https://dalahoo.com/trip.cfm?id=33567",
+        "https://dalahoo.com/trip.cfm?id=33569",
+        "https://dalahoo.com/trip.cfm?id=33570",
+        "https://dalahoo.com/trip.cfm?id=33571",
+        "https://dalahoo.com/trip.cfm?id=33572",
+        "https://dalahoo.com/trip.cfm?id=33573",
+        "https://dalahoo.com/trip.cfm?id=33574",
+        "https://dalahoo.com/trip.cfm?id=33575",
+        "https://dalahoo.com/trip.cfm?id=33576",
+        "https://dalahoo.com/trip.cfm?id=33580",
+        "https://dalahoo.com/trip.cfm?id=33586",
+        "https://dalahoo.com/trip.cfm?id=33587",
+        "https://dalahoo.com/trip.cfm?id=33592",
+        "https://dalahoo.com/trip.cfm?id=33612",
+        "https://dalahoo.com/trip.cfm?id=33614",
+        "https://dalahoo.com/trip.cfm?id=33615",
+        "https://dalahoo.com/trip.cfm?id=33623",
+        "https://dalahoo.com/trip.cfm?id=33632",
+        "https://dalahoo.com/trip.cfm?id=33643",
+        "https://dalahoo.com/trip.cfm?id=33644",
+        "https://dalahoo.com/trip.cfm?id=33645",
+        "https://dalahoo.com/trip.cfm?id=33646",
+        "https://dalahoo.com/trip.cfm?id=33647",
+        "https://dalahoo.com/trip.cfm?id=33648",
+        "https://dalahoo.com/trip.cfm?id=33649",
+        "https://dalahoo.com/trip.cfm?id=33650",
+        "https://dalahoo.com/trip.cfm?id=33651",
+        "https://dalahoo.com/trip.cfm?id=33652",
+        "https://dalahoo.com/trip.cfm?id=33653",
+        "https://dalahoo.com/trip.cfm?id=33654",
+        "https://dalahoo.com/trip.cfm?id=33655",
+        "https://dalahoo.com/trip.cfm?id=33656",
+        "https://dalahoo.com/trip.cfm?id=33657",
+        "https://dalahoo.com/trip.cfm?id=33658",
+        "https://dalahoo.com/trip.cfm?id=33659",
+        "https://dalahoo.com/trip.cfm?id=33660",
+        "https://dalahoo.com/trip.cfm?id=33667",
+        "https://dalahoo.com/trip.cfm?id=33668",
+        "https://dalahoo.com/trip.cfm?id=33669",
+        "https://dalahoo.com/trip.cfm?id=33675",
+        "https://dalahoo.com/trip.cfm?id=33678"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/tourlist.cfm?type=2",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "observed_at": "2026-10-12T08:25:28.107549+00:00",
+      "url": "https://dalahoo.com/tourlist.cfm?type=3",
+      "selector": "#moreInfo .trippack a[href]",
+      "candidate_urls": [
+        "https://dalahoo.com/trip.cfm?id=33417",
+        "https://dalahoo.com/trip.cfm?id=33426",
+        "https://dalahoo.com/trip.cfm?id=33430",
+        "https://dalahoo.com/trip.cfm?id=33439",
+        "https://dalahoo.com/trip.cfm?id=33440",
+        "https://dalahoo.com/trip.cfm?id=33441",
+        "https://dalahoo.com/trip.cfm?id=33442",
+        "https://dalahoo.com/trip.cfm?id=33446",
+        "https://dalahoo.com/trip.cfm?id=33450",
+        "https://dalahoo.com/trip.cfm?id=33453",
+        "https://dalahoo.com/trip.cfm?id=33456",
+        "https://dalahoo.com/trip.cfm?id=33457",
+        "https://dalahoo.com/trip.cfm?id=33458",
+        "https://dalahoo.com/trip.cfm?id=33459",
+        "https://dalahoo.com/trip.cfm?id=33460",
+        "https://dalahoo.com/trip.cfm?id=33463",
+        "https://dalahoo.com/trip.cfm?id=33466",
+        "https://dalahoo.com/trip.cfm?id=33472",
+        "https://dalahoo.com/trip.cfm?id=33482",
+        "https://dalahoo.com/trip.cfm?id=33487",
+        "https://dalahoo.com/trip.cfm?id=33488",
+        "https://dalahoo.com/trip.cfm?id=33503",
+        "https://dalahoo.com/trip.cfm?id=33517",
+        "https://dalahoo.com/trip.cfm?id=33518",
+        "https://dalahoo.com/trip.cfm?id=33519",
+        "https://dalahoo.com/trip.cfm?id=33520",
+        "https://dalahoo.com/trip.cfm?id=33521",
+        "https://dalahoo.com/trip.cfm?id=33522",
+        "https://dalahoo.com/trip.cfm?id=33523",
+        "https://dalahoo.com/trip.cfm?id=33524",
+        "https://dalahoo.com/trip.cfm?id=33525",
+        "https://dalahoo.com/trip.cfm?id=33526",
+        "https://dalahoo.com/trip.cfm?id=33538",
+        "https://dalahoo.com/trip.cfm?id=33539",
+        "https://dalahoo.com/trip.cfm?id=33540",
+        "https://dalahoo.com/trip.cfm?id=33541",
+        "https://dalahoo.com/trip.cfm?id=33542",
+        "https://dalahoo.com/trip.cfm?id=33543",
+        "https://dalahoo.com/trip.cfm?id=33544",
+        "https://dalahoo.com/trip.cfm?id=33565",
+        "https://dalahoo.com/trip.cfm?id=33579",
+        "https://dalahoo.com/trip.cfm?id=33581",
+        "https://dalahoo.com/trip.cfm?id=33582",
+        "https://dalahoo.com/trip.cfm?id=33588",
+        "https://dalahoo.com/trip.cfm?id=33606",
+        "https://dalahoo.com/trip.cfm?id=33607",
+        "https://dalahoo.com/trip.cfm?id=33608",
+        "https://dalahoo.com/trip.cfm?id=33609",
+        "https://dalahoo.com/trip.cfm?id=33610",
+        "https://dalahoo.com/trip.cfm?id=33611",
+        "https://dalahoo.com/trip.cfm?id=33613",
+        "https://dalahoo.com/trip.cfm?id=33616",
+        "https://dalahoo.com/trip.cfm?id=33617",
+        "https://dalahoo.com/trip.cfm?id=33626",
+        "https://dalahoo.com/trip.cfm?id=33627",
+        "https://dalahoo.com/trip.cfm?id=33628",
+        "https://dalahoo.com/trip.cfm?id=33629",
+        "https://dalahoo.com/trip.cfm?id=33630",
+        "https://dalahoo.com/trip.cfm?id=33638",
+        "https://dalahoo.com/trip.cfm?id=33639",
+        "https://dalahoo.com/trip.cfm?id=33640",
+        "https://dalahoo.com/trip.cfm?id=33661",
+        "https://dalahoo.com/trip.cfm?id=33662",
+        "https://dalahoo.com/trip.cfm?id=33670",
+        "https://dalahoo.com/trip.cfm?id=33671",
+        "https://dalahoo.com/trip.cfm?id=33672",
+        "https://dalahoo.com/trip.cfm?id=33673",
+        "https://dalahoo.com/trip.cfm?id=33674",
+        "https://dalahoo.com/trip.cfm?id=33676",
+        "https://dalahoo.com/trip.cfm?id=33679",
+        "https://dalahoo.com/trip.cfm?id=33680",
+        "https://dalahoo.com/trip.cfm?id=33681",
+        "https://dalahoo.com/trip.cfm?id=33682"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/tourlist.cfm?type=3",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "id": "33417",
+      "url": "https://dalahoo.com/trip.cfm?id=33417",
+      "observed_at": "2026-10-12T08:25:37.847995+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "facts": {
+        "title": "دریاچه برنجستانک",
+        "primary": "دریاچه برنجستانک اتوبوس- ناهار چنجه سوادکوهی- فول‌برد |یک‌روزه در 24 مهر 1405 محدود کد: 33417 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "میدان آرژانتین، بالاتر از فروشگاه شهروند"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "جمعه 1405/07/24 - ساعت 04:30 صبح (لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید.)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 23:00"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "وسیلۀ نقلیۀ توریستی اتوبوس 44 صندلی"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "مازندران"
+          ],
+          [
+            "",
+            "فاصله تا جاذبه",
+            "حدود 235 کیلومتر به مدت 4 ساعت (در ماشین و در شرایط عادی جاده)"
+          ],
+          [
+            "",
+            "درجه سختی",
+            "حدود 1 ساعت جنگل‌پیمایی (شیب بسیار کم)"
+          ],
+          [
+            "",
+            "ناهار",
+            "در طبیعت به عهده دالاهو"
+          ],
+          [
+            "",
+            "آب و هوا",
+            "مشاهده وضعیت"
+          ],
+          [
+            "",
+            "قیمت",
+            "3,500,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "program": [
+          "صبح زود به‌ سوی فیروزکوه می‌رویم. پس از صرف صبحانه، به سمت شیرگاه و از آنجا به جنگل و دریاچه برنجستانک خواهیم رفت. گشتی در جنگل برنجستانک خواهیم داشت، ناهار را در دل طبیعت صرف می‌کنیم پس از ناهار گشت اختیاری کشتی تفریحی روی دریاچه را خواهیم داشت. در نهایت به سمت وسایل نقلیه بازمی‌گردیم و با خاطرات خوش به تهران برمی‌گردیم. حدود 1 ساعت جنگل‌پیمایی در شیب بسیار کم"
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "3,500,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33417",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "domestic_fare": true,
+        "route_locations": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/trip.cfm?id=33417",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ],
+      "capture_sha256": "23e9015465d5f1556ad28792fba62f7c940425aa35963a503ea0e1a711e3d0c2"
+    },
+    {
+      "id": "33617",
+      "url": "https://dalahoo.com/trip.cfm?id=33617",
+      "observed_at": "2026-10-12T08:25:41.382654+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "facts": {
+        "title": "بلوچستان با چیهال",
+        "primary": "بلوچستان با چیهال شب‌های موسیقی و فرهنگ -سه‌شنبه |۴ ساعته در 28 مهر 1405 محدود کد: 33617 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل برگزاری",
+            "خانه تاریخی صدراعظم؛ کمتر از ۱۰ دقیقه پیاده‌روی از مترو امام خمینی"
+          ],
+          [
+            "",
+            "شروع پذیرش",
+            "سه‌شنبه 1405/07/28 - ساعت 19:00"
+          ],
+          [
+            "",
+            "پایان برنامه",
+            "حدود ساعت 23:00"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "شروع موسیقی",
+            "۲۰:۴۵؛ دو بخش ۴۵ دقیقه‌ای"
+          ],
+          [
+            "",
+            "پذیرایی دالاهو",
+            "شیرچایی بین دو اجرا؛ شیرینی سنتی، مهمون دالاهو"
+          ],
+          [
+            "",
+            "اعتبار کافه‌رستوران",
+            "۱٫۵ میلیون تومان برای هر نفر؛ سفارش بیشتر با پرداخت مابه‌التفاوت"
+          ],
+          [
+            "",
+            "قیمت",
+            "3,400,000 تومان ثبت‌نام این شب ثبت‌نام این شب"
+          ]
+        ],
+        "program": [
+          "۱۹:۰۰ تا ۲۰:۴۵ ‌ خوشامدگویی، گشت‌وگذار و سفارش دلخواهاز ساعت ۱۹ توی خانه تاریخی صدراعظم منتظرتیم. تا شروع موسیقی فرصت داری توی بازارچه صنایع‌دستی بچرخی، تالار شگفت‌انگیز آینه رو ببینی و با گوشی یا دوربین خودت عکس بگیری. اگه دوست داشته باشی، نقش حنا رو هم با پرداخت هزینه جداگانه تجربه می‌کنی.توی همین فاصله می‌تونی با اعتبار ۱٫۵ میلیون تومانی بلیتت، هر چیزی که دوست داری از منوی کافه‌رستوران سفارش بدی؛ از غذا و نوشیدنی تا دسر. چند غذای بلوچی (بریانی و دال) هم ویژه این شب به منو اضافه می‌شه. اگه مبلغ سفارشت بیشتر از اعتبارت بشه، مابه‌التفاوت رو خودت پرداخت می‌کنی.۲۰:۴۵ تا ۲۱:۳۰ ‌ بخش اول اجرای چیهالوقتشه کنار هم بشینیم و با اجرای زنده چیهال، به نغمه‌ها و ریتم‌های بلوچستان گوش بدیم؛ با صدای سازها همراه بشیم و حال‌وهوای موسیقی این سرزمین رو از نزدیک تجربه کنیم.۲۱:۳۰ تا ۲۱:۴۵ ‌ یه استراحت کوتاهبین دو بخش اجرا، یه فرصت کوتاه برای نوشیدن شیرچایی، استراحت و گپ‌وگفت داریم؛ بعد دوباره کنار هم برمی‌گردیم سراغ موسیقی.۲۱:۴۵ تا ۲۲:۳۰ ‌ دوباره با چیهالبخش دوم اجرای زنده شروع می‌شه و همراه چیهال، شب موسیقی بلوچی رو ادامه می‌دیم.۲۲:۳۰ تا ۲۳:۰۰ ‌ گپ آخر و خداحافظیبعد از پایان موسیقی، کمی برای گپ‌وگفت و جمع‌کردن خاطره‌های شب وقت داریم. ساعت ۲۳ از خانه تاریخی صدراعظم خداحافظی می‌کنیم."
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "3,400,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33617",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "domestic_fare": true,
+        "route_locations": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/trip.cfm?id=33617",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ],
+      "capture_sha256": "09d0fa55ea21340416f93c5e67b2b00c56149a5ed81d6a10baa7567e2a08c197"
+    },
+    {
+      "id": "33612",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T08:25:46.769326+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "facts": {
+        "title": "تبریز، کندوان و جلفا",
+        "primary": "تبریز، کندوان و جلفا هتل 5 ستاره-اتوبوس VIP (آخرین اجرای سال 1405) |3.5 روزه از 21 مهر 1405 محدود کد: 33612 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "اقامت",
+            "1 شب وسیلۀ نقلیه 2 شب هتل ۵*"
+          ],
+          [
+            "",
+            "تعداد وعده‌های غذایی",
+            "4 وعده با دالاهو"
+          ],
+          [
+            "",
+            "محل حرکت",
+            "میدان آرژانتین، بالاتر از فروشگاه شهروند"
+          ],
+          [
+            "",
+            "مدت",
+            "3.5 روزه از 21 مهر"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به 1 روز مرخصی + 1 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "سه‌شنبه 1405/07/21 - ساعت 22:30 (لطفا نیم ساعت قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "اتوبوس ۲۵ نفره VIP"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "آذربایجان شرقی"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "19,550,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "program": [
+          "برای آغاز سفری جذاب به‌ سوی تبریز حرکت می‌کنیم. = اتوبوس حدود 8 ساعت در وسیله نقلیه اقامت در وسیلۀ نقلیه",
+          "بعد از صرف صبحانه به سمت روستای صخره‌ای کندوان حرکت می‌کنیم. با رسیدن به روستا گشت و گذار در کندوان را خواهیم داشت. بعد از ناهار وقت آزاد برای گشت در مجموعه ثبت جهانی بازار تبریز را خواهیم داشت. = تبریز حدود 2 ساعت پیاده‌روی در فضای شهری صبحانه در رستوران توسط دالاهو ناهار در رستوران توسط گردشگر شام در رستوران توسط گردشگر اقامت در هتل ۵*",
+          "صبح بعد از رسیدن به تبریز، بسوی جلفا حرکت می‌کنیم. از مجموعه ثبت جهانی کلیسای سنت استاپانوس دیدن می‌کنیم. سپس به جلفا برمی‌گردیم. بعد از صرف ناهار از پل مرزی ارس و آرامگاه مرزبانان پایدار دیدن می‌کنیم. به آبشار آسیاب خرابه می رویم و در برگشت وقت آزاد برای خرید از بازارچه منطقه آزاد جلفا را خواهید داشت. = تبریز حدود 3 ساعت پیاده‌روی در شیب متوسط صبحانه در رستوران هتل توسط دالاهو ناهار در رستوران توسط دالاهو شام در رستوران توسط گردشگر اقامت در هتل ۵*",
+          "صبحانه را صرف خواهیم کرد و برای بازدید از خانه مشروطیت، مسجد کبود و ارگ علیشاه می رویم. بعد از ناهار راهی تهران خواهیم شد. حدود 1 ساعت پیاده‌روی در شیب ملایم صبحانه در رستوران هتل توسط دالاهو ناهار در رستوران توسط گردشگر"
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "19,550,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33612",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "unqualified_complete_route"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/trip.cfm?id=33612",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ],
+      "capture_sha256": "120ac0e756708068b97edfb5d5c5f7cf29d27f360a6717d455f8b45eb9181130"
+    },
+    {
+      "id": "33670",
+      "url": "https://dalahoo.com/trip.cfm?id=33670",
+      "observed_at": "2026-10-12T08:25:50.766954+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "facts": {
+        "title": "تهران گردی",
+        "primary": "تهران گردی آرامستان ممنوعه دولاب |نیم‌روزه در 21 مهر 1405 موجود کد: 33670 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "ورودی آرامستان دولاب: خ پاسدار گمنام، خ رضائی تاجری"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "سه‌شنبه 1405/07/21 - ساعت 15:00 (لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 18:00"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            "حدود 2 ساعت پیاده‌روی (فضای شهری)"
+          ],
+          [
+            "",
+            "آب و هوا",
+            "مشاهده وضعیت"
+          ],
+          [
+            "",
+            "قیمت",
+            "950,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "program": [
+          "در ایتدای تور مقابل ورودی آرامستان دولاب حضور خواهیم داشت.بازدیدی جذابی را از آرامستان لهستانی ها و روس ها خواهیم داشت و با شخصیت های خفته در خاک و داستان هایشان آشنا می شویم. در پایان برنامه پس از گشتی ماندگار به خانه هایمان باز می‌گردیم. حدود 2 ساعت پیاده‌روی در فضای شهری"
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "950,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33670",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          }
+        ]
+      },
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "unqualified_complete_route"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/trip.cfm?id=33670",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ],
+      "capture_sha256": "d4abeacf6feea693d0cff80b5ee92e205e1ed1531cc18e11c928d7aa3942663a"
+    },
+    {
+      "id": "33375",
+      "url": "https://dalahoo.com/trip.cfm?id=33375",
+      "observed_at": "2026-10-12T08:25:54.057998+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "facts": {
+        "title": "پیمایش لیکیه ترکیه",
+        "primary": "پیمایش لیکیه ترکیه فتحیه، اولودنیز، کاش، آنتالیا |8 روزه از 7 آبان 1405 موجود کد: 33375 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "فرودگاه امام خمینی"
+          ],
+          [
+            "",
+            "مدت",
+            "8 روزه از 7 آبان"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به 5 روز مرخصی + 2 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/08/07 (سه ساعت قبل از زمان پرواز مندرج در بلیط)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "هواپیما پرواز رفت و برگشت تهران- آنتالیا"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "وسیلۀ نقلیۀ توریستی"
+          ],
+          [
+            "",
+            "کشور‌ مورد بازدید",
+            "ترکیه"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "از 70,000,000 تومان + 1,000 دلار خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "program": [
+          "تهران را به مقصد شهر آنتالیا ترکیه ترک می‌کنیم. به آنتالیا می‌رسیم و به سمت شهر فتحیه می‌رویم، غروب وقت آزاد خواهیم داشت تا در فتحیه این شهر زیبای ساحلی گشتی بزنیم. = فتحیه",
+          "پیمایش امروز از فتحیه به سمت بلندی های اولودنیز خواهد بود، از کنار آثار باستانی رومی‌ها عبور می‌کنیم، از طریق مسیر روستای کایاکوی(روستای ارواح) ادامه مسیر خواهیم داد و غروب به اولودنیز می‌رسیم، شب در کنار ساحل زیبای اولودنیز خواهیم بود. = اولودنیزپیمایش و تغییر ارتفاع امروز: حدود 18 کیلومتر، افزایش ارتفاع حدود 400 متر و کاهش ارتفاع 400 متر",
+          "امروز از طریق بلندی های باباداغ و اواجیک به سمت دره پروانه ها (فارالیا) می‌رویم، بین مسیر از بلندی باباداغ ساحل زیبای اولودنیز و پاراگلایدر سواران را خواهیم دید، شب به دره و ساحل زیبای پروانه ها می‌رسیم. = فارالیاپیمایش و تغییر ارتفاع امروز: حدود 17 کیلومتر، افزایش ارتفاع حدود 700 متر و کاهش ارتفاع 500 متر",
+          "امروز دره پروانه ها را ترک کرده و به سمت آلینجا می‌رویم، امروز مسیرمان اکثرا از بلندی کنار دریای مدیترانه خواهد بود،غروب پس از رسیدن به آلینجا با خودرو توریستی به شهر ساحلی کاش خواهیم رفت. = کاشپیمایش و تغییر ارتفاع امروز: حدود 18 کیلومتر، افزایش ارتفاع حدود 600 متر و کاهش ارتفاع 100 متر",
+          "وقت آزاد برای استراحت در شهر ساحلی کاش را خواهیم داشت. = کاش",
+          "صبح زود از کاش به سمت فانوس دریایی گلی دونیا میرویم تا یکی از بخش های زیبای مسیر لیکیه را ببینیم، امروز از فانوس دریایی گلی دونیا تا ادراسان در امتداد سواحل دریای مدیترانه خواهیم رفت. = آدراسانپیمایش و تغییر ارتفاع امروز: حدود 17 کیلومتر، افزایش ارتفاع حدود 800 متر و کاهش ارتفاع 900 متر",
+          "امروز اخرین روز از پیمایش مسیر لیکیه را از ادراسان شروع خواهیم کرد و از کنار بقایای شهر رومی المپوس تا ساحل چیرالی خواهیم رفت. غروب به آنتالیا ترانسفر خواهیم شد و در بافت قدیم آنتالیا اقامتی به یاد ماندنی خواهیم داشت. = آنتالیاپیمایش و تغییر ارتفاع امروز: حدود 17 کیلومتر، افزایش ارتفاع حدود 700 متر و کاهش ارتفاع 700 متر",
+          "تا ظهر همسفران وقت خرید و استراحت در شهر زیبای آنتالیا خواهند داشت، بعد از ظهر به سوی فرودگاه می رویم می رویم و طبق برنامه پروازی به سوی تهران پرواز می کنیم. = پرواز"
+        ],
+        "hotels": [
+          [
+            "هتل Yeniceri City",
+            "فتحیه",
+            "1"
+          ],
+          [
+            "هتل Tonoz Beach",
+            "اولودنیز",
+            "1"
+          ],
+          [
+            "هتل Highclere",
+            "فارالیا",
+            "1"
+          ],
+          [
+            "هتل Belinda",
+            "کاش",
+            "2"
+          ],
+          [
+            "هتل Yonca",
+            "آدراسان",
+            "1"
+          ],
+          [
+            "هتل Falcon",
+            "آنتالیا",
+            "1"
+          ]
+        ],
+        "rates": [
+          [
+            "اتاق 2 تخته (هر نفر)",
+            "1000 دلار + بلیط هواپیما"
+          ],
+          [
+            "اتاق 1 تخته (هر نفر)",
+            "1400 دلار + بلیط هواپیما"
+          ],
+          [
+            "تخت اضافه",
+            "950 دلار + بلیط هواپیما"
+          ],
+          [
+            "کودک ۲~۴ سال (بدون تخت)",
+            "امکان ثبت نام نیست"
+          ],
+          [
+            "کودک 0~2 سال (بدون تخت)",
+            "امکان ثبت نام نیست"
+          ]
+        ],
+        "per_person": "از 70,000,000 تومان + 1,000 دلار",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33375",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "unqualified_complete_route",
+        "incomplete_or_unqualified_price"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/trip.cfm?id=33375",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ],
+      "capture_sha256": "b7a81e80844fcd5e824a0c06ef782af636211e7640e69c2cb7616789e9958b98"
+    },
+    {
+      "id": "33374",
+      "url": "https://dalahoo.com/trip.cfm?id=33374",
+      "observed_at": "2026-10-12T08:25:57.601742+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "facts": {
+        "title": "ویتنام",
+        "primary": "ویتنام هانوی، سایگون، هالونگ‌بی، دانانگ |10 روزه از 17 آبان 1405 موجود کد: 33374 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); }); 75 رای شما هم امتیاز بدهید! $(document).ready(function(){ $('.radioSelect').change(function(){ // alert($('.radioSelect:checked').val()); $('#radioValue').val($('.radioSelect:checked').val()); //alert($('#radioValue').val()); showRep('fumost_aj.cfm?type=star&NewsID=4071&StarID=',document.getElementById('radioValue').value, 'givestar'); }) });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "فرودگاه امام خمینی"
+          ],
+          [
+            "",
+            "مدت",
+            "10 روزه از 17 آبان"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به 8 روز مرخصی + 1 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "یکشنبه 1405/08/17 (طبق ساعت مندرج در بلیط)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "هواپیما پرواز مستقیم تهران - هوش مین و هانوی - تهران ماهان ایرلاین"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "وسیلۀ نقلیۀ توریستی (+ پروازهای داخلی هوشی مین-دانانگ و دانانگ-هانوی)"
+          ],
+          [
+            "",
+            "کشور‌ مورد بازدید",
+            "ویتنام"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "از 125,000,000 تومان + 1,750 دلار خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "program": [
+          "برای آغاز تور ویتنام این سفر جذاب از تهران به سوی هوشی مین پرواز می‌کنیم. = پرواز",
+          "صبح به شهر هوشی مین (سایگون) خواهیم رسید و پس از انجام امور فرودگاهی به سوی محل اقامت خواهیم رفت. بعد از ظهر برای دیدن تونل‌های کوچی راهی خواهیم شد و در ادامه وقت آزاد برای خرید از مراکز تجاری شهر هوشی مین را خواهیم داشت = هتل هوشی مین",
+          "به سوی شهر بن تر خواهیم رفت و گشت دلنشینی در دلتای مکونگ خواهیم داشت. از کارگاه های سنتی شکلات نارگیل دیدن می‌کنیم. سپس در کانال های مکونگ قایق سواری می‌کنیم. زندگی مردمان محلی این منطقه راخواهیم دید و با فرهنگ آنها آشنا خواهیم شد. بعد از ظهر به سوی هوشی مین بازخواهیم گشت. = هتل هوشی مین",
+          "در ادامه تور ویتنام صبح به سوی فرودگاه هوشی مین ترنسفر خواهیم شد و بسوی دانانگ پرواز می‌کنیم. بعد از ظهر گشت بافت تاریخی و بازار شهر هوی آن را داریم و شب به تماشای فانوس های رنگی هوی آن خواهیم رفت. = هتل هوی آن",
+          "صبح برای گشت شهری دانانگ خواهیم رفت. با تلکابین برای بازدید از پل دست خدا می‌رویم. از این جاذبه بسیار زیبا و دیدنی بازدید خواهیم کرد. دور نمای زیبای کوه های آهکی را تماشا خواهیم کرد و در ادامه گشتی در دهکده زیبای فرانسوی ها خواهیم داشت. = هتل هوی آن",
+          "تا ظهر وقت آزاد برای استراحت در ساحل ریزوت را داریم. بعد از ناهار به سمت فرودگاه دانانگ رفته و به سوی هانوی پرواز می‌کنیم. شب هنگام وقت آزاد برای گشت شهری هانوی و بازدید از خیابان معروف راه آهن هانوی و استفاده از کافه های آن را خواهیم داشت. = هتل هانوی",
+          "امروز به سوی منطقه نین بین خواهیم رفت و از این منطقه باستانی بازدید خواهیم کرد. در مسیر از روستای زیبای عود بازدید می کنیم، در ادامه در طبیعت زیبا قایق سواری خواهیم داشت و از زیبایی های مسیر لذت خواهیم کرد. سپس برای استراحت به هتل هانوی باز می‌گردیم. = هانوی",
+          "به طرف بندر هالونگ حرکت می‌کنیم. سوار بر کشتی کروز 5 ستاره مان خواهیم شد. برنامه های متنوعی در کشتی کروزمان خواهیم داشت و همچنین بازدیدی از صخره های اعجاب انگیز هالونگ بی داریم. =کشتی کروز هالونگ بی",
+          "گشتی در خلیج هالونگ خواهیم زد و نهایت استفاده را از تماشای مناظر جذاب هالونگ بی خواهیم داشت. بعد از ناهار به بندر برمی‌گردیم و به فرودگاه هانوی ترنسفر خواهیم شد. به سوی تهران پرواز خواهیم کرد. = پرواز",
+          "بامداد طبق برنامه پروازی به فرودگاه امام خمینی تهران خواهیم رسید."
+        ],
+        "hotels": [
+          [
+            "هتل Sila",
+            "سایگون",
+            "2"
+          ],
+          [
+            "ریزورت Koi Resort",
+            "هوی آن",
+            "2"
+          ],
+          [
+            "هتل Le Jardin",
+            "هانوی",
+            "2"
+          ],
+          [
+            "کشتی کروز L'amour Cruise",
+            "هالونگ بی",
+            "1"
+          ]
+        ],
+        "rates": [
+          [
+            "اتاق 2 تخته (هر نفر)",
+            "1750 دلار + بلیط هواپیما"
+          ],
+          [
+            "اتاق 1 تخته (هر نفر)",
+            "2250 دلار + بلیط هواپیما"
+          ],
+          [
+            "تخت اضافه",
+            "1650 دلار + بلیط هواپیما"
+          ],
+          [
+            "کودک ۲~۴ سال (بدون تخت)",
+            "1150 دلار + بلیت هواپیما"
+          ],
+          [
+            "کودک 0~2 سال (بدون تخت)",
+            "امکان ثبت نام نیست"
+          ]
+        ],
+        "per_person": "از 125,000,000 تومان + 1,750 دلار",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33374",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "unqualified_complete_route",
+        "incomplete_or_unqualified_price"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/trip.cfm?id=33374",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ],
+      "capture_sha256": "6d3ebe13b642d50d0e3b86bede81071b49e11b2f2a167b9527b23eace224622e"
+    },
+    {
+      "id": "33372",
+      "url": "https://dalahoo.com/trip.cfm?id=33372",
+      "observed_at": "2026-10-12T08:26:04.995876+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "facts": {
+        "title": "آفریقای جنوبی",
+        "primary": "آفریقای جنوبی کیپ‌تاون، سان‌سیتی، پیلانزبرگ، ژوهانسبورگ |11 روزه از 12 آبان 1405 کد: 33372 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "فرودگاه امام خمینی"
+          ],
+          [
+            "",
+            "مدت",
+            "11 روزه از 12 آبان"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "سه‌شنبه 1405/08/12 (بر اساس ساعت مندرج در بلیط)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "هواپیما پرواز رفت تهران-کیپ تاون، پرواز برگشت ژوهانسبورگ-تهران"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "وسیلۀ نقلیۀ توریستی (+ پرواز داخلی کیپ تاون-ژوهانسبورگ)"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ]
+        ],
+        "program": [
+          "تور آفریقای جنوبی با پرواز صبح زود از تهران به سوی فرودگاه استانبوی براساس ایرلاین بلیت آغاز خواهد شد. حوالی بعد از ظهر به شهر کیپ تاون می‌رسیم. پس از تحویل گرفتن اتاق‌های‌مان در هتل، وقت آزاد برای استراحت خواهید داشت. = کیپ تاون",
+          "در ادامه تور آفریقای جنوبی امروز برای بازدید از کوه تیبل یا تیبِل مونتین می‌رویم. تپه سیگنال و خانه های رنگی بوکاب را می‌بینیم. سری به منطقه بوک آپ می‌زنیم. سپس به سمت شهر استلنبوش می‌رویم تا از تاکستان‌های افریقای جنوبی دیدن کنیم و در یکی از کارخانه های پنیر سازی به چشیدن طعم پنیر محلی می‌پردازیم. غروب به هتل برمی‌گردیم. =کیپ تاون",
+          "برای بازدید از منطقه کیپ پوینت و دماغه امید نیک خواهیم رفت. جنوب غربی‌ترین نقطه قاره آفریقا! در گشت امروز همچنین از بندر‌ هوت و منظره کمپس در منطقه ساحلی بسیار زیبای کلیفتُن و بلندی‌های چاپمَن دیدن می‌کنیم. زیستگاه پنگوئن‌ها و شهر ساحلی سیمونز را خواهیم دید. قایق سواری بندر هوت را خواهیم داشت و عصر بعد از اتمام گشت به هتل بازمی‌گردیم. =کیپ تاون",
+          "امروز همسفران فرصت وقت آزاد دارند تا طبق سلیقه خود از گشت های اختیاری هلیکوپتر بر فراز شهر کیپ تاون بازدید کنند یا از گشت های تفریحی شهر استفاده نمایند. =کیپ تاون",
+          "به سوی ژوهانسبورگ پرواز کرده و پس از رسیدن به سوی دهکده لسدی رفته و با آداب و رسوم ساکنان اولیه آفریقا آشنا خواهیم شد. سپس جهت اقامت راهی شهر تفریحی و جذاب سان سیتی خواهیم شد. =سان سیتی",
+          "امروز وقت آزاد برای استفاده از تفریحات جذاب شهر سان سیتی را خواهیم داشت. =سان سیتی",
+          "صبح وقت آزاد برای گشت سان سیتی خواهیم داشت. در ادامه ظهر به سوی پارک جنگلی خواهیم رفت و اقامت جذابی در پیلانزبرگ خواهیم داشت. =پارک جنگلی پیلانزبرگ",
+          "امروز گشت نیمروزه جذاب سافاری پارک جنگلی پیلانزبرگ را خواهیم داشت و احتمال دیدن پنج حیوان بزرگ آفریقا (بیگ فایو شامل: شیر، کرگدن سیاه، پلنگ، فیل و بوفالو) را خواهیم داشت، در ادامه به هتل باز می گردیم و وقت آزاد برای استراحت خواهیم داشت. =پارک جنگلی پیلانزبرگ",
+          "امروز به سوی ژوهانسبورگ باز می گردیم و در مسیر از پارک شیرهای سفید آفریقایی بازدید می کنیم. سپس در ادامه برای تماشای مجموعه گلدریف سیتی خواهیم رفت و با تاریخچه جستجو و اکتشاف طلا آشنا می‌شویم. برای اقامت راهی هتلمان در شهر ژوهانسبورگ خواهیم شد. = ژوهانسبورگ",
+          "وقت آزاد برای خرید یا گشت در شهری ژوهانسبورگ خواهید داشت؛ سپس به سوی فرودگاه حرکت می‌کنیم و طبق بلیت به سوی فرودگاه دوبی یا فرودگاه دوحه پرواز می‌کنیم. توقفی در سالن ترانزیت فرودگاه خواهیم داشت تا رسیدن زمان پرواز به تهران. =پرواز",
+          "با خاطراتی خوش از سفر آفریقای جنوبی به تهران خواهیم رسید."
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "",
+        "booking_action": null,
+        "choices": []
+      },
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "no_matching_primary_listing",
+        "stale_or_unverified_capture",
+        "no_enabled_matching_registration",
+        "nonpositive_capacity",
+        "unqualified_complete_route",
+        "unqualified_accommodation",
+        "incomplete_or_unqualified_price"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/trip.cfm?id=33372",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ],
+      "capture_sha256": "a33f46ec4b7addf9ce651075b11e0c8cd06acf024d84253699148aa20eede9e6"
+    },
+    {
+      "id": "31359",
+      "url": "https://dalahoo.com/trip.cfm?id=31359",
+      "observed_at": "2026-10-12T08:26:11.970705+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "facts": {
+        "title": "دره شمخال تا آبشار اخلمد: سرزمین کرمانج‌ها",
+        "primary": "دره شمخال تا آبشار اخلمد: سرزمین کرمانج‌ها بوم‌گردی-اتوبوس VIP |3.5 روزه از 18 شهریور 1404 کد: 31359 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "اقامت",
+            "1 شب وسیلۀ نقلیه 2 شب اقامت‌گاه بوم‌گردی"
+          ],
+          [
+            "",
+            "تعداد وعده‌های غذایی",
+            "6 وعده با دالاهو"
+          ],
+          [
+            "",
+            "محل حرکت",
+            "ضلع شمالی ترمینال غرب، بلوار دانش، جنب آتش‌نشانی"
+          ],
+          [
+            "",
+            "مدت",
+            "3.5 روزه از 18 شهریور (3 روز و 2 شب)"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "سه‌شنبه 1404/06/18 - ساعت 16:00 (لطفا نیم ساعت قبل از حرکت در محل حضور داشته باشید.)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "اتوبوس ۲۵ نفره VIP"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ]
+        ],
+        "program": [
+          "حوالی عصر به سمت سبزوار، قوچان و شمخال حرکت خواهیم کرد. = اتوبوس در وسیله نقلیه شام در رستوران توسط گردشگر اقامت در وسیلۀ نقلیه",
+          "حوالی صبح بعد از رسیدن به شمخال و صرف صبحانه پیاده روی دلچسبی در دره شمخال تا منطقه حمام خواهیم داشت. بعد از ناهار به‌سوی روستای شمخال برمی‌گردیم. سپس بسوی رادکان خواهیم رفت. شب به رادکان می‌رسیم. = شمخال حدود 6 ساعت رودخانه‌پیمایی در رودخانه کم عمق صبحانه در خانه محلی توسط دالاهو ناهار در طبیعت توسط گردشگر شام در خانه محلی توسط دالاهو اقامت در اقامت‌گاه بوم‌گردی",
+          "بعد از صرف صبحانه به سوی روستای اخلمد خواهیم رفت. پیماش دلچسبی تا آبشار اخلمد خواهیم داشت بعد از تماشای آبشار اخلمد به روستا برمی‌گردیم. بعد از صرف ناهار برای بازدید از بافت تاریخی رادکان و برج رادکان خواهیم رفت سپس راهی نیشابور خواهیم شد. = نیشابور حدود 3 ساعت پیاده‌روی در شیب متوسط صبحانه در خانه محلی توسط دالاهو ناهار در رستوران توسط دالاهو شام در خانه محلی توسط دالاهو اقامت در اقامت‌گاه بوم‌گردی",
+          "بعد از صرف صبحانه گشت نیشابور را خواهیم داشت و از آرامگاه عطار و کمال الملک و همین طور آرامگاه خیام نیشابوری دیدن خواهیم کرد. بعد از ناهار مسیرمان را به طرف تهران ادامه می‌دهیم و شب هنگام با خاطراتی خوش به تهران خواهیم رسید. حدود 1 ساعت پیاده‌روی در فضای شهری صبحانه در خانه محلی توسط دالاهو ناهار در رستوران توسط گردشگر"
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "",
+        "booking_action": null,
+        "choices": []
+      },
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "no_matching_primary_listing",
+        "stale_or_unverified_capture",
+        "no_future_departure",
+        "no_enabled_matching_registration",
+        "nonpositive_capacity",
+        "unqualified_complete_route",
+        "unqualified_accommodation",
+        "incomplete_or_unqualified_price"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/trip.cfm?id=31359",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ],
+      "capture_sha256": "1a2e938068cb01120c0421a59abe1bcc4b8016a18bc8a2011731be0bb3357568"
+    },
+    {
+      "id": "19260",
+      "url": "https://dalahoo.com/trip.cfm?id=19260",
+      "observed_at": "2026-10-12T08:26:18.474097+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "facts": {
+        "title": "خدمات ویزا",
+        "primary": "خدمات ویزا ویزای چین کد: 19260 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); }); 51 رای شما هم امتیاز بدهید! $(document).ready(function(){ $('.radioSelect').change(function(){ // alert($('.radioSelect:checked').val()); $('#radioValue').val($('.radioSelect:checked').val()); //alert($('#radioValue').val()); showRep('fumost_aj.cfm?type=star&NewsID=3965&StarID=',document.getElementById('radioValue').value, 'givestar'); }) });",
+        "glance": [],
+        "program": [],
+        "hotels": [],
+        "rates": [],
+        "per_person": "از 110 دلار",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=19260",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "hotel_count": true,
+        "hotel_names": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "no_matching_primary_listing",
+        "stale_or_unverified_capture",
+        "no_future_departure",
+        "nonpositive_capacity",
+        "unknown_exact_origin",
+        "unqualified_complete_route",
+        "unknown_included_mode",
+        "unqualified_accommodation",
+        "incomplete_or_unqualified_price",
+        "service_not_tour"
+      ],
+      "traffic": [
+        {
+          "url": "https://dalahoo.com/trip.cfm?id=19260",
+          "status": 200,
+          "type": "document",
+          "method": "GET"
+        }
+      ],
+      "capture_sha256": "a2c514b6a43ea209d69661c31f9b7cdc78e5a3ed62a82d6fd2e00ae36731fcb7"
+    }
+  ],
+  "operator_tabs_preserved": true,
+  "context": "Owned anonymous context attached to operator Chrome; no booking submissions",
+  "checks_passed": true
+}

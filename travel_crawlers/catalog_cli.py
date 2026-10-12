@@ -38,16 +38,21 @@ async def _import(agency, args):
     scope = CrawlScope(archive_only=not args.refresh)
     budget = CrawlBudget(max_tours=args.max_tours, max_seeds=args.max_seeds, workers=args.workers, delay=args.delay)
     final = None
-    with TourCatalog(args.catalog or DEFAULT_CATALOG) as catalog:
-        async for event in crawler.crawl(catalog, scope, budget, force=args.force):
-            if event.kind in ("started", "failed", "finished") or event.discovered % 25 == 0:
-                emit(event, sys.stderr)
-            if event.kind == "finished":
-                final = event
-        if final:
-            summary = {"run": final.model_dump(mode="json"), "catalog": catalog.stats()}
-            write_private(catalog.path.parent / f"{agency}-import-report.json", summary)
-            emit(summary)
+    try:
+        with TourCatalog(args.catalog or DEFAULT_CATALOG) as catalog:
+            async for event in crawler.crawl(catalog, scope, budget, force=args.force):
+                if event.kind in ("started", "failed", "finished") or event.discovered % 25 == 0:
+                    emit(event, sys.stderr)
+                if event.kind == "finished":
+                    final = event
+            if final:
+                summary = {"run": final.model_dump(mode="json"), "catalog": catalog.stats()}
+                write_private(catalog.path.parent / f"{agency}-import-report.json", summary)
+                emit(summary)
+    finally:
+        close = getattr(crawler, "aclose", None)
+        if close:
+            await close()
     return 2 if final and final.failed else 0
 
 

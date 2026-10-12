@@ -1,0 +1,148 @@
+# Dalahoo provider: scope and qualification
+
+Implemented `DalahooCrawler` inherits `BaseTravelCrawler` and registers `dalahoo` with
+`crawl`, `normalize`, `status`. It uses anonymous pooled HTTP and deterministic
+source parsing. Imports, identity and help do not connect to HTTP, Chrome or SQLite.
+No live quotation, passenger submission, seat inventory or final foreign total is
+implemented. The Telegram Mini App's agency selector remains Tahagasht-only.
+This change does not publish Dalahoo in the deployed app or restart services.
+
+## Commands and ownership
+
+```bash
+.venv/bin/python -m travel_crawlers dalahoo crawl --max-tours 25 --max-requests 180
+.venv/bin/python -m travel_crawlers dalahoo normalize --max-tours 25
+.venv/bin/python -m travel_crawlers dalahoo status
+# Shared catalog import accepts the same separate raw archive:
+.venv/bin/python -m travel_crawlers catalog import dalahoo --archive-db /path/to/archive.sqlite3
+```
+
+Use `--db` and `--catalog` to choose isolated paths; defaults are
+`var/dalahoo/archive.sqlite3` and the existing shared catalog. `TRAVEL_CRAWL_DATA_DIR`
+changes these roots. `--url https://dalahoo.com/trip.cfm?id=33417` restricts detail
+work, while the three primary listings are still refreshed. `--force-refresh`
+bypasses the 24h detail reuse; normalizer version changes reprocess retained facts.
+Archive-only normalization enumerates captured units, keeping uncaptured candidates
+pending for live resume. Explicit uncaptured archive requests fail honestly.
+
+Library callers use `async with DalahooCrawler(...)` or await `aclose()`. The shared
+catalog CLI closes provider resources in a `finally` block. Raw observations,
+content-addressed capture history and pending frontier stay in the agency database;
+normalized entities, evidence and orchestration checkpoints stay in the catalog.
+
+## Source ownership and supported publication
+
+Discovery reads only `#moreInfo .trippack` in types 1/2/3, deduplicated by dated trip
+ID. Sitemap/navigation/related execution rows are not active membership. All three
+listings must parse successfully before replacing membership. View toggles reveal
+already-loaded cards; recurring collection does not request each view separately.
+
+Primary `article.tour .tripline` identity must match the requested ID. Labelled
+`.inaglance .right .row` facts retain exact source locations and date ownership.
+Every `.itinerary .eachday` retains every `.dish` activity block in order. Related
+execution IDs never replace the primary departure, price or route.
+
+Foreign `#tb_hotel` rates bind one complete fixed accommodation option containing
+all `.tb_second` members, their individual city/stars/nights and display order.
+DOM hotel order is not chronological travel order. Partial membership leaves rates
+unbound. Additional airfare is indicative, separate and excluded from the package
+rate; currencies are never summed into a fabricated total. Unavailable children
+are unpriced/unavailable rather than zero. Daily meal tables and responsive repeated
+hotel labels do not duplicate hotels or nights. Fractional days remain original
+text/extra metadata; explicit hotel and vehicle nights remain distinct.
+
+Initial current publication supports **two reviewed program patterns**, across
+execution IDs with the same program: Branjestan day excursion and Sadr Azam onsite
+cultural event. Rules require the full reviewed normalized program digest plus
+explicit route/venue claims. Changed/unseen prose is archived but does not acquire
+an inferred route. All other details may be normalized with useful facts and
+unknowns, but cannot pass current qualification until their complete routes and
+commercial fields are implemented and independently checked in another change.
+
+Current offers require same-ID fresh listing and detail evidence ≤24h, future
+explicit departure, enabled registration and available/limited source status,
+exact origin, qualified complete route, applicable transport/accommodation and a
+coherent single domestic per-person fare. Closed/disabled/past, missing-year,
+conflicting dates, mixed or unknown fares reject publication. Registration counts
+are not available seats. Every offer requires agency confirmation. Cultural venue,
+reception/start and end labels observed in the rendered browser are aliases of the
+same public source-owned facts; arrival instructions remain separate from the
+exact venue name. The title “بلوچستان” does not create a trip to Baluchistan.
+
+Services, optional charges, hotel substitutions, age restrictions, restaurant
+credit and single-room supplements remain in original owned narratives/policies;
+no automatic discount or supplement pricing is advertised. Exact airline, flight
+number, arrival time and unsupported hotel-specific meal context remain unknown.
+
+## Reproducible acceptance, 2026-10-12
+
+The [fixture manifest](../tests/fixtures/dalahoo/manifest.json) links 12 sanitized
+HTTP captures to timestamps, fixture hashes and minimal actual source HTML. The
+HTML excludes private forms/input values, scripts, bank/review regions, unrelated
+assets and external/tracking links; unrelated comparison-button text is omitted.
+JSON retains labelled facts, owner selectors, cardinalities and original public
+narratives. Safe HTML reproduces the parser groups in fixture tests.
+
+| Source ID | Fixture and independent browser evidence | Outcome |
+| --- | --- | --- |
+| 33417 | `detail-33417.*`, CDP row 33417 | Current; 2026-10-16 04:30 Tehran local; 3,500,000 toman/person; Argentine meeting point → Firuzkuh → Shirgah → Branjestan forest/lake; explicit Tehran return |
+| 33617 | `detail-33617.*`, CDP row 33617 and targeted final recheck | Current onsite Sadr Azam event in Tehran; 2026-10-20 19:00; 3,400,000 toman/person; 1.5m restaurant credit is not an added fare |
+| 33612 | `detail-33612.*`, CDP row 33612 | Noncurrent pending complete route; 3.5 days retained; one vehicle night and two nights in stated five-star Il Goli hotel; 19,550,000 toman/person |
+| 33670 | `detail-33670.*`, CDP row 33670 | Noncurrent pending complete route qualification; source-origin Dulab cemetery, walking, 950,000 toman/person retained |
+| 33375 | `detail-33375.*`, CDP row 33375 | Noncurrent partial foreign fare/route; six hotels own shared 1,000/1,400/950 USD room rates plus airfare; approximate airfare 70m toman retained separately |
+| 33374 | `detail-33374.*`, CDP row 33374 | Noncurrent partial foreign fare/route; four hotel members and five traveler rate labels retained |
+| 33372 | `detail-33372.*`, CDP row 33372 | Noncurrent; fresh detail lacks rate table/registration; absent from new foreign listing; older audit's hotel/rate data is not borrowed |
+| 31359 | `detail-31359.*`, CDP row 31359 | Historical past departure; no restored availability from recommendations |
+| 19260 | `detail-19260.*`, CDP row 19260 | Visa/service, not an active tour |
+
+[CDP evidence](../tests/fixtures/dalahoo/cdp-semantics-initial.json) covers the three
+listings and all nine details, with per-row timestamps/checksums. It retains the
+initial cultural wording mismatch transparently. The [final venue check](../tests/fixtures/dalahoo/cdp-venue-final.json)
+passes after exact venue-name normalization and records the observed alternate
+labels. The [final full comparison](../tests/fixtures/dalahoo/cdp-semantics-final.json) repeats three listings and nine details with the hardened redirect guard. This was an owned anonymous context on the existing loopback operator
+Chrome; operator tabs/profile were preserved. The earlier quote-selector check
+used counts 1/2 and online/reserve modes, without submitting. Local domestic totals
+changed; temporary reserve displayed `-`; no quote/inventory API was observed within the public read-only scope. Booking/private endpoints were blocked; this does not prove those endpoints lack inventory operations.
+
+The live implementation workload examined **nine details** after complete bounded
+three-listing refresh: **141 distinct listing candidates**, nine valid persisted
+bundles, **two current**, seven noncurrent, zero collection/normalization failures.
+Counts can change and are not exhaustive inventory or 141 bookable tours. The older
+audit's 146 candidates was an earlier observation. Isolated databases and logs are
+under ignored `var/health/dalahoo-qualified/` and `var/health/dalahoo-*.log`.
+
+## Resource evidence and bounds
+
+Fresh Python process measurements from CLI `time.monotonic`, `time.process_time`
+and Linux `/proc/self/status` VmHWM (shared Chrome excluded):
+
+| Workload | Requests | Decoded bytes | Wall | Python CPU | Peak Python RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Forced refresh of nine details + three listings | 12 | 1,454,193 | 17.628s | 0.941s | 75,720 KiB (73.95 MiB) |
+| Warm listing refresh + nine reused details | 3 | 972,116 | 4.197s | 0.645s | 72,324 KiB (70.63 MiB) |
+
+Both used one active request, pool limit two and 0.8s minimum spacing. No browser
+runs in recurring collection. Default transport budget is 180 requests/600s, hard
+configuration bounds 500 requests/1200s, five requests per redirect chain, 30s requests and 4 MiB
+decoded body. Streaming enforces bytes before parsing. Parser limits are 100k nodes/
+150 levels, discovery ≤500 IDs, raw grouped payload ≤512 KiB, and frontier snapshots
+≤501 lightweight IDs/URLs. No unbounded task fan-out, cache or in-memory raw archive.
+Pacing waits are bounded by remaining runtime; no POST, booking or automatic retries.
+HTTP and SQLite are closed after the CLI; object imports/idle identity start no tasks.
+These measurements cover these runs, not a universal peak or the whole service.
+
+See the [implementation verification](../openspec/changes/archive/2026-10-12-implement-dalahoo-qualified-provider/verification.md) for exact test commands,
+results, diagnostic hardening, limitations and normal synchronization history.
+
+## Diagnostic privacy and navigation
+
+All retained card/season URLs, actions and select values use published numeric URL
+keys and known registration/count allowlists. Unexpected values are omitted, not
+retained in a raw fallback. Booking actions are metadata only. Document/XHR/fetch
+requests validate scope before `route.fetch(max_redirects=0, max_retries=0)`, and
+all redirects are aborted without forwarding their Location to the browser. This
+is conservative: diagnostics also refuse in-scope redirects. Owned contexts block
+service workers. Regression tests cover redirect status codes, no fetch for
+out-of-scope URLs, oversized response cleanup and accepted response disposal.
+Playwright buffers this diagnostic fetch before the retention cap; the recurring
+HTTP collector enforces its byte cap while streaming.

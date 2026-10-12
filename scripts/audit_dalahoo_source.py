@@ -17,41 +17,15 @@ from urllib.parse import urljoin, urlsplit, parse_qsl
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import aiohttp
 from xml.etree import ElementTree
-from travel_crawlers.agencies.tahagasht.html import Document
+from travel_crawlers.core.html import Document
 from playwright.async_api import async_playwright
 from neshan_transport import BrowserLane
 from travel_crawlers.core.browser import validate_cdp_url
 from travel_crawlers.core.serialization import safe_url, write_private, utc, SECRET
 
-HOSTS = {'dalahoo.com', 'www.dalahoo.com'}
+from travel_crawlers.agencies.dalahoo.scope import (
+    HOSTS, scoped, public_link, audit_url, browser_guard, sanitize_groups)
 MAX_BYTES = 4 * 1024 * 1024
-PUBLIC_PATHS = {'/', '/robots.txt', '/404.html', '/trip.cfm', '/tourlist.cfm',
-                '/destination.cfm', '/destinationlist.cfm', '/services.cfm',
-                '/norouz.cfm', '/news.cfm', '/wtourtype.cfm', '/wreltours.cfm',
-                '/compare.cfm', '/about.cfm', '/contact.cfm', '/feedback.cfm',
-                '/en/index.cfm', '/en/news.cfm', '/en/services.cfm'}
-PUBLIC_KEYS = {'id','type','tab','loc','page','yseason','chandrooze','tid','error'}
-
-
-def scoped(url):
-    try:
-        p = urlsplit(url)
-        return p.scheme in {'http','https'} and p.hostname in HOSTS and not p.username and not p.password and p.port in {None,80,443}
-    except ValueError:
-        return False
-
-
-def public_link(url, base):
-    result = urljoin(base,url)
-    return safe_url(result) if scoped(result) else None
-
-
-def audit_url(url):
-    if not scoped(url):
-        return False
-    p = urlsplit(url)
-    return (p.path in PUBLIC_PATHS or re.fullmatch(r'/sitemap(?:_[a-z_]+)?\.xml',p.path)) and all(
-        key in PUBLIC_KEYS and not SECRET.search(key) for key,_ in parse_qsl(p.query,keep_blank_values=True))
 
 
 def structure(html, url):
@@ -119,7 +93,7 @@ async def http(urls, output):
                                'content_type':response.content_type}
                         if response.content_type in {'text/xml','application/xml'} or text.lstrip().startswith('<?xml'):
                             xml = ElementTree.fromstring(text)
-                            locations = [safe_url(e.text.strip()) for e in xml.iter() if e.tag.split('}')[-1]=='loc' and e.text and scoped(e.text.strip())]
+                            locations = [link for e in xml.iter() if e.tag.split('}')[-1]=='loc' and e.text and (link:=public_link(e.text.strip(),url))]
                             row.update(xml_root=xml.tag.split('}')[-1],locations=locations[:50000],location_count=len(locations))
                         elif response.content_type == 'text/plain':
                             row['text'] = text[:24000]
@@ -132,9 +106,9 @@ async def http(urls, output):
                 else:
                     raise ValueError('Redirect hop cap reached')
             except (aiohttp.ClientError,asyncio.TimeoutError,ValueError,ElementTree.ParseError) as exc:
-                row = {'url':safe_url(url),'error_type':type(exc).__name__,'error':str(exc)[:200],'redirects':hops}
+                row = {'url':public_link(url,url) or '<out-of-scope>','error_type':type(exc).__name__,'error':str(exc)[:200],'redirects':hops}
                 write_private(output/f'http-{i:02d}.json',row)
-                rows.append({'url':safe_url(url),'error_type':type(exc).__name__})
+                rows.append({'url':public_link(url,url) or '<out-of-scope>','error_type':type(exc).__name__})
                 print(json.dumps(rows[-1]),flush=True)
             await asyncio.sleep(0.75)
     return {'requests':count,'decoded_bytes':total,'rows':rows,'active_http_concurrency':1,'pool_limit':2}
@@ -147,22 +121,18 @@ async def browser(urls,output,cdp,preview=False):
         async with async_playwright() as pw:
             browser = await pw.chromium.connect_over_cdp(cdp)
             operator = list(browser.contexts[0].pages)
-            context = await browser.new_context(viewport={'width':1280,'height':900})
+            context = await browser.new_context(viewport={'width':1280,'height':900}, service_workers='block')
             context.set_default_timeout(30000)
             try:
                 page = await context.new_page()
-                async def read_only(route):
-                    if route.request.method != 'GET' or urlsplit(route.request.url).path.endswith(('trip_order.cfm','fumost_aj.cfm')):
-                        await route.abort()
-                    else:
-                        await route.continue_()
-                await context.route('**/*',read_only)
+                await context.route('**/*',browser_guard)
                 network = []
                 def response(r):
                     if r.request.resource_type in {'document','xhr','fetch'} and len(network)<300:
-                        p = urlsplit(r.url)
-                        network.append({'url':safe_url(r.url) if p.hostname in HOSTS else f'{p.scheme}://{p.netloc}{p.path}',
-                                        'status':r.status,'method':r.request.method,'type':r.request.resource_type})
+                        link=public_link(r.url,r.url)
+                        if link:
+                            network.append({'url':link, 'status':r.status,
+                                            'method':r.request.method,'type':r.request.resource_type})
                 page.on('response',response)
                 for i,url in enumerate(urls):
                     if not audit_url(url):
@@ -187,8 +157,10 @@ async def browser(urls,output,cdp,preview=False):
                           controls:Array.from(document.querySelectorAll('select')).map(e=>({id:e.id,options:Array.from(e.options).map(o=>({text:o.textContent,value:o.value}))})),
                           forms:Array.from(document.forms).map(e=>({id:e.id,method:e.method,action:e.getAttribute('action')}))
                         })''')
+                        row['groups'] = sanitize_groups(row['groups'],page.url)
                         if preview and urlsplit(page.url).path == '/tourlist.cfm':
                             row['season_links']=await page.locator('#line_tag a').evaluate_all('es=>es.map(e=>({text:e.textContent,url:e.href}))')
+                            row['season_links']=[{'text':v['text'][:160],'url':link} for v in row['season_links'] if (link:=public_link(v['url'],page.url))]
                             views=[]
                             for selector in ('#listButton','#dateButton','#aksButton'):
                                 if await page.locator(selector).count():

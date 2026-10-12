@@ -27,10 +27,11 @@ The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-archi
 | [google-enrichment](specs/google-enrichment/spec.md) | Collect identity-associated public Google place resources with durable progress and conservative completeness. | 8 / 15 |
 | [google-ranking](specs/google-ranking/spec.md) | Explain product-derived sorting of source candidates without implying Google verification or private analytics. | 6 / 8 |
 | [google-api](specs/google-api/spec.md) | Provide bounded Google Maps CLI and loopback HTTP search, geographic catalogs and browser readiness. | 6 / 8 |
-| [crawler-audits](specs/crawler-audits/spec.md) | Produce reproducible sanitized evidence for protocol behavior, state integrity and bounded acceptance. | 5 / 8 |
+| [crawler-audits](specs/crawler-audits/spec.md) | Produce reproducible sanitized evidence for protocol behavior, state integrity and bounded acceptance. | 5 / 10 |
 | [agency-framework](specs/agency-framework/spec.md) | Qualify sources and register collectors behind shared discovery, narrative extraction and command contracts. | 8 / 21 |
 | [tahagasht-archive](specs/tahagasht-archive/spec.md) | Retain a resumable scoped archive of public Tahagasht pages, category cards, articles and source evidence. | 5 / 7 |
 | [hipersia-archive](specs/hipersia-archive/spec.md) | Retain the retired Hipersia implementation and historical evidence without active registration or collection. | 6 / 31 |
+| [dalahoo-archive](specs/dalahoo-archive/spec.md) | Collect bounded Dalahoo public departures, preserve source ownership and publish only individually qualified offers. | 4 / 7 |
 | [tahagasht-search-observations](specs/tahagasht-search-observations/spec.md) | Preserve explicitly performed dated flight/hotel searches independently of published tour package offers. | 4 / 4 |
 | [tour-normalization](specs/tour-normalization/spec.md) | Represent tours as validated source-based products, choices, departures, transport, prices and evidence. | 8 / 13 |
 | [tour-current-availability](specs/tour-current-availability/spec.md) | Admit only tours supported by fresh positive source evidence while excluding sold-out and expired offers. | 9 / 22 |
@@ -136,6 +137,12 @@ Verification / supporting evidence: [tests/test_travel_crawlers.py](../tests/tes
 Implementation / policy: [travel_crawlers/agencies/tahagasht/scope.py](../travel_crawlers/agencies/tahagasht/scope.py), [travel_crawlers/agencies/tahagasht/store.py](../travel_crawlers/agencies/tahagasht/store.py), [travel_crawlers/agencies/tahagasht/crawl.py](../travel_crawlers/agencies/tahagasht/crawl.py), [travel_crawlers/agencies/tahagasht/tours.py](../travel_crawlers/agencies/tahagasht/tours.py), [travel_crawlers/agencies/tahagasht/wordpress.py](../travel_crawlers/agencies/tahagasht/wordpress.py), [travel_crawlers/agencies/tahagasht/extract.py](../travel_crawlers/agencies/tahagasht/extract.py), [travel_crawlers/core/robots.py](../travel_crawlers/core/robots.py), [travel_crawlers/core/sitemap.py](../travel_crawlers/core/sitemap.py).
 
 Verification / supporting evidence: [tests/test_tahagasht.py](../tests/test_tahagasht.py), [tests/test_tahagasht_availability.py](../tests/test_tahagasht_availability.py).
+
+### dalahoo-archive
+
+Implementation / policy: [provider](../travel_crawlers/agencies/dalahoo/provider.py), [collector](../travel_crawlers/agencies/dalahoo/http.py), [grouped parsing](../travel_crawlers/agencies/dalahoo/extract.py), [normalization](../travel_crawlers/agencies/dalahoo/normalize.py), [scope and qualification](../docs/DALAHOO_CRAWLER.md).
+
+Verification / supporting evidence: [provider regressions](../tests/test_dalahoo_provider.py), [sanitized fixtures and manifest](../tests/fixtures/dalahoo/README.md), [operator CDP comparison](../scripts/verify_dalahoo_provider.py), [source diagnostic](../scripts/audit_dalahoo_source.py).
 
 ### hipersia-archive
 

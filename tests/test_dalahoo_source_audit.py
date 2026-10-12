@@ -22,7 +22,7 @@ class DalahooAuditTests(unittest.TestCase):
     def test_public_links_remain_sanitized(self):
         self.assertFalse(scoped('javascript:alert(1)'))
         self.assertIsNone(public_link('//outside.test/x','https://dalahoo.com/'))
-        self.assertNotIn('secret',public_link('/trip.cfm?id=1&token=secret','https://dalahoo.com/'))
+        self.assertIsNone(public_link('/trip.cfm?id=1&token=secret','https://dalahoo.com/'))
 
     def test_preserve_table_spans_but_omit_private_sections_and_values(self):
         html='''<title>Public tour</title><h1>Tour</h1>

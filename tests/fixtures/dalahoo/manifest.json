@@ -1,0 +1,110 @@
+[
+  {
+    "file": "listing-1.json",
+    "source_url": "https://dalahoo.com/tourlist.cfm?type=1",
+    "observed_at": "2026-10-12T08:01:47.652682+00:00",
+    "fixture_sha256": "84f39e81196ac3c11d6d0d34abc0674f99604d6149db875f8eb44750e4038356",
+    "html_file": "listing-1.html",
+    "html_sha256": "43782678b39f5bc3f9069f05a686ebf238ca31dd50a17d33e39ee2fd4e50450a",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "listing-2.json",
+    "source_url": "https://dalahoo.com/tourlist.cfm?type=2",
+    "observed_at": "2026-10-12T08:01:49.640565+00:00",
+    "fixture_sha256": "e54bc0c173ce1ad10b01f4d57fd5a3ebd809eb792e9397a5ead018abaa41660d",
+    "html_file": "listing-2.html",
+    "html_sha256": "c5f5f0b5c884309d12eedf731eeb066c9e376bdfdf87f8ccd98bb609ae652d93",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "listing-3.json",
+    "source_url": "https://dalahoo.com/tourlist.cfm?type=3",
+    "observed_at": "2026-10-12T08:01:51.717546+00:00",
+    "fixture_sha256": "a059d7880bad42ce81e8da35a9fb2636db3a813e4f2cb2a888e9feeea025e38b",
+    "html_file": "listing-3.html",
+    "html_sha256": "084079682c998138f9a5f447149cbec2a8d22be4adaa916368e5cb3f17cab947",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "detail-33417.json",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33417",
+    "observed_at": "2026-10-12T08:01:53.709692+00:00",
+    "fixture_sha256": "24cd370287df6c960b9be2ffee9a30c8fb34e6cf6c2920705f4c486d2d91fbd3",
+    "html_file": "detail-33417.html",
+    "html_sha256": "633dfbaa39fb2537664b227ba4e34f660d31b5f611c5f14fcb35d61161ba8f8d",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "detail-33670.json",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33670",
+    "observed_at": "2026-10-12T08:01:55.856940+00:00",
+    "fixture_sha256": "c25f8dd23f9d9d92f9d819e4f6e21c37181ef7f815c95256e8df04377fd84c00",
+    "html_file": "detail-33670.html",
+    "html_sha256": "4a313b063b1a0399d60a52936efdf9dd5784823227982c4aad80d91ac930abcb",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "detail-33612.json",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33612",
+    "observed_at": "2026-10-12T08:02:00.491904+00:00",
+    "fixture_sha256": "a0db2eaaee47762a74aa560d8c90c8170bb15f5df6d5bf2c862b530e4a55c0d2",
+    "html_file": "detail-33612.html",
+    "html_sha256": "a044d90db1dea6c8319b8fecff735893c66ea444f9077ec67d5f08d4225c9c61",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "detail-33617.json",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33617",
+    "observed_at": "2026-10-12T08:11:02.804517+00:00",
+    "fixture_sha256": "87a299fee6dc4050ce587aa8f65eb12b4411bc1b19333795d7b747341aafa775",
+    "html_file": "detail-33617.html",
+    "html_sha256": "df9b7a85ce94fead20fefcaf4e6082dd9e2fe98996f7f444fc88790f1f427749",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "detail-33372.json",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33372",
+    "observed_at": "2026-10-12T08:02:03.908458+00:00",
+    "fixture_sha256": "7413100e439db835817b136653334b084563c6c5a431bbb1df9fa3c696a390e7",
+    "html_file": "detail-33372.html",
+    "html_sha256": "b1aa33983b501d3da52f237214256f96b10e3ce0b4d31320b47b115ec0a9e521",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "detail-33375.json",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33375",
+    "observed_at": "2026-10-12T08:02:06.141613+00:00",
+    "fixture_sha256": "1d297437dadfa816c610b7797ab515f3063ab8a23ee2aaed6b1c39e60d16157f",
+    "html_file": "detail-33375.html",
+    "html_sha256": "d6ab43438454664d2c0a6ea9b1b4de18cc33a83f64785ab43cbb57101879485e",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "detail-33374.json",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33374",
+    "observed_at": "2026-10-12T08:02:07.661071+00:00",
+    "fixture_sha256": "2e4eeb98a16abfccb42e7659c7e15a76564709743659cf28106b737c46669b19",
+    "html_file": "detail-33374.html",
+    "html_sha256": "fd970516691ff2731f470a7edde5e0fc2764d356026c1d1920b246870a7e5dc3",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "detail-31359.json",
+    "source_url": "https://dalahoo.com/trip.cfm?id=31359",
+    "observed_at": "2026-10-12T08:02:08.888343+00:00",
+    "fixture_sha256": "0985640930d9d3f0b1340307879d6bc100ffdaa310ba59e45bb5ab4502612e9b",
+    "html_file": "detail-31359.html",
+    "html_sha256": "9bd2d31e5a9c1a55fc4aaac589d48b3ae08b484a7275bb0ce2b543e889db173f",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  },
+  {
+    "file": "detail-19260.json",
+    "source_url": "https://dalahoo.com/trip.cfm?id=19260",
+    "observed_at": "2026-10-12T08:02:10.598798+00:00",
+    "fixture_sha256": "707e6634af0cdd2cbf6ab78f30d4526dbc635b66a8b6517d849df55290ae8acd",
+    "html_file": "detail-19260.html",
+    "html_sha256": "5f625084293e5d965f6efbd82bdc8483359a6191fde1e2d9cb7a0c08d4a0dc2b",
+    "capture": "Anonymous HTTP GET, scoped public semantic groups only"
+  }
+]

@@ -4,9 +4,10 @@ Importing a registration must never connect to Chrome or open a database.
 """
 
 from travel_crawlers.agencies.tahagasht.adapter import AGENCY as TAHAGASHT
+from travel_crawlers.agencies.dalahoo.adapter import AGENCY as DALAHOO
 from travel_crawlers.models import AgencySpec
 
-AGENCIES = {TAHAGASHT.slug: TAHAGASHT}
+AGENCIES = {TAHAGASHT.slug: TAHAGASHT, DALAHOO.slug: DALAHOO}
 
 
 def get_agency(slug: str) -> AgencySpec:
