@@ -686,7 +686,7 @@ def create_app(
     from travel_crawlers.agencies.tahagasht.quotes import LiveQuotes
     quote_service = tour_quote_service or LiveQuotes()
     tours = MiniAppTours(catalog_db, quotes=quote_service)
-    from travel_crawlers.search_v2 import UnifiedTours, SearchFilters, DetailFilters, CatalogChanged
+    from travel_crawlers.search_v2 import UnifiedTours, SearchFilters, DetailFilters, CatalogChanged, ProjectionRebuildNeeded
     unified_tours = UnifiedTours(catalog_db, quotes=quote_service)
     app = web.Application(client_max_size=20 * 1024)
     state = {
@@ -996,6 +996,9 @@ def create_app(
             return response(await unified_tours.search(SearchFilters.model_validate(body)))
         except CatalogChanged:
             return response({'code': 'catalog_changed', 'message': 'فهرست تغییر کرده است؛ جستجو را تازه کنید.'}, 409)
+        except ProjectionRebuildNeeded:
+            return response({'code': 'projection_rebuild_needed', 'rebuild_needed': True,
+                             'message': 'نمایه جستجوی تورها باید به‌روز شود.'}, 503)
         except (ValueError, TypeError):
             return response({'code': 'invalid_filters', 'message': 'فیلترها معتبر نیستند.'}, 400)
         except (OSError, sqlite3.Error):

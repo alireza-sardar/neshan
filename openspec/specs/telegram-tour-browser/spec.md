@@ -239,7 +239,7 @@ The tour detail UI SHALL expose supported source online quotation through an aut
 ### Requirement: Additive unified v2 search API
 Authenticated v2 meta and places GET routes and CSRF-protected search/detail POST routes SHALL expose only eligible Tahagasht and Dalahoo offers without crawl work or Maps quota. Agency SHALL be a multi-select filter. Meta SHALL carry agency counts/freshness/capabilities and offer facets; places SHALL match canonical names/aliases with current counts and optional empty places. Search SHALL return safe offer facts, matched/unknown score, contextual facets, normalized request echo, agency warnings, total and versioned cursors. Detail SHALL preserve existing facts and all current departures with offer-shaped choices and valid preselection. V2 agency name_fa SHALL use the same Persian display name in meta, search and detail. Existing v1 and quote contracts SHALL remain unchanged.
 
-Contextual facets SHALL retain zero-count options from the current catalog universe and four availability choices. Detail SHALL supply safe offer-owned quote inputs. TELEGRAM_TOURS_V2_ENABLED SHALL default false and gate v2 with bootstrap feature metadata while preserving v1.
+Contextual facets SHALL retain every known option with zero counts where applicable and four availability choices. Detail SHALL supply safe offer-owned quote inputs and consolidate identical source presentations while retaining their offer IDs. Places SHALL handle unresolved parents. Incompatible projections SHALL produce a typed rebuild-needed error. TELEGRAM_TOURS_V2_ENABLED SHALL default false and gate v2 with bootstrap feature metadata while preserving v1.
 
 #### Scenario: Multi-agency search
 - **WHEN** agency_ids is empty
@@ -276,4 +276,20 @@ Contextual facets SHALL retain zero-count options from the current catalog unive
 #### Scenario: Opt-in rollout
 - **WHEN** TELEGRAM_TOURS_V2_ENABLED is absent or false
 - **THEN** authenticated v2 routes return 503 with tours_v2_disabled, the bootstrap reports v2 disabled, and v1 remains available
+
+#### Scenario: Parentless place autocomplete
+- **WHEN** a matching canonical place has no country or parent code
+- **THEN** places returns it with parent_name_fa null instead of failing
+
+#### Scenario: Every known facet choice
+- **WHEN** a known location, transport, trip kind, duration or availability option has no matching current offer under the other filters
+- **THEN** its facet count is zero and the option remains present
+
+#### Scenario: Duplicate source presentation
+- **WHEN** multiple Tahagasht category cards have the same source item identity and equivalent offer facts
+- **THEN** detail presents one choice with all source offer IDs preserved, while distinct variants remain separate
+
+#### Scenario: Incompatible search projection
+- **WHEN** the indexed projection version differs from the reader
+- **THEN** v2 returns a typed temporary error requiring an explicit rebuild and v1 remains available
 

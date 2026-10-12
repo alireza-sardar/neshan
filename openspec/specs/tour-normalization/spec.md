@@ -122,9 +122,9 @@ Source-published hotel combinations SHALL normalize into distinct accommodation 
 - **THEN** rates remain unbound and no neighboring hotel is substituted
 
 ### Requirement: Unified search fact fidelity
-Search projections SHALL retain offer-owned origin city separately from verbatim meeting points, reviewed canonical places and unresolved ordered stops, explicit duration counts/flexibility/buckets, fixed/window/on_request dates with ISO and Jalali parts, evidence-derived trip kinds and observed availability times. No unsupported city, chronology, nights or country SHALL be invented.
+Search projections SHALL retain offer-owned origin city separately from verbatim meeting points, reviewed canonical places and unresolved ordered stops, explicit duration counts/flexibility/buckets, fixed/window/on_request/unknown date kinds with ISO and Jalali parts when evidenced, evidence-derived trip kinds and observed availability times. No unsupported city, chronology, nights or country SHALL be invented.
 
-Reviewed exact aliases SHALL carry provenance and preserve ambiguous resolution status. Explicit source visited regions SHALL remain separate from transit stop parents.
+Reviewed exact aliases SHALL carry provenance and preserve ambiguous resolution status. Explicit source visited regions SHALL remain separate from transit stop parents. Reviewed promotional or airline-logo assets SHALL be marked generic when exposed as a card image.
 
 #### Scenario: Unresolved meeting point
 - **WHEN** a Dalahoo address has no explicit city or reviewed exact gazetteer mapping
@@ -145,4 +145,12 @@ Reviewed exact aliases SHALL carry provenance and preserve ambiguous resolution 
 #### Scenario: Ambiguous exact alias
 - **WHEN** a stop has multiple eligible exact canonical identities and no disambiguating source evidence
 - **THEN** it remains unresolved with an ambiguous resolution status and no fuzzy guess
+
+#### Scenario: Unowned schedule
+- **WHEN** an offer has no owned schedule and no single unambiguous product-level flexible schedule
+- **THEN** its date kind is unknown with no invented start date
+
+#### Scenario: Repeated promotional graphic
+- **WHEN** a source image is a reviewed generic flight graphic or airline logo
+- **THEN** the card image carries generic true
 

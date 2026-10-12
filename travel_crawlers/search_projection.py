@@ -8,7 +8,7 @@ import jdatetime
 from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 
-VERSION = 'offer-search-3'
+VERSION = 'offer-search-4'
 AGENCIES = ('tahagasht', 'dalahoo')
 AGENCY_NAMES = {'tahagasht': 'طاهاگشت', 'dalahoo': 'دالاهو'}
 SCHEMA = '''
@@ -82,7 +82,7 @@ def date_facts(departures):
         end = d.end.iso_date if d.end else None
         starts = [x.iso_date for x in d.start_window if x.iso_date]
         ends = [x.iso_date for x in d.end_window if x.iso_date]
-        kind = 'on_request' if d.schedule_type in ('on_request','user_selected') else d.schedule_type if d.schedule_type in ('fixed','window') else None
+        kind = 'on_request' if d.schedule_type in ('on_request','user_selected') else d.schedule_type if d.schedule_type in ('fixed','window') else 'unknown'
         if kind == 'window':
             start = min(starts) if starts else start
             end = max(ends or starts) if ends or starts else end
@@ -142,7 +142,10 @@ def safe_image(images):
         if not isinstance(url,str):continue
         p=urlsplit(url)
         if p.scheme=='https' and p.hostname and not p.username and not p.password and not p.query:
-            return dict(url=url,width=image.get('width'),height=image.get('height'))
+            alt=(image.get('alt') or '').casefold()
+            generic=(p.path.casefold().endswith(('/economy-flight.jpg','/defaultairline1.jpg')) or
+                     '/images/airlines/' in p.path.casefold() or 'default tahagasht airline' in alt)
+            return dict(url=url,width=image.get('width'),height=image.get('height'),generic=generic)
     return None
 
 
@@ -183,6 +186,11 @@ def offer_fact(bundle, offer):
     stars = min((h.star_rating for h in hotels),default=None) if hotels and all(h.star_rating is not None for h in hotels) else None
     dur = duration_fact(bundle,offer,departures)
     dates = date_facts(departures)
+    # An unscoped offer can inherit only a uniformly flexible product schedule.
+    # A fixed or mixed schedule has no evidenced offer ownership here.
+    if (not dates and offer.departure_scope == 'unknown' and bundle.departures and
+            all(d.schedule_type in ('on_request','user_selected') for d in bundle.departures)):
+        dates = date_facts(bundle.departures)
     price = price_fact(offer,adapter)
     return_to = None
     if product.return_destination and origin:
@@ -198,7 +206,7 @@ def offer_fact(bundle, offer):
                            resolution_evidence=adapter.origin_evidence(origins[0]) if len(origins)==1 and hasattr(adapter,'origin_evidence') else None),
                            origin_alternatives=[dict(city=places.public(p) if p else None,meeting_point=l.address) for l,p in zip(origins,resolved)] if len(origins)>1 else [],
                            stops=stops,visited_regions=regions,return_to_origin=return_to,order_known=product.route_order_known),
-                date={k:v for k,v in dates[0].items() if k!='valid_until'} if dates else dict(kind=None,start=None,end=None,start_jalali=None,end_jalali=None),
+                date={k:v for k,v in dates[0].items() if k!='valid_until'} if dates else dict(kind='unknown',start=None,end=None,start_jalali=None,end_jalali=None),
                 dates=[{k:v for k,v in d.items() if k!='valid_until'} for d in dates],
                 duration=dur,transport_modes=modes,
                 hotel=dict(name_fa=hotels[0].name,stars=hotels[0].star_rating) if len(hotels)==1 else None,

@@ -128,7 +128,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.b.hotels[0].star_rating=3;self.catalog.save_bundle(self.b)
         r=await self.search(stars_min=5,origin_city_id='place:thr',match_mode='strict')
         self.assertEqual(r['total'],1)
-        self.assertEqual({v['id'] for v in r['facets']['stars']},{'3.0','5.0'})
+        self.assertTrue({'3.0','5.0'}.issubset({v['id'] for v in r['facets']['stars']}))
         self.assertEqual((await self.service.places('Dubai'))['items'][0]['id'],'place:dxb')
         self.assertEqual((await self.service.places('امارات'))['items'][0]['count'],2)
         self.assertEqual((await self.service.places('Tabriz'))['items'],[])

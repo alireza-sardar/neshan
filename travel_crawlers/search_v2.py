@@ -89,6 +89,34 @@ class CatalogChanged(ValueError):
     pass
 
 
+class ProjectionRebuildNeeded(OSError):
+    """The indexed offer facts cannot be interpreted by this reader."""
+    pass
+
+
+def consolidate_detail_offers(bundle, offers):
+    """Group repeated source cards only when their actual choice facts agree."""
+    by_id={offer.id:offer for offer in bundle.offers}
+    groups={};visible=[];representative={}
+    semantic_keys=('trip_kind','route','date','dates','duration','transport_modes',
+                   'hotel','hotels','meal_plan','meal_plans','price','capabilities','quote_inputs')
+    for value in offers:
+        source=by_id[value['offer_id']]
+        item_key=(source.extra_attributes or {}).get('item_key') if bundle.agency.id=='tahagasht' else None
+        signature=(item_key,canonical_json({key:value.get(key) for key in semantic_keys}),
+                   value['availability']['status'],value['matches_filters']) if item_key else None
+        if signature and signature in groups:
+            group=groups[signature]
+            group['offer_ids'].append(value['offer_id'])
+            representative[value['offer_id']]=group['offer_id']
+        else:
+            value['offer_ids']=[value['offer_id']]
+            visible.append(value)
+            representative[value['offer_id']]=value['offer_id']
+            if signature:groups[signature]=value
+    return visible,representative
+
+
 class SearchBusy(OSError):
     pass
 
@@ -162,10 +190,10 @@ class UnifiedTours:
         db.create_collation('DECIMAL',lambda a,b:(Decimal(a)>Decimal(b))-(Decimal(a)<Decimal(b)))
         db.execute('BEGIN')
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='offer_search'").fetchone():
-            db.close();raise OSError('Offer index requires offline rebuild')
+            db.close();raise ProjectionRebuildNeeded('Offer index requires offline rebuild')
         row=db.execute("SELECT value FROM catalog_meta WHERE key='search_projection_version'").fetchone()
         if not row or row[0]!=VERSION:
-            db.close();raise OSError('Offer index requires offline rebuild')
+            db.close();raise ProjectionRebuildNeeded('Offer index requires offline rebuild')
         return db
 
     def _version(self,db,now):
@@ -202,6 +230,16 @@ class UnifiedTours:
         base,base_args=self._base(SearchFilters(),now)
         universe={}
         for row in db.execute('SELECT v.facet,v.value FROM offer_search_values v JOIN offer_search o ON o.result_id=v.result_id WHERE '+base+' GROUP BY v.facet,v.value',base_args):
+            universe.setdefault(row['facet'],set()).add(row['value'])
+        # Contract enums and the reviewed gazetteer are bounded known choices.
+        # Free-text meal plans retain only source-observed choices.
+        universe.setdefault('origin_cities',set()).update(p['id'] for p in places.PLACES if p['kind']=='city')
+        universe.setdefault('destinations',set()).update(p['id'] for p in places.PLACES)
+        universe.setdefault('trip_kinds',set()).update(('package','group_tour','day_trip','other'))
+        universe.setdefault('duration_buckets',set()).update(('day_trip','1-3_nights','4-7_nights','8+_nights','flexible','unknown'))
+        universe.setdefault('transport_modes',set()).update(('flight','train','bus','car','ferry','cruise','walking','other'))
+        universe.setdefault('stars',set()).update(str(float(i)) for i in range(1,6))
+        for row in db.execute("SELECT facet,value FROM offer_search_values WHERE facet IN ('meal_plans','stars') GROUP BY facet,value"):
             universe.setdefault(row['facet'],set()).add(row['value'])
         groups={'origin_cities':'origin_city','destinations':'destination','trip_kinds':'trip_kind',
                 'duration_buckets':'duration','transport_modes':'transport','meal_plans':'meal_plan','stars':'stars'}
@@ -337,7 +375,8 @@ class UnifiedTours:
                 for p in places.PLACES:
                     if not include_empty and not counts.get(p['id']):continue
                     if q and not any(q in text_key(v) for v in [p['name_fa'],p.get('name_en') or '',*p.get('aliases',[])]):continue
-                    parent=places.BY_ID.get(p.get('region_id')) or places.BY_ID.get('place:'+p.get('country_code','').lower())
+                    country_code=p.get('country_code') or ''
+                    parent=places.BY_ID.get(p.get('region_id')) or (places.BY_ID.get('place:'+country_code.lower()) if country_code else None)
                     items.append(dict(id=p['id'],kind=p['kind'],name_fa=p['name_fa'],parent_name_fa=parent['name_fa'] if parent and parent['id']!=p['id'] else None,count=counts.get(p['id'],0)))
                 items.sort(key=lambda p:(text_key(p['name_fa'])!=q,-p['count'],p['name_fa'],p['id']))
                 return dict(items=items[:limit],catalog_version=self._version(db,now))
@@ -381,6 +420,8 @@ class UnifiedTours:
                     offer=next(o for o in owned if o.id==value['offer_id'])
                     value['quote_inputs']=quote_inputs(bundle,offer,value,descriptor)
                     value['capabilities']['live_quote']=value['quote_inputs']['supported']
+                offers,representatives=consolidate_detail_offers(bundle,offers)
+                selected=representatives[selected]
                 from travel_crawlers.service import offer_departures,effective_origins
                 accommodation_ids={o.accommodation_option_id for o in owned}
                 transport_ids={o.transport_option_id for o in owned};variant_ids={o.variant_id for o in owned}
