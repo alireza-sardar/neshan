@@ -14,6 +14,14 @@ async function main(){
   assert.equal(toursMode({authenticated:false,toursEnabled:true,toursV2Enabled:true}),'v1');
   assert.equal(toursMode({authenticated:true,toursEnabled:true,toursV2Enabled:true}),'v2');
   assert.equal(core.latin('۱۲٬٣٤۵'),'12345');
+  assert.equal(core.persianInputDigits('2 ٣،۴'),'۲ ۳،۴');
+  assert.equal(core.asciiDigits('۲ ٣،۴'),'2 3،4');
+  const quoteBounds=core.quoteDateBounds({departure_after:'today_utc',departure_within_days:365,nights_min:1,nights_max:30},'2026-10-12');
+  assert.deepEqual(quoteBounds,{departureMin:'2026-10-13',departureMax:'2027-10-12',nightsMin:1,nightsMax:30});
+  assert.equal(core.validQuoteRange('2026-10-13','2026-10-14',quoteBounds),true);
+  assert.equal(core.validQuoteRange('2027-10-12','2027-11-11',quoteBounds),true);
+  for(const [start,end] of [['2026-10-12','2026-10-14'],['2027-10-13','2027-10-14'],['2026-10-13','2026-10-13'],['2026-10-13','2026-11-13'],['2026-02-30','2026-03-01']])assert.equal(core.validQuoteRange(start,end,quoteBounds),false);
+  assert.throws(()=>core.quoteDateBounds({departure_after:'today_utc',departure_within_days:0,nights_min:1,nights_max:30},'2026-10-12'),RangeError);
   assert.equal(core.money({kind:'exact',original:{amount:'35000000',currency:'IRR'}}),'۳٬۵۰۰٬۰۰۰ تومان');
   assert.equal(core.money({kind:'quote_required',original:null}),'نیاز به استعلام');
   assert.equal(core.money({kind:'indicative',original:{amount:'1750',currency:'USD'}}),'۱٬۷۵۰ دلار');
