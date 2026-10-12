@@ -29,7 +29,7 @@ inventory.
   by `offer_fact`: `FILTERS`, `origin_city`, `trip_kind`, `base_line`. Add `visited_regions`, `origin_evidence`,
   `unresolved_reason` or `transport_modes` only where evidenced.
 - [Tahagasht `search_entities.py`](../../../travel_crawlers/agencies/tahagasht/search_entities.py) and [search_audit.py](../../../travel_crawlers/agencies/tahagasht/search_audit.py) illustrate dated source observations; they are not mandatory modules. Keep
-  source parsing in its package. [Adapter registration](../../../travel_crawlers/agencies/dalahoo/adapter.py) and the shared registry must resolve to the same agency slug.
+  source parsing in its package. [Adapter registration](../../../travel_crawlers/agencies/dalahoo/adapter.py) and the shared registry must resolve to the same agency slug. Set `AgencySpec.name_fa`, `tours_enabled`, `search_adapter` and optional `display_order` in the agency-owned adapter; the registry entry is the sole shared onboarding edit. Keep registry imports free of browser/DB work.
 - Map each offer's **own** origin, dates, stays, transport, rate components and availability. Fall back to
   product origins only when offer ownership is absent; never combine alternatives into a route. Preserve actual
   itinerary order, repeated visits and explicit returns. Connecting flights do not create destination stops.
@@ -61,11 +61,8 @@ inventory.
 
 ## Extend the indexed API and prove the common UI
 
-- Register slug and Persian name in `search_projection.AGENCIES` and `AGENCY_NAMES`; inspect `offer_fact`,
-  `replace_product` and agency-isolated `rebuild`. Update `SearchFilters.agency_ids` and reader agency
-  enumeration, warnings, checkpoint/version and benchmark cases still naming the first two agencies. Keep
-  additions in shared metadata/projection paths, not frontend branches. If hard-coded branching prevents scale,
-  make a generic backend change with an OpenSpec spec/task.
+- Register the provider in [the shared registry](../../../travel_crawlers/registry.py) with its agency-owned `search_facts.py`; inspect `offer_fact`, `replace_product` and agency-isolated `rebuild` for the existing generic path. The reader derives accepted IDs, meta, warnings and facets from enabled registrations; the benchmark derives its cases and coverage from them. Do not add another slug/name list or frontend branch. If a source needs a new shared semantic, specify a generic contract change separately.
+- A registered agency with zero projected rows remains in meta with a typed unavailable warning; a disabled agency's indexed rows stay stored but disappear from v2. Verify both states and that an invalid/disabled `agency_ids` value returns 422.
 - Increment `search_projection.VERSION` when facts or place resolution change, landing writer and reader
   together. Backfill offline with [rebuild_tour_search.py](../../../scripts/rebuild_tour_search.py); never on a request. Incompatible projections yield 503
   `projection_rebuild_needed`. Check the stored version before HTTP/benchmark checks; report a mismatch rather

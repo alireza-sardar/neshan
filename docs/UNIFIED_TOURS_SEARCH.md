@@ -1,6 +1,6 @@
 # Unified Tours backend v2
 
-The backend searches saved **Tahagasht and Dalahoo offers** together. Agency is a filter. Hipersia is excluded. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Existing v1 and `/api/tours/{id}/quote` are unchanged. Rollout is opt-in; frontend integration consumes the feature flag described below.
+The backend searches saved offers from all **Tours-enabled registered agencies** together. Tahagasht and Dalahoo are enabled today; Hipersia is excluded. Agency is a filter. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Existing v1 and `/api/tours/{id}/quote` are unchanged. Rollout is opt-in; frontend integration consumes the feature flag described below.
 
 ## Prepare the catalog
 
@@ -9,6 +9,8 @@ The backend searches saved **Tahagasht and Dalahoo offers** together. Agency is 
 ```
 
 The additive backfill reads one validated bundle at a time. Each agency commits independently; a failure preserves its preceding projection, produces a typed warning and exits nonzero. No source archive or immutable bundle version changes. A failed agency whose preceding projection is incompatible is suppressed until its successful rebuild; healthy agencies remain queryable. Compatible preceding rows can remain visible only while their evidence is fresh, with a failure warning. Subsequent `TourCatalog.save_bundle` writes refresh just that product in the same transaction as its normalized entities. Increment `search_projection.VERSION` and repeat the backfill when changing projection or place-resolution rules. An absent/incompatible projection returns `projection_rebuild_needed` 503 with `rebuild_needed:true`; v1 still works. This order does not authorize deployment or service restart.
+
+The lightweight registry is the Tours agency directory. An agency-owned adapter declares reviewed Persian `name_fa`, `tours_enabled`, `search_adapter` and optional display order. Enabled entries drive refresh, accepted `agency_ids`, meta, facets, warnings and benchmark coverage; no v2 slug/name list is edited for onboarding. Unknown or disabled agency filters return HTTP 422. An enabled registration with no projected rows appears in meta with zero counts and `unavailable`; indexed but currently empty agencies report `empty` or `stale` as applicable. Disabling a registration hides its rows from v2 without deleting them. Enabling a newly registered agency requires a successful offline projection rebuild to populate its historical catalog bundles; the existing two agencies do not need a rebuild for this registry refactor because stored facts remain `offer-search-4`.
 
 The Persian-label and equivalent province/city option rule is applied by the v2 reader to existing indexed destination IDs. It changes no stored offer facts or place resolution, so it does not change the projection version or require its own rebuild. A catalog already on an older projection version still needs the version-matching rebuild described above before v2 can serve it.
 
@@ -405,6 +407,6 @@ Dates and traveler identifiers above are illustrative form selections, not a col
 - **Index missing/incompatible:** enabled v2 returns `projection_rebuild_needed` 503 with `rebuild_needed:true`; other catalog I/O failures remain `catalog_unavailable`. V1 continues. Source evidence older than 24 hours is excluded rather than served while waiting for a crawl. Expiry/version changes invalidate cached facets and page cursors independently of writes.
 - **Warm cache:** optional authenticated meta call after successful backfill; first reads are measured in the benchmark. Meta/facets are bounded and version cached. No production token/session is needed by the rebuild CLI.
 
-Deployment sequence: install backend changes → run offline streamed rebuild against the configured catalog → verify both agency states `ready` and v2 smoke checks in an isolated/authorized context → enable `TELEGRAM_TOURS_V2_ENABLED=1` together with the frontend rollout. Service operation remains controller-owned.
+Deployment sequence: install backend changes → run offline streamed rebuild against the configured catalog when a new enabled provider needs historical bundles projected → verify every enabled agency state and v2 smoke checks in an isolated/authorized context → enable `TELEGRAM_TOURS_V2_ENABLED=1` together with the frontend rollout. Service operation remains controller-owned.
 
 Geography review and measurements: [verification](../openspec/changes/archive/2026-10-12-improve-dalahoo-geography-and-v2-contract/verification.md), [30 new resolution samples](../openspec/changes/archive/2026-10-12-improve-dalahoo-geography-and-v2-contract/geography-coverage.json).

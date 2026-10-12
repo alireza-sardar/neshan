@@ -14,6 +14,10 @@ AGENCY = AgencySpec(
         name="Tahagasht / طاهاگشت",
         origin=ORIGIN,
         crawler_factory="travel_crawlers.agencies.tahagasht.provider:TahagashtCrawler",
+        name_fa="طاهاگشت",
+        tours_enabled=True,
+        search_adapter="travel_crawlers.agencies.tahagasht.search_facts",
+        display_order=0,
         commands={
             "normalize": _tahagasht_command("provider", "Import archived tours into the shared, validated catalog"),
             "crawl": _tahagasht_command("crawl", "Resume the public sitemap and linked-page inventory", "crawl"),

@@ -315,7 +315,8 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_bad_filters_cursor_conflict_missing_detail(self):
         headers=await self.login()
-        for bad in ({'agency_ids':['hipersia']},{'date_from':'bad'},{'limit':51},{'price_min_irr':'2','price_max_irr':'1'},{'origin_city_id':'place:nope'},{'destination_ids':['x'*101]}):
+        self.assertEqual((await self.client.post('/api/tours/v2/search',json={'agency_ids':['hipersia']},headers=headers)).status,422)
+        for bad in ({'date_from':'bad'},{'limit':51},{'price_min_irr':'2','price_max_irr':'1'},{'origin_city_id':'place:nope'},{'destination_ids':['x'*101]}):
             self.assertEqual((await self.client.post('/api/tours/v2/search',json=bad,headers=headers)).status,400)
         r=await self.client.post('/api/tours/v2/search',json={'limit':1},headers=headers);cursor=(await r.json())['next_cursor']
         with TourCatalog(self.path) as c:c.save_bundle(self.a)
