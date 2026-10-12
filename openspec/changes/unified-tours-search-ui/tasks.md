@@ -62,3 +62,10 @@
 - [x] 10.1 Validate and round-trip ISO/Jalali dates, reject impossible restored or calendar dates, and isolate the compact summary date from adjacent RTL text.
 - [x] 10.2 Remove the duplicate empty-date helper while retaining selected-range feedback; add boundary/leap/invalid-state tests.
 - [x] 10.3 Re-shoot affected preview screenshots through an owned CDP tab, run focused and baseline tests plus strict OpenSpec validation, then commit only the worktree branch. Keep preview and change active.
+
+## 11. Discoverable location pickers
+
+- [x] 11.1 Generate and verify a bounded public place-country index from the canonical gazetteer for truthful popular grouping.
+- [x] 11.2 Implement accessible destination and origin pickers, immediate popular panels, typed search/no-result feedback, removable chips and the full searchable sheet.
+- [x] 11.3 Exercise keyboard, outside-tap, counts, grouping, exact IDs and restored state in focused tests and CDP; capture the three requested screenshots in both required themes.
+- [x] 11.4 Run the project baseline and strict OpenSpec validation, record scope, commit only the UI worktree branch, and leave the preview running with this change active.

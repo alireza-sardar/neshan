@@ -66,6 +66,16 @@
   function jalaliMonth(y,m){const first=jalaliMonthStart(y,m),next=m===12?jalaliMonthStart(y+1,1):jalaliMonthStart(y,m+1);return {first,days:Math.round((fromIso(next)-fromIso(first))/86400000),offset:(fromIso(first).getUTCDay()+1)%7};}
   function jalaliToIso(y,m,d){if(!Number.isInteger(d)||d<1||d>31)throw RangeError('Invalid Jalali date');const first=jalaliMonthStart(y,m),value=iso(new Date(fromIso(first).getTime()+(d-1)*86400000));if(!validIso(value))throw RangeError('Invalid Jalali date');const back=jalali(value);if(back.y!==y||back.m!==m||back.d!==d)throw RangeError('Invalid Jalali date');return value;}
   function nextJalaliMonth(y,m,step){const n=y*12+m-1+step;return {y:Math.floor(n/12),m:(n%12+12)%12+1};}
+  function placeRegion(place,countries){const code=countries?.[place?.id];return code==='IR'?'domestic':code?'foreign':null;}
+  function popularPlaces(items,countries,region,limit=8){
+    const choices=(items||[]).filter(x=>Number(x.count)>0&&placeRegion(x,countries)===region);
+    const ranked=list=>list.sort((a,b)=>Number(b.count)-Number(a.count)||String(a.name_fa).localeCompare(String(b.name_fa),'fa'));
+    const primary=ranked(choices.filter(x=>x.kind==='country'||x.kind==='city'));
+    const provinces=ranked(choices.filter(x=>x.kind==='province'));
+    const other=ranked(choices.filter(x=>x.kind!=='country'&&x.kind!=='city'&&x.kind!=='province'));
+    const selected=[...primary.slice(0,Math.min(5,limit)),...provinces.slice(0,Math.min(3,Math.max(0,limit-5)))];
+    return [...selected,...primary.slice(5),...provinces.slice(3),...other].slice(0,limit);
+  }
   function routeNodes(route){const point=String(route?.origin?.meeting_point||'').trim().replace(/\s*\([^)]*\)\s*$/u,'').replace(/[‌\s]+/gu,' ');const nodes=[];const city=route?.origin?.city?.name_fa;if(city)nodes.push(city);for(const stop of route?.stops||[]){const name=String(stop.name_fa||'').trim();if(name&&name.replace(/[‌\s]+/gu,' ')!==point)nodes.push(name);}if(route?.return_to_origin&&city&&nodes.length>1)nodes.push(city);return nodes;}
   function groupKey(r){return JSON.stringify([r.agency?.id,r.tour_id,norm(r.title),r.trip_kind,r.route,r.duration,r.transport_modes,r.hotel,r.meal_plan,r.price,r.availability?.status,r.capabilities]);}
   function groupOffers(rows){const groups=[],seen=new Map();for(const r of rows){const key=groupKey(r);let group=seen.get(key);if(!group){group={result:r,offers:[]};seen.set(key,group);groups.push(group);}group.offers.push(r);}return groups;}
@@ -162,7 +172,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,durationLabel,detailChoiceFacts,distinctDetailChoices,validIso,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,durationLabel,detailChoiceFacts,distinctDetailChoices,validIso,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -12,6 +12,7 @@ The current Tours tab presents Tahagasht-only product cards and cannot explain o
 - Integrate the committed v2 follow-up and refine the preview: Tahagasht cards omit their repeated promotional image, and quote expiry is shown as a readable Jalali date and Tehran time.
 - Finish integration with the `offer-search-4` contract: gate the new UI on the authenticated v2 feature flag, retain the unchanged v1 Tours UI when disabled, display explicit unknown dates and projection-rebuild recovery, and collapse repeated same-tour search rows without losing distinct choices.
 - Correct the preview's Jalali date presentation and input validation: isolate compact-summary date text in RTL, reject impossible dates from URL state or conversion helpers, verify ISO/Jalali round trips at calendar boundaries, and remove the duplicate empty-date helper.
+- Make destination and origin controls discoverable pickers: open counted popular choices on focus, retain source-backed destination autocomplete while typing, provide complete searchable lists, and expose keyboard, focus and selected-chip behavior before owner approval.
 
 ## Capabilities
 

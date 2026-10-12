@@ -26,6 +26,18 @@ The preview SHALL provide destination autocomplete, origin and date controls, qu
 - **WHEN** the preview is reopened from its filter-state URL hash
 - **THEN** the controls and search restore those filters without including private data
 
+#### Scenario: Empty destination and origin focus
+- **WHEN** a user focuses either empty location field
+- **THEN** a counted suggestion panel opens immediately; destination choices are grouped «خارجی» and «داخلی» with popular country/city choices before provinces, while origin shows popular cities first
+
+#### Scenario: Browse all and typed destination
+- **WHEN** a user opens «همه مقصدها…» or types in the destination field
+- **THEN** the full searchable list or the live `/places` autocomplete offers source-backed locations; an unmatched query explains that no result was found and suggests browsing the full list
+
+#### Scenario: Picker selection and keyboard
+- **WHEN** a location is selected, removed, or navigated by keyboard
+- **THEN** the field shows a removable selected chip, the exact filter ID changes accordingly, and combobox expanded/active state, Arrow keys, Enter, Escape and outside-tap closure behave consistently with at least 44 px options
+
 #### Scenario: Night-range examples
 - **WHEN** the advanced filter sheet opens with empty minimum and maximum nights
 - **THEN** the fields retain their distinct labels and show Persian-digit examples of ۱ and ۱۲ respectively, without applying either value as a filter

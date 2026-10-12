@@ -6,6 +6,7 @@ const root=path.resolve(__dirname,'..');
 const core=require(path.join(root,'telegram_web/assets/unified-tours-core.js'));
 const toursMode=require(path.join(root,'telegram_web/assets/tours-gate.js'));
 const fixture=JSON.parse(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours-preview.json'),'utf8'));
+const countries=JSON.parse(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours-place-countries.json'),'utf8'));
 
 async function main(){
   assert.equal(toursMode({authenticated:true,toursEnabled:true,toursV2Enabled:false}),'v1');
@@ -28,6 +29,19 @@ async function main(){
   assert.equal(core.durationLabel({nights:0,days:null,flexible:false}),'مدت نامشخص');
   assert.equal(core.dateLabel({kind:'unknown',start:null,end:null,start_jalali:null}),'تاریخ نامشخص');
   assert.equal(core.dateLabel({kind:'on_request',start:null,end:null,start_jalali:null}),'تاریخ دلخواه');
+  const foreign=core.popularPlaces(fixture.meta.facets.destinations,countries,'foreign');
+  const domestic=core.popularPlaces(fixture.meta.facets.destinations,countries,'domestic');
+  assert.equal(foreign.length,8);assert.equal(domestic.length,8);
+  assert.equal(foreign[0].name_fa,'ترکیه');assert.equal(domestic[0].name_fa,'ایران');
+  assert.ok(foreign.every(x=>core.placeRegion(x,countries)==='foreign'&&x.count>0));
+  assert.ok(domestic.every(x=>core.placeRegion(x,countries)==='domestic'&&x.count>0));
+  for(const group of [foreign,domestic]){
+    const firstProvince=group.findIndex(x=>x.kind==='province');
+    assert.ok(firstProvince>0);
+    assert.ok(group.slice(0,firstProvince).every(x=>['country','city'].includes(x.kind)));
+    assert.ok(group.slice(firstProvince).every(x=>x.kind==='province'));
+  }
+  assert.equal(core.placeRegion({id:'place:unreviewed'},countries),null);
   assert.deepEqual(core.jalali('2026-10-16'),{y:1405,m:7,d:24});
   assert.deepEqual(core.jalali('2025-03-20'),{y:1403,m:12,d:30});
   assert.deepEqual(core.jalali('2025-03-21'),{y:1404,m:1,d:1});

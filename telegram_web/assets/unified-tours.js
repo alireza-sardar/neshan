@@ -18,7 +18,7 @@
     train:'M6 2h12a2 2 0 0 1 2 2v13l-3 3h-2l2-3H7l2 3H7l-3-3V4a2 2 0 0 1 2-2zm1 3v6h10V5H7zm1 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
     other:'M3 18h18v2H3zm2-3l5-5 4 3 5-7 2 1-6 9-5-3-4 4z'};
   let s=C.fromHash(location.hash),meta=null,facets=null,loaded=false,loading=false,nextCursor=null,serial=0;
-  let searchAbort=null,placeTimer=null,selectedDestination=null,activeTab=false,priorScroll=0,detailOpen=false,warningDismissed=false;
+  let searchAbort=null,placeTimer=null,placeQueryVersion=0,placeCountries={},selectedDestination=null,placeSheetKind='destination',activeTab=false,priorScroll=0,detailOpen=false,warningDismissed=false;
   let lastResponse=null,lastCount=0,displayRows=[],calYear=null,calMonth=null,calFrom=null,calTo=null,catalogVersion=null;
   function contrast(a,b){const channel=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;};const light=v=>{const m=/^#([a-f0-9]{6})$/i.exec(v||'');if(!m)return null;const n=parseInt(m[1],16);return .2126*channel(n>>16)+.7152*channel((n>>8)&255)+.0722*channel(n&255);};const x=light(a),y=light(b);return x==null||y==null?0:(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
   function applyTheme(){const root=document.documentElement,requested=A.preview&&window.__unifiedPreviewTheme,insideTelegram=!!(tg?.initData||(tg?.platform&&tg.platform!=='unknown'));const explicit=insideTelegram&&['light','dark'].includes(tg?.colorScheme)?tg.colorScheme:null;root.dataset.uiTheme=requested||explicit||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const p=insideTelegram?tg.themeParams||{}:{};
@@ -38,7 +38,7 @@
   function setState(patch,refresh=true){s=C.state({...s,...patch});updateHash();renderSelections();if(refresh&&loaded)load(false);}
   function option(id,text){const x=el('option',text);x.value=id;return x;}
   function inputValue(id){return $(id).value.trim()||null;}
-  function readHeader(){const from=inputValue('u-date-from'),to=inputValue('u-date-to');setState({origin_city_id:inputValue('u-origin'),date_from:from,date_to:to,include_on_request_dates:$('u-on-request').checked},false);updateCompact();}
+  function readHeader(){const from=inputValue('u-date-from'),to=inputValue('u-date-to');setState({date_from:from,date_to:to,include_on_request_dates:$('u-on-request').checked},false);updateCompact();}
   function titleFor(item){return C.digit(labels[item]||item);}
   function facetValues(name){const current=facets?.[name]||[],initial=meta?.facets?.[name]||[];if(!Array.isArray(current))return [];const ids=[...new Set([...(knownFacets[name]||[]),...initial.map(x=>x.id),...current.map(x=>x.id)])];return ids.map(id=>current.find(x=>x.id===id)||{...(initial.find(x=>x.id===id)||{id}),count:name==='availability'?null:0});}
   function chip(text,active,click,count){const b=el('button',text+(count!=null?' · '+C.num(count):''),'unified-chip'+(active?' selected':''));b.type='button';b.setAttribute('aria-pressed',String(active));b.addEventListener('click',click);return b;}
@@ -52,22 +52,21 @@
     for(const id of s.agency_ids)pairs.push(['agency_ids',id,meta?.agencies.find(a=>a.id===id)?.name_fa||id]);
     for(const id of s.trip_kinds)pairs.push(['trip_kinds',id,titleFor(id)]);
     for(const id of s.destination_ids)pairs.push(['destination_ids',id,selectedDestination?.name_fa||facets?.destinations?.find(x=>x.id===id)?.name_fa||'مقصد']);
-    if(s.origin_city_id)pairs.push(['origin_city_id',null,'مبدأ: '+($('u-origin').selectedOptions[0]?.textContent||'')]);
+    if(s.origin_city_id)pairs.push(['origin_city_id',null,'مبدأ: '+(meta?.facets.origin_cities.find(x=>x.id===s.origin_city_id)?.name_fa||'شهر انتخاب‌شده')]);
     if(s.date_from||s.date_to)pairs.push(['date',null,'تاریخ سفر']);
     for(const key of ['duration_buckets','transport_modes','meal_plans','availability'])for(const id of s[key])pairs.push([key,id,titleFor(id)]);
     for(const key of ['stars_min','nights_min','nights_max','price_min_irr','price_max_irr'])if(s[key]!=null)pairs.push([key,null,(labels[key]||key)+': '+C.digit(s[key])]);
     if(s.match_mode==='strict')pairs.push(['match_mode',null,'فقط کاملاً منطبق']);
     return pairs;
   }
-  function removeFilter(key,id){if(key==='date'){setState({date_from:null,date_to:null});$('u-date-from').value='';$('u-date-to').value='';}
+  function removeFilter(key,id){if(key==='destination_ids'){selectedDestination=null;$('u-destination').value='';}if(key==='origin_city_id')$('u-origin').value='';if(key==='date'){setState({date_from:null,date_to:null});$('u-date-from').value='';$('u-date-to').value='';}
     else if(Array.isArray(s[key]))setState({[key]:s[key].filter(x=>x!==id)});
     else setState({[key]:key==='match_mode'?'relaxed':null});
-    if(key==='destination_ids'){$('u-destination').value='';selectedDestination=null;}
-    if(key==='origin_city_id')$('u-origin').value='';}
+  }
   function renderActive(){const holder=$('u-active');holder.replaceChildren();const pairs=activeNames();for(const [key,id,label] of pairs){const b=el('button',label+' ×','active-filter');b.type='button';b.setAttribute('aria-label','حذف فیلتر '+label);b.addEventListener('click',()=>removeFilter(key,id));holder.append(b);}$('u-clear-all').hidden=!pairs.length;$('u-filter-badge').textContent=C.num(pairs.filter(x=>!['agency_ids','trip_kinds','destination_ids','origin_city_id','date'].includes(x[0])).length);}
   function displayDate(value){return value?C.jalaliDateLabel(value):'';}
   function updateCompact(){const parts=[selectedDestination?.name_fa||s.query||'همهٔ مقصدها',s.date_from?(displayDate(s.date_from)+(s.date_to?' تا '+displayDate(s.date_to):'')):'همهٔ تاریخ‌ها'];const count=activeNames().length;if(count)parts.push(C.num(count)+' فیلتر');const summary=$('u-compact-text');summary.setAttribute('aria-label',parts.join('، '));summary.replaceChildren();parts.forEach((part,index)=>{if(index)summary.append(document.createTextNode(' '));const segment=el('bdi',part,'compact-segment');segment.dir='rtl';summary.append(segment);});}
-  function renderSelections(){renderQuick();renderActive();agencySheet();$('u-on-request').checked=s.include_on_request_dates;$('u-origin').value=s.origin_city_id||'';$('u-date-from').value=s.date_from||'';$('u-date-to').value=s.date_to||'';$('u-sort').value=s.sort;updateDateNote();updateCompact();}
+  function renderSelections(){updatePickerChips();renderQuick();renderActive();agencySheet();$('u-on-request').checked=s.include_on_request_dates;$('u-date-from').value=s.date_from||'';$('u-date-to').value=s.date_to||'';$('u-sort').value=s.sort;updateDateNote();updateCompact();}
   function updateDateNote(){const from=s.date_from,to=s.date_to,note=$('u-date-note');note.hidden=!from;note.textContent=from?(displayDate(from)+(to?' تا '+displayDate(to):'')):'';$('u-date-open').textContent=from?'تغییر بازهٔ سفر':'انتخاب بازهٔ سفر';}
   function facetGroup(title,key,values,selected,change){const group=el('fieldset',null,'facet-group');group.append(el('legend',title));const wrap=el('div',null,'facet-options');
     const repaint=()=>{for(const b of wrap.children){const on=selected(values.find(x=>x.id===b.dataset.value));b.setAttribute('aria-pressed',String(on));b.classList.toggle('selected',on);b.querySelector('svg')?.remove();if(on)b.prepend(checkIcon());}};
@@ -184,14 +183,106 @@
   }
   async function openDetail(result,offers=[result]){priorScroll=window.scrollY;detailOpen=true;const dialog=$('tour-dialog');$('tour-detail-title').textContent=C.digit(result.title);$('tour-detail').replaceChildren(el('p','در حال دریافت جزئیات…'));dialog.showModal();tg?.BackButton?.show?.();try{renderDetail(await A.detail(result.tour_id,result.offer_id,s),result,offers,result.tour_id);}catch(e){$('tour-detail').replaceChildren(el('p',e.message));}}
   function closeDetail(){if($('tour-dialog').open)$('tour-dialog').close();}
-  function onBack(){if(detailOpen){closeDetail();return;}for(const id of ['u-calendar','u-filters','u-agencies'])if($(id).open){closeSheet(id);return;}showTab(false);history.replaceState(null,'',location.pathname+location.search+'#map');}
+  const pickerIds={destination:{input:'u-destination',field:'u-destination-field',panel:'u-place-panel',list:'u-place-list'},origin:{input:'u-origin',field:'u-origin-field',panel:'u-origin-panel',list:'u-origin-list'}};
+  let suppressPickerFocus=false;
+  const placeKey=value=>String(value||'').normalize('NFKC').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').toLocaleLowerCase('fa-IR').trim();
+  const placeKind=kind=>({country:'کشور',city:'شهر',province:'استان',attraction:'جاذبه'})[kind]||'مقصد';
+  function picker(kind){const ids=pickerIds[kind];return {input:$(ids.input),field:$(ids.field),panel:$(ids.panel),list:$(ids.list)};}
+  function updatePickerChips(){
+    const id=s.destination_ids[0],known=meta?.facets.destinations.find(x=>x.id===id);
+    selectedDestination=id?(known||(selectedDestination?.id===id?selectedDestination:{id,name_fa:'مقصد انتخاب‌شده'})):null;
+    $('u-destination-chip').hidden=!id;$('u-destination-chip-name').textContent=selectedDestination?.name_fa||'';
+    const origin=meta?.facets.origin_cities.find(x=>x.id===s.origin_city_id);
+    $('u-origin-chip').hidden=!s.origin_city_id;$('u-origin-chip-name').textContent=origin?.name_fa||'شهر انتخاب‌شده';
+  }
+  function cancelPlaceRequest(){clearTimeout(placeTimer);searchAbort?.abort();searchAbort=null;placeQueryVersion++;}
+  function closePicker(kind){const {input,panel}=picker(kind);panel.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');if(kind==='destination')cancelPlaceRequest();}
+  function placeOption(place,kind,index,panel=true){
+    const button=el('button',null,'place-option');button.type='button';button.disabled=Number(place.count)===0;
+    if(panel){button.id='u-'+kind+'-option-'+index;button.setAttribute('role','option');button.setAttribute('aria-selected','false');}
+    const name=el('strong',C.digit(place.name_fa));name.dir='auto';
+    const detail=placeKind(place.kind)+(place.parent_name_fa?' · '+place.parent_name_fa:'')+' · '+C.num(place.count)+' پیشنهاد';
+    button.append(name,el('small',C.digit(detail)));button.addEventListener('click',()=>selectPlace(kind,place));return button;
+  }
+  function selectPlace(kind,place){
+    const input=picker(kind).input;input.value='';
+    if(kind==='destination'){selectedDestination=place;setState({destination_ids:[place.id]},false);}
+    else setState({origin_city_id:place.id},false);
+    closePicker(kind);if($('u-places').open)$('u-places').close();
+    suppressPickerFocus=true;input.focus({preventScroll:true});suppressPickerFocus=false;
+  }
+  function placeGroup(list,title,places,kind,startIndex){
+    if(!places.length)return startIndex;
+    const group=el('div',null,'place-group');group.setAttribute('role','group');group.setAttribute('aria-label',title);group.append(el('div',title,'place-group-title'));
+    places.forEach(place=>group.append(placeOption(place,kind,startIndex++,true)));list.append(group);return startIndex;
+  }
+  function placeMessage(list,text){list.replaceChildren(el('div',text,'place-empty'));}
+  function renderPopular(kind){
+    const {list}=picker(kind);list.classList.toggle('popular-destinations',kind==='destination');list.replaceChildren();if(!meta){placeMessage(list,'در حال آماده‌سازی مکان‌ها…');return;}
+    if(kind==='origin'){
+      const origins=[...(meta.facets.origin_cities||[])].filter(x=>Number(x.count)>0).sort((a,b)=>b.count-a.count).slice(0,8);
+      placeGroup(list,'مبدأهای پرطرفدار',origins,kind,0);
+    }else{
+      let index=0;
+      index=placeGroup(list,'خارجی',C.popularPlaces(meta.facets.destinations,placeCountries,'foreign'),kind,index);
+      placeGroup(list,'داخلی',C.popularPlaces(meta.facets.destinations,placeCountries,'domestic'),kind,index);
+    }
+    if(!list.querySelector('[role=option]'))placeMessage(list,'مقصدهای پرطرفدار در حال آماده‌سازی‌اند. فهرست کامل را باز کنید.');
+  }
+  function renderTyped(kind,rows){
+    const {list}=picker(kind);list.classList.remove('popular-destinations');list.replaceChildren();
+    if(!rows.length){placeMessage(list,'نتیجه‌ای پیدا نشد. املای مکان را بررسی کنید یا فهرست کامل را باز کنید.');return;}
+    placeGroup(list,'نتایج جست‌وجو',rows,kind,0);
+  }
+  function startPlaceSearch(kind){
+    const {input,list}=picker(kind),query=input.value.trim();
+    if(!query){renderPopular(kind);return;}
+    if(kind==='origin'){
+      const rows=(meta?.facets.origin_cities||[]).filter(x=>placeKey(x.name_fa).includes(placeKey(query))&&Number(x.count)>0).sort((a,b)=>b.count-a.count).slice(0,12);
+      renderTyped(kind,rows);return;
+    }
+    cancelPlaceRequest();placeMessage(list,'در حال جست‌وجوی مقصدها…');const version=placeQueryVersion;
+    placeTimer=setTimeout(async()=>{
+      searchAbort=new AbortController();
+      try{const rows=await A.places(query,{signal:searchAbort.signal});if(version!==placeQueryVersion||input.value.trim()!==query)return;renderTyped(kind,rows);}
+      catch(error){if(version===placeQueryVersion&&error.name!=='AbortError')placeMessage(list,'جست‌وجو در دسترس نیست. فهرست کامل را باز کنید.');}
+    },250);
+  }
+  function openPicker(kind){
+    for(const other of Object.keys(pickerIds))if(other!==kind)closePicker(other);
+    const {input,panel}=picker(kind);panel.hidden=false;input.setAttribute('aria-expanded','true');input.removeAttribute('aria-activedescendant');startPlaceSearch(kind);
+  }
+  function movePickerActive(kind,step){
+    const {input,list}=picker(kind),choices=[...list.querySelectorAll('[role=option]:not(:disabled)')];if(!choices.length)return;
+    const current=choices.findIndex(x=>x.id===input.getAttribute('aria-activedescendant'));
+    const next=choices[(current+step+choices.length)%choices.length];
+    for(const option of choices)option.setAttribute('aria-selected',String(option===next));
+    input.setAttribute('aria-activedescendant',next.id);next.scrollIntoView({block:'nearest'});
+  }
+  function fullPlaceRows(kind){return kind==='destination'?meta?.facets.destinations||[]:meta?.facets.origin_cities||[];}
+  function renderPlaceSheet(){
+    const root=$('u-places-list'),query=placeKey($('u-places-search').value),rows=fullPlaceRows(placeSheetKind).filter(x=>!query||placeKey(x.name_fa).includes(query));root.replaceChildren();
+    if(!rows.length){root.append(el('p','نتیجه‌ای پیدا نشد. نام یا املای مکان را بررسی کنید.','place-empty'));return;}
+    const groups=placeSheetKind==='origin'?[['شهرهای مبدأ',rows]]:[['خارجی',rows.filter(x=>C.placeRegion(x,placeCountries)==='foreign')],['داخلی',rows.filter(x=>C.placeRegion(x,placeCountries)==='domestic')],['سایر مقصدها',rows.filter(x=>!C.placeRegion(x,placeCountries))]];
+    const rank={country:0,city:0,province:1,attraction:2};
+    for(const [title,items] of groups){if(!items.length)continue;root.append(el('h3',title,'place-group-title'));
+      items.sort((a,b)=>(rank[a.kind]??3)-(rank[b.kind]??3)||Number(b.count)-Number(a.count)||String(a.name_fa).localeCompare(String(b.name_fa),'fa'));
+      for(const item of items)root.append(placeOption(item,placeSheetKind,0,false));
+    }
+  }
+  function openPlaceSheet(kind){
+    closePicker(kind);placeSheetKind=kind;$('u-places-title').textContent=kind==='destination'?'همه مقصدها':'همهٔ مبدأها';
+    $('u-places-clear').textContent=kind==='destination'?'همهٔ مقصدها':'همهٔ مبدأها';$('u-places-search').value='';
+    renderPlaceSheet();$('u-places').showModal();$('u-places-search').focus();
+  }
+  function onBack(){if(detailOpen){closeDetail();return;}for(const id of ['u-places','u-calendar','u-filters','u-agencies'])if($(id).open){closeSheet(id);return;}showTab(false);history.replaceState(null,'',location.pathname+location.search+'#map');}
   async function init(){if(loaded)return;loaded=true;
-    try{meta=await A.meta();facets=meta.facets;const origin=$('u-origin');for(const x of facets.origin_cities||[])origin.append(option(x.id,x.name_fa+' · '+C.num(x.count)));renderSelections();await load(false);}catch(e){errorMessage(friendlyError(e),false,()=>{loaded=false;init();});}
+    try{const [response,countries]=await Promise.all([A.meta(),fetch('/assets/unified-tours-place-countries.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);meta=response;placeCountries=countries;facets=meta.facets;renderSelections();await load(false);}catch(e){errorMessage(friendlyError(e),false,()=>{loaded=false;init();});}
   }
   $('map-tab').addEventListener('click',()=>{showTab(false);history.replaceState(null,'',location.pathname+location.search+'#map');});
   $('tours-tab').addEventListener('click',()=>{showTab(true);updateHash();});
   document.querySelector('.app-tabs').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {e.preventDefault();const tours=e.key==='End'||e.key==='ArrowLeft';showTab(tours);(tours?$('tours-tab'):$('map-tab')).focus();}});
-  $('unified-form').addEventListener('submit',e=>{e.preventDefault();if($('u-destination').value.trim()&&!selectedDestination){errorMessage('مقصد را از فهرست پیشنهادها انتخاب کنید.');return;}readHeader();load(false);});
+  $('unified-form').addEventListener('submit',e=>{e.preventDefault();if($('u-destination').value.trim()){errorMessage('مقصد را از فهرست پیشنهادها انتخاب کنید.');return;}if($('u-origin').value.trim()){errorMessage('شهر مبدأ را از فهرست پیشنهادها انتخاب کنید.');return;}readHeader();load(false);});
   $('u-date-open').addEventListener('click',openCalendar);
   $('u-cal-prev').addEventListener('click',()=>{const j=C.nextJalaliMonth(calYear,calMonth,-1);calYear=j.y;calMonth=j.m;renderCalendar();});
   $('u-cal-next').addEventListener('click',()=>{const j=C.nextJalaliMonth(calYear,calMonth,1);calYear=j.y;calMonth=j.m;renderCalendar();});
@@ -201,17 +292,43 @@
   $('u-edit-search').addEventListener('click',()=>{$('unified-form').scrollIntoView({block:'start',behavior:'instant'});$('u-destination').focus({preventScroll:true});});
   $('u-sort').addEventListener('change',()=>setState({sort:$('u-sort').value}));
   $('u-more').addEventListener('click',()=>load(true));
-  $('u-clear-all').addEventListener('click',()=>{selectedDestination=null;$('u-destination').value='';setState(C.defaults);});
+  $('u-clear-all').addEventListener('click',()=>{selectedDestination=null;$('u-destination').value='';$('u-origin').value='';setState(C.defaults);});
   $('u-advanced-open').addEventListener('click',()=>openSheet('u-filters'));
   $('u-show-results').addEventListener('click',()=>{readAdvanced();closeSheet('u-filters');load(false);});
   $('u-reset-advanced').addEventListener('click',()=>{setState({duration_buckets:[],transport_modes:[],meal_plans:[],availability:[],stars_min:null,price_min_irr:null,price_max_irr:null,nights_min:null,nights_max:null,match_mode:'relaxed'},false);renderAdvanced();});
   $('u-agency-done').addEventListener('click',()=>closeSheet('u-agencies'));
   $('u-agency-find').addEventListener('input',agencySheet);
+  $('u-places-search').addEventListener('input',renderPlaceSheet);
+  $('u-places-done').addEventListener('click',()=>closeSheet('u-places'));
+  $('u-places-clear').addEventListener('click',()=>{if(placeSheetKind==='destination'){selectedDestination=null;$('u-destination').value='';setState({destination_ids:[]});}else{$('u-origin').value='';setState({origin_city_id:null});}closeSheet('u-places');});
   document.querySelectorAll('.sheet-close').forEach(b=>b.addEventListener('click',()=>closeSheet(b.dataset.close)));
   $('tour-close').addEventListener('click',closeDetail);$('tour-dialog').addEventListener('close',()=>{detailOpen=false;tg?.BackButton?.hide?.();window.scrollTo(0,priorScroll);});
   tg?.BackButton?.onClick?.(onBack);
-  const destination=$('u-destination');destination.addEventListener('input',()=>{clearTimeout(placeTimer);searchAbort?.abort();selectedDestination=null;setState({destination_ids:[]},false);const q=destination.value.trim();if(!q){$('u-place-list').hidden=true;destination.setAttribute('aria-expanded','false');return;}placeTimer=setTimeout(async()=>{searchAbort=new AbortController();try{const places=await A.places(q,{signal:searchAbort.signal});const list=$('u-place-list');list.replaceChildren();for(const p of places){const b=el('button',null,'place-option');b.type='button';b.setAttribute('role','option');b.append(el('strong',p.name_fa),el('small',(p.kind==='city'?'شهر':'مقصد')+(p.parent_name_fa?' · '+p.parent_name_fa:'')+' · '+C.num(p.count)+' پیشنهاد'));b.addEventListener('click',()=>{selectedDestination=p;destination.value=p.name_fa;list.hidden=true;destination.setAttribute('aria-expanded','false');setState({destination_ids:[p.id]},false);destination.focus();});list.append(b);}list.hidden=!places.length;destination.setAttribute('aria-expanded',String(places.length>0));}catch(e){if(e.name!=='AbortError')$('u-place-list').hidden=true;}},250);});
-  destination.addEventListener('keydown',e=>{if(e.key==='Escape'){$('u-place-list').hidden=true;destination.setAttribute('aria-expanded','false');}});
+  for(const kind of Object.keys(pickerIds)){
+    const {input,field,panel,list}=picker(kind);
+    input.addEventListener('focus',()=>{if(!suppressPickerFocus)openPicker(kind);});
+    input.addEventListener('click',()=>{if(panel.hidden)openPicker(kind);});
+    input.addEventListener('input',()=>{
+      if(kind==='destination'&&s.destination_ids.length){selectedDestination=null;setState({destination_ids:[]},false);}
+      if(kind==='origin'&&s.origin_city_id)setState({origin_city_id:null},false);
+      openPicker(kind);
+    });
+    input.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){if(!panel.hidden){event.preventDefault();closePicker(kind);}return;}
+      if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+        event.preventDefault();if(panel.hidden)openPicker(kind);movePickerActive(kind,event.key==='ArrowDown'?1:-1);return;
+      }
+      if(event.key==='Enter'&&!panel.hidden){const target=list.querySelector('#'+input.getAttribute('aria-activedescendant'))||list.querySelector('[role=option]:not(:disabled)');if(target){event.preventDefault();target.click();}}
+    });
+    $(kind==='destination'?'u-destination-toggle':'u-origin-toggle').addEventListener('click',()=>{input.focus();openPicker(kind);});
+    $(kind==='destination'?'u-destination-clear':'u-origin-clear').addEventListener('click',()=>{
+      input.value='';if(kind==='destination'){selectedDestination=null;setState({destination_ids:[]});}else setState({origin_city_id:null});
+      input.focus();openPicker(kind);
+    });
+    $(kind==='destination'?'u-place-more':'u-origin-more').addEventListener('click',()=>openPlaceSheet(kind));
+    field.addEventListener('focusout',()=>{setTimeout(()=>{if(!field.contains(document.activeElement)&&!$('u-places').open)closePicker(kind);},0);});
+  }
+  document.addEventListener('pointerdown',event=>{for(const kind of Object.keys(pickerIds))if(!picker(kind).field.contains(event.target))closePicker(kind);});
   window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#tours')){s=C.fromHash(location.hash);showTab(true);renderSelections();if(loaded)load(false);}else showTab(false);});
   let scrollQueued=false;function updateCompactVisibility(){const compact=activeTab&&$('unified-form').getBoundingClientRect().bottom<0;$('u-compact-bar').hidden=!compact;}
   window.addEventListener('scroll',()=>{if(scrollQueued)return;scrollQueued=true;requestAnimationFrame(()=>{updateCompactVisibility();scrollQueued=false;});},{passive:true});

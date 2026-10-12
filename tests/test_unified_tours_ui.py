@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "telegram_web/assets/unified-tours-preview.json"
+PLACE_COUNTRIES = ROOT / "telegram_web/assets/unified-tours-place-countries.json"
 
 
 class UnifiedToursPreviewTests(unittest.TestCase):
@@ -45,6 +46,12 @@ class UnifiedToursPreviewTests(unittest.TestCase):
         self.assertTrue(self.data["states"]["stale_agency"]["stale"])
         self.assertEqual(self.data["states"]["catalog_changed"]["status"], 409)
         self.assertEqual(self.data["states"]["projection_rebuild_needed"]["status"], 503)
+
+    def test_place_country_index_matches_reviewed_gazetteer(self):
+        places = json.loads((ROOT / "travel_crawlers/core/search_places.json").read_text())
+        expected = {p["id"]: p["country_code"] for p in places if p.get("country_code")}
+        self.assertEqual(json.loads(PLACE_COUNTRIES.read_text()), expected)
+        self.assertTrue(all(p["id"] in expected for p in places if p.get("country_code")))
 
     @unittest.skipUnless(shutil.which("node"), "Node is needed for vanilla-JS unit checks")
     def test_javascript_formatters_state_and_adapter(self):
