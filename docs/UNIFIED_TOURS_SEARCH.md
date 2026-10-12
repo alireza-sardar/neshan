@@ -140,7 +140,7 @@ These are excerpts from actual safe service responses against the saved catalog,
 }
 ```
 
-`items[]` has `id`, `kind`, `name_fa`, nullable `parent_name_fa`, and distinct-current-offer `count`. Kinds are country/province/city/attraction. `limit` defaults 10, accepts 1–50; `q` is at most 200 characters. `include_empty` accepts only `0`/`1`. Origin controls must select a `city` item; destination controls can select any kind. Matching fa/en/aliases is autocomplete substring matching; offer filters still use canonical exact ids.
+`items[]` has `id`, `kind`, `name_fa`, nullable `parent_name_fa`, and distinct-current-offer `count`. For foreign cities and regions, `parent_name_fa` is the reviewed Persian country name from `country_code` (استانبول → ترکیه), or null when no Persian country mapping exists; English region labels are not used. Iranian places retain their reviewed province parents. Kinds are country/province/city/attraction. `limit` defaults 10, accepts 1–50; `q` is at most 200 characters. `include_empty` accepts only `0`/`1`. Origin controls must select a `city` item; destination controls can select any kind. Matching fa/en/aliases is autocomplete substring matching; offer filters still use canonical exact ids.
 
 ### Facet options
 

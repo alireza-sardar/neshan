@@ -130,6 +130,26 @@ def placeholders(values):
     return ','.join('?' for _ in values)
 
 
+def place_parent_name_fa(place):
+    """Use a reviewed Persian country label for foreign autocomplete parents."""
+    country_code=place.get('country_code')
+    if not country_code:return None
+    foreign=country_code.upper()!='IR'
+    if foreign:
+        parent=places.BY_ID.get('place:'+country_code.lower())
+        if not parent or parent.get('kind')!='country':return None
+    else:
+        parent=places.BY_ID.get(place.get('region_id'))
+        if parent is None and country_code:
+            parent=places.BY_ID.get('place:'+country_code.lower())
+    if not parent or parent['id']==place['id']:return None
+    name=parent.get('name_fa')
+    if foreign and (not name or not any('\u0600'<=c<='\u06ff' for c in name) or
+                    any('a'<=c.lower()<='z' for c in name)):
+        return None
+    return name
+
+
 def predicates(filters, now, omit=None):
     """SQL expressions return 1 (match), 0 (contradiction), NULL (unknown)."""
     result=[]
@@ -375,9 +395,8 @@ class UnifiedTours:
                 for p in places.PLACES:
                     if not include_empty and not counts.get(p['id']):continue
                     if q and not any(q in text_key(v) for v in [p['name_fa'],p.get('name_en') or '',*p.get('aliases',[])]):continue
-                    country_code=p.get('country_code') or ''
-                    parent=places.BY_ID.get(p.get('region_id')) or (places.BY_ID.get('place:'+country_code.lower()) if country_code else None)
-                    items.append(dict(id=p['id'],kind=p['kind'],name_fa=p['name_fa'],parent_name_fa=parent['name_fa'] if parent and parent['id']!=p['id'] else None,count=counts.get(p['id'],0)))
+                    items.append(dict(id=p['id'],kind=p['kind'],name_fa=p['name_fa'],
+                                      parent_name_fa=place_parent_name_fa(p),count=counts.get(p['id'],0)))
                 items.sort(key=lambda p:(text_key(p['name_fa'])!=q,-p['count'],p['name_fa'],p['id']))
                 return dict(items=items[:limit],catalog_version=self._version(db,now))
             finally:db.close()

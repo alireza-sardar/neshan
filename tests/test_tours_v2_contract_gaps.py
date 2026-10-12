@@ -2,6 +2,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from aiohttp.test_utils import TestClient, TestServer
 
@@ -9,12 +10,31 @@ from telegram_app import create_app
 from tests.test_telegram_app import TOKEN, signed
 from tests.test_unified_tours_v2 import item
 from travel_crawlers.catalog import TourCatalog
+from travel_crawlers.core import places
 from travel_crawlers.domain import DateSpec
 from travel_crawlers.search_projection import offer_fact, safe_image
-from travel_crawlers.search_v2 import DetailFilters, SearchFilters, UnifiedTours
+from travel_crawlers.search_v2 import DetailFilters, SearchFilters, UnifiedTours, place_parent_name_fa
 
 
 class ProjectionFacts(unittest.TestCase):
+    def test_all_foreign_places_have_persian_country_parent(self):
+        foreign=[p for p in places.PLACES if p.get('country_code') not in (None,'IR') and p['kind']!='country']
+        self.assertGreater(len(foreign),0)
+        for place in foreign:
+            with self.subTest(place=place['id']):
+                country=places.BY_ID['place:'+place['country_code'].lower()]
+                parent=place_parent_name_fa(place)
+                self.assertEqual(parent,country['name_fa'])
+                self.assertTrue(any('\u0600'<=c<='\u06ff' for c in parent))
+                self.assertFalse(any('a'<=c.lower()<='z' for c in parent))
+                self.assertNotEqual(parent,place.get('name_en'))
+        unknown=dict(foreign[0],country_code='ZZ')
+        self.assertIsNone(place_parent_name_fa(unknown))
+        self.assertIsNone(place_parent_name_fa(dict(foreign[0],country_code=None)))
+        with patch.dict(places.BY_ID,{'place:zz':{'id':'place:zz','kind':'country','name_fa':'Turkey'}}):
+            self.assertIsNone(place_parent_name_fa(unknown))
+        self.assertEqual(place_parent_name_fa(places.BY_ID['place:thr']),'تهران')
+
     def test_unscoped_flexible_schedule_and_truly_unknown(self):
         b=item('flexible')
         o=b.offers[0]
@@ -76,6 +96,14 @@ class ContractGaps(unittest.IsolatedAsyncioTestCase):
             response=await client.get('/api/tours/v2/places?q=تهران&include_empty=1')
             self.assertEqual(response.status,200)
             self.assertEqual((await response.json())['items'][0]['id'],'place:thr')
+            for query,identity,expected in [('است','place:ist','ترکیه'),
+                                            ('دبی','place:dxb','امارات متحده عربی'),
+                                            ('Paris','place:paris','فرانسه')]:
+                with self.subTest(place=identity):
+                    response=await client.get('/api/tours/v2/places',params={'q':query,'include_empty':'1'})
+                    self.assertEqual(response.status,200)
+                    found=next(x for x in (await response.json())['items'] if x['id']==identity)
+                    self.assertEqual(found['parent_name_fa'],expected)
         finally:await client.close()
 
     async def test_duplicate_detail_choice_keeps_offer_ids_and_quote_inputs(self):
