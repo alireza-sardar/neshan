@@ -77,8 +77,11 @@ the current parser version (`hipersia-html-v3`), without HTTP or Chrome. Origina
 captures and their times/hashes remain immutable. Legacy paging evidence absent
 from old HTML fragments is preserved from original captured facts. Parser version
 and current extraction hash are separate from original capture facts hash and the
-normalizer version (`hipersia-public-v3`). Money, calendar, availability and route
-fidelity remain preserved; v3 adds explicit structural relationship handling.
+normalizer version (`hipersia-public-v4`). Money, calendar, availability and route
+fidelity remain preserved; v3 added structural relationship handling, and v4
+maps owned filter facts and explicit meal vocabulary. See the
+[Tours filter congruence audit](HIPERSIA_FILTER_CONGRUENCE.md) for unsupported
+source facts and the prerequisites for later app enablement.
 
 DOM relationships are captured before flattening: native card order/identity,
 authored section and accommodation block parents, each hotel-night member's own
@@ -121,7 +124,9 @@ table headers establish charge basis; list advertisements retain starting-price
 semantics and unknown traveler/room basis. IRR and source dollar components are
 never summed or converted into a fabricated total. China currently publishes no
 price row. Offers require agency confirmation, have unknown capacity and do not
-establish live inventory. `currently_offered` remains unknown; this implementation
+establish live inventory. `currently_offered` and `listing_checked_at` remain
+unknown and `current_listing_urls` stays empty. Source-backed native publication
+time/URLs remain separately in `extra_attributes.publication_listing`; this implementation
 does not publish Hipersia offers into the Mini App. Exact date/party quotes, room
 and child/infant rates are unsupported.
 

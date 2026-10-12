@@ -8,21 +8,53 @@ from travel_crawlers.catalog import content_hash
 from travel_crawlers.domain import (
     AccommodationOption, DateSpec, DepartureOption, Evidence, Hotel, ItineraryItem,
     Location, NormalizedTourBundle, Offer, Policies, PriceLine, Service,
-    SourceObservation, StayItem, TourProduct, TransportOption, TransportSegment,
+    SourceObservation, StayItem, TourProduct, TourVariant, TransportOption, TransportSegment,
 )
 from travel_crawlers.normalization import DIGITS, money_component, parse_dates, parse_duration, stable_id, text_key
 
 from .config import IDENTITY, SLUG
 
-VERSION = "hipersia-public-v3"
+VERSION = "hipersia-public-v4"
 ORDINALS = ["اول", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم",
             "یازدهم", "دوازدهم", "سیزدهم", "چهاردهم", "پانزدهم", "شانزدهم", "هفدهم", "هجدهم", "نوزدهم", "بیستم"]
 DAY = re.compile(r"(?m)^روز\s+(" + "|".join(ORDINALS) + r"|\d+)(?:\s*\(([^)]+)\))?\s*[:：]\s*")
 
 
+def meal_code(raw):
+    """Only explicit member labels supply a filter code; keep raw text separately."""
+    codes = {text_key(code): code for code in ("BB", "HB", "FB", "AI", "UAI", "UI", "RO")}
+    codes.update({"صبحانه": "BB", "فقط صبحانه": "BB", "صبحانه و یک وعده": "HB",
+                  "صبحانه و شام": "HB", "صبحانه و ناهار": "HB", "سه وعده": "FB",
+                  "صبحانه و ناهار و شام": "FB", "بدون وعده غذایی": "RO"})
+    return codes.get(text_key(raw))
+
+
+def transport_mode(raw):
+    # Exact vehicle labels or an explicit leading mode; never classify generic
+    # "tourist vehicle" as bus, or extract a mode from a connecting-flight aside.
+    key = text_key(raw)
+    if re.search(r"(?:\s(?:یا|و|به همراه)\s|/)(?:هواپیما|پرواز|قطار|اتوبوس|خودرو|سواری|ماشین|ون|فری|کروز|پیاده)(?:\s|$)", key):
+        return "unknown"
+    for mode, labels in {"flight": ("هواپیما", "پرواز"), "train": ("قطار",),
+                         "bus": ("اتوبوس",), "car": ("خودرو", "سواری", "ماشین", "ون", "مینی بوس"),
+                         "ferry": ("فری",), "cruise": ("کروز",), "walking": ("پیاده",)}.items():
+        if any(key == label or key.startswith(label + " ") for label in labels):
+            return mode
+    return "unknown"
+
+
 def date_value(text):
     normalized = text.translate(DIGITS)
-    m = re.search(r"(?<!\d)(1[34]\d{2})[/.-](\d{1,2})[/.-](\d{1,2})(?!\d)", normalized)
+    matches = list(re.finditer(r"(?<!\d)(1[34]\d{2})[/.-](\d{1,2})[/.-](\d{1,2})(?!\d)", normalized))
+    if len(matches) > 1:
+        if len(matches) == 2 and "تا" in normalized[matches[0].end():matches[1].start()]:
+            endpoints = [date_value(m[0])[1][0] for m in matches]
+            if all(value.iso_date for value in endpoints) and endpoints[0].iso_date <= endpoints[1].iso_date:
+                for value in endpoints:
+                    value.original_text = text
+                return "window", endpoints
+        return "unknown", [DateSpec(original_text=text, original_calendar="jalali", value_status="ambiguous")]
+    m = matches[0] if matches else None
     if not m:
         return parse_dates(text)
     year, month, day = map(int, m.groups())
@@ -93,7 +125,7 @@ def price_components(text, offer_id, source_id, basis):
     normalized = text.translate(DIGITS)
     for index, part in enumerate(normalized.split("+")):
         part = part.strip()
-        match = re.fullmatch(r"(?:(\$|USD|EUR|€)\s*)?([\d,٬]+(?:\.\d+)?)\s*(ریال|تومان|دلار|یورو|USD|EUR|\$|€)?", part)
+        match = re.fullmatch(r"(?:(\$|USD|EUR|€)\s*)?((?:\d{1,3}(?:[,٬]\d{3})+|\d+)(?:\.\d+)?)\s*(ریال|تومان|دلار|یورو|USD|EUR|\$|€)?", part)
         if not match:
             continue
         unit = match[1] or match[3]
@@ -101,7 +133,8 @@ def price_components(text, offer_id, source_id, basis):
             continue
         canonical = {"$": "USD", "€": "EUR"}.get(unit, unit)
         c = money_component(stable_id(SLUG, "money", offer_id, index),
-                            {"unit": canonical, "amount_text": match[2]}, source_ids=[source_id], charge_basis=basis)
+                            {"unit": canonical, "amount_text": match[2].replace(",", "").replace("٬", "")},
+                            source_ids=[source_id], charge_basis=basis)
         c.original_unit, c.original_amount_text = unit, part
         components.append(c)
     return components
@@ -176,7 +209,10 @@ def normalize(observation, archive_path):
     card = card_members[0]["card"] if card_members else {}
     text = "\n".join(facts["sections"])
     duration_raw = condition("duration", ["مدت", "مدت سفر"])
-    if "duration" not in conflicts:
+    partial_duration = len(groups) > 1 and len(scoped_conditions["duration"]) != len(groups)
+    if partial_duration:
+        duration_raw = None
+    elif "duration" not in conflicts:
         duration_raw = duration_raw or facts.get("duration") or card.get("duration", "")
     programs = [(g, *program(g["field_text"])) for g in groups]
     programs = [(g, entries, stops) for g, entries, stops in programs if entries]
@@ -191,14 +227,17 @@ def normalize(observation, archive_path):
             summary=card.get("subtitle") or None, description=facts["text"], duration=parse_duration(duration_raw or ""),
             itinerary=itinerary, destination_stops=stops, route_order_known=True if stops else None,
             publication_status="listed" if visible else "archived", listing_visibility="visible" if visible else "unlisted",
-            currently_offered=None, listing_checked_at=max((m["source"]["observed_at"] for m in memberships), default=None),
-            current_listing_urls=[m["seed"] for m in visible], observed_at=detail["observed_at"],
+            currently_offered=None, listing_checked_at=None, current_listing_urls=[], observed_at=detail["observed_at"],
             extraction_version=VERSION, categories=list(dict.fromkeys(m["source"]["facts"]["title"] for m in memberships)),
             quality_flags=["inventory_not_verified"] + (["last_detail_refresh_failed"] if payload["detail_status"] != "complete" else []),
             extra_attributes={"public_sections": facts["sections"], "card_occurrences": [m["card"] for m in memberships],
+                "publication_listing": {"checked_at": max((m["source"]["observed_at"] for m in memberships), default=None),
+                                        "urls": list(dict.fromkeys(m["seed"] for m in visible))},
                 "relationship_scope": {**relationships["scope"], "capture_id": detail["id"]},
                 "source_accommodation_groups": relationships["accommodation_groups"],
                 "source_conditions": scoped_conditions})
+    if partial_duration:
+        product.quality_flags.append("partially_scoped_source_duration")
     if len(programs) > 1:
         product.quality_flags.append("multiple_source_programs_unknown_sequence")
         product.extra_attributes["program_groups"] = [{"source_group_ref": group_ref(g["key"]),
@@ -223,6 +262,9 @@ def normalize(observation, archive_path):
     for m in memberships:
         ev(product, "listing_visibility", {"visible": m["visible"], "card": m["card"]}, m["source_id"],
            m["card"].get("source_group", {}).get("selector", "article.col-12.h-100"))
+        ev(product, "extra_attributes.publication_listing", {"url": m["seed"], "visible": m["visible"],
+            "checked_at": m["source"]["observed_at"]}, m["source_id"],
+            m["card"].get("source_group", {}).get("selector", "article.col-12.h-100"))
     condition("origins", ["محل حرکت", "مبدا", "مبدأ"])
     origins = list(dict.fromkeys(v for r in scoped_conditions["origins"] for v in r["values"]))
     if origins:
@@ -232,6 +274,21 @@ def normalize(observation, archive_path):
     if difficulty:
         product.physical_difficulty = difficulty
         ev(product, "physical_difficulty", difficulty)
+
+    variants, variant_groups, origin_groups = [], {}, {}
+    for group in groups:
+        owned_origins = field_values(group, ["محل حرکت", "مبدا", "مبدأ"])
+        if len(owned_origins) == 1:
+            origin_groups[group["key"]] = Location(name=owned_origins[0])
+        owned_durations = field_values(group, ["مدت", "مدت سفر"])
+        if len(owned_durations) == 1:
+            variant = TourVariant(**entity("variant", detail["id"], group["key"]), tour_id=product_id,
+                                  duration=parse_duration(owned_durations[0]),
+                                  origin_options=[origin_groups[group["key"]]] if group["key"] in origin_groups else [])
+            variant.extra_attributes["source_group_ref"] = group_ref(group["key"])
+            variants.append(variant)
+            variant_groups[group["key"]] = variant
+            ev(variant, "duration", owned_durations[0], selector=group["selector"])
 
     departures, departure_groups = [], {}
     for group in groups:
@@ -248,12 +305,16 @@ def normalize(observation, archive_path):
         for i, value in enumerate(values):
             expired = bool(value.iso_date and value.iso_date < detail["observed_at"][:10])
             dep = DepartureOption(**entity("departure", detail["id"], group["key"], i), tour_id=product_id, schedule_type=schedule,
-                      start=value, duration=product.duration, date_selection_required=schedule == "on_request",
+                      start=value, duration=variant_groups[group["key"]].duration if group["key"] in variant_groups else product.duration,
+                      date_selection_required=schedule == "on_request",
                       availability_status="expired" if expired else "on_request" if schedule == "on_request" else "unknown")
             if schedule == "window":
                 dep.start_window = values
             departures.append(dep)
             dep.extra_attributes["source_group_ref"] = group_ref(group["key"])
+            if group["key"] in variant_groups:
+                dep.variant_id = variant_groups[group["key"]].id
+                variant_groups[group["key"]].departure_ids.append(dep.id)
             departure_groups.setdefault(group["key"], []).append(dep.id)
             ev(dep, "start", departure_raw, selector=group["selector"], status=value.value_status)
 
@@ -269,7 +330,8 @@ def normalize(observation, archive_path):
             hotel.extra_attributes.update(source_group_ref=group_ref(group["key"]),
                 source_member_key=member["key"], member_ordinal=member["ordinal"])
             hotels.append(hotel)
-            stays.append(StayItem(hotel_id=hotel.id, nights=member["nights"], meal_plan=member["meal_plan"]))
+            stays.append(StayItem(hotel_id=hotel.id, nights=member["nights"], meal_plan=meal_code(member["meal_plan"]),
+                                  meal_plan_description=member["meal_plan"]))
             for field in ("name", "location", "star_rating"):
                 ev(hotel, field, member["text"], selector=member["selector"])
         if group["status"] != "complete":
@@ -308,15 +370,27 @@ def normalize(observation, archive_path):
     policy_groups = {g["key"]: subsection(g["field_text"], "نکات|توجه داشته باشید", "نسخه انگلیسی") for g in groups}
     policy_values = list(dict.fromkeys(s for s in policy_groups.values() if s))
     policies_raw = policy_values[0] if len(policy_values) == 1 else ""
-    transports = []
-    for label in ("وسیله نقلیه اصلی", "وسیله نقلیه محلی"):
-        raw = condition(label, [label])
-        if raw:
-            mode = "flight" if "هواپیما" in raw else "unknown"
-            t = TransportOption(**entity("transport", len(transports)), tour_id=product_id, name=label,
-                    segments=[TransportSegment(id=stable_id(SLUG, "segment", sid, label), sequence=0, mode=mode, original_text=raw)])
+    transports, transport_groups = [], {}
+    for group in groups:
+        segments, raw_labels = [], []
+        for label in ("وسیله نقلیه اصلی", "وسیله نقلیه محلی"):
+            values = field_values(group, [label])
+            if len(values) != 1:
+                if values:
+                    conflicts[label + ":" + group["key"]] = values
+                continue
+            raw = values[0]
+            segments.append(TransportSegment(id=stable_id(SLUG, "segment", sid, detail["id"], group["key"], label),
+                            sequence=len(segments), mode=transport_mode(raw), original_text=raw))
+            raw_labels.append({"label": label, "value": raw})
+        if segments:
+            t = TransportOption(**entity("transport", detail["id"], group["key"]), tour_id=product_id,
+                                segments=segments, extra_attributes={"source_group_ref": group_ref(group["key"])})
             transports.append(t)
-            ev(t, "segments", raw)
+            transport_groups[group["key"]] = t.id
+            if group["key"] in variant_groups:
+                variant_groups[group["key"]].transport_option_ids.append(t.id)
+            ev(t, "segments", raw_labels, selector=group["selector"])
 
     offers = []
     def offer(raw_price, label, basis, source_id, key, kind, row=None):
@@ -339,6 +413,18 @@ def normalize(observation, archive_path):
                 price_extraction_status=row["status"], header_keys=row["header_keys"])
             o.accommodation_option_id = accommodation_by_group.get(row.get("accommodation_group_key"))
             o.departure_ids = owned_departures
+            if owned_departures and all(d.schedule_type == "fixed" and d.start and d.start.iso_date
+                                        and d.start.precision == "day" for d in related_departures):
+                o.departure_scope = "specified"
+            owner = row.get("authored_group_key")
+            o.origin = origin_groups.get(owner)
+            o.variant_id = variant_groups[owner].id if owner in variant_groups else None
+            o.transport_option_id = transport_groups.get(owner)
+            for field in ("departure_scope", "departure_ids", "origin", "variant_id", "transport_option_id"):
+                value = getattr(o, field)
+                if value and value != "unknown":
+                    ev(o, field, {"source_group_ref": group_ref(owner), "value": value.model_dump(mode="json")
+                                  if hasattr(value, "model_dump") else value}, selector=row["selector"])
             if o.accommodation_option_id is None:
                 o.quality_flags.append("accommodation_association_unknown")
             if row["status"] != "complete":
@@ -381,5 +467,5 @@ def normalize(observation, archive_path):
             p["status"] != "complete" or p["association_status"] == "partial" for p in facts["prices"]) or any(
             t["extraction_status"] != "complete" for t in relationships["price_tables"]):
         product.quality_flags.append("source_relationships_partial")
-    return NormalizedTourBundle(agency=IDENTITY, product=product, departures=departures, hotels=hotels,
+    return NormalizedTourBundle(agency=IDENTITY, product=product, variants=variants, departures=departures, hotels=hotels,
             accommodation_options=accommodations, transport_options=transports, offers=offers, sources=sources, evidence=evidence)
