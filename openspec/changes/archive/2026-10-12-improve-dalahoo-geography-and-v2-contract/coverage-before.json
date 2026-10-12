@@ -1,0 +1,3440 @@
+{
+  "comparison_timestamp": 1791813573.593118,
+  "offers": [
+    {
+      "result_id": "dalahoo:33670:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "آرامستان دولاب",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33612:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "تبریز",
+          "resolved": true
+        },
+        {
+          "name": "کندوان",
+          "resolved": false
+        },
+        {
+          "name": "بازار تبریز",
+          "resolved": false
+        },
+        {
+          "name": "تبریز",
+          "resolved": true
+        },
+        {
+          "name": "جلفا",
+          "resolved": false
+        },
+        {
+          "name": "کلیسای سنت استاپانوس",
+          "resolved": false
+        },
+        {
+          "name": "جلفا",
+          "resolved": false
+        },
+        {
+          "name": "پل مرزی ارس",
+          "resolved": false
+        },
+        {
+          "name": "آرامگاه مرزبانان پایدار",
+          "resolved": false
+        },
+        {
+          "name": "آبشار آسیاب خرابه",
+          "resolved": false
+        },
+        {
+          "name": "بازارچه منطقه آزاد جلفا",
+          "resolved": false
+        },
+        {
+          "name": "تبریز",
+          "resolved": true
+        },
+        {
+          "name": "خانه مشروطیت",
+          "resolved": false
+        },
+        {
+          "name": "مسجد کبود",
+          "resolved": false
+        },
+        {
+          "name": "ارگ علیشاه",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33390:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کرمانشاه",
+          "resolved": false
+        },
+        {
+          "name": "پالنگان",
+          "resolved": false
+        },
+        {
+          "name": "سرو آباد",
+          "resolved": false
+        },
+        {
+          "name": "اورامانات",
+          "resolved": false
+        },
+        {
+          "name": "اورامان",
+          "resolved": false
+        },
+        {
+          "name": "مقبره پیر شالیار",
+          "resolved": false
+        },
+        {
+          "name": "هجیج",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه سد داریان",
+          "resolved": false
+        },
+        {
+          "name": "چشمه بل",
+          "resolved": false
+        },
+        {
+          "name": "اورامان",
+          "resolved": false
+        },
+        {
+          "name": "سرو آباد",
+          "resolved": false
+        },
+        {
+          "name": "گردنه ژالانه",
+          "resolved": false
+        },
+        {
+          "name": "مجموعه نگل",
+          "resolved": false
+        },
+        {
+          "name": "پل معلق شیشه ای نگل",
+          "resolved": false
+        },
+        {
+          "name": "سنندج",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33675:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کرمانشاه",
+          "resolved": false
+        },
+        {
+          "name": "پالنگان",
+          "resolved": false
+        },
+        {
+          "name": "سرو آباد",
+          "resolved": false
+        },
+        {
+          "name": "اورامانات",
+          "resolved": false
+        },
+        {
+          "name": "مریوان",
+          "resolved": false
+        },
+        {
+          "name": "گردنه ژالانه",
+          "resolved": false
+        },
+        {
+          "name": "اورامان",
+          "resolved": false
+        },
+        {
+          "name": "مقبره پیر شالیار",
+          "resolved": false
+        },
+        {
+          "name": "هجیج",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه سد داریان",
+          "resolved": false
+        },
+        {
+          "name": "چشمه بل",
+          "resolved": false
+        },
+        {
+          "name": "مریوان",
+          "resolved": false
+        },
+        {
+          "name": "مجموعه نگل",
+          "resolved": false
+        },
+        {
+          "name": "پل معلق شیشه ای نگل",
+          "resolved": false
+        },
+        {
+          "name": "سنندج",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33388:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "نائین",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شنی کویر مصر",
+          "resolved": false
+        },
+        {
+          "name": "نیزارها",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "گرمه",
+          "resolved": false
+        },
+        {
+          "name": "چشمه گرمه",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه نمک خور",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33399:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "زنجان",
+          "resolved": false
+        },
+        {
+          "name": "جاده سرچم",
+          "resolved": false
+        },
+        {
+          "name": "خلخال",
+          "resolved": false
+        },
+        {
+          "name": "اندبیل",
+          "resolved": false
+        },
+        {
+          "name": "خرخوانی",
+          "resolved": false
+        },
+        {
+          "name": "سوله سه ناو",
+          "resolved": false
+        },
+        {
+          "name": "سه ناو",
+          "resolved": false
+        },
+        {
+          "name": "آبشار دریابن",
+          "resolved": false
+        },
+        {
+          "name": "لاکتاشون اسالم",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33439:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "آمل",
+          "resolved": false
+        },
+        {
+          "name": "چمستان",
+          "resolved": false
+        },
+        {
+          "name": "جنگل چمستان",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه الیمالات",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33426:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "منطقه الموت",
+          "resolved": false
+        },
+        {
+          "name": "روستای گازرخان",
+          "resolved": false
+        },
+        {
+          "name": "قلعه الموت",
+          "resolved": false
+        },
+        {
+          "name": "صخره های اندج",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه اوان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33426:offer:boarding:1",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "منطقه الموت",
+          "resolved": false
+        },
+        {
+          "name": "روستای گازرخان",
+          "resolved": false
+        },
+        {
+          "name": "قلعه الموت",
+          "resolved": false
+        },
+        {
+          "name": "صخره های اندج",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه اوان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33671:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کاخ مرمر",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33661:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "برج آزادی",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33472:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "میدان توپخانه",
+          "resolved": false
+        },
+        {
+          "name": "محله عودلاجان",
+          "resolved": false
+        },
+        {
+          "name": "خانه سلطان بیگم",
+          "resolved": false
+        },
+        {
+          "name": "خانه موتمن الاطبا",
+          "resolved": false
+        },
+        {
+          "name": "خانه اردیبهشت",
+          "resolved": false
+        },
+        {
+          "name": "محله عودلاجان",
+          "resolved": false
+        },
+        {
+          "name": "خیابان باب همایون",
+          "resolved": false
+        },
+        {
+          "name": "خانه تاریخی صدراعظم",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33672:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "سینما آزادی",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33417:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "فیروزکوه",
+          "resolved": false
+        },
+        {
+          "name": "شیرگاه",
+          "resolved": false
+        },
+        {
+          "name": "جنگل برنجستانک",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه برنجستانک",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33441:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "روستای ارفع ده",
+          "resolved": false
+        },
+        {
+          "name": "چشمه پراو",
+          "resolved": false
+        },
+        {
+          "name": "روستای ارفع ده",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33430:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "منطقه الموت",
+          "resolved": false
+        },
+        {
+          "name": "روستای گازرخان",
+          "resolved": false
+        },
+        {
+          "name": "قلعه الموت",
+          "resolved": false
+        },
+        {
+          "name": "صخره های اندج",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه اوان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33450:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "فیروزکوه",
+          "resolved": false
+        },
+        {
+          "name": "پل سفید",
+          "resolved": false
+        },
+        {
+          "name": "روستای کارمزد",
+          "resolved": false
+        },
+        {
+          "name": "جنگل آلاشت",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33503:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "لفور",
+          "resolved": false
+        },
+        {
+          "name": "جنگل لفور",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ترز",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33430:offer:boarding:1",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "منطقه الموت",
+          "resolved": false
+        },
+        {
+          "name": "روستای گازرخان",
+          "resolved": false
+        },
+        {
+          "name": "قلعه الموت",
+          "resolved": false
+        },
+        {
+          "name": "صخره های اندج",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه اوان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33538:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "بام تهران",
+          "resolved": true
+        },
+        {
+          "name": "قله توچال",
+          "resolved": false
+        },
+        {
+          "name": "شهرستانک",
+          "resolved": false
+        },
+        {
+          "name": "چشمه کل کیله",
+          "resolved": false
+        },
+        {
+          "name": "شکارگاه ناصری",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33662:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کاخ مرمر",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33673:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کافه رستوران عمارت کلاه فرنگی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33682:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "برج آزادی",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33517:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33412:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "طبس",
+          "resolved": false
+        },
+        {
+          "name": "خرو",
+          "resolved": false
+        },
+        {
+          "name": "قلعه اسماعیلیه",
+          "resolved": false
+        },
+        {
+          "name": "تنگه خرو",
+          "resolved": false
+        },
+        {
+          "name": "چشمه آبگرم مرتضی علی",
+          "resolved": false
+        },
+        {
+          "name": "بند عباسی",
+          "resolved": false
+        },
+        {
+          "name": "طبس",
+          "resolved": false
+        },
+        {
+          "name": "باغ گلشن طبس",
+          "resolved": false
+        },
+        {
+          "name": "اصفهک",
+          "resolved": false
+        },
+        {
+          "name": "کال جنی",
+          "resolved": false
+        },
+        {
+          "name": "ازمیغان",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ازمیغان",
+          "resolved": false
+        },
+        {
+          "name": "اصفهک",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شن روان خیرآباد",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "نائین",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33617:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "خانه تاریخی صدراعظم",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33392:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "شوش",
+          "resolved": false
+        },
+        {
+          "name": "کاخ آپادانا",
+          "resolved": false
+        },
+        {
+          "name": "موزه شوش",
+          "resolved": false
+        },
+        {
+          "name": "کاخ دمرگان",
+          "resolved": false
+        },
+        {
+          "name": "شوشتر",
+          "resolved": false
+        },
+        {
+          "name": "سازه های آبی شوشتر",
+          "resolved": false
+        },
+        {
+          "name": "قلعه سلاسل",
+          "resolved": false
+        },
+        {
+          "name": "نهر داریون",
+          "resolved": false
+        },
+        {
+          "name": "مضیف",
+          "resolved": false
+        },
+        {
+          "name": "هفت تپه",
+          "resolved": false
+        },
+        {
+          "name": "چغازنبیل",
+          "resolved": false
+        },
+        {
+          "name": "شوشتر",
+          "resolved": false
+        },
+        {
+          "name": "آرامگاه یعقوب لیث صفاری",
+          "resolved": false
+        },
+        {
+          "name": "قمش مومنون دزفول",
+          "resolved": false
+        },
+        {
+          "name": "خرم آباد",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33678:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کرمانشاه",
+          "resolved": false
+        },
+        {
+          "name": "پالنگان",
+          "resolved": false
+        },
+        {
+          "name": "سرو آباد",
+          "resolved": false
+        },
+        {
+          "name": "اورامانات",
+          "resolved": false
+        },
+        {
+          "name": "مریوان",
+          "resolved": false
+        },
+        {
+          "name": "گردنه ژالانه",
+          "resolved": false
+        },
+        {
+          "name": "اورامان",
+          "resolved": false
+        },
+        {
+          "name": "مقبره پیر شالیار",
+          "resolved": false
+        },
+        {
+          "name": "هجیج",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه سد داریان",
+          "resolved": false
+        },
+        {
+          "name": "چشمه بل",
+          "resolved": false
+        },
+        {
+          "name": "مریوان",
+          "resolved": false
+        },
+        {
+          "name": "مجموعه نگل",
+          "resolved": false
+        },
+        {
+          "name": "پل معلق شیشه ای نگل",
+          "resolved": false
+        },
+        {
+          "name": "سنندج",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33623:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کرمان",
+          "resolved": false
+        },
+        {
+          "name": "اکو کمپ لوکس ستاره لوت",
+          "resolved": false
+        },
+        {
+          "name": "لوت استودیو",
+          "resolved": false
+        },
+        {
+          "name": "کلوت های شهداد",
+          "resolved": false
+        },
+        {
+          "name": "نبکاهای کویری",
+          "resolved": false
+        },
+        {
+          "name": "اکو کمپ لوکس ستاره لوت",
+          "resolved": false
+        },
+        {
+          "name": "ماهان",
+          "resolved": false
+        },
+        {
+          "name": "باغ شازده ماهان",
+          "resolved": false
+        },
+        {
+          "name": "کرمان",
+          "resolved": false
+        },
+        {
+          "name": "مجموعه گنجعلی خان کرمان",
+          "resolved": false
+        },
+        {
+          "name": "بازار کرمان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33638:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "خانه تاریخی صدراعظم",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33389:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "نائین",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شنی کویر مصر",
+          "resolved": false
+        },
+        {
+          "name": "نیزارها",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "گرمه",
+          "resolved": false
+        },
+        {
+          "name": "چشمه گرمه",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه نمک خور",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33575:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "اردبیل",
+          "resolved": true
+        },
+        {
+          "name": "الادیزگه",
+          "resolved": false
+        },
+        {
+          "name": "اردبیل",
+          "resolved": true
+        },
+        {
+          "name": "سوها",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه سوها",
+          "resolved": false
+        },
+        {
+          "name": "ییلاق لاتون",
+          "resolved": false
+        },
+        {
+          "name": "جنگلهای حیران",
+          "resolved": false
+        },
+        {
+          "name": "جنگل های حیران",
+          "resolved": false
+        },
+        {
+          "name": "بهارستان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33564:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "گرگان",
+          "resolved": false
+        },
+        {
+          "name": "تخت میرزا",
+          "resolved": false
+        },
+        {
+          "name": "قهوه خانه",
+          "resolved": false
+        },
+        {
+          "name": "جهان نما",
+          "resolved": false
+        },
+        {
+          "name": "دره جنوبی جهان نما",
+          "resolved": false
+        },
+        {
+          "name": "برج رادکان",
+          "resolved": false
+        },
+        {
+          "name": "گرگان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33658:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کوهدشت",
+          "resolved": false
+        },
+        {
+          "name": "تنگ شیرز",
+          "resolved": false
+        },
+        {
+          "name": "تنگه پل خدا",
+          "resolved": false
+        },
+        {
+          "name": "خرم آباد",
+          "resolved": true
+        },
+        {
+          "name": "مخملکوه",
+          "resolved": false
+        },
+        {
+          "name": "خرم آباد",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33387:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "شاهرود",
+          "resolved": false
+        },
+        {
+          "name": "جنگل ابر",
+          "resolved": false
+        },
+        {
+          "name": "شیرین آباد",
+          "resolved": false
+        },
+        {
+          "name": "علی آباد کتول",
+          "resolved": false
+        },
+        {
+          "name": "آبشارهای شیر آباد",
+          "resolved": false
+        },
+        {
+          "name": "علی آباد کتول",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33657:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "خرم آباد",
+          "resolved": true
+        },
+        {
+          "name": "آبشار بیشه",
+          "resolved": false
+        },
+        {
+          "name": "آبشار گریت",
+          "resolved": false
+        },
+        {
+          "name": "آبشار سرکانه",
+          "resolved": false
+        },
+        {
+          "name": "خرم آباد",
+          "resolved": true
+        },
+        {
+          "name": "آبشار نوژیان",
+          "resolved": false
+        },
+        {
+          "name": "خرم آباد",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33547:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "توتکابن",
+          "resolved": false
+        },
+        {
+          "name": "شاه شهیدان",
+          "resolved": false
+        },
+        {
+          "name": "کفترخوانی",
+          "resolved": false
+        },
+        {
+          "name": "امامزاده هاشم",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33411:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "قزوین",
+          "resolved": false
+        },
+        {
+          "name": "فومن",
+          "resolved": false
+        },
+        {
+          "name": "روستای رودخان",
+          "resolved": false
+        },
+        {
+          "name": "قلعه رودخان",
+          "resolved": false
+        },
+        {
+          "name": "فومن",
+          "resolved": false
+        },
+        {
+          "name": "ماسوله",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ماسوله",
+          "resolved": false
+        },
+        {
+          "name": "فومن",
+          "resolved": false
+        },
+        {
+          "name": "موزه روستایی گیلان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33457:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "روستای طلاجو",
+          "resolved": false
+        },
+        {
+          "name": "جنگل مشعل",
+          "resolved": false
+        },
+        {
+          "name": "مرداب وربن",
+          "resolved": false
+        },
+        {
+          "name": "مرداب هسل",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33458:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "منطقه الموت",
+          "resolved": false
+        },
+        {
+          "name": "روستای گازرخان",
+          "resolved": false
+        },
+        {
+          "name": "قلعه الموت",
+          "resolved": false
+        },
+        {
+          "name": "صخره های اندج",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه اوان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33458:offer:boarding:1",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "منطقه الموت",
+          "resolved": false
+        },
+        {
+          "name": "روستای گازرخان",
+          "resolved": false
+        },
+        {
+          "name": "قلعه الموت",
+          "resolved": false
+        },
+        {
+          "name": "صخره های اندج",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه اوان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33459:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "آهار",
+          "resolved": false
+        },
+        {
+          "name": "آبشار شکرآب",
+          "resolved": false
+        },
+        {
+          "name": "آهار",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33487:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "برج آزادی",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33639:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "خانه تاریخی صدراعظم",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33456:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "دریاچه آویدر",
+          "resolved": false
+        },
+        {
+          "name": "ساحل سی سنگان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33466:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "چلاو",
+          "resolved": false
+        },
+        {
+          "name": "الیمستان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33440:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "فیروزکوه",
+          "resolved": false
+        },
+        {
+          "name": "پل سفید",
+          "resolved": false
+        },
+        {
+          "name": "روستای سنگده",
+          "resolved": false
+        },
+        {
+          "name": "جنگل راش",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33442:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "روستای ارفع ده",
+          "resolved": false
+        },
+        {
+          "name": "چشمه پراو",
+          "resolved": false
+        },
+        {
+          "name": "روستای ارفع ده",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33453:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "آمل",
+          "resolved": false
+        },
+        {
+          "name": "روستای بلیران",
+          "resolved": false
+        },
+        {
+          "name": "جنگل بلیران",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33676:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "فیروزکوه",
+          "resolved": false
+        },
+        {
+          "name": "شیرگاه",
+          "resolved": false
+        },
+        {
+          "name": "جنگل برنجستانک",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه برنجستانک",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33446:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "قزوین",
+          "resolved": false
+        },
+        {
+          "name": "رودبار",
+          "resolved": false
+        },
+        {
+          "name": "رستم آباد",
+          "resolved": false
+        },
+        {
+          "name": "جنگل نقله بر",
+          "resolved": false
+        },
+        {
+          "name": "روستای نقله بر",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33463:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "قم",
+          "resolved": false
+        },
+        {
+          "name": "خورهه",
+          "resolved": false
+        },
+        {
+          "name": "معبد سلوکی خورهه",
+          "resolved": false
+        },
+        {
+          "name": "دلیجان",
+          "resolved": false
+        },
+        {
+          "name": "غار چال نخجیر",
+          "resolved": false
+        },
+        {
+          "name": "نیاسر",
+          "resolved": false
+        },
+        {
+          "name": "چهارطاقی نیاسر",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33460:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "آهار",
+          "resolved": false
+        },
+        {
+          "name": "آبشار شکرآب",
+          "resolved": false
+        },
+        {
+          "name": "آهار",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33446:offer:boarding:1",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "قزوین",
+          "resolved": false
+        },
+        {
+          "name": "رودبار",
+          "resolved": false
+        },
+        {
+          "name": "رستم آباد",
+          "resolved": false
+        },
+        {
+          "name": "جنگل نقله بر",
+          "resolved": false
+        },
+        {
+          "name": "روستای نقله بر",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33539:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "بام تهران",
+          "resolved": true
+        },
+        {
+          "name": "قله توچال",
+          "resolved": false
+        },
+        {
+          "name": "شهرستانک",
+          "resolved": false
+        },
+        {
+          "name": "چشمه کل کیله",
+          "resolved": false
+        },
+        {
+          "name": "شکارگاه ناصری",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33488:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "میدان تجریش",
+          "resolved": false
+        },
+        {
+          "name": "خیابان ولیعصر",
+          "resolved": false
+        },
+        {
+          "name": "پارک قلمستان",
+          "resolved": false
+        },
+        {
+          "name": "باغ فردوس",
+          "resolved": false
+        },
+        {
+          "name": "پارک وی",
+          "resolved": false
+        },
+        {
+          "name": "بازار صفویه",
+          "resolved": false
+        },
+        {
+          "name": "پارک ملت",
+          "resolved": false
+        },
+        {
+          "name": "پارک ساعی",
+          "resolved": false
+        },
+        {
+          "name": "میدان ولیعصر",
+          "resolved": false
+        },
+        {
+          "name": "بلوار کشاورز",
+          "resolved": false
+        },
+        {
+          "name": "چهارراه ولیعصر",
+          "resolved": false
+        },
+        {
+          "name": "پارک دانشجو",
+          "resolved": false
+        },
+        {
+          "name": "تئاتر شهر",
+          "resolved": false
+        },
+        {
+          "name": "میدان منیریه",
+          "resolved": false
+        },
+        {
+          "name": "میدان راه آهن",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33679:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کاخ مرمر",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33680:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "میدان توپخانه",
+          "resolved": false
+        },
+        {
+          "name": "محله عودلاجان",
+          "resolved": false
+        },
+        {
+          "name": "خانه سلطان بیگم",
+          "resolved": false
+        },
+        {
+          "name": "خانه موتمن الاطبا",
+          "resolved": false
+        },
+        {
+          "name": "خانه اردیبهشت",
+          "resolved": false
+        },
+        {
+          "name": "محله عودلاجان",
+          "resolved": false
+        },
+        {
+          "name": "خیابان باب همایون",
+          "resolved": false
+        },
+        {
+          "name": "خانه تاریخی صدراعظم",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33518:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33640:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "خانه تاریخی صدراعظم",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33570:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "جاده چالوس",
+          "resolved": false
+        },
+        {
+          "name": "کجور",
+          "resolved": false
+        },
+        {
+          "name": "کدیر",
+          "resolved": false
+        },
+        {
+          "name": "جنگل های کجور",
+          "resolved": false
+        },
+        {
+          "name": "دالان بهشت",
+          "resolved": false
+        },
+        {
+          "name": "حوضچه دالان بهشت",
+          "resolved": false
+        },
+        {
+          "name": "جنگل های سی سنگان",
+          "resolved": false
+        },
+        {
+          "name": "سی سنگان",
+          "resolved": false
+        },
+        {
+          "name": "آمل",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33574:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "اردبیل",
+          "resolved": true
+        },
+        {
+          "name": "تیفیه",
+          "resolved": false
+        },
+        {
+          "name": "ییلاقات تالش",
+          "resolved": false
+        },
+        {
+          "name": "آبشار زمرد",
+          "resolved": false
+        },
+        {
+          "name": "حویق",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33647:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "نائین",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شنی کویر مصر",
+          "resolved": false
+        },
+        {
+          "name": "نیزارها",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "گرمه",
+          "resolved": false
+        },
+        {
+          "name": "چشمه گرمه",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه نمک خور",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33667:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "یزد",
+          "resolved": true
+        },
+        {
+          "name": "زندان اسکندر",
+          "resolved": false
+        },
+        {
+          "name": "بقعه دوازده امام",
+          "resolved": false
+        },
+        {
+          "name": "مسجد جامع یزد",
+          "resolved": false
+        },
+        {
+          "name": "فهادان",
+          "resolved": false
+        },
+        {
+          "name": "کمپ کویری یزد",
+          "resolved": false
+        },
+        {
+          "name": "یزد",
+          "resolved": true
+        },
+        {
+          "name": "میدان امیر چخماق",
+          "resolved": false
+        },
+        {
+          "name": "آتشکده یزد",
+          "resolved": false
+        },
+        {
+          "name": "باغ دولت آباد",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33659:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "زنجان",
+          "resolved": false
+        },
+        {
+          "name": "جاده سرچم",
+          "resolved": false
+        },
+        {
+          "name": "خلخال",
+          "resolved": false
+        },
+        {
+          "name": "اندبیل",
+          "resolved": false
+        },
+        {
+          "name": "خرخوانی",
+          "resolved": false
+        },
+        {
+          "name": "سوله سه ناو",
+          "resolved": false
+        },
+        {
+          "name": "سه ناو",
+          "resolved": false
+        },
+        {
+          "name": "آبشار دریابن",
+          "resolved": false
+        },
+        {
+          "name": "لاکتاشون اسالم",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33557:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "توتکابن",
+          "resolved": false
+        },
+        {
+          "name": "شاه شهیدان",
+          "resolved": false
+        },
+        {
+          "name": "کفترخوانی",
+          "resolved": false
+        },
+        {
+          "name": "امامزاده هاشم",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33375:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "آنتالیا",
+          "resolved": false
+        },
+        {
+          "name": "فتحیه",
+          "resolved": false
+        },
+        {
+          "name": "کایاکوی",
+          "resolved": false
+        },
+        {
+          "name": "اولودنیز",
+          "resolved": false
+        },
+        {
+          "name": "باباداغ",
+          "resolved": false
+        },
+        {
+          "name": "اواجیک",
+          "resolved": false
+        },
+        {
+          "name": "دره پروانه ها",
+          "resolved": false
+        },
+        {
+          "name": "آلینجا",
+          "resolved": false
+        },
+        {
+          "name": "کاش",
+          "resolved": false
+        },
+        {
+          "name": "فانوس دریایی گلی دونیا",
+          "resolved": false
+        },
+        {
+          "name": "آدراسان",
+          "resolved": false
+        },
+        {
+          "name": "المپوس",
+          "resolved": false
+        },
+        {
+          "name": "چیرالی",
+          "resolved": false
+        },
+        {
+          "name": "آنتالیا",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33613:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "چلاو",
+          "resolved": false
+        },
+        {
+          "name": "الیمستان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33519:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33614:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "طبس",
+          "resolved": false
+        },
+        {
+          "name": "خرو",
+          "resolved": false
+        },
+        {
+          "name": "قلعه اسماعیلیه",
+          "resolved": false
+        },
+        {
+          "name": "تنگه خرو",
+          "resolved": false
+        },
+        {
+          "name": "چشمه آبگرم مرتضی علی",
+          "resolved": false
+        },
+        {
+          "name": "بند عباسی",
+          "resolved": false
+        },
+        {
+          "name": "طبس",
+          "resolved": false
+        },
+        {
+          "name": "باغ گلشن طبس",
+          "resolved": false
+        },
+        {
+          "name": "اصفهک",
+          "resolved": false
+        },
+        {
+          "name": "کال جنی",
+          "resolved": false
+        },
+        {
+          "name": "ازمیغان",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ازمیغان",
+          "resolved": false
+        },
+        {
+          "name": "اصفهک",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شن روان خیرآباد",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "نائین",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33645:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "شوش",
+          "resolved": false
+        },
+        {
+          "name": "کاخ آپادانا",
+          "resolved": false
+        },
+        {
+          "name": "موزه شوش",
+          "resolved": false
+        },
+        {
+          "name": "کاخ دمرگان",
+          "resolved": false
+        },
+        {
+          "name": "شوشتر",
+          "resolved": false
+        },
+        {
+          "name": "سازه های آبی شوشتر",
+          "resolved": false
+        },
+        {
+          "name": "قلعه سلاسل",
+          "resolved": false
+        },
+        {
+          "name": "نهر داریون",
+          "resolved": false
+        },
+        {
+          "name": "مضیف",
+          "resolved": false
+        },
+        {
+          "name": "هفت تپه",
+          "resolved": false
+        },
+        {
+          "name": "چغازنبیل",
+          "resolved": false
+        },
+        {
+          "name": "شوشتر",
+          "resolved": false
+        },
+        {
+          "name": "آرامگاه یعقوب لیث صفاری",
+          "resolved": false
+        },
+        {
+          "name": "قمش مومنون دزفول",
+          "resolved": false
+        },
+        {
+          "name": "خرم آباد",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33571:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "جاده چالوس",
+          "resolved": false
+        },
+        {
+          "name": "کجور",
+          "resolved": false
+        },
+        {
+          "name": "کدیر",
+          "resolved": false
+        },
+        {
+          "name": "جنگل های کجور",
+          "resolved": false
+        },
+        {
+          "name": "دالان بهشت",
+          "resolved": false
+        },
+        {
+          "name": "حوضچه دالان بهشت",
+          "resolved": false
+        },
+        {
+          "name": "جنگل های سی سنگان",
+          "resolved": false
+        },
+        {
+          "name": "سی سنگان",
+          "resolved": false
+        },
+        {
+          "name": "آمل",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33558:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "اردبیل",
+          "resolved": true
+        },
+        {
+          "name": "الادیزگه",
+          "resolved": false
+        },
+        {
+          "name": "اردبیل",
+          "resolved": true
+        },
+        {
+          "name": "سوها",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه سوها",
+          "resolved": false
+        },
+        {
+          "name": "ییلاق لاتون",
+          "resolved": false
+        },
+        {
+          "name": "جنگلهای حیران",
+          "resolved": false
+        },
+        {
+          "name": "جنگل های حیران",
+          "resolved": false
+        },
+        {
+          "name": "بهارستان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33648:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "نائین",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شنی کویر مصر",
+          "resolved": false
+        },
+        {
+          "name": "نیزارها",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "گرمه",
+          "resolved": false
+        },
+        {
+          "name": "چشمه گرمه",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه نمک خور",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33668:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "یزد",
+          "resolved": true
+        },
+        {
+          "name": "زندان اسکندر",
+          "resolved": false
+        },
+        {
+          "name": "بقعه دوازده امام",
+          "resolved": false
+        },
+        {
+          "name": "مسجد جامع یزد",
+          "resolved": false
+        },
+        {
+          "name": "فهادان",
+          "resolved": false
+        },
+        {
+          "name": "کمپ کویری یزد",
+          "resolved": false
+        },
+        {
+          "name": "یزد",
+          "resolved": true
+        },
+        {
+          "name": "میدان امیر چخماق",
+          "resolved": false
+        },
+        {
+          "name": "آتشکده یزد",
+          "resolved": false
+        },
+        {
+          "name": "باغ دولت آباد",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33643:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "اسالم",
+          "resolved": false
+        },
+        {
+          "name": "تالش",
+          "resolved": false
+        },
+        {
+          "name": "ورگه دره",
+          "resolved": false
+        },
+        {
+          "name": "ییلاقات اسالم",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ویسادار",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33626:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "سالن همایش شهر کتاب شریعتی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33651:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "خوانسار",
+          "resolved": false
+        },
+        {
+          "name": "سرچشمه",
+          "resolved": false
+        },
+        {
+          "name": "آسیاب آبی قدیمی",
+          "resolved": false
+        },
+        {
+          "name": "ارگ تاریخی گوگد",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33520:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33374:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "هوشی مین",
+          "resolved": true
+        },
+        {
+          "name": "تونل های کوچی",
+          "resolved": false
+        },
+        {
+          "name": "هوشی مین",
+          "resolved": true
+        },
+        {
+          "name": "بن تر",
+          "resolved": false
+        },
+        {
+          "name": "دلتای مکونگ",
+          "resolved": false
+        },
+        {
+          "name": "هوشی مین",
+          "resolved": true
+        },
+        {
+          "name": "دانانگ",
+          "resolved": true
+        },
+        {
+          "name": "هوی آن",
+          "resolved": false
+        },
+        {
+          "name": "دانانگ",
+          "resolved": true
+        },
+        {
+          "name": "پل دست خدا",
+          "resolved": false
+        },
+        {
+          "name": "دهکده فرانسوی ها",
+          "resolved": false
+        },
+        {
+          "name": "هوی آن",
+          "resolved": false
+        },
+        {
+          "name": "دانانگ",
+          "resolved": true
+        },
+        {
+          "name": "هانوی",
+          "resolved": true
+        },
+        {
+          "name": "خیابان راه آهن هانوی",
+          "resolved": false
+        },
+        {
+          "name": "روستای عود",
+          "resolved": false
+        },
+        {
+          "name": "نین بین",
+          "resolved": false
+        },
+        {
+          "name": "هانوی",
+          "resolved": true
+        },
+        {
+          "name": "بندر هالونگ",
+          "resolved": false
+        },
+        {
+          "name": "هالونگ بی",
+          "resolved": false
+        },
+        {
+          "name": "بندر هالونگ",
+          "resolved": false
+        },
+        {
+          "name": "هانوی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33656:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "نیشابور",
+          "resolved": false
+        },
+        {
+          "name": "تربت جام",
+          "resolved": false
+        },
+        {
+          "name": "مقبره جامی",
+          "resolved": false
+        },
+        {
+          "name": "تایباد",
+          "resolved": false
+        },
+        {
+          "name": "آرامگاه ابوبکر تایبادی",
+          "resolved": false
+        },
+        {
+          "name": "نشتیفان",
+          "resolved": false
+        },
+        {
+          "name": "آسبادهای نشتیفان",
+          "resolved": false
+        },
+        {
+          "name": "قاسم آباد",
+          "resolved": false
+        },
+        {
+          "name": "مسجد زوزن",
+          "resolved": false
+        },
+        {
+          "name": "نشتیفان",
+          "resolved": false
+        },
+        {
+          "name": "خواف",
+          "resolved": false
+        },
+        {
+          "name": "مسجد غیاثیه خرگرد",
+          "resolved": false
+        },
+        {
+          "name": "سنگان",
+          "resolved": false
+        },
+        {
+          "name": "مسجد جامع سنگان",
+          "resolved": false
+        },
+        {
+          "name": "نشتیفان",
+          "resolved": false
+        },
+        {
+          "name": "نیشابور",
+          "resolved": false
+        },
+        {
+          "name": "مقبره عطار",
+          "resolved": false
+        },
+        {
+          "name": "مقبره خیام",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33632:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "طبس",
+          "resolved": false
+        },
+        {
+          "name": "خرو",
+          "resolved": false
+        },
+        {
+          "name": "قلعه اسماعیلیه",
+          "resolved": false
+        },
+        {
+          "name": "تنگه خرو",
+          "resolved": false
+        },
+        {
+          "name": "چشمه آبگرم مرتضی علی",
+          "resolved": false
+        },
+        {
+          "name": "بند عباسی",
+          "resolved": false
+        },
+        {
+          "name": "طبس",
+          "resolved": false
+        },
+        {
+          "name": "باغ گلشن طبس",
+          "resolved": false
+        },
+        {
+          "name": "اصفهک",
+          "resolved": false
+        },
+        {
+          "name": "کال جنی",
+          "resolved": false
+        },
+        {
+          "name": "ازمیغان",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ازمیغان",
+          "resolved": false
+        },
+        {
+          "name": "اصفهک",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شن روان خیرآباد",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "نائین",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33654:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "قزوین",
+          "resolved": false
+        },
+        {
+          "name": "فومن",
+          "resolved": false
+        },
+        {
+          "name": "روستای رودخان",
+          "resolved": false
+        },
+        {
+          "name": "قلعه رودخان",
+          "resolved": false
+        },
+        {
+          "name": "فومن",
+          "resolved": false
+        },
+        {
+          "name": "ماسوله",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ماسوله",
+          "resolved": false
+        },
+        {
+          "name": "فومن",
+          "resolved": false
+        },
+        {
+          "name": "موزه روستایی گیلان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33649:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "نائین",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شنی کویر مصر",
+          "resolved": false
+        },
+        {
+          "name": "نیزارها",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "گرمه",
+          "resolved": false
+        },
+        {
+          "name": "چشمه گرمه",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه نمک خور",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33669:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "یزد",
+          "resolved": true
+        },
+        {
+          "name": "زندان اسکندر",
+          "resolved": false
+        },
+        {
+          "name": "بقعه دوازده امام",
+          "resolved": false
+        },
+        {
+          "name": "مسجد جامع یزد",
+          "resolved": false
+        },
+        {
+          "name": "فهادان",
+          "resolved": false
+        },
+        {
+          "name": "کمپ کویری یزد",
+          "resolved": false
+        },
+        {
+          "name": "یزد",
+          "resolved": true
+        },
+        {
+          "name": "میدان امیر چخماق",
+          "resolved": false
+        },
+        {
+          "name": "آتشکده یزد",
+          "resolved": false
+        },
+        {
+          "name": "باغ دولت آباد",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33545:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "اسالم",
+          "resolved": false
+        },
+        {
+          "name": "تالش",
+          "resolved": false
+        },
+        {
+          "name": "ورگه دره",
+          "resolved": false
+        },
+        {
+          "name": "ییلاقات اسالم",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ویسادار",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33652:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "خوانسار",
+          "resolved": false
+        },
+        {
+          "name": "سرچشمه",
+          "resolved": false
+        },
+        {
+          "name": "آسیاب آبی قدیمی",
+          "resolved": false
+        },
+        {
+          "name": "ارگ تاریخی گوگد",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33521:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33655:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کرمان",
+          "resolved": false
+        },
+        {
+          "name": "مجموعه گنجعلی خان",
+          "resolved": false
+        },
+        {
+          "name": "باغ فتح آباد",
+          "resolved": false
+        },
+        {
+          "name": "ماهان",
+          "resolved": false
+        },
+        {
+          "name": "شاه نعمت الله ولی",
+          "resolved": false
+        },
+        {
+          "name": "سرو کهنسال سیرچ",
+          "resolved": false
+        },
+        {
+          "name": "شهداد",
+          "resolved": false
+        },
+        {
+          "name": "آب انبار شهداد",
+          "resolved": false
+        },
+        {
+          "name": "نبکاهای لوت",
+          "resolved": false
+        },
+        {
+          "name": "شفیع آباد",
+          "resolved": false
+        },
+        {
+          "name": "قلعه شفیع آباد",
+          "resolved": false
+        },
+        {
+          "name": "کلوت ها",
+          "resolved": false
+        },
+        {
+          "name": "ماهان",
+          "resolved": false
+        },
+        {
+          "name": "باغ شازده ماهان",
+          "resolved": false
+        },
+        {
+          "name": "مهریز",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33644:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "طبس",
+          "resolved": false
+        },
+        {
+          "name": "خرو",
+          "resolved": false
+        },
+        {
+          "name": "قلعه اسماعیلیه",
+          "resolved": false
+        },
+        {
+          "name": "تنگه خرو",
+          "resolved": false
+        },
+        {
+          "name": "چشمه آبگرم مرتضی علی",
+          "resolved": false
+        },
+        {
+          "name": "بند عباسی",
+          "resolved": false
+        },
+        {
+          "name": "طبس",
+          "resolved": false
+        },
+        {
+          "name": "باغ گلشن طبس",
+          "resolved": false
+        },
+        {
+          "name": "اصفهک",
+          "resolved": false
+        },
+        {
+          "name": "کال جنی",
+          "resolved": false
+        },
+        {
+          "name": "ازمیغان",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ازمیغان",
+          "resolved": false
+        },
+        {
+          "name": "اصفهک",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شن روان خیرآباد",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "نائین",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33616:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "خانه تاریخی صدراعظم",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33646:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "شوش",
+          "resolved": false
+        },
+        {
+          "name": "کاخ آپادانا",
+          "resolved": false
+        },
+        {
+          "name": "موزه شوش",
+          "resolved": false
+        },
+        {
+          "name": "کاخ دمرگان",
+          "resolved": false
+        },
+        {
+          "name": "شوشتر",
+          "resolved": false
+        },
+        {
+          "name": "سازه های آبی شوشتر",
+          "resolved": false
+        },
+        {
+          "name": "قلعه سلاسل",
+          "resolved": false
+        },
+        {
+          "name": "نهر داریون",
+          "resolved": false
+        },
+        {
+          "name": "مضیف",
+          "resolved": false
+        },
+        {
+          "name": "هفت تپه",
+          "resolved": false
+        },
+        {
+          "name": "چغازنبیل",
+          "resolved": false
+        },
+        {
+          "name": "شوشتر",
+          "resolved": false
+        },
+        {
+          "name": "آرامگاه یعقوب لیث صفاری",
+          "resolved": false
+        },
+        {
+          "name": "قمش مومنون دزفول",
+          "resolved": false
+        },
+        {
+          "name": "خرم آباد",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33650:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "نائین",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "تپه های شنی کویر مصر",
+          "resolved": false
+        },
+        {
+          "name": "نیزارها",
+          "resolved": false
+        },
+        {
+          "name": "مصر",
+          "resolved": false
+        },
+        {
+          "name": "گرمه",
+          "resolved": false
+        },
+        {
+          "name": "چشمه گرمه",
+          "resolved": false
+        },
+        {
+          "name": "خور",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه نمک خور",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33560:offer",
+      "agency_id": "dalahoo",
+      "origin": true,
+      "stops": [
+        {
+          "name": "اسالم",
+          "resolved": false
+        },
+        {
+          "name": "تالش",
+          "resolved": false
+        },
+        {
+          "name": "ورگه دره",
+          "resolved": false
+        },
+        {
+          "name": "ییلاقات اسالم",
+          "resolved": false
+        },
+        {
+          "name": "آبشار ویسادار",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33653:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "خوانسار",
+          "resolved": false
+        },
+        {
+          "name": "سرچشمه",
+          "resolved": false
+        },
+        {
+          "name": "آسیاب آبی قدیمی",
+          "resolved": false
+        },
+        {
+          "name": "ارگ تاریخی گوگد",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33541:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کافه رستوران عمارت کلاه فرنگی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33522:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33565:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کلاردشت",
+          "resolved": false
+        },
+        {
+          "name": "مرداب دیوک",
+          "resolved": false
+        },
+        {
+          "name": "جنگل های کلاردشت",
+          "resolved": false
+        },
+        {
+          "name": "سلمان شهر",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33582:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "شیرگاه",
+          "resolved": false
+        },
+        {
+          "name": "دریاچه لفور",
+          "resolved": false
+        },
+        {
+          "name": "روستای بورخانی",
+          "resolved": false
+        },
+        {
+          "name": "جنگل لفور",
+          "resolved": false
+        },
+        {
+          "name": "شیرگاه",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33523:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33627:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "سالن همایش شهر کتاب شریعتی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33579:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کلاردشت",
+          "resolved": false
+        },
+        {
+          "name": "مرداب دیوک",
+          "resolved": false
+        },
+        {
+          "name": "جنگل های کلاردشت",
+          "resolved": false
+        },
+        {
+          "name": "سلمان شهر",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33540:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کافه رستوران عمارت کلاه فرنگی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33524:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33581:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "روستای بلیران",
+          "resolved": false
+        },
+        {
+          "name": "جنگل بلیران",
+          "resolved": false
+        },
+        {
+          "name": "آبگرم بلیران",
+          "resolved": false
+        },
+        {
+          "name": "نارنجستان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33525:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33588:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "چلاو",
+          "resolved": false
+        },
+        {
+          "name": "الیمستان",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33542:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کافه رستوران عمارت کلاه فرنگی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33526:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "پردیس سینمایی هدیش مال",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33628:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "سالن همایش شهر کتاب شریعتی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33544:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "کافه رستوران عمارت کلاه فرنگی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33629:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "سالن همایش شهر کتاب شریعتی",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "result_id": "dalahoo:33630:offer",
+      "agency_id": "dalahoo",
+      "origin": false,
+      "stops": [
+        {
+          "name": "سالن همایش شهر کتاب شریعتی",
+          "resolved": true
+        }
+      ]
+    }
+  ],
+  "other_agencies_before": {
+    "tahagasht": {
+      "offers": 852,
+      "origin_city": 852,
+      "stops": 978,
+      "resolved_stops": 903
+    }
+  }
+}

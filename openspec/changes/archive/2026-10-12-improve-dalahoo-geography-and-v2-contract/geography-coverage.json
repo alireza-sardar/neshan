@@ -1,0 +1,716 @@
+{
+  "observed_at": "2026-10-12T14:26:49.198099+00:00",
+  "comparison_timestamp": 1791813573.593118,
+  "coverage": {
+    "offers": 113,
+    "origin_before": 51,
+    "origin_after": 87,
+    "stops_before": 659,
+    "resolved_before": 60,
+    "stops_after": 659,
+    "resolved_after": 393,
+    "explicit_visited_region_offers": 113
+  },
+  "before_resolved_percent": 9.1,
+  "after_resolved_percent": 59.64,
+  "reviewed_new_unique_resolutions": 135,
+  "samples": [
+    {
+      "type": "origin",
+      "source_name": "خانه تاریخی صدراعظم (پیاده 10 دقیقه تا ایستگاه مترو امام خمینی)",
+      "place_id": "place:thr",
+      "name_fa": "تهران",
+      "province": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33472",
+        "observed_at": "2026-10-12T14:01:04.409905+00:00",
+        "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Same source-owned unique Sadr Azam house ends the Tehran city walking tour",
+        "capture": "geography-evidence.json#33472",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33616"
+    },
+    {
+      "type": "origin",
+      "source_name": "خیابان امام خمینی. خ ولیعصر.موزه هنر ایران یا کاخ مرمر.‌ روبروی هنرستان موسیقی",
+      "place_id": "place:thr",
+      "name_fa": "تهران",
+      "province": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33671",
+        "observed_at": "2026-10-12T14:00:56.425263+00:00",
+        "content_hash": "7f05dc68ae9eeab8e1744e722d0ee56e38861620e72d2362fcf09ee296cdfde5",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Tehran city tour begins at the named Marble Palace entrance",
+        "capture": "geography-evidence.json#33671",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33679"
+    },
+    {
+      "type": "origin",
+      "source_name": "میدان آرژانتین، جنب پایانه بیهقی",
+      "place_id": "place:thr",
+      "name_fa": "تهران",
+      "province": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33453",
+        "observed_at": "2026-10-12T14:02:26.379965+00:00",
+        "content_hash": "2693bdaf30e272a5967a60df4f17b82e22415a4898e40d0739e1f1cb0c70a859",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Program explicitly departs from Tehran; same source owns this meeting address",
+        "capture": "geography-evidence.json#33453",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33588"
+    },
+    {
+      "type": "origin",
+      "source_name": "میدان آزادی، برج آزادی",
+      "place_id": "place:thr",
+      "name_fa": "تهران",
+      "province": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33661",
+        "observed_at": "2026-10-12T14:01:00.802316+00:00",
+        "content_hash": "05ff8d6d79d63ecfb831f770d8421e0ed35e86bb825f20cdd8db803e4fead474",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Tehran city tour begins at the named Azadi Tower",
+        "capture": "geography-evidence.json#33661",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33487"
+    },
+    {
+      "type": "origin",
+      "source_name": "میدان امام خمینی (مقابل بانک تجارت)",
+      "place_id": "place:thr",
+      "name_fa": "تهران",
+      "province": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33472",
+        "observed_at": "2026-10-12T14:01:04.409905+00:00",
+        "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Tehran city tour begins at Toopkhaneh / Imam Khomeini square",
+        "capture": "geography-evidence.json#33472",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33680"
+    },
+    {
+      "type": "origin",
+      "source_name": "میدان تجریش، ابتدای خیابان ولیعصر",
+      "place_id": "place:thr",
+      "name_fa": "تهران",
+      "province": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33488",
+        "observed_at": "2026-10-12T14:01:42.542523+00:00",
+        "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Tehran city tour begins at Tajrish square",
+        "capture": "geography-evidence.json#33488",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33488"
+    },
+    {
+      "type": "stop",
+      "source_name": "آبشار آسیاب خرابه",
+      "place_id": "place:attraction:ir:14dd14fe9b81",
+      "name_fa": "آبشار آسیاب خرابه",
+      "province": "آذربایجان شرقی",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33612",
+        "observed_at": "2026-10-12T14:00:37.474936+00:00",
+        "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+        "capture": "geography-evidence.json#33612",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33612"
+    },
+    {
+      "type": "stop",
+      "source_name": "تپه های شنی کویر مصر",
+      "place_id": "place:attraction:ir:589f1f23fa7d",
+      "name_fa": "تپه‌های شنی کویر مصر",
+      "province": "اصفهان",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33388",
+        "observed_at": "2026-10-12T14:00:29.709405+00:00",
+        "content_hash": "852ff2d7136d1aadcd47189644927a547235c787b28903d60622c1c6c0b68886",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province اصفهان",
+        "capture": "geography-evidence.json#33388",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33650"
+    },
+    {
+      "type": "stop",
+      "source_name": "آبشار شکرآب",
+      "place_id": "place:attraction:ir:0cc3d9d688a8",
+      "name_fa": "آبشار شکرآب",
+      "province": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33459",
+        "observed_at": "2026-10-12T14:02:09.420099+00:00",
+        "content_hash": "1edbad89d6ebcab962d16566d1e37df62e9a11e6025e2ec1e41170b89cecbae2",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province تهران",
+        "capture": "geography-evidence.json#33459",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33460"
+    },
+    {
+      "type": "stop",
+      "source_name": "آبشار ازمیغان",
+      "place_id": "place:attraction:ir:e9acf7b23175",
+      "name_fa": "آبشار ازمیغان",
+      "province": "خراسان جنوبی",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33412",
+        "observed_at": "2026-10-12T14:01:54.508885+00:00",
+        "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+        "capture": "geography-evidence.json#33412",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33644"
+    },
+    {
+      "type": "stop",
+      "source_name": "آرامگاه ابوبکر تایبادی",
+      "place_id": "place:attraction:ir:ab4badd3642c",
+      "name_fa": "آرامگاه ابوبکر تایبادی",
+      "province": "خراسان رضوی",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33656",
+        "observed_at": "2026-10-12T14:02:36.109037+00:00",
+        "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+        "capture": "geography-evidence.json#33656",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33656"
+    },
+    {
+      "type": "stop",
+      "source_name": "سازه های آبی شوشتر",
+      "place_id": "place:attraction:ir:d3e64d75ec51",
+      "name_fa": "سازه‌های آبی شوشتر",
+      "province": "خوزستان",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33392",
+        "observed_at": "2026-10-12T14:02:01.340681+00:00",
+        "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+        "capture": "geography-evidence.json#33392",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33646"
+    },
+    {
+      "type": "stop",
+      "source_name": "زنجان",
+      "place_id": "place:city:ir:dd8dfd3a5184",
+      "name_fa": "زنجان",
+      "province": "زنجان",
+      "evidence": {
+        "source": "Natural Earth ne_10m_populated_places_simple",
+        "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+        "source_name": "Zanjan",
+        "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+        "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+      },
+      "tour_id": "dalahoo:33659"
+    },
+    {
+      "type": "stop",
+      "source_name": "شاهرود",
+      "place_id": "place:city:ir:20a9a7a04d84",
+      "name_fa": "شاهرود",
+      "province": "سمنان",
+      "evidence": {
+        "source": "Natural Earth ne_10m_populated_places_simple",
+        "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+        "source_name": "Shahrud",
+        "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+        "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+      },
+      "tour_id": "dalahoo:33387"
+    },
+    {
+      "type": "stop",
+      "source_name": "دریاچه اوان",
+      "place_id": "place:attraction:ir:f93c146b05eb",
+      "name_fa": "دریاچه اوان",
+      "province": "قزوین",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33426",
+        "observed_at": "2026-10-12T14:00:42.029628+00:00",
+        "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+        "capture": "geography-evidence.json#33426",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33458"
+    },
+    {
+      "type": "stop",
+      "source_name": "قم",
+      "place_id": "place:city:ir:db80b8c5f212",
+      "name_fa": "قم",
+      "province": "قم",
+      "evidence": {
+        "source": "Natural Earth ne_10m_populated_places_simple",
+        "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+        "source_name": "Qom",
+        "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+        "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+      },
+      "tour_id": "dalahoo:33463"
+    },
+    {
+      "type": "stop",
+      "source_name": "آبشار ترز",
+      "place_id": "place:attraction:ir:3563c67045a5",
+      "name_fa": "آبشار ترز",
+      "province": "مازندران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33503",
+        "observed_at": "2026-10-12T14:01:51.261404+00:00",
+        "content_hash": "43abd5bb78de108ba7e15424dbb99c0ebca2abbda047dfcbcffe86aa93a21db2",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+        "capture": "geography-evidence.json#33503",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33503"
+    },
+    {
+      "type": "stop",
+      "source_name": "سنندج",
+      "place_id": "place:city:ir:99577872c4b8",
+      "name_fa": "سنندج",
+      "province": "کردستان",
+      "evidence": {
+        "source": "Natural Earth ne_10m_populated_places_simple",
+        "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+        "source_name": "Sanandaj",
+        "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+        "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+      },
+      "tour_id": "dalahoo:33678"
+    },
+    {
+      "type": "stop",
+      "source_name": "اکو کمپ لوکس ستاره لوت",
+      "place_id": "place:attraction:ir:b16c8e3ad8d1",
+      "name_fa": "اکو کمپ لوکس ستاره لوت",
+      "province": "کرمان",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33623",
+        "observed_at": "2026-10-12T14:02:05.159447+00:00",
+        "content_hash": "f04d4e6bf0f4d8c79581ae08ec3ef0416a01ebc7c804eff6aca5832cb92b60a8",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province کرمان",
+        "capture": "geography-evidence.json#33623",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33623"
+    },
+    {
+      "type": "stop",
+      "source_name": "کرمانشاه",
+      "place_id": "place:city:ir:7d2f5a902d16",
+      "name_fa": "کرمانشاه",
+      "province": "کرمانشاه",
+      "evidence": {
+        "source": "Natural Earth ne_10m_populated_places_simple",
+        "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+        "source_name": "Kermanshah",
+        "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+        "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+      },
+      "tour_id": "dalahoo:33678"
+    },
+    {
+      "type": "stop",
+      "source_name": "گرگان",
+      "place_id": "place:city:ir:aa167f8e1958",
+      "name_fa": "گرگان",
+      "province": "گلستان",
+      "evidence": {
+        "source": "Natural Earth ne_10m_populated_places_simple",
+        "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+        "source_name": "Gorgan",
+        "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+        "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+      },
+      "tour_id": "dalahoo:33564"
+    },
+    {
+      "type": "stop",
+      "source_name": "آبشار ماسوله",
+      "place_id": "place:attraction:ir:2791e0277229",
+      "name_fa": "آبشار ماسوله",
+      "province": "گیلان",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33411",
+        "observed_at": "2026-10-12T14:02:07.725507+00:00",
+        "content_hash": "acd549b39fc35a12a8a9601580abc368855c341cc579bbf70542599aaad25571",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province گیلان",
+        "capture": "geography-evidence.json#33411",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33654"
+    },
+    {
+      "type": "stop",
+      "source_name": "آتشکده یزد",
+      "place_id": "place:attraction:ir:d827b56f1d17",
+      "name_fa": "آتشکده یزد",
+      "province": "یزد",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33667",
+        "observed_at": "2026-10-12T14:02:29.122528+00:00",
+        "content_hash": "1c93e0a9f6b5521282dfe381a002f26c9e93b4dd49c883c809f72aee52e0107f",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province یزد",
+        "capture": "geography-evidence.json#33667",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33669"
+    },
+    {
+      "type": "stop",
+      "source_name": "آرامگاه مرزبانان پایدار",
+      "place_id": "place:attraction:ir:6eadf9b0fffa",
+      "name_fa": "آرامگاه مرزبانان پایدار",
+      "province": "آذربایجان شرقی",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33612",
+        "observed_at": "2026-10-12T14:00:37.474936+00:00",
+        "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+        "capture": "geography-evidence.json#33612",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33612"
+    },
+    {
+      "type": "stop",
+      "source_name": "خوانسار",
+      "place_id": "place:city:ir:b04e30ca6d9a",
+      "name_fa": "خوانسار",
+      "province": "اصفهان",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33651",
+        "observed_at": "2026-10-12T14:02:40.511777+00:00",
+        "content_hash": "5e822d8ff9c9dc7d17cfc01ea7dff8e0d5ed55e34a68a702aa5f9a509b9d55f1",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province اصفهان",
+        "capture": "geography-evidence.json#33651",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33653"
+    },
+    {
+      "type": "stop",
+      "source_name": "آرامستان دولاب",
+      "place_id": "place:attraction:ir:c807a415b7a9",
+      "name_fa": "آرامستان دولاب",
+      "province": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33670",
+        "observed_at": "2026-10-12T14:00:49.448985+00:00",
+        "content_hash": "adf96f0758eb9099620820b0dcc9fc950b0a7033db2fb165fa3b660f55f75c95",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province تهران",
+        "capture": "geography-evidence.json#33670",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33670"
+    },
+    {
+      "type": "stop",
+      "source_name": "ازمیغان",
+      "place_id": "place:attraction:ir:3d04a5793a20",
+      "name_fa": "ازمیغان",
+      "province": "خراسان جنوبی",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33412",
+        "observed_at": "2026-10-12T14:01:54.508885+00:00",
+        "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+        "capture": "geography-evidence.json#33412",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33644"
+    },
+    {
+      "type": "stop",
+      "source_name": "تایباد",
+      "place_id": "place:city:ir:fc3c912aeb92",
+      "name_fa": "تایباد",
+      "province": "خراسان رضوی",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33656",
+        "observed_at": "2026-10-12T14:02:36.109037+00:00",
+        "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+        "capture": "geography-evidence.json#33656",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33656"
+    },
+    {
+      "type": "stop",
+      "source_name": "شوش",
+      "place_id": "place:city:ir:2cdf88fa4701",
+      "name_fa": "شوش",
+      "province": "خوزستان",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33392",
+        "observed_at": "2026-10-12T14:02:01.340681+00:00",
+        "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+        "capture": "geography-evidence.json#33392",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33646"
+    },
+    {
+      "type": "stop",
+      "source_name": "روستای گازرخان",
+      "place_id": "place:attraction:ir:35483978f75f",
+      "name_fa": "روستای گازرخان",
+      "province": "قزوین",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33426",
+        "observed_at": "2026-10-12T14:00:42.029628+00:00",
+        "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+        "capture": "geography-evidence.json#33426",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      },
+      "tour_id": "dalahoo:33458"
+    }
+  ],
+  "unresolved": [
+    {
+      "name": "نیزارها",
+      "status": "ambiguous",
+      "count": 6
+    },
+    {
+      "name": "سرو آباد",
+      "status": "unresolved",
+      "count": 4
+    },
+    {
+      "name": "اورامان",
+      "status": "unresolved",
+      "count": 4
+    },
+    {
+      "name": "مریوان",
+      "status": "unresolved",
+      "count": 4
+    },
+    {
+      "name": "روستای ارفع ده",
+      "status": "unresolved",
+      "count": 4
+    },
+    {
+      "name": "قلعه اسماعیلیه",
+      "status": "unresolved",
+      "count": 4
+    },
+    {
+      "name": "چشمه آبگرم مرتضی علی",
+      "status": "unresolved",
+      "count": 4
+    },
+    {
+      "name": "تپه های شن روان خیرآباد",
+      "status": "unresolved",
+      "count": 4
+    },
+    {
+      "name": "خور",
+      "status": "unresolved",
+      "count": 4
+    },
+    {
+      "name": "پالنگان",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "اورامانات",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "مقبره پیر شالیار",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "هجیج",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "دریاچه سد داریان",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "چشمه بل",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "گردنه ژالانه",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "مجموعه نگل",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "پل معلق شیشه ای نگل",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "مضیف",
+      "status": "ambiguous",
+      "count": 3
+    },
+    {
+      "name": "آرامگاه یعقوب لیث صفاری",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "کمپ کویری یزد",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "میدان امیر چخماق",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "اسالم",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "تالش",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "ورگه دره",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "ییلاقات اسالم",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "آبشار ویسادار",
+      "status": "unresolved",
+      "count": 3
+    },
+    {
+      "name": "سرچشمه",
+      "status": "ambiguous",
+      "count": 3
+    },
+    {
+      "name": "آسیاب آبی قدیمی",
+      "status": "ambiguous",
+      "count": 3
+    },
+    {
+      "name": "ارگ تاریخی گوگد",
+      "status": "unresolved",
+      "count": 3
+    }
+  ],
+  "explicit_visited_regions": {
+    "تهران": 38,
+    "آذربایجان شرقی": 1,
+    "کردستان": 3,
+    "اصفهان": 9,
+    "اردبیل": 4,
+    "گیلان": 14,
+    "مازندران": 20,
+    "قزوین": 6,
+    "البرز": 2,
+    "خراسان جنوبی": 4,
+    "خوزستان": 3,
+    "کرمان": 2,
+    "گلستان": 1,
+    "لرستان": 2,
+    "سمنان": 1,
+    "مرکزی": 1,
+    "یزد": 3,
+    "ترکیه": 1,
+    "ویتنام": 1,
+    "خراسان رضوی": 1
+  },
+  "scope": "Same saved eligible Dalahoo offer ids; one safe projection row at a time; no crawl or inventory assertion"
+}

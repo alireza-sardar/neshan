@@ -124,6 +124,8 @@ Source-published hotel combinations SHALL normalize into distinct accommodation 
 ### Requirement: Unified search fact fidelity
 Search projections SHALL retain offer-owned origin city separately from verbatim meeting points, reviewed canonical places and unresolved ordered stops, explicit duration counts/flexibility/buckets, fixed/window/on_request dates with ISO and Jalali parts, evidence-derived trip kinds and observed availability times. No unsupported city, chronology, nights or country SHALL be invented.
 
+Reviewed exact aliases SHALL carry provenance and preserve ambiguous resolution status. Explicit source visited regions SHALL remain separate from transit stop parents.
+
 #### Scenario: Unresolved meeting point
 - **WHEN** a Dalahoo address has no explicit city or reviewed exact gazetteer mapping
 - **THEN** origin city remains null and the original address remains meeting_point
@@ -135,4 +137,12 @@ Search projections SHALL retain offer-owned origin city separately from verbatim
 #### Scenario: Flexible and one-day timing
 - **WHEN** Tahagasht requires user-selected dates or Dalahoo explicitly publishes one-day zero-night timing
 - **THEN** date maps to on_request or duration maps to day_trip respectively without inferring other night counts
+
+#### Scenario: Source visited province is not a transit province
+- **WHEN** a Dalahoo trip explicitly names a visited province but its ordered program crosses other provinces
+- **THEN** visited regions are separate destination facts and do not overwrite stop-specific gazetteer parents
+
+#### Scenario: Ambiguous exact alias
+- **WHEN** a stop has multiple eligible exact canonical identities and no disambiguating source evidence
+- **THEN** it remains unresolved with an ambiguous resolution status and no fuzzy guess
 

@@ -180,6 +180,7 @@ class UnifiedTours:
 
     def _base(self,filters,now):
         where='o.qualified=1 AND o.checked<=? AND o.checked>=? AND (o.valid_until IS NULL OR o.valid_until>?)'
+        where+=" AND NOT EXISTS(SELECT 1 FROM catalog_meta m WHERE m.key='search_incompatible_'||o.agency_id AND m.value='1')"
         args=[now,now-86400,now]
         if filters.agency_ids:
             where+=' AND o.agency_id IN ('+placeholders(filters.agency_ids)+')';args+=filters.agency_ids
@@ -196,17 +197,26 @@ class UnifiedTours:
 
     def _facets(self,db,filters,now):
         facets={}
+        # Options come from the whole current catalog; counts alone are contextual.
+        # No bundle JSON is read to form this bounded/version-cached universe.
+        base,base_args=self._base(SearchFilters(),now)
+        universe={}
+        for row in db.execute('SELECT v.facet,v.value FROM offer_search_values v JOIN offer_search o ON o.result_id=v.result_id WHERE '+base+' GROUP BY v.facet,v.value',base_args):
+            universe.setdefault(row['facet'],set()).add(row['value'])
         groups={'origin_cities':'origin_city','destinations':'destination','trip_kinds':'trip_kind',
                 'duration_buckets':'duration','transport_modes':'transport','meal_plans':'meal_plan','stars':'stars'}
         for facet,omit in groups.items():
             sql,args,_=self._select(filters,now,omit=omit)
-            counts=db.execute(f'''SELECT v.value,COUNT(*) n FROM ({sql}) r JOIN offer_search_values v
-                  ON v.result_id=r.result_id WHERE v.facet=? GROUP BY v.value ORDER BY n DESC,v.value''',args+[facet])
+            counts={c['value']:c['n'] for c in db.execute(f'''SELECT v.value,COUNT(*) n FROM ({sql}) r JOIN offer_search_values v
+                  ON v.result_id=r.result_id WHERE v.facet=? GROUP BY v.value''',args+[facet])}
             rows=[]
-            for c in counts:
-                p=places.BY_ID.get(c['value'])
-                rows.append(dict(id=c['value'],count=c['n'],**({k:p[k] for k in ('kind','name_fa')} if p else {})))
+            for value in sorted(universe.get(facet,()),key=lambda v:(-counts.get(v,0),v)):
+                p=places.BY_ID.get(value)
+                rows.append(dict(id=value,count=counts.get(value,0),**({k:p[k] for k in ('kind','name_fa')} if p else {})))
             facets[facet]=rows
+        sql,args,_=self._select(filters,now,omit='availability')
+        counts=dict(db.execute(f'SELECT availability,COUNT(*) FROM ({sql}) GROUP BY availability',args))
+        facets['availability']=[dict(id=status,count=counts.get(status,0)) for status in ('available','limited','sold_out','unknown')]
         sql,args,_=self._select(filters,now,omit='price')
         row=db.execute(f'SELECT MIN(price_irr COLLATE DECIMAL),MAX(price_irr COLLATE DECIMAL) FROM ({sql})',args).fetchone()
         facets['price_range_irr']=dict(min=row[0],max=row[1])
@@ -361,6 +371,16 @@ class UnifiedTours:
                 selected=filters.offer_id or next(iter(matches),rows[0]['result_id'])
                 offers=[dict(self._public_result(r,detail_ps,now,filters),matches_filters=r['result_id'] in matches) for r in rows]
                 owned=[o for o in bundle.offers if o.id in ids]
+                descriptor={'supported':False,'origins':[],'reason':'agency_unsupported'}
+                if bundle.agency.id=='tahagasht' and self.quotes is not None and any(o['capabilities']['live_quote'] for o in offers):
+                    try:
+                        descriptor=self.quotes.describe(tour_id)
+                    except (OSError,sqlite3.Error):
+                        descriptor={'supported':False,'origins':[],'reason':'quote_configuration_unavailable'}
+                for value in offers:
+                    offer=next(o for o in owned if o.id==value['offer_id'])
+                    value['quote_inputs']=quote_inputs(bundle,offer,value,descriptor)
+                    value['capabilities']['live_quote']=value['quote_inputs']['supported']
                 from travel_crawlers.service import offer_departures,effective_origins
                 accommodation_ids={o.accommodation_option_id for o in owned}
                 transport_ids={o.transport_option_id for o in owned};variant_ids={o.variant_id for o in owned}
@@ -416,3 +436,33 @@ class UnifiedTours:
 def utc_from_timestamp(value):
     from datetime import datetime,timezone
     return datetime.fromtimestamp(value,timezone.utc).isoformat() if value is not None else None
+
+
+def quote_inputs(bundle,offer,value,descriptor):
+    """Whitelist public quote controls; preserve owned origin and live/static ids."""
+    from travel_crawlers.domain import Location
+    from travel_crawlers.service import offer_origins
+    from travel_crawlers.miniapp import exact_location_matches
+    owned=offer_origins(offer,bundle.product)
+    origins=[]
+    for raw in descriptor.get('origins',[])[:50]:
+        source=Location.model_validate(raw)
+        if not any((l.code==source.code if l.code else exact_location_matches(source,l.city or l.name or ''))
+                   and (not l.country_code or l.country_code==source.country_code) for l in owned):
+            continue
+        # A product fallback may have been narrowed by the requested origin.
+        city=value['route']['origin']['city']
+        if city and (p:=places.city(source)) and p['id']!=city['id']:
+            continue
+        origins.append(source.model_dump(mode='json',exclude_none=True))
+    supported=bool(value['capabilities']['live_quote'] and descriptor.get('supported') and origins)
+    if not supported:
+        return dict(supported=False,origins=[],reason=descriptor.get('reason') or 'no_owned_online_origin')
+    return dict(supported=True,origins=origins,request_defaults=dict(agency_id='tahagasht',tour_id=bundle.product.id,
+                origin=origins[0] if len(origins)==1 else None,nationality='IR',requested_currency='IRR'),
+                required=['origin','start_date','end_date','party'],
+                constraints=dict(max_rooms=3,max_travelers=9,adults_per_room_min=1,adults_per_room_max=4,
+                    children_per_room_max=3,adult_age_min=12,child_age_min=3,child_age_max=11,infant_age_min=1,infant_age_max=2,
+                    nights_min=1,nights_max=30,departure_after='today_utc',departure_within_days=365,cabin='Economy'),
+                selection_fields=dict(accommodation_option_id='live_quote.hotels[].id',transport_option_id='live_quote.flights[].id'),
+                unsupported_fields=['offer_id','variant_id','residency'])

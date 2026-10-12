@@ -8,7 +8,7 @@ import jdatetime
 from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 
-VERSION = 'offer-search-2'
+VERSION = 'offer-search-3'
 AGENCIES = ('tahagasht', 'dalahoo')
 AGENCY_NAMES = {'tahagasht': 'طاهاگشت', 'dalahoo': 'دالاهو'}
 SCHEMA = '''
@@ -158,14 +158,21 @@ def offer_fact(bundle, offer):
     meeting = origins[0].address or (origins[0].name if not origins[0].city else None) if len(origins)==1 else None
     stops = []
     destinations = set()
+    regions=adapter.visited_regions(bundle) if hasattr(adapter,'visited_regions') else []
+    context_regions=[r['id'] for r in regions]
+    for region in regions:
+        destinations.update(places.ancestors(places.BY_ID[region['id']]))
     for location in product.destination_stops:
-        p = places.stop(location,bundle.agency.id,product.source_tour_id)
+        matches=places.stop_candidates(location,bundle.agency.id,product.source_tour_id,context_regions)
+        p=matches[0] if len(matches)==1 else None
+        reason='resolved' if p else 'ambiguous' if len(matches)>1 else adapter.unresolved_reason(location) if hasattr(adapter,'unresolved_reason') else 'unresolved'
         country = 'place:' + location.country_code.lower() if location.country_code else None
         if p:destinations.update(places.ancestors(p))
         if country in places.BY_ID:destinations.add(country)
         stops.append(dict(id=p['id'] if p else None,name_fa=location.name or location.city or (p['name_fa'] if p else location.code),
                           resolved=bool(p),country_code=location.country_code or (p.get('country_code') if p else None),
-                          province=p.get('region') if p else location.region))
+                          province=p.get('region') if p else location.region,resolution_status=reason,
+                          resolution_evidence=p.get('provenance') if p else None))
     stay = next((a for a in bundle.accommodation_options if a.id==offer.accommodation_option_id),None)
     stays = stay.stay_items if stay else []
     hotels = [h for s in stays for h in bundle.hotels if h.id==s.hotel_id]
@@ -187,9 +194,10 @@ def offer_fact(bundle, offer):
                 agency=dict(id=bundle.agency.id,name_fa=AGENCY_NAMES[bundle.agency.id]),
                 title=product.title,image=safe_image(product.images),
                 trip_kind=adapter.trip_kind(bundle,dur,departures,modes,stays),
-                route=dict(origin=dict(city=places.public(origin) if origin else None,meeting_point=meeting),
+                route=dict(origin=dict(city=places.public(origin) if origin else None,meeting_point=meeting,
+                           resolution_evidence=adapter.origin_evidence(origins[0]) if len(origins)==1 and hasattr(adapter,'origin_evidence') else None),
                            origin_alternatives=[dict(city=places.public(p) if p else None,meeting_point=l.address) for l,p in zip(origins,resolved)] if len(origins)>1 else [],
-                           stops=stops,return_to_origin=return_to,order_known=product.route_order_known),
+                           stops=stops,visited_regions=regions,return_to_origin=return_to,order_known=product.route_order_known),
                 date={k:v for k,v in dates[0].items() if k!='valid_until'} if dates else dict(kind=None,start=None,end=None,start_jalali=None,end_jalali=None),
                 dates=[{k:v for k,v in d.items() if k!='valid_until'} for d in dates],
                 duration=dur,transport_modes=modes,
@@ -253,6 +261,8 @@ def replace_product(db,bundle):
 def rebuild(catalog):
     from travel_crawlers.domain import NormalizedTourBundle
     count=0
+    previous=catalog.db.execute("SELECT value FROM catalog_meta WHERE key='search_projection_version'").fetchone()
+    incompatible=not previous or previous[0]!=VERSION
     # One bundle retained at a time; each agency commits independently. A failed
     # agency keeps its previous projection and cannot roll back another agency.
     for agency in AGENCIES:
@@ -263,11 +273,14 @@ def rebuild(catalog):
                 for row in catalog.db.execute('SELECT bundle_json FROM products WHERE agency_id=? ORDER BY id',(agency,)):
                     replace_product(catalog.db,NormalizedTourBundle.model_validate_json(row[0]));added+=1
                 catalog.db.execute('INSERT OR REPLACE INTO search_agency_state VALUES(?,?)',(agency,'ready'))
+                catalog.db.execute('DELETE FROM catalog_meta WHERE key=?',('search_incompatible_'+agency,))
             count+=added
         except (ValueError, TypeError):
             # No source values or parser error text are retained in the warning.
             with catalog.db:
                 catalog.db.execute('INSERT OR REPLACE INTO search_agency_state VALUES(?,?)',(agency,'failed'))
+                if incompatible:
+                    catalog.db.execute('INSERT OR REPLACE INTO catalog_meta VALUES(?,?)',('search_incompatible_'+agency,'1'))
     with catalog.db:
         catalog.db.execute("INSERT INTO catalog_meta VALUES('search_projection_version',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(VERSION,))
         catalog.db.execute("INSERT INTO catalog_meta VALUES('search_revision','1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1")

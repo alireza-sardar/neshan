@@ -289,7 +289,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.tmp=tempfile.TemporaryDirectory();self.path=Path(self.tmp.name)/'c.db'
         self.a=item('a');self.b=item('b','dalahoo')
         with TourCatalog(self.path) as c:c.save_bundle(self.a);c.save_bundle(self.b)
-        app=create_app(token=TOKEN,state_dir=Path(self.tmp.name)/'jobs',catalog_db=self.path,secure_cookies=False)
+        app=create_app(token=TOKEN,state_dir=Path(self.tmp.name)/'jobs',catalog_db=self.path,secure_cookies=False,tours_v2_enabled=True)
         self.client=TestClient(TestServer(app));await self.client.start_server()
 
     async def asyncTearDown(self):await self.client.close();self.tmp.cleanup()

@@ -34,7 +34,7 @@ async def run(args):
            dict(agency_ids=['tahagasht'],date_from='2026-10-15',date_to='2026-11-01',include_on_request_dates=True),
            dict(meal_plans=['BB'],match_mode='strict'),dict(query='طبس'),dict(stars_min=5,match_mode='strict')]
     with tempfile.TemporaryDirectory() as td:
-        app=create_app(token=TOKEN,state_dir=Path(td)/'jobs',catalog_db=args.catalog,secure_cookies=False)
+        app=create_app(token=TOKEN,state_dir=Path(td)/'jobs',catalog_db=args.catalog,secure_cookies=False,tours_v2_enabled=True)
         client=TestClient(TestServer(app));await client.start_server()
         try:
             assert (await client.post('/api/session',json={'init_data':signed()})).status==200

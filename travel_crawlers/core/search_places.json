@@ -11,7 +11,7 @@
       "Tehran"
     ],
     "country_code": "IR",
-    "region": "Tehran",
+    "region": "تهران",
     "provenance": {
       "source": "Natural Earth ne_10m_populated_places_simple",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
@@ -44,7 +44,7 @@
       "TBZ"
     ],
     "country_code": "IR",
-    "region": "East Azarbaijan",
+    "region": "آذربایجان شرقی",
     "provenance": {
       "source": "Natural Earth ne_10m_populated_places_simple",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
@@ -62,7 +62,7 @@
       "SYZ"
     ],
     "country_code": "IR",
-    "region": "Fars",
+    "region": "فارس",
     "provenance": {
       "source": "Natural Earth ne_10m_populated_places_simple",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
@@ -80,7 +80,7 @@
       "MHD"
     ],
     "country_code": "IR",
-    "region": "Razavi Khorasan",
+    "region": "خراسان رضوی",
     "provenance": {
       "source": "Natural Earth ne_10m_populated_places_simple",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
@@ -96,7 +96,7 @@
     "name_en": "Yazd",
     "aliases": [],
     "country_code": "IR",
-    "region": "Yazd",
+    "region": "یزد",
     "provenance": {
       "source": "Natural Earth ne_10m_populated_places_simple",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
@@ -114,7 +114,7 @@
       "خرم‌آباد"
     ],
     "country_code": "IR",
-    "region": "Lorestan",
+    "region": "لرستان",
     "provenance": {
       "source": "Natural Earth ne_10m_populated_places_simple",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
@@ -130,7 +130,7 @@
     "name_en": "Ardabil",
     "aliases": [],
     "country_code": "IR",
-    "region": "Ardebil",
+    "region": "اردبیل",
     "provenance": {
       "source": "Natural Earth ne_10m_populated_places_simple",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
@@ -487,11 +487,12 @@
       "ZBR"
     ],
     "country_code": "IR",
-    "region": null,
+    "region": "سیستان و بلوچستان",
     "provenance": {
       "source": "Tahagasht public airport metadata",
       "alias_review": "unified-offer-search-v2, 2026-10-12"
-    }
+    },
+    "region_id": "place:region:ir:78d8a0ca380d"
   },
   {
     "id": "place:id",
@@ -8995,100 +8996,135 @@
   {
     "id": "place:region:ir:cc06146070ec",
     "kind": "province",
-    "name_fa": "Tehran",
+    "name_fa": "تهران",
     "name_en": "Tehran",
-    "aliases": [],
+    "aliases": [
+      "Tehran",
+      "استان تهران"
+    ],
     "country_code": "IR",
     "provenance": {
-      "source": "Natural Earth ne_10m_populated_places_simple",
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
       "source_name": "Tehran",
-      "alias_review": "unified-offer-search-v2, 2026-10-12"
-    }
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    },
+    "region": "تهران"
   },
   {
     "id": "place:region:ir:c71508839ea4",
     "kind": "province",
-    "name_fa": "East Azarbaijan",
+    "name_fa": "آذربایجان شرقی",
     "name_en": "East Azarbaijan",
-    "aliases": [],
+    "aliases": [
+      "East Azarbaijan",
+      "استان آذربایجان شرقی"
+    ],
     "country_code": "IR",
     "provenance": {
-      "source": "Natural Earth ne_10m_populated_places_simple",
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
-      "source_name": "Tabriz",
-      "alias_review": "unified-offer-search-v2, 2026-10-12"
-    }
+      "source_name": "East Azarbaijan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    },
+    "region": "آذربایجان شرقی"
   },
   {
     "id": "place:region:ir:dbe26eb8f96f",
     "kind": "province",
-    "name_fa": "Fars",
+    "name_fa": "فارس",
     "name_en": "Fars",
-    "aliases": [],
+    "aliases": [
+      "Fars",
+      "استان فارس"
+    ],
     "country_code": "IR",
     "provenance": {
-      "source": "Natural Earth ne_10m_populated_places_simple",
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
-      "source_name": "Shiraz",
-      "alias_review": "unified-offer-search-v2, 2026-10-12"
-    }
+      "source_name": "Fars",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    },
+    "region": "فارس"
   },
   {
     "id": "place:region:ir:dfb0c656aeb7",
     "kind": "province",
-    "name_fa": "Razavi Khorasan",
+    "name_fa": "خراسان رضوی",
     "name_en": "Razavi Khorasan",
-    "aliases": [],
+    "aliases": [
+      "Razavi Khorasan",
+      "استان خراسان رضوی"
+    ],
     "country_code": "IR",
     "provenance": {
-      "source": "Natural Earth ne_10m_populated_places_simple",
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
-      "source_name": "Mashhad",
-      "alias_review": "unified-offer-search-v2, 2026-10-12"
-    }
+      "source_name": "Razavi Khorasan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    },
+    "region": "خراسان رضوی"
   },
   {
     "id": "place:region:ir:f712eaf6bf72",
     "kind": "province",
-    "name_fa": "Yazd",
+    "name_fa": "یزد",
     "name_en": "Yazd",
-    "aliases": [],
+    "aliases": [
+      "Yazd",
+      "استان یزد"
+    ],
     "country_code": "IR",
     "provenance": {
-      "source": "Natural Earth ne_10m_populated_places_simple",
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
       "source_name": "Yazd",
-      "alias_review": "unified-offer-search-v2, 2026-10-12"
-    }
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    },
+    "region": "یزد"
   },
   {
     "id": "place:region:ir:9d90b257962e",
     "kind": "province",
-    "name_fa": "Lorestan",
+    "name_fa": "لرستان",
     "name_en": "Lorestan",
-    "aliases": [],
+    "aliases": [
+      "Lorestan",
+      "استان لرستان"
+    ],
     "country_code": "IR",
     "provenance": {
-      "source": "Natural Earth ne_10m_populated_places_simple",
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
-      "source_name": "Khorramabad",
-      "alias_review": "unified-offer-search-v2, 2026-10-12"
-    }
+      "source_name": "Lorestan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    },
+    "region": "لرستان"
   },
   {
     "id": "place:region:ir:c519ce14a1fd",
     "kind": "province",
-    "name_fa": "Ardebil",
+    "name_fa": "اردبیل",
     "name_en": "Ardebil",
-    "aliases": [],
+    "aliases": [
+      "Ardebil",
+      "استان اردبیل"
+    ],
     "country_code": "IR",
     "provenance": {
-      "source": "Natural Earth ne_10m_populated_places_simple",
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
-      "source_name": "Ardabil",
-      "alias_review": "unified-offer-search-v2, 2026-10-12"
-    }
+      "source_name": "Ardebil",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    },
+    "region": "اردبیل"
   },
   {
     "id": "place:region:tr:70af65c90d56",
@@ -9338,13 +9374,14 @@
       "Esfahan"
     ],
     "country_code": "IR",
-    "region": "Esfahan",
+    "region": "اصفهان",
     "provenance": {
       "source": "Natural Earth ne_10m_populated_places_simple",
       "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
       "source_name": "Isfahan",
       "alias_review": "unified-offer-search-v2, 2026-10-12"
-    }
+    },
+    "region_id": "place:region:ir:495336f5c97c"
   },
   {
     "id": "place:athens",
@@ -9386,13 +9423,17 @@
     "name_fa": "پردیس سینمایی هدیش مال",
     "name_en": null,
     "aliases": [],
-    "country_code": null,
-    "region": null,
+    "country_code": "IR",
+    "region": "تهران",
     "provenance": {
-      "source": "https://dalahoo.com/trip.cfm?id=33517",
-      "selector": "reviewed source-owned venue and itinerary",
-      "alias_review": "unified-offer-search-v2, 2026-10-12",
-      "scope": "exact named venue only; country/region not inferred"
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33517",
+      "observed_at": "2026-10-12T14:01:17.433117+00:00",
+      "content_hash": "ce83fa11956e0f73b176a330d8df434270ec0833dc3bbeff9d2707b3c044ee6d",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Single named venue is the sole program target; source visited province Tehran",
+      "capture": "geography-evidence.json#33517",
+      "review": "exact aliases and owned program locations, 2026-10-12"
     },
     "source_tour_ids": {
       "dalahoo": [
@@ -9407,7 +9448,8 @@
         "33525",
         "33526"
       ]
-    }
+    },
+    "region_id": "place:region:ir:cc06146070ec"
   },
   {
     "id": "place:attraction:kolah-farangi-cafe",
@@ -9415,13 +9457,17 @@
     "name_fa": "کافه رستوران عمارت کلاه فرنگی",
     "name_en": null,
     "aliases": [],
-    "country_code": null,
-    "region": null,
+    "country_code": "IR",
+    "region": "تهران",
     "provenance": {
-      "source": "https://dalahoo.com/trip.cfm?id=33540",
-      "selector": "reviewed source-owned venue and itinerary",
-      "alias_review": "unified-offer-search-v2, 2026-10-12",
-      "scope": "exact named venue only; country/region not inferred"
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33673",
+      "observed_at": "2026-10-12T14:01:21.634059+00:00",
+      "content_hash": "9167086b19b89d9bf75a9413ab42a42215556934fa4fe2fe2d71633678a7ef2c",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Single named venue is the sole program target; source visited province Tehran",
+      "capture": "geography-evidence.json#33673",
+      "review": "exact aliases and owned program locations, 2026-10-12"
     },
     "source_tour_ids": {
       "dalahoo": [
@@ -9432,7 +9478,8 @@
         "33544",
         "33673"
       ]
-    }
+    },
+    "region_id": "place:region:ir:cc06146070ec"
   },
   {
     "id": "place:attraction:shahr-ketab-shariati",
@@ -9464,13 +9511,17 @@
     "name_fa": "خانه تاریخی صدراعظم",
     "name_en": null,
     "aliases": [],
-    "country_code": null,
-    "region": null,
+    "country_code": "IR",
+    "region": "تهران",
     "provenance": {
-      "source": "https://dalahoo.com/trip.cfm?id=33472",
-      "selector": "reviewed source-owned venue and itinerary",
-      "alias_review": "unified-offer-search-v2, 2026-10-12",
-      "scope": "exact named venue only; country/region not inferred"
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33472",
+      "observed_at": "2026-10-12T14:01:04.409905+00:00",
+      "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33472",
+      "review": "exact aliases and owned program locations, 2026-10-12"
     },
     "source_tour_ids": {
       "dalahoo": [
@@ -9482,7 +9533,8 @@
         "33640",
         "33680"
       ]
-    }
+    },
+    "region_id": "place:region:ir:cc06146070ec"
   },
   {
     "id": "place:attraction:bam-tehran",
@@ -9531,6 +9583,4946 @@
       "dalahoo": [
         "33606"
       ]
+    }
+  },
+  {
+    "id": "place:region:ir:4aec858e4476",
+    "kind": "province",
+    "name_fa": "آذربایجان غربی",
+    "name_en": "West Azarbaijan",
+    "aliases": [
+      "West Azarbaijan",
+      "استان آذربایجان غربی"
+    ],
+    "country_code": "IR",
+    "region": "آذربایجان غربی",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "West Azarbaijan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:1b05213c6eb1",
+    "kind": "province",
+    "name_fa": "گیلان",
+    "name_en": "Gilan",
+    "aliases": [
+      "Gilan",
+      "استان گیلان"
+    ],
+    "country_code": "IR",
+    "region": "گیلان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Gilan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:7aa174ab0250",
+    "kind": "province",
+    "name_fa": "کردستان",
+    "name_en": "Kordestan",
+    "aliases": [
+      "Kordestan",
+      "استان کردستان"
+    ],
+    "country_code": "IR",
+    "region": "کردستان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Kordestan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:7d2f5a902d16",
+    "kind": "province",
+    "name_fa": "کرمانشاه",
+    "name_en": "Kermanshah",
+    "aliases": [
+      "Kermanshah",
+      "استان کرمانشاه"
+    ],
+    "country_code": "IR",
+    "region": "کرمانشاه",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Kermanshah",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:d8b6bbf400e8",
+    "kind": "province",
+    "name_fa": "ایلام",
+    "name_en": "Ilam",
+    "aliases": [
+      "Ilam",
+      "استان ایلام"
+    ],
+    "country_code": "IR",
+    "region": "ایلام",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Ilam",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:398738cc9a3a",
+    "kind": "province",
+    "name_fa": "خوزستان",
+    "name_en": "Khuzestan",
+    "aliases": [
+      "Khuzestan",
+      "استان خوزستان"
+    ],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Khuzestan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:5205f1822cc9",
+    "kind": "province",
+    "name_fa": "خراسان شمالی",
+    "name_en": "North Khorasan",
+    "aliases": [
+      "North Khorasan",
+      "استان خراسان شمالی"
+    ],
+    "country_code": "IR",
+    "region": "خراسان شمالی",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "North Khorasan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:54ee78b7387e",
+    "kind": "province",
+    "name_fa": "گلستان",
+    "name_en": "Golestan",
+    "aliases": [
+      "Golestan",
+      "استان گلستان"
+    ],
+    "country_code": "IR",
+    "region": "گلستان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Golestan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:9971062d07e5",
+    "kind": "province",
+    "name_fa": "خراسان جنوبی",
+    "name_en": "South Khorasan",
+    "aliases": [
+      "South Khorasan",
+      "استان خراسان جنوبی"
+    ],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "South Khorasan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:78d8a0ca380d",
+    "kind": "province",
+    "name_fa": "سیستان و بلوچستان",
+    "name_en": "Sistan and Baluchestan",
+    "aliases": [
+      "Sistan and Baluchestan",
+      "استان سیستان و بلوچستان"
+    ],
+    "country_code": "IR",
+    "region": "سیستان و بلوچستان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Sistan and Baluchestan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:381c16a8dc0e",
+    "kind": "province",
+    "name_fa": "بوشهر",
+    "name_en": "Bushehr",
+    "aliases": [
+      "Bushehr",
+      "استان بوشهر"
+    ],
+    "country_code": "IR",
+    "region": "بوشهر",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Bushehr",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:460fcbe7a186",
+    "kind": "province",
+    "name_fa": "هرمزگان",
+    "name_en": "Hormozgan",
+    "aliases": [
+      "Hormozgan",
+      "استان هرمزگان"
+    ],
+    "country_code": "IR",
+    "region": "هرمزگان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Hormozgan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:f0c273954d33",
+    "kind": "province",
+    "name_fa": "مازندران",
+    "name_en": "Mazandaran",
+    "aliases": [
+      "Mazandaran",
+      "استان مازندران"
+    ],
+    "country_code": "IR",
+    "region": "مازندران",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Mazandaran",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:4581a31aec3e",
+    "kind": "province",
+    "name_fa": "سمنان",
+    "name_en": "Semnan",
+    "aliases": [
+      "Semnan",
+      "استان سمنان"
+    ],
+    "country_code": "IR",
+    "region": "سمنان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Semnan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:dd8dfd3a5184",
+    "kind": "province",
+    "name_fa": "زنجان",
+    "name_en": "Zanjan",
+    "aliases": [
+      "Zanjan",
+      "استان زنجان"
+    ],
+    "country_code": "IR",
+    "region": "زنجان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Zanjan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:a5b239686662",
+    "kind": "province",
+    "name_fa": "قزوین",
+    "name_en": "Qazvin",
+    "aliases": [
+      "Qazvin",
+      "استان قزوین"
+    ],
+    "country_code": "IR",
+    "region": "قزوین",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Qazvin",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:3c2724882b67",
+    "kind": "province",
+    "name_fa": "مرکزی",
+    "name_en": "Markazi",
+    "aliases": [
+      "Markazi",
+      "استان مرکزی"
+    ],
+    "country_code": "IR",
+    "region": "مرکزی",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Markazi",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:495336f5c97c",
+    "kind": "province",
+    "name_fa": "اصفهان",
+    "name_en": "Esfahan",
+    "aliases": [
+      "Esfahan",
+      "استان اصفهان"
+    ],
+    "country_code": "IR",
+    "region": "اصفهان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Esfahan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:873238d0e247",
+    "kind": "province",
+    "name_fa": "چهارمحال و بختیاری",
+    "name_en": "Chahar Mahall and Bakhtiari",
+    "aliases": [
+      "Chahar Mahall and Bakhtiari",
+      "استان چهارمحال و بختیاری"
+    ],
+    "country_code": "IR",
+    "region": "چهارمحال و بختیاری",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Chahar Mahall and Bakhtiari",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:25f724629074",
+    "kind": "province",
+    "name_fa": "کهگیلویه و بویراحمد",
+    "name_en": "Kohgiluyeh and Buyer Ahmad",
+    "aliases": [
+      "Kohgiluyeh and Buyer Ahmad",
+      "استان کهگیلویه و بویراحمد"
+    ],
+    "country_code": "IR",
+    "region": "کهگیلویه و بویراحمد",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Kohgiluyeh and Buyer Ahmad",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:b0e9e69876e6",
+    "kind": "province",
+    "name_fa": "کرمان",
+    "name_en": "Kerman",
+    "aliases": [
+      "Kerman",
+      "استان کرمان"
+    ],
+    "country_code": "IR",
+    "region": "کرمان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Kerman",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:3a753881d577",
+    "kind": "province",
+    "name_fa": "همدان",
+    "name_en": "Hamadan",
+    "aliases": [
+      "Hamadan",
+      "استان همدان"
+    ],
+    "country_code": "IR",
+    "region": "همدان",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Hamadan",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:db80b8c5f212",
+    "kind": "province",
+    "name_fa": "قم",
+    "name_en": "Qom",
+    "aliases": [
+      "Qom",
+      "استان قم"
+    ],
+    "country_code": "IR",
+    "region": "قم",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Qom",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:region:ir:54a82c49f986",
+    "kind": "province",
+    "name_fa": "البرز",
+    "name_en": "Alborz",
+    "aliases": [
+      "Alborz",
+      "استان البرز"
+    ],
+    "country_code": "IR",
+    "region": "البرز",
+    "provenance": {
+      "source": "Natural Earth ne_10m_admin_1_states_provinces",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Alborz",
+      "source_field": "name_fa",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson"
+    }
+  },
+  {
+    "id": "place:city:ir:fea957968b4b",
+    "kind": "city",
+    "name_fa": "یاسوج",
+    "name_en": "Yasuj",
+    "aliases": [
+      "Yasuj"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Yasuj",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:25f724629074",
+    "region": "کهگیلویه و بویراحمد"
+  },
+  {
+    "id": "place:city:ir:a163cd6273a2",
+    "kind": "city",
+    "name_fa": "شهرکرد",
+    "name_en": "Shahrekord",
+    "aliases": [
+      "Shahrekord"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Shahrekord",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:873238d0e247",
+    "region": "چهارمحال و بختیاری"
+  },
+  {
+    "id": "place:city:ir:a07f182845b2",
+    "kind": "city",
+    "name_fa": "مرودشت",
+    "name_en": "Marv Dasht",
+    "aliases": [
+      "Marv Dasht"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Marv Dasht",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:dbe26eb8f96f",
+    "region": "فارس"
+  },
+  {
+    "id": "place:city:ir:20a9a7a04d84",
+    "kind": "city",
+    "name_fa": "شاهرود",
+    "name_en": "Shahrud",
+    "aliases": [
+      "Shahrud"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Shahrud",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:4581a31aec3e",
+    "region": "سمنان"
+  },
+  {
+    "id": "place:city:ir:b99853323678",
+    "kind": "city",
+    "name_fa": "ورامین",
+    "name_en": "Varamin",
+    "aliases": [
+      "Varamin"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Varamin",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:cc06146070ec",
+    "region": "تهران"
+  },
+  {
+    "id": "place:city:ir:302b841bb3ff",
+    "kind": "city",
+    "name_fa": "مسجد سلیمان",
+    "name_en": "Masjed Soleyman",
+    "aliases": [
+      "Masjed Soleyman"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Masjed Soleyman",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:398738cc9a3a",
+    "region": "خوزستان"
+  },
+  {
+    "id": "place:city:ir:60b75f3769f6",
+    "kind": "city",
+    "name_fa": "بروجرد",
+    "name_en": "Borujerd",
+    "aliases": [
+      "Borujerd"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Borujerd",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:9d90b257962e",
+    "region": "لرستان"
+  },
+  {
+    "id": "place:city:ir:04363f85bed4",
+    "kind": "city",
+    "name_fa": "ملایر",
+    "name_en": "Malayer",
+    "aliases": [
+      "Malayer"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Malayer",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:3a753881d577",
+    "region": "همدان"
+  },
+  {
+    "id": "place:city:ir:dd8dfd3a5184",
+    "kind": "city",
+    "name_fa": "زنجان",
+    "name_en": "Zanjan",
+    "aliases": [
+      "Zanjan"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Zanjan",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:dd8dfd3a5184",
+    "region": "زنجان"
+  },
+  {
+    "id": "place:city:ir:d07a72230701",
+    "kind": "city",
+    "name_fa": "ارومیه",
+    "name_en": "Urmia",
+    "aliases": [
+      "Urmia"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Urmia",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:4aec858e4476",
+    "region": "آذربایجان غربی"
+  },
+  {
+    "id": "place:city:ir:5ca6fecc3cb6",
+    "kind": "city",
+    "name_fa": "اهر",
+    "name_en": "Ahar",
+    "aliases": [
+      "Ahar"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Ahar",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:c71508839ea4",
+    "region": "آذربایجان شرقی"
+  },
+  {
+    "id": "place:city:ir:99577872c4b8",
+    "kind": "city",
+    "name_fa": "سنندج",
+    "name_en": "Sanandaj",
+    "aliases": [
+      "Sanandaj"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Sanandaj",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:7aa174ab0250",
+    "region": "کردستان"
+  },
+  {
+    "id": "place:city:ir:3fa76eb20a5d",
+    "kind": "city",
+    "name_fa": "نیشابور",
+    "name_en": "Neyshabur",
+    "aliases": [
+      "Neyshabur"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Neyshabur",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "region": "خراسان رضوی"
+  },
+  {
+    "id": "place:city:ir:f1d074e23b8b",
+    "kind": "city",
+    "name_fa": "بجنورد",
+    "name_en": "Bojnurd",
+    "aliases": [
+      "Bojnurd"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Bojnurd",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:5205f1822cc9",
+    "region": "خراسان شمالی"
+  },
+  {
+    "id": "place:city:ir:073327d7f000",
+    "kind": "city",
+    "name_fa": "سیرجان",
+    "name_en": "Sirjan",
+    "aliases": [
+      "Sirjan"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Sirjan",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:b0e9e69876e6",
+    "region": "کرمان"
+  },
+  {
+    "id": "place:city:ir:d6996d537b02",
+    "kind": "city",
+    "name_fa": "کاشان",
+    "name_en": "Kashan",
+    "aliases": [
+      "Kashan"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Kashan",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:495336f5c97c",
+    "region": "اصفهان"
+  },
+  {
+    "id": "place:city:ir:29dedd0a26e8",
+    "kind": "city",
+    "name_fa": "خمینی‌شهر",
+    "name_en": "Khomeini Shahr",
+    "aliases": [
+      "Khomeini Shahr"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Khomeini Shahr",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:495336f5c97c",
+    "region": "اصفهان"
+  },
+  {
+    "id": "place:city:ir:13bd27a893ae",
+    "kind": "city",
+    "name_fa": "فسا",
+    "name_en": "Fasa",
+    "aliases": [
+      "Fasa"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Fasa",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:dbe26eb8f96f",
+    "region": "فارس"
+  },
+  {
+    "id": "place:city:ir:3d321b83606e",
+    "kind": "city",
+    "name_fa": "گنبد کاووس",
+    "name_en": "Gonbad-e Kavus",
+    "aliases": [
+      "Gonbad-e Kavus"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Gonbad-e Kavus",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:54ee78b7387e",
+    "region": "گلستان"
+  },
+  {
+    "id": "place:city:ir:aa167f8e1958",
+    "kind": "city",
+    "name_fa": "گرگان",
+    "name_en": "Gorgan",
+    "aliases": [
+      "Gorgan"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Gorgan",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:54ee78b7387e",
+    "region": "گلستان"
+  },
+  {
+    "id": "place:city:ir:4328b9fa547d",
+    "kind": "city",
+    "name_fa": "آمل",
+    "name_en": "Amol",
+    "aliases": [
+      "Amol"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Amol",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:f0c273954d33",
+    "region": "مازندران"
+  },
+  {
+    "id": "place:city:ir:8f758fdb8432",
+    "kind": "city",
+    "name_fa": "ساری",
+    "name_en": "Sari",
+    "aliases": [
+      "Sari"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Sari",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:f0c273954d33",
+    "region": "مازندران"
+  },
+  {
+    "id": "place:city:ir:cb83dd1a9b5d",
+    "kind": "city",
+    "name_fa": "بهبهان",
+    "name_en": "Behbehan",
+    "aliases": [
+      "Behbehan"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Behbehan",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:398738cc9a3a",
+    "region": "خوزستان"
+  },
+  {
+    "id": "place:city:ir:9aeeeca150f5",
+    "kind": "city",
+    "name_fa": "دزفول",
+    "name_en": "Dezful",
+    "aliases": [
+      "Dezful"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Dezful",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:398738cc9a3a",
+    "region": "خوزستان"
+  },
+  {
+    "id": "place:city:ir:d8b6bbf400e8",
+    "kind": "city",
+    "name_fa": "ایلام",
+    "name_en": "Ilam",
+    "aliases": [
+      "Ilam"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Ilam",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:d8b6bbf400e8",
+    "region": "ایلام"
+  },
+  {
+    "id": "place:city:ir:aff471007fc1",
+    "kind": "city",
+    "name_fa": "ساوه",
+    "name_en": "Saveh",
+    "aliases": [
+      "Saveh"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Saveh",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:3c2724882b67",
+    "region": "مرکزی"
+  },
+  {
+    "id": "place:city:ir:9bc3d4c671af",
+    "kind": "city",
+    "name_fa": "اراک",
+    "name_en": "Arak",
+    "aliases": [
+      "Arak"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Arak",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:3c2724882b67",
+    "region": "مرکزی"
+  },
+  {
+    "id": "place:city:ir:56230c688a2d",
+    "kind": "city",
+    "name_fa": "مهاباد",
+    "name_en": "Mahabad",
+    "aliases": [
+      "Mahabad"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Mahabad",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:4aec858e4476",
+    "region": "آذربایجان غربی"
+  },
+  {
+    "id": "place:city:ir:54b01b4743a2",
+    "kind": "city",
+    "name_fa": "خوی",
+    "name_en": "Khvoy",
+    "aliases": [
+      "Khvoy"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Khvoy",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:4aec858e4476",
+    "region": "آذربایجان غربی"
+  },
+  {
+    "id": "place:city:ir:280f21ac033c",
+    "kind": "city",
+    "name_fa": "مراغه",
+    "name_en": "Maragheh",
+    "aliases": [
+      "Maragheh"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Maragheh",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:c71508839ea4",
+    "region": "آذربایجان شرقی"
+  },
+  {
+    "id": "place:city:ir:418ac653712d",
+    "kind": "city",
+    "name_fa": "قصر شیرین",
+    "name_en": "Qasr-e Shirin",
+    "aliases": [
+      "Qasr-e Shirin"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Qasr-e Shirin",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:7d2f5a902d16",
+    "region": "کرمانشاه"
+  },
+  {
+    "id": "place:city:ir:6b9144eff0f2",
+    "kind": "city",
+    "name_fa": "بیجار",
+    "name_en": "Bijar",
+    "aliases": [
+      "Bijar"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Bijar",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:7aa174ab0250",
+    "region": "کردستان"
+  },
+  {
+    "id": "place:city:ir:e99dc0f2c642",
+    "kind": "city",
+    "name_fa": "تربت جام",
+    "name_en": "Torbat-e Jam",
+    "aliases": [
+      "Torbat-e Jam"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Torbat-e Jam",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "region": "خراسان رضوی"
+  },
+  {
+    "id": "place:city:ir:8ea5ed540240",
+    "kind": "city",
+    "name_fa": "قوچان",
+    "name_en": "Quchan",
+    "aliases": [
+      "Quchan"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Quchan",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "region": "خراسان رضوی"
+  },
+  {
+    "id": "place:city:ir:df8352141c1f",
+    "kind": "city",
+    "name_fa": "کاشمر",
+    "name_en": "Kashmar",
+    "aliases": [
+      "Kashmar"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Kashmar",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "region": "خراسان رضوی"
+  },
+  {
+    "id": "place:city:ir:e97f783d8905",
+    "kind": "city",
+    "name_fa": "بم",
+    "name_en": "Bam",
+    "aliases": [
+      "Bam"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Bam",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:b0e9e69876e6",
+    "region": "کرمان"
+  },
+  {
+    "id": "place:city:ir:b0e9e69876e6",
+    "kind": "city",
+    "name_fa": "کرمان",
+    "name_en": "Kerman",
+    "aliases": [
+      "Kerman"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Kerman",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:b0e9e69876e6",
+    "region": "کرمان"
+  },
+  {
+    "id": "place:city:ir:ea50efbe05cd",
+    "kind": "city",
+    "name_fa": "بوشهر",
+    "name_en": "Bandar-e Bushehr",
+    "aliases": [
+      "Bandar-e Bushehr"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Bandar-e Bushehr",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:381c16a8dc0e",
+    "region": "بوشهر"
+  },
+  {
+    "id": "place:city:ir:3fe4175708dd",
+    "kind": "city",
+    "name_fa": "آبادان",
+    "name_en": "Abadan",
+    "aliases": [
+      "Abadan"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Abadan",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:398738cc9a3a",
+    "region": "خوزستان"
+  },
+  {
+    "id": "place:city:ir:db80b8c5f212",
+    "kind": "city",
+    "name_fa": "قم",
+    "name_en": "Qom",
+    "aliases": [
+      "Qom"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Qom",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:db80b8c5f212",
+    "region": "قم"
+  },
+  {
+    "id": "place:city:ir:a5b239686662",
+    "kind": "city",
+    "name_fa": "قزوین",
+    "name_en": "Qazvin",
+    "aliases": [
+      "Qazvin"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Qazvin",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:a5b239686662",
+    "region": "قزوین"
+  },
+  {
+    "id": "place:city:ir:7d2f5a902d16",
+    "kind": "city",
+    "name_fa": "کرمانشاه",
+    "name_en": "Kermanshah",
+    "aliases": [
+      "Kermanshah"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Kermanshah",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:7d2f5a902d16",
+    "region": "کرمانشاه"
+  },
+  {
+    "id": "place:city:ir:92a11f0ac2e3",
+    "kind": "city",
+    "name_fa": "بیرجند",
+    "name_en": "Birjand",
+    "aliases": [
+      "Birjand"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Birjand",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:9971062d07e5",
+    "region": "خراسان جنوبی"
+  },
+  {
+    "id": "place:city:ir:134eac7564ae",
+    "kind": "city",
+    "name_fa": "سبزوار",
+    "name_en": "Sabzewar",
+    "aliases": [
+      "Sabzewar"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Sabzewar",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "region": "خراسان رضوی"
+  },
+  {
+    "id": "place:city:ir:11c935de09fd",
+    "kind": "city",
+    "name_fa": "زابل",
+    "name_en": "Zabol",
+    "aliases": [
+      "Zabol"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Zabol",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:78d8a0ca380d",
+    "region": "سیستان و بلوچستان"
+  },
+  {
+    "id": "place:city:ir:da82b15e9517",
+    "kind": "city",
+    "name_fa": "زاهدان",
+    "name_en": "Zahedan",
+    "aliases": [
+      "Zahedan"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Zahedan",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:78d8a0ca380d",
+    "region": "سیستان و بلوچستان"
+  },
+  {
+    "id": "place:city:ir:845dc4b2089b",
+    "kind": "city",
+    "name_fa": "اهواز",
+    "name_en": "Ahvaz",
+    "aliases": [
+      "Ahvaz"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Ahvaz",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:398738cc9a3a",
+    "region": "خوزستان"
+  },
+  {
+    "id": "place:city:ir:7f9e150f0b58",
+    "kind": "city",
+    "name_fa": "بندرعباس",
+    "name_en": "Bandar-e-Abbas",
+    "aliases": [
+      "Bandar-e-Abbas"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Bandar-e-Abbas",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:460fcbe7a186",
+    "region": "هرمزگان"
+  },
+  {
+    "id": "place:city:ir:3a753881d577",
+    "kind": "city",
+    "name_fa": "همدان",
+    "name_en": "Hamadan",
+    "aliases": [
+      "Hamadan"
+    ],
+    "country_code": "IR",
+    "provenance": {
+      "source": "Natural Earth ne_10m_populated_places_simple",
+      "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+      "source_name": "Hamadan",
+      "alias_review": "improve-dalahoo-geography-and-v2-contract, 2026-10-12",
+      "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_populated_places_simple.geojson"
+    },
+    "region_id": "place:region:ir:3a753881d577",
+    "region": "همدان"
+  },
+  {
+    "id": "place:attraction:ir:f65564fa17a2",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "کندوان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:f6a09ba9f427",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "بازار تبریز",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:7f58eeed796e",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "جلفا",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:d3db7d97dd2a",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "کلیسای سنت استاپانوس",
+    "aliases": [
+      "کلیسای سنت استپانوس"
+    ],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:676d04d62b1a",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "پل مرزی ارس",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:6eadf9b0fffa",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آرامگاه مرزبانان پایدار",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:14dd14fe9b81",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آبشار آسیاب خرابه",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:ef8f0bbace5a",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "بازارچه منطقه آزاد جلفا",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:1a6cba9912de",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "خانه مشروطیت",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:0ebacfd89c3a",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "مسجد کبود",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:337b183da80c",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "ارگ علیشاه",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "آذربایجان شرقی",
+    "region_id": "place:region:ir:c71508839ea4",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T14:00:37.474936+00:00",
+      "content_hash": "e75f2368674231f7ee527bff898a9855099be7fae96711a46e738394b7e977c2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province آذربایجان شرقی",
+      "capture": "geography-evidence.json#33612",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33612"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:c71508839ea4"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:26f2c40a12f5",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "مصر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "اصفهان",
+    "region_id": "place:region:ir:495336f5c97c",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33388",
+      "observed_at": "2026-10-12T14:00:29.709405+00:00",
+      "content_hash": "852ff2d7136d1aadcd47189644927a547235c787b28903d60622c1c6c0b68886",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province اصفهان",
+      "capture": "geography-evidence.json#33388",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33388",
+        "33389",
+        "33647",
+        "33648",
+        "33649",
+        "33650"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:495336f5c97c"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:589f1f23fa7d",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "تپه‌های شنی کویر مصر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "اصفهان",
+    "region_id": "place:region:ir:495336f5c97c",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33388",
+      "observed_at": "2026-10-12T14:00:29.709405+00:00",
+      "content_hash": "852ff2d7136d1aadcd47189644927a547235c787b28903d60622c1c6c0b68886",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province اصفهان",
+      "capture": "geography-evidence.json#33388",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33388",
+        "33389",
+        "33647",
+        "33648",
+        "33649",
+        "33650"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:495336f5c97c"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:2b7dd5ca5bad",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "گرمه",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "اصفهان",
+    "region_id": "place:region:ir:495336f5c97c",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33388",
+      "observed_at": "2026-10-12T14:00:29.709405+00:00",
+      "content_hash": "852ff2d7136d1aadcd47189644927a547235c787b28903d60622c1c6c0b68886",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province اصفهان",
+      "capture": "geography-evidence.json#33388",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33388",
+        "33389",
+        "33647",
+        "33648",
+        "33649",
+        "33650"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:495336f5c97c"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:e15518f47cd7",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "چشمه گرمه",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "اصفهان",
+    "region_id": "place:region:ir:495336f5c97c",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33388",
+      "observed_at": "2026-10-12T14:00:29.709405+00:00",
+      "content_hash": "852ff2d7136d1aadcd47189644927a547235c787b28903d60622c1c6c0b68886",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province اصفهان",
+      "capture": "geography-evidence.json#33388",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33388",
+        "33389",
+        "33647",
+        "33648",
+        "33649",
+        "33650"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:495336f5c97c"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:e767791e2f5c",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "خور",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "اصفهان",
+    "region_id": "place:region:ir:495336f5c97c",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33388",
+      "observed_at": "2026-10-12T14:00:29.709405+00:00",
+      "content_hash": "852ff2d7136d1aadcd47189644927a547235c787b28903d60622c1c6c0b68886",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province اصفهان",
+      "capture": "geography-evidence.json#33388",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33388",
+        "33389",
+        "33412",
+        "33614",
+        "33632",
+        "33644",
+        "33647",
+        "33648",
+        "33649",
+        "33650"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:495336f5c97c"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:51999eceaeb3",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "دریاچه نمک خور",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "اصفهان",
+    "region_id": "place:region:ir:495336f5c97c",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33388",
+      "observed_at": "2026-10-12T14:00:29.709405+00:00",
+      "content_hash": "852ff2d7136d1aadcd47189644927a547235c787b28903d60622c1c6c0b68886",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province اصفهان",
+      "capture": "geography-evidence.json#33388",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33388",
+        "33389",
+        "33647",
+        "33648",
+        "33649",
+        "33650"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:495336f5c97c"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:ee768846fa4c",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "چمستان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33439",
+      "observed_at": "2026-10-12T14:01:45.257571+00:00",
+      "content_hash": "3306270df0c02dbb7f9bb58c117ea513b460b8ff84d773a12ba91c2778bf868f",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33439",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33439"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:0cfcf055c549",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "جنگل چمستان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33439",
+      "observed_at": "2026-10-12T14:01:45.257571+00:00",
+      "content_hash": "3306270df0c02dbb7f9bb58c117ea513b460b8ff84d773a12ba91c2778bf868f",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33439",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33439"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:b47427f07c40",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "دریاچه الیمالات",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33439",
+      "observed_at": "2026-10-12T14:01:45.257571+00:00",
+      "content_hash": "3306270df0c02dbb7f9bb58c117ea513b460b8ff84d773a12ba91c2778bf868f",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33439",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33439"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:a48aea5668c4",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "شیرگاه",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33417",
+      "observed_at": "2026-10-12T14:00:34.843577+00:00",
+      "content_hash": "741f92f818777b05c982ff3605ed6e2a0cf475742983ae7e5a4d8dba11f85c4d",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33417",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33417",
+        "33582",
+        "33676"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:326c05ee7991",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "جنگل برنجستانک",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33417",
+      "observed_at": "2026-10-12T14:00:34.843577+00:00",
+      "content_hash": "741f92f818777b05c982ff3605ed6e2a0cf475742983ae7e5a4d8dba11f85c4d",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33417",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33417",
+        "33676"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:9619401defbe",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "دریاچه برنجستانک",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33417",
+      "observed_at": "2026-10-12T14:00:34.843577+00:00",
+      "content_hash": "741f92f818777b05c982ff3605ed6e2a0cf475742983ae7e5a4d8dba11f85c4d",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33417",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33417",
+        "33676"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:d1ba541b228c",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "پل سفید",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33450",
+      "observed_at": "2026-10-12T14:01:48.609000+00:00",
+      "content_hash": "2d649be8a55d70da0692fc7b0ee0856b11d4672dc5a24d863ae1842060338056",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33450",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33440",
+        "33450"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:df801eccaec0",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "روستای کارمزد",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33450",
+      "observed_at": "2026-10-12T14:01:48.609000+00:00",
+      "content_hash": "2d649be8a55d70da0692fc7b0ee0856b11d4672dc5a24d863ae1842060338056",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33450",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33450"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:424197d8a9d8",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "جنگل آلاشت",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33450",
+      "observed_at": "2026-10-12T14:01:48.609000+00:00",
+      "content_hash": "2d649be8a55d70da0692fc7b0ee0856b11d4672dc5a24d863ae1842060338056",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33450",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33450"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:1621ca90936c",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "لفور",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33503",
+      "observed_at": "2026-10-12T14:01:51.261404+00:00",
+      "content_hash": "43abd5bb78de108ba7e15424dbb99c0ebca2abbda047dfcbcffe86aa93a21db2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33503",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33503"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:10c9b146164e",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "جنگل لفور",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33503",
+      "observed_at": "2026-10-12T14:01:51.261404+00:00",
+      "content_hash": "43abd5bb78de108ba7e15424dbb99c0ebca2abbda047dfcbcffe86aa93a21db2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33503",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33503",
+        "33582"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:3563c67045a5",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آبشار ترز",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33503",
+      "observed_at": "2026-10-12T14:01:51.261404+00:00",
+      "content_hash": "43abd5bb78de108ba7e15424dbb99c0ebca2abbda047dfcbcffe86aa93a21db2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33503",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33503"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:6b5f3e4aba35",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "منطقه الموت",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "قزوین",
+    "region_id": "place:region:ir:a5b239686662",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33426",
+      "observed_at": "2026-10-12T14:00:42.029628+00:00",
+      "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+      "capture": "geography-evidence.json#33426",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33426",
+        "33430",
+        "33458"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:a5b239686662"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:35483978f75f",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "روستای گازرخان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "قزوین",
+    "region_id": "place:region:ir:a5b239686662",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33426",
+      "observed_at": "2026-10-12T14:00:42.029628+00:00",
+      "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+      "capture": "geography-evidence.json#33426",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33426",
+        "33430",
+        "33458"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:a5b239686662"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:61f1ffea359a",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "قلعه الموت",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "قزوین",
+    "region_id": "place:region:ir:a5b239686662",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33426",
+      "observed_at": "2026-10-12T14:00:42.029628+00:00",
+      "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+      "capture": "geography-evidence.json#33426",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33426",
+        "33430",
+        "33458"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:a5b239686662"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:5219c30ac350",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "صخره‌های اندج",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "قزوین",
+    "region_id": "place:region:ir:a5b239686662",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33426",
+      "observed_at": "2026-10-12T14:00:42.029628+00:00",
+      "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+      "capture": "geography-evidence.json#33426",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33426",
+        "33430",
+        "33458"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:a5b239686662"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:f93c146b05eb",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "دریاچه اوان",
+    "aliases": [
+      "دریاچه اُوان"
+    ],
+    "country_code": "IR",
+    "region": "قزوین",
+    "region_id": "place:region:ir:a5b239686662",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33426",
+      "observed_at": "2026-10-12T14:00:42.029628+00:00",
+      "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+      "capture": "geography-evidence.json#33426",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33426",
+        "33430",
+        "33458"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:a5b239686662"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:0ca23818ece5",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "طبس",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "region_id": "place:region:ir:9971062d07e5",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33412",
+      "observed_at": "2026-10-12T14:01:54.508885+00:00",
+      "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+      "capture": "geography-evidence.json#33412",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33412",
+        "33614",
+        "33632",
+        "33644"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:9971062d07e5"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:8dfc588ea216",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "خرو",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "region_id": "place:region:ir:9971062d07e5",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33412",
+      "observed_at": "2026-10-12T14:01:54.508885+00:00",
+      "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+      "capture": "geography-evidence.json#33412",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33412",
+        "33614",
+        "33632",
+        "33644"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:9971062d07e5"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:2eb042c60730",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "تنگه خرو",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "region_id": "place:region:ir:9971062d07e5",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33412",
+      "observed_at": "2026-10-12T14:01:54.508885+00:00",
+      "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+      "capture": "geography-evidence.json#33412",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33412",
+        "33614",
+        "33632",
+        "33644"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:9971062d07e5"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:eea4ab6e9e8e",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "بند عباسی",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "region_id": "place:region:ir:9971062d07e5",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33412",
+      "observed_at": "2026-10-12T14:01:54.508885+00:00",
+      "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+      "capture": "geography-evidence.json#33412",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33412",
+        "33614",
+        "33632",
+        "33644"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:9971062d07e5"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:c0811bb1cd5a",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "باغ گلشن طبس",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "region_id": "place:region:ir:9971062d07e5",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33412",
+      "observed_at": "2026-10-12T14:01:54.508885+00:00",
+      "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+      "capture": "geography-evidence.json#33412",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33412",
+        "33614",
+        "33632",
+        "33644"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:9971062d07e5"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:1b112ff6be29",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "اصفهک",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "region_id": "place:region:ir:9971062d07e5",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33412",
+      "observed_at": "2026-10-12T14:01:54.508885+00:00",
+      "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+      "capture": "geography-evidence.json#33412",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33412",
+        "33614",
+        "33632",
+        "33644"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:9971062d07e5"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:2cc8bfefda64",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "کال جنی",
+    "aliases": [
+      "کال‌جنی"
+    ],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "region_id": "place:region:ir:9971062d07e5",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33412",
+      "observed_at": "2026-10-12T14:01:54.508885+00:00",
+      "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+      "capture": "geography-evidence.json#33412",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33412",
+        "33614",
+        "33632",
+        "33644"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:9971062d07e5"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:3d04a5793a20",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "ازمیغان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "region_id": "place:region:ir:9971062d07e5",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33412",
+      "observed_at": "2026-10-12T14:01:54.508885+00:00",
+      "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+      "capture": "geography-evidence.json#33412",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33412",
+        "33614",
+        "33632",
+        "33644"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:9971062d07e5"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:e9acf7b23175",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آبشار ازمیغان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان جنوبی",
+    "region_id": "place:region:ir:9971062d07e5",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33412",
+      "observed_at": "2026-10-12T14:01:54.508885+00:00",
+      "content_hash": "cfc0907c6749380ba7b75ca442c7d9389f69cf961f9b027f8f3747ef83dec5f3",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان جنوبی",
+      "capture": "geography-evidence.json#33412",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33412",
+        "33614",
+        "33632",
+        "33644"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:9971062d07e5"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:2cdf88fa4701",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "شوش",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:9ca387e6920d",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "کاخ آپادانا",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:5c75124a5438",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "موزه شوش",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:ed0984b34d1e",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "کاخ دمرگان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:c39a524dfaae",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "شوشتر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:d3e64d75ec51",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "سازه‌های آبی شوشتر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:30a01d8f45ef",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "قلعه سلاسل",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:8a9aeba286d5",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "نهر داریون",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:1196b6f3be51",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "هفت تپه",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:62444c53c7f3",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "چغازنبیل",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:5cba65fbd54b",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "قمش مومنون دزفول",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خوزستان",
+    "region_id": "place:region:ir:398738cc9a3a",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33392",
+      "observed_at": "2026-10-12T14:02:01.340681+00:00",
+      "content_hash": "0076032b715387a1c8137725234ef6a6dbc74dcaf596f30dbd7e54364b755598",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خوزستان",
+      "capture": "geography-evidence.json#33392",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33392",
+        "33645",
+        "33646"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:398738cc9a3a"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:b16c8e3ad8d1",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "اکو کمپ لوکس ستاره لوت",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "کرمان",
+    "region_id": "place:region:ir:b0e9e69876e6",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33623",
+      "observed_at": "2026-10-12T14:02:05.159447+00:00",
+      "content_hash": "f04d4e6bf0f4d8c79581ae08ec3ef0416a01ebc7c804eff6aca5832cb92b60a8",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province کرمان",
+      "capture": "geography-evidence.json#33623",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33623"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:b0e9e69876e6"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:e043acf21623",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "لوت استودیو",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "کرمان",
+    "region_id": "place:region:ir:b0e9e69876e6",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33623",
+      "observed_at": "2026-10-12T14:02:05.159447+00:00",
+      "content_hash": "f04d4e6bf0f4d8c79581ae08ec3ef0416a01ebc7c804eff6aca5832cb92b60a8",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province کرمان",
+      "capture": "geography-evidence.json#33623",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33623"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:b0e9e69876e6"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:1ea41ca064ef",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "ماهان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "کرمان",
+    "region_id": "place:region:ir:b0e9e69876e6",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33623",
+      "observed_at": "2026-10-12T14:02:05.159447+00:00",
+      "content_hash": "f04d4e6bf0f4d8c79581ae08ec3ef0416a01ebc7c804eff6aca5832cb92b60a8",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province کرمان",
+      "capture": "geography-evidence.json#33623",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33623",
+        "33655"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:b0e9e69876e6"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:8c3710a58700",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "باغ شازده",
+    "aliases": [
+      "باغ شازده ماهان"
+    ],
+    "country_code": "IR",
+    "region": "کرمان",
+    "region_id": "place:region:ir:b0e9e69876e6",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33623",
+      "observed_at": "2026-10-12T14:02:05.159447+00:00",
+      "content_hash": "f04d4e6bf0f4d8c79581ae08ec3ef0416a01ebc7c804eff6aca5832cb92b60a8",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province کرمان",
+      "capture": "geography-evidence.json#33623",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33623",
+        "33655"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:b0e9e69876e6"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:9bb4c93c9ab5",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "بازار کرمان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "کرمان",
+    "region_id": "place:region:ir:b0e9e69876e6",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33623",
+      "observed_at": "2026-10-12T14:02:05.159447+00:00",
+      "content_hash": "f04d4e6bf0f4d8c79581ae08ec3ef0416a01ebc7c804eff6aca5832cb92b60a8",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province کرمان",
+      "capture": "geography-evidence.json#33623",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33623"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:b0e9e69876e6"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:d3054af45997",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "فومن",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "گیلان",
+    "region_id": "place:region:ir:1b05213c6eb1",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33411",
+      "observed_at": "2026-10-12T14:02:07.725507+00:00",
+      "content_hash": "acd549b39fc35a12a8a9601580abc368855c341cc579bbf70542599aaad25571",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province گیلان",
+      "capture": "geography-evidence.json#33411",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33411",
+        "33654"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:1b05213c6eb1"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:812342d43124",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "روستای رودخان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "گیلان",
+    "region_id": "place:region:ir:1b05213c6eb1",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33411",
+      "observed_at": "2026-10-12T14:02:07.725507+00:00",
+      "content_hash": "acd549b39fc35a12a8a9601580abc368855c341cc579bbf70542599aaad25571",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province گیلان",
+      "capture": "geography-evidence.json#33411",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33411",
+        "33654"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:1b05213c6eb1"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:f8f9d4667f90",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "قلعه رودخان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "گیلان",
+    "region_id": "place:region:ir:1b05213c6eb1",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33411",
+      "observed_at": "2026-10-12T14:02:07.725507+00:00",
+      "content_hash": "acd549b39fc35a12a8a9601580abc368855c341cc579bbf70542599aaad25571",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province گیلان",
+      "capture": "geography-evidence.json#33411",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33411",
+        "33654"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:1b05213c6eb1"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:ae3fb0b0c480",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "ماسوله",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "گیلان",
+    "region_id": "place:region:ir:1b05213c6eb1",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33411",
+      "observed_at": "2026-10-12T14:02:07.725507+00:00",
+      "content_hash": "acd549b39fc35a12a8a9601580abc368855c341cc579bbf70542599aaad25571",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province گیلان",
+      "capture": "geography-evidence.json#33411",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33411",
+        "33654"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:1b05213c6eb1"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:2791e0277229",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آبشار ماسوله",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "گیلان",
+    "region_id": "place:region:ir:1b05213c6eb1",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33411",
+      "observed_at": "2026-10-12T14:02:07.725507+00:00",
+      "content_hash": "acd549b39fc35a12a8a9601580abc368855c341cc579bbf70542599aaad25571",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province گیلان",
+      "capture": "geography-evidence.json#33411",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33411",
+        "33654"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:1b05213c6eb1"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:1a46c28f95fc",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "موزه روستایی گیلان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "گیلان",
+    "region_id": "place:region:ir:1b05213c6eb1",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33411",
+      "observed_at": "2026-10-12T14:02:07.725507+00:00",
+      "content_hash": "acd549b39fc35a12a8a9601580abc368855c341cc579bbf70542599aaad25571",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province گیلان",
+      "capture": "geography-evidence.json#33411",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33411",
+        "33654"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:1b05213c6eb1"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:9717f509c210",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آهار",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33459",
+      "observed_at": "2026-10-12T14:02:09.420099+00:00",
+      "content_hash": "1edbad89d6ebcab962d16566d1e37df62e9a11e6025e2ec1e41170b89cecbae2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33459",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33459",
+        "33460"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:0cc3d9d688a8",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آبشار شکرآب",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33459",
+      "observed_at": "2026-10-12T14:02:09.420099+00:00",
+      "content_hash": "1edbad89d6ebcab962d16566d1e37df62e9a11e6025e2ec1e41170b89cecbae2",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33459",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33459",
+        "33460"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:70ddfc71e208",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "چلاو",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33466",
+      "observed_at": "2026-10-12T14:02:15.904295+00:00",
+      "content_hash": "95755afa55da4c3e8f465f7fb6d03f5c98f6440544e6aac8cace057291fef791",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33466",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33466",
+        "33588",
+        "33613"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:efebbb97a227",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "الیمستان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33466",
+      "observed_at": "2026-10-12T14:02:15.904295+00:00",
+      "content_hash": "95755afa55da4c3e8f465f7fb6d03f5c98f6440544e6aac8cace057291fef791",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33466",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33466",
+        "33588",
+        "33613"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:2d929080ebde",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "روستای بلیران",
+    "aliases": [
+      "بلیران"
+    ],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33453",
+      "observed_at": "2026-10-12T14:02:26.379965+00:00",
+      "content_hash": "2693bdaf30e272a5967a60df4f17b82e22415a4898e40d0739e1f1cb0c70a859",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33453",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33453",
+        "33581"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:09f087bfce80",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "جنگل بلیران",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33453",
+      "observed_at": "2026-10-12T14:02:26.379965+00:00",
+      "content_hash": "2693bdaf30e272a5967a60df4f17b82e22415a4898e40d0739e1f1cb0c70a859",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33453",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33453",
+        "33581"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:550b91a45afa",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آبگرم بلیران",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "مازندران",
+    "region_id": "place:region:ir:f0c273954d33",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33453",
+      "observed_at": "2026-10-12T14:02:26.379965+00:00",
+      "content_hash": "2693bdaf30e272a5967a60df4f17b82e22415a4898e40d0739e1f1cb0c70a859",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province مازندران",
+      "capture": "geography-evidence.json#33453",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33581"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f0c273954d33"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:e36c37810930",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "زندان اسکندر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "یزد",
+    "region_id": "place:region:ir:f712eaf6bf72",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33667",
+      "observed_at": "2026-10-12T14:02:29.122528+00:00",
+      "content_hash": "1c93e0a9f6b5521282dfe381a002f26c9e93b4dd49c883c809f72aee52e0107f",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province یزد",
+      "capture": "geography-evidence.json#33667",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33667",
+        "33668",
+        "33669"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f712eaf6bf72"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:e1c412f6247f",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "بقعه دوازده امام",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "یزد",
+    "region_id": "place:region:ir:f712eaf6bf72",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33667",
+      "observed_at": "2026-10-12T14:02:29.122528+00:00",
+      "content_hash": "1c93e0a9f6b5521282dfe381a002f26c9e93b4dd49c883c809f72aee52e0107f",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province یزد",
+      "capture": "geography-evidence.json#33667",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33667",
+        "33668",
+        "33669"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f712eaf6bf72"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:7031e5855185",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "مسجد جامع یزد",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "یزد",
+    "region_id": "place:region:ir:f712eaf6bf72",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33667",
+      "observed_at": "2026-10-12T14:02:29.122528+00:00",
+      "content_hash": "1c93e0a9f6b5521282dfe381a002f26c9e93b4dd49c883c809f72aee52e0107f",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province یزد",
+      "capture": "geography-evidence.json#33667",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33667",
+        "33668",
+        "33669"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f712eaf6bf72"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:ee842a99e672",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "فهادان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "یزد",
+    "region_id": "place:region:ir:f712eaf6bf72",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33667",
+      "observed_at": "2026-10-12T14:02:29.122528+00:00",
+      "content_hash": "1c93e0a9f6b5521282dfe381a002f26c9e93b4dd49c883c809f72aee52e0107f",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province یزد",
+      "capture": "geography-evidence.json#33667",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33667",
+        "33668",
+        "33669"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f712eaf6bf72"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:d827b56f1d17",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آتشکده یزد",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "یزد",
+    "region_id": "place:region:ir:f712eaf6bf72",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33667",
+      "observed_at": "2026-10-12T14:02:29.122528+00:00",
+      "content_hash": "1c93e0a9f6b5521282dfe381a002f26c9e93b4dd49c883c809f72aee52e0107f",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province یزد",
+      "capture": "geography-evidence.json#33667",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33667",
+        "33668",
+        "33669"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f712eaf6bf72"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:0f2727cb8aa3",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "باغ دولت‌آباد",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "یزد",
+    "region_id": "place:region:ir:f712eaf6bf72",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33667",
+      "observed_at": "2026-10-12T14:02:29.122528+00:00",
+      "content_hash": "1c93e0a9f6b5521282dfe381a002f26c9e93b4dd49c883c809f72aee52e0107f",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province یزد",
+      "capture": "geography-evidence.json#33667",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33667",
+        "33668",
+        "33669"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:f712eaf6bf72"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:fc3c912aeb92",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "تایباد",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان رضوی",
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33656",
+      "observed_at": "2026-10-12T14:02:36.109037+00:00",
+      "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+      "capture": "geography-evidence.json#33656",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33656"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:dfb0c656aeb7"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:ab4badd3642c",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آرامگاه ابوبکر تایبادی",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان رضوی",
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33656",
+      "observed_at": "2026-10-12T14:02:36.109037+00:00",
+      "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+      "capture": "geography-evidence.json#33656",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33656"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:dfb0c656aeb7"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:e7dbde3ceabd",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "نشتیفان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان رضوی",
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33656",
+      "observed_at": "2026-10-12T14:02:36.109037+00:00",
+      "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+      "capture": "geography-evidence.json#33656",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33656"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:dfb0c656aeb7"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:8320b0b9e144",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "مسجد زوزن",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان رضوی",
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33656",
+      "observed_at": "2026-10-12T14:02:36.109037+00:00",
+      "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+      "capture": "geography-evidence.json#33656",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33656"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:dfb0c656aeb7"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:b6edd5cd4aea",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "خواف",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان رضوی",
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33656",
+      "observed_at": "2026-10-12T14:02:36.109037+00:00",
+      "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+      "capture": "geography-evidence.json#33656",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33656"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:dfb0c656aeb7"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:816b136d2d30",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "مسجد غیاثیه خرگرد",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان رضوی",
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33656",
+      "observed_at": "2026-10-12T14:02:36.109037+00:00",
+      "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+      "capture": "geography-evidence.json#33656",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33656"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:dfb0c656aeb7"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:332786cabbde",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "مسجد جامع سنگان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان رضوی",
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33656",
+      "observed_at": "2026-10-12T14:02:36.109037+00:00",
+      "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+      "capture": "geography-evidence.json#33656",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33656"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:dfb0c656aeb7"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:36f9d76f9538",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "مقبره عطار",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان رضوی",
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33656",
+      "observed_at": "2026-10-12T14:02:36.109037+00:00",
+      "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+      "capture": "geography-evidence.json#33656",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33656"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:dfb0c656aeb7"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:1293117d319f",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "مقبره خیام",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "خراسان رضوی",
+    "region_id": "place:region:ir:dfb0c656aeb7",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33656",
+      "observed_at": "2026-10-12T14:02:36.109037+00:00",
+      "content_hash": "63be46e915dfff3ad43614774d580e4ba520e46788c30ad45b7e83478e4b4fb0",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province خراسان رضوی",
+      "capture": "geography-evidence.json#33656",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33656"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:dfb0c656aeb7"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:b04e30ca6d9a",
+    "kind": "city",
+    "name_en": null,
+    "name_fa": "خوانسار",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "اصفهان",
+    "region_id": "place:region:ir:495336f5c97c",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33651",
+      "observed_at": "2026-10-12T14:02:40.511777+00:00",
+      "content_hash": "5e822d8ff9c9dc7d17cfc01ea7dff8e0d5ed55e34a68a702aa5f9a509b9d55f1",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province اصفهان",
+      "capture": "geography-evidence.json#33651",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33651",
+        "33652",
+        "33653"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:495336f5c97c"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:c807a415b7a9",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "آرامستان دولاب",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33670",
+      "observed_at": "2026-10-12T14:00:49.448985+00:00",
+      "content_hash": "adf96f0758eb9099620820b0dcc9fc950b0a7033db2fb165fa3b660f55f75c95",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33670",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33670"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:30134ffacda1",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "کاخ مرمر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33671",
+      "observed_at": "2026-10-12T14:00:56.425263+00:00",
+      "content_hash": "7f05dc68ae9eeab8e1744e722d0ee56e38861620e72d2362fcf09ee296cdfde5",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33671",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33662",
+        "33671",
+        "33679"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:5e794b9253be",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "برج آزادی",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33661",
+      "observed_at": "2026-10-12T14:01:00.802316+00:00",
+      "content_hash": "05ff8d6d79d63ecfb831f770d8421e0ed35e86bb825f20cdd8db803e4fead474",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33661",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33487",
+        "33661",
+        "33682"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:9c814fd7ea1e",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "میدان توپخانه",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33472",
+      "observed_at": "2026-10-12T14:01:04.409905+00:00",
+      "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33472",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33472",
+        "33680"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:8986bd6bf1db",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "محله عودلاجان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33472",
+      "observed_at": "2026-10-12T14:01:04.409905+00:00",
+      "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33472",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33472",
+        "33680"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:0617452e1438",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "خانه سلطان بیگم",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33472",
+      "observed_at": "2026-10-12T14:01:04.409905+00:00",
+      "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33472",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33472",
+        "33680"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:aaba78e73ab9",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "خانه موتمن‌الاطبا",
+    "aliases": [
+      "خانه موتمن الاطبا"
+    ],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33472",
+      "observed_at": "2026-10-12T14:01:04.409905+00:00",
+      "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33472",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33472",
+        "33680"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:ed0aeeadd69c",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "خانه اردیبهشت",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33472",
+      "observed_at": "2026-10-12T14:01:04.409905+00:00",
+      "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33472",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33472",
+        "33680"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:2db384df46b3",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "خیابان باب همایون",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33472",
+      "observed_at": "2026-10-12T14:01:04.409905+00:00",
+      "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33472",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33472",
+        "33680"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:3edfbc659868",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "میدان تجریش",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:9c2fdecea37e",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "خیابان ولیعصر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:48dfcc01e854",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "پارک قلمستان",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:dace9912d9a1",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "باغ فردوس",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:a236157d976e",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "پارک وی",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:571737eba84a",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "بازار صفویه",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:27350d6f5e88",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "پارک ملت",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:8d21785e84e3",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "پارک ساعی",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:02dddefa432f",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "میدان ولیعصر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:09f76e561fac",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "بلوار کشاورز",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:7c61f5616954",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "چهارراه ولیعصر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:cc43c55a7fa3",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "پارک دانشجو",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:77936c8165b5",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "تئاتر شهر",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:48862c3e87f2",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "میدان منیریه",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:attraction:ir:b17cf773a7d9",
+    "kind": "attraction",
+    "name_en": null,
+    "name_fa": "میدان راه‌آهن",
+    "aliases": [],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo published trip geography",
+      "url": "https://dalahoo.com/trip.cfm?id=33488",
+      "observed_at": "2026-10-12T14:01:42.542523+00:00",
+      "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+      "selector": ".inaglance / .itinerary .eachday",
+      "claim": "Named target/site in owned daily program; explicit visited province تهران",
+      "capture": "geography-evidence.json#33488",
+      "review": "exact aliases and owned program locations, 2026-10-12"
+    },
+    "source_tour_ids": {
+      "dalahoo": [
+        "33488"
+      ]
+    },
+    "source_regions": {
+      "dalahoo": [
+        "place:region:ir:cc06146070ec"
+      ]
+    }
+  },
+  {
+    "id": "place:city:ir:6783b2b39611",
+    "kind": "city",
+    "name_fa": "فیروزکوه",
+    "name_en": "Firuzkuh",
+    "aliases": [
+      "Firuzkuh"
+    ],
+    "country_code": "IR",
+    "region": "تهران",
+    "region_id": "place:region:ir:cc06146070ec",
+    "provenance": {
+      "source": "Dalahoo geography article",
+      "url": "https://dalahoo.com/news.cfm?id=5827",
+      "claim": "Published address places Firuzkuh in Tehran province",
+      "observed_at": "2026-10-12T14:11:44.962249+00:00",
+      "review": "exact independent province claim",
+      "content_hash": "c5003b508c05af14bf31c056dea656325001b78d6581b42c9bb7e158efd8f71d",
+      "selector": "p: exact Firuzkuh city/province geography",
+      "capture": "transit-geography-cdp.json"
+    }
+  },
+  {
+    "id": "place:city:ir:dacbd91fd1e1",
+    "kind": "city",
+    "name_fa": "نائین",
+    "name_en": "Nain",
+    "aliases": [
+      "نایین",
+      "Nain"
+    ],
+    "country_code": "IR",
+    "region": "اصفهان",
+    "region_id": "place:region:ir:495336f5c97c",
+    "provenance": {
+      "source": "Dalahoo geography article",
+      "url": "https://dalahoo.com/news.cfm?id=1252",
+      "claim": "Published mosque geography names Nain city/county in Isfahan",
+      "observed_at": "2026-10-12",
+      "review": "exact independent province claim"
     }
   }
 ]

@@ -1,0 +1,457 @@
+{
+  "observed_at": "2026-10-12T14:20:03.267226+00:00",
+  "catalog": "/home/sapo/Desktop/Finabce/other_projects/neshan/var/travel-catalog/catalog.sqlite3",
+  "catalog_version": "86050a8d319db3ae89fd7a41",
+  "transport": "in-process aiohttp HTTP/TestClient, fixture auth and isolated disposable state",
+  "samples": 120,
+  "search_http": {
+    "samples": 120,
+    "p50_ms": 18.318,
+    "p95_ms": 45.443,
+    "max_ms": 61.159
+  },
+  "meta_http": {
+    "samples": 120,
+    "p50_ms": 5.194,
+    "p95_ms": 8.447,
+    "max_ms": 21.529
+  },
+  "cold_search_http": {
+    "samples": 9,
+    "p50_ms": 73.991,
+    "p95_ms": 117.2,
+    "max_ms": 190.584
+  },
+  "cold_meta_ms": 61.117,
+  "elapsed_seconds": 4.231,
+  "process_cpu_seconds": 4.04,
+  "process_peak_rss": "97164 kB",
+  "process_rss": "97164 kB",
+  "bounds": {
+    "upstream_requests": 0,
+    "concurrent_db_workers": 1,
+    "pending_requests": 16,
+    "max_results": 50,
+    "cache_entries": 32,
+    "cache_serialized_bytes": 4194304,
+    "sqlite_cache_kib": 4096
+  },
+  "coverage": {
+    "tahagasht": {
+      "offers": 852,
+      "origin_city": 852,
+      "meeting_point": 0,
+      "comparable_irr": 294,
+      "stops": 978,
+      "resolved_stops": 903,
+      "availability_checked": 0,
+      "duration_counts": 425,
+      "tours": 205,
+      "trip_kinds": {
+        "package": 852
+      },
+      "unresolved_stops": [
+        [
+          "بالی",
+          28
+        ],
+        [
+          "هانگژو",
+          28
+        ],
+        [
+          "خلیج هالونگ (کروز)",
+          12
+        ],
+        [
+          "هوی‌آن",
+          4
+        ],
+        [
+          "ژانگجیاجی",
+          3
+        ]
+      ]
+    },
+    "dalahoo": {
+      "offers": 113,
+      "origin_city": 87,
+      "meeting_point": 113,
+      "comparable_irr": 111,
+      "stops": 659,
+      "resolved_stops": 393,
+      "availability_checked": 113,
+      "duration_counts": 113,
+      "tours": 109,
+      "trip_kinds": {
+        "day_trip": 67,
+        "group_tour": 45,
+        "other": 1
+      },
+      "unresolved_stops": [
+        [
+          "نیزارها",
+          6
+        ],
+        [
+          "سرو آباد",
+          4
+        ],
+        [
+          "اورامان",
+          4
+        ],
+        [
+          "مریوان",
+          4
+        ],
+        [
+          "روستای ارفع ده",
+          4
+        ],
+        [
+          "قلعه اسماعیلیه",
+          4
+        ],
+        [
+          "چشمه آبگرم مرتضی علی",
+          4
+        ],
+        [
+          "تپه های شن روان خیرآباد",
+          4
+        ],
+        [
+          "خور",
+          4
+        ],
+        [
+          "پالنگان",
+          3
+        ]
+      ]
+    }
+  },
+  "limitations": [
+    "Single-process local catalog benchmark; excludes Chrome and deployed service; not a concurrent load test.",
+    "Freshness is measured at capture time; unresolved geography is intentionally retained."
+  ],
+  "example_request": {
+    "agency_ids": [
+      "dalahoo"
+    ],
+    "origin_city_id": "place:thr",
+    "duration_buckets": [
+      "day_trip"
+    ],
+    "limit": 1,
+    "match_mode": "strict"
+  },
+  "example_response": {
+    "results": [
+      {
+        "result_id": "dalahoo:33472:offer",
+        "tour_id": "dalahoo:33472",
+        "offer_id": "dalahoo:33472:offer",
+        "agency": {
+          "id": "dalahoo",
+          "name_fa": "دالاهو"
+        },
+        "title": "تهران گردی",
+        "image": null,
+        "trip_kind": "day_trip",
+        "route": {
+          "origin": {
+            "city": {
+              "id": "place:thr",
+              "kind": "city",
+              "name_fa": "تهران",
+              "name_en": "Tehran",
+              "aliases": [
+                "THR",
+                "IKA",
+                "Mehrabad",
+                "Tehran"
+              ],
+              "country_code": "IR",
+              "region": "تهران"
+            },
+            "meeting_point": "میدان امام خمینی (مقابل بانک تجارت)",
+            "resolution_evidence": {
+              "source": "Dalahoo published trip geography",
+              "url": "https://dalahoo.com/trip.cfm?id=33472",
+              "observed_at": "2026-10-12T14:01:04.409905+00:00",
+              "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+              "selector": ".inaglance / .itinerary .eachday",
+              "claim": "Tehran city tour begins at Toopkhaneh / Imam Khomeini square",
+              "capture": "geography-evidence.json#33472",
+              "review": "exact aliases and owned program locations, 2026-10-12"
+            }
+          },
+          "origin_alternatives": [],
+          "stops": [
+            {
+              "id": "place:attraction:ir:9c814fd7ea1e",
+              "name_fa": "میدان توپخانه",
+              "resolved": true,
+              "country_code": "IR",
+              "province": "تهران",
+              "resolution_status": "resolved",
+              "resolution_evidence": {
+                "source": "Dalahoo published trip geography",
+                "url": "https://dalahoo.com/trip.cfm?id=33472",
+                "observed_at": "2026-10-12T14:01:04.409905+00:00",
+                "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+                "selector": ".inaglance / .itinerary .eachday",
+                "claim": "Named target/site in owned daily program; explicit visited province تهران",
+                "capture": "geography-evidence.json#33472",
+                "review": "exact aliases and owned program locations, 2026-10-12"
+              }
+            },
+            {
+              "id": "place:attraction:ir:8986bd6bf1db",
+              "name_fa": "محله عودلاجان",
+              "resolved": true,
+              "country_code": "IR",
+              "province": "تهران",
+              "resolution_status": "resolved",
+              "resolution_evidence": {
+                "source": "Dalahoo published trip geography",
+                "url": "https://dalahoo.com/trip.cfm?id=33472",
+                "observed_at": "2026-10-12T14:01:04.409905+00:00",
+                "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+                "selector": ".inaglance / .itinerary .eachday",
+                "claim": "Named target/site in owned daily program; explicit visited province تهران",
+                "capture": "geography-evidence.json#33472",
+                "review": "exact aliases and owned program locations, 2026-10-12"
+              }
+            },
+            {
+              "id": "place:attraction:ir:0617452e1438",
+              "name_fa": "خانه سلطان بیگم",
+              "resolved": true,
+              "country_code": "IR",
+              "province": "تهران",
+              "resolution_status": "resolved",
+              "resolution_evidence": {
+                "source": "Dalahoo published trip geography",
+                "url": "https://dalahoo.com/trip.cfm?id=33472",
+                "observed_at": "2026-10-12T14:01:04.409905+00:00",
+                "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+                "selector": ".inaglance / .itinerary .eachday",
+                "claim": "Named target/site in owned daily program; explicit visited province تهران",
+                "capture": "geography-evidence.json#33472",
+                "review": "exact aliases and owned program locations, 2026-10-12"
+              }
+            },
+            {
+              "id": "place:attraction:ir:aaba78e73ab9",
+              "name_fa": "خانه موتمن الاطبا",
+              "resolved": true,
+              "country_code": "IR",
+              "province": "تهران",
+              "resolution_status": "resolved",
+              "resolution_evidence": {
+                "source": "Dalahoo published trip geography",
+                "url": "https://dalahoo.com/trip.cfm?id=33472",
+                "observed_at": "2026-10-12T14:01:04.409905+00:00",
+                "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+                "selector": ".inaglance / .itinerary .eachday",
+                "claim": "Named target/site in owned daily program; explicit visited province تهران",
+                "capture": "geography-evidence.json#33472",
+                "review": "exact aliases and owned program locations, 2026-10-12"
+              }
+            },
+            {
+              "id": "place:attraction:ir:ed0aeeadd69c",
+              "name_fa": "خانه اردیبهشت",
+              "resolved": true,
+              "country_code": "IR",
+              "province": "تهران",
+              "resolution_status": "resolved",
+              "resolution_evidence": {
+                "source": "Dalahoo published trip geography",
+                "url": "https://dalahoo.com/trip.cfm?id=33472",
+                "observed_at": "2026-10-12T14:01:04.409905+00:00",
+                "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+                "selector": ".inaglance / .itinerary .eachday",
+                "claim": "Named target/site in owned daily program; explicit visited province تهران",
+                "capture": "geography-evidence.json#33472",
+                "review": "exact aliases and owned program locations, 2026-10-12"
+              }
+            },
+            {
+              "id": "place:attraction:ir:8986bd6bf1db",
+              "name_fa": "محله عودلاجان",
+              "resolved": true,
+              "country_code": "IR",
+              "province": "تهران",
+              "resolution_status": "resolved",
+              "resolution_evidence": {
+                "source": "Dalahoo published trip geography",
+                "url": "https://dalahoo.com/trip.cfm?id=33472",
+                "observed_at": "2026-10-12T14:01:04.409905+00:00",
+                "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+                "selector": ".inaglance / .itinerary .eachday",
+                "claim": "Named target/site in owned daily program; explicit visited province تهران",
+                "capture": "geography-evidence.json#33472",
+                "review": "exact aliases and owned program locations, 2026-10-12"
+              }
+            },
+            {
+              "id": "place:attraction:ir:2db384df46b3",
+              "name_fa": "خیابان باب همایون",
+              "resolved": true,
+              "country_code": "IR",
+              "province": "تهران",
+              "resolution_status": "resolved",
+              "resolution_evidence": {
+                "source": "Dalahoo published trip geography",
+                "url": "https://dalahoo.com/trip.cfm?id=33472",
+                "observed_at": "2026-10-12T14:01:04.409905+00:00",
+                "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+                "selector": ".inaglance / .itinerary .eachday",
+                "claim": "Named target/site in owned daily program; explicit visited province تهران",
+                "capture": "geography-evidence.json#33472",
+                "review": "exact aliases and owned program locations, 2026-10-12"
+              }
+            },
+            {
+              "id": "place:attraction:sadr-azam-house",
+              "name_fa": "خانه تاریخی صدراعظم",
+              "resolved": true,
+              "country_code": "IR",
+              "province": "تهران",
+              "resolution_status": "resolved",
+              "resolution_evidence": {
+                "source": "Dalahoo published trip geography",
+                "url": "https://dalahoo.com/trip.cfm?id=33472",
+                "observed_at": "2026-10-12T14:01:04.409905+00:00",
+                "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+                "selector": ".inaglance / .itinerary .eachday",
+                "claim": "Named target/site in owned daily program; explicit visited province تهران",
+                "capture": "geography-evidence.json#33472",
+                "review": "exact aliases and owned program locations, 2026-10-12"
+              }
+            }
+          ],
+          "visited_regions": [
+            {
+              "id": "place:region:ir:cc06146070ec",
+              "kind": "province",
+              "name_fa": "تهران",
+              "country_code": "IR",
+              "evidence": {
+                "source_url": "https://dalahoo.com/trip.cfm?id=33472",
+                "observed_at": "2026-10-12T11:11:21.992909+00:00",
+                "content_hash": "455d420767d23acb099a8c5449a281683d5f4bc2e859b48755c68a46a336f506",
+                "selector": ".inaglance .right .row",
+                "label": "استان‌ مورد بازدید",
+                "value": "تهران"
+              }
+            }
+          ],
+          "return_to_origin": null,
+          "order_known": true
+        },
+        "date": {
+          "id": "dalahoo:33472:departure",
+          "kind": "fixed",
+          "start": "2026-10-15",
+          "end": "2026-10-15",
+          "start_jalali": {
+            "y": 1405,
+            "m": 7,
+            "d": 23,
+            "month_name": "مهر"
+          },
+          "end_jalali": {
+            "y": 1405,
+            "m": 7,
+            "d": 23,
+            "month_name": "مهر"
+          },
+          "start_datetime": "2026-10-15T15:00:00+03:30",
+          "end_derivation": null
+        },
+        "dates": [
+          {
+            "id": "dalahoo:33472:departure",
+            "kind": "fixed",
+            "start": "2026-10-15",
+            "end": "2026-10-15",
+            "start_jalali": {
+              "y": 1405,
+              "m": 7,
+              "d": 23,
+              "month_name": "مهر"
+            },
+            "end_jalali": {
+              "y": 1405,
+              "m": 7,
+              "d": 23,
+              "month_name": "مهر"
+            },
+            "start_datetime": "2026-10-15T15:00:00+03:30",
+            "end_derivation": null
+          }
+        ],
+        "duration": {
+          "nights": 0,
+          "days": 1,
+          "flexible": null,
+          "label": "تهران گردی پیاده‌روی در محله عودلاجان |نیم‌روزه در 23 مهر 1405 محدود کد: 33472",
+          "bucket": "day_trip"
+        },
+        "transport_modes": [
+          "walking"
+        ],
+        "hotel": null,
+        "hotels": [],
+        "meal_plan": null,
+        "meal_plans": [],
+        "price": {
+          "kind": "exact",
+          "per_person_irr": "9500000",
+          "original": {
+            "amount": "9500000",
+            "currency": "IRR"
+          },
+          "basis": "قیمت هر نفر",
+          "completeness": "complete",
+          "requires_confirmation": true,
+          "additional_costs": [],
+          "components": [
+            {
+              "amount": "9500000",
+              "currency": "IRR"
+            }
+          ]
+        },
+        "availability": {
+          "status": "limited",
+          "checked_at": "2026-10-12T11:11:21.992909+00:00"
+        },
+        "freshness": {
+          "listing_checked_at": "2026-10-12T11:32:39.687818+00:00"
+        },
+        "capabilities": {
+          "live_quote": false
+        },
+        "source_url": "https://dalahoo.com/trip.cfm?id=33472",
+        "match": {
+          "score": 1.0,
+          "matched": [
+            "origin_city",
+            "duration"
+          ],
+          "unknown": [],
+          "relaxed": false
+        }
+      }
+    ],
+    "total": 41,
+    "next_cursor": "eyJvZmZzZXQiOjEsInJlcXVlc3QiOiI5OTVmYTQ4NjIzMjVjOGIwNzlhYjIzM2ZiNDJlYzRlM2Q1MDcwNDUwZTUxYWVmYzM3ZGU4MzE3ODE4MmQ1ZWY3IiwidmVyc2lvbiI6Ijg2MDUwYThkMzE5ZGIzYWU4OWZkN2E0MSJ9",
+    "catalog_version": "86050a8d319db3ae89fd7a41"
+  }
+}

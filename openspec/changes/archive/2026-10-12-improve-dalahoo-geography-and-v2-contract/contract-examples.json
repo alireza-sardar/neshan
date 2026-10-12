@@ -1,0 +1,650 @@
+{
+  "observed_at": "2026-10-12T14:16:54.973066+00:00",
+  "places": {
+    "request": "GET /api/tours/v2/places?q=آمل",
+    "response": {
+      "items": [
+        {
+          "id": "place:city:ir:4328b9fa547d",
+          "kind": "city",
+          "name_fa": "آمل",
+          "parent_name_fa": "مازندران",
+          "count": 4
+        }
+      ],
+      "catalog_version": "1b8ab7abd2c17c5b5af90178"
+    }
+  },
+  "detail": {
+    "request": {
+      "path": "/api/tours/v2/dalahoo:33426",
+      "body": {}
+    },
+    "response": {
+      "agency": {
+        "id": "dalahoo",
+        "name_fa": "دالاهو"
+      },
+      "preselected_offer_id": "dalahoo:33426:offer",
+      "offers": [
+        {
+          "result_id": "dalahoo:33426:offer",
+          "tour_id": "dalahoo:33426",
+          "offer_id": "dalahoo:33426:offer",
+          "agency": {
+            "id": "dalahoo",
+            "name_fa": "دالاهو"
+          },
+          "title": "قلعه الموت و دریاچه اوان",
+          "image": null,
+          "trip_kind": "day_trip",
+          "route": {
+            "origin": {
+              "city": {
+                "id": "place:thr",
+                "kind": "city",
+                "name_fa": "تهران",
+                "name_en": "Tehran",
+                "aliases": [
+                  "THR",
+                  "IKA",
+                  "Mehrabad",
+                  "Tehran"
+                ],
+                "country_code": "IR",
+                "region": "تهران"
+              },
+              "meeting_point": "میدان آرژانتین، بالاتر از فروشگاه شهروند",
+              "resolution_evidence": {
+                "source": "Dalahoo published trip geography",
+                "url": "https://dalahoo.com/trip.cfm?id=33426",
+                "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                "selector": ".inaglance / .itinerary .eachday",
+                "claim": "Source explicitly prefixes this address تهران:",
+                "capture": "geography-evidence.json#33426",
+                "review": "exact aliases and owned program locations, 2026-10-12"
+              }
+            },
+            "origin_alternatives": [],
+            "stops": [
+              {
+                "id": "place:attraction:ir:6b5f3e4aba35",
+                "name_fa": "منطقه الموت",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              },
+              {
+                "id": "place:attraction:ir:35483978f75f",
+                "name_fa": "روستای گازرخان",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              },
+              {
+                "id": "place:attraction:ir:61f1ffea359a",
+                "name_fa": "قلعه الموت",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              },
+              {
+                "id": "place:attraction:ir:5219c30ac350",
+                "name_fa": "صخره های اندج",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              },
+              {
+                "id": "place:attraction:ir:f93c146b05eb",
+                "name_fa": "دریاچه اوان",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              }
+            ],
+            "visited_regions": [
+              {
+                "id": "place:region:ir:a5b239686662",
+                "kind": "province",
+                "name_fa": "قزوین",
+                "country_code": "IR",
+                "evidence": {
+                  "source_url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T11:10:21.761277+00:00",
+                  "content_hash": "acd0fca6a442950aa4b624f1df0c710b620e9f48abaada58f5cf0569c067e803",
+                  "selector": ".inaglance .right .row",
+                  "label": "استان‌ مورد بازدید",
+                  "value": "قزوین"
+                }
+              }
+            ],
+            "return_to_origin": null,
+            "order_known": true
+          },
+          "date": {
+            "id": "dalahoo:33426:departure",
+            "kind": "fixed",
+            "start": "2026-10-15",
+            "end": "2026-10-15",
+            "start_jalali": {
+              "y": 1405,
+              "m": 7,
+              "d": 23,
+              "month_name": "مهر"
+            },
+            "end_jalali": {
+              "y": 1405,
+              "m": 7,
+              "d": 23,
+              "month_name": "مهر"
+            },
+            "start_datetime": "2026-10-15T05:00:00+03:30",
+            "end_derivation": null
+          },
+          "dates": [
+            {
+              "id": "dalahoo:33426:departure",
+              "kind": "fixed",
+              "start": "2026-10-15",
+              "end": "2026-10-15",
+              "start_jalali": {
+                "y": 1405,
+                "m": 7,
+                "d": 23,
+                "month_name": "مهر"
+              },
+              "end_jalali": {
+                "y": 1405,
+                "m": 7,
+                "d": 23,
+                "month_name": "مهر"
+              },
+              "start_datetime": "2026-10-15T05:00:00+03:30",
+              "end_derivation": null
+            }
+          ],
+          "duration": {
+            "nights": 0,
+            "days": 1,
+            "flexible": null,
+            "label": "قلعه الموت و دریاچه اوان میدل باس-حرکت از تهران و کرج |یک‌روزه در 23 مهر 1405 محدود کد: 33426",
+            "bucket": "day_trip"
+          },
+          "transport_modes": [
+            "bus"
+          ],
+          "hotel": null,
+          "hotels": [],
+          "meal_plan": null,
+          "meal_plans": [],
+          "price": {
+            "kind": "exact",
+            "per_person_irr": "27000000",
+            "original": {
+              "amount": "27000000",
+              "currency": "IRR"
+            },
+            "basis": "قیمت هر نفر",
+            "completeness": "complete",
+            "requires_confirmation": true,
+            "additional_costs": [],
+            "components": [
+              {
+                "amount": "27000000",
+                "currency": "IRR"
+              }
+            ]
+          },
+          "availability": {
+            "status": "limited",
+            "checked_at": "2026-10-12T11:10:21.761277+00:00"
+          },
+          "freshness": {
+            "listing_checked_at": "2026-10-12T11:32:39.687818+00:00"
+          },
+          "capabilities": {
+            "live_quote": false
+          },
+          "source_url": "https://dalahoo.com/trip.cfm?id=33426",
+          "match": {
+            "score": 1.0,
+            "matched": [],
+            "unknown": [],
+            "relaxed": false
+          },
+          "matches_filters": true,
+          "quote_inputs": {
+            "supported": false,
+            "origins": [],
+            "reason": "agency_unsupported"
+          }
+        },
+        {
+          "result_id": "dalahoo:33426:offer:boarding:1",
+          "tour_id": "dalahoo:33426",
+          "offer_id": "dalahoo:33426:offer:boarding:1",
+          "agency": {
+            "id": "dalahoo",
+            "name_fa": "دالاهو"
+          },
+          "title": "قلعه الموت و دریاچه اوان",
+          "image": null,
+          "trip_kind": "day_trip",
+          "route": {
+            "origin": {
+              "city": {
+                "id": "place:karaj",
+                "kind": "city",
+                "name_fa": "کرج",
+                "name_en": "Karaj",
+                "aliases": [],
+                "country_code": "IR",
+                "region": null
+              },
+              "meeting_point": "پلیس راه کرج-قزوین",
+              "resolution_evidence": null
+            },
+            "origin_alternatives": [],
+            "stops": [
+              {
+                "id": "place:attraction:ir:6b5f3e4aba35",
+                "name_fa": "منطقه الموت",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              },
+              {
+                "id": "place:attraction:ir:35483978f75f",
+                "name_fa": "روستای گازرخان",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              },
+              {
+                "id": "place:attraction:ir:61f1ffea359a",
+                "name_fa": "قلعه الموت",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              },
+              {
+                "id": "place:attraction:ir:5219c30ac350",
+                "name_fa": "صخره های اندج",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              },
+              {
+                "id": "place:attraction:ir:f93c146b05eb",
+                "name_fa": "دریاچه اوان",
+                "resolved": true,
+                "country_code": "IR",
+                "province": "قزوین",
+                "resolution_status": "resolved",
+                "resolution_evidence": {
+                  "source": "Dalahoo published trip geography",
+                  "url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T14:00:42.029628+00:00",
+                  "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+                  "selector": ".inaglance / .itinerary .eachday",
+                  "claim": "Named target/site in owned daily program; explicit visited province قزوین",
+                  "capture": "geography-evidence.json#33426",
+                  "review": "exact aliases and owned program locations, 2026-10-12"
+                }
+              }
+            ],
+            "visited_regions": [
+              {
+                "id": "place:region:ir:a5b239686662",
+                "kind": "province",
+                "name_fa": "قزوین",
+                "country_code": "IR",
+                "evidence": {
+                  "source_url": "https://dalahoo.com/trip.cfm?id=33426",
+                  "observed_at": "2026-10-12T11:10:21.761277+00:00",
+                  "content_hash": "acd0fca6a442950aa4b624f1df0c710b620e9f48abaada58f5cf0569c067e803",
+                  "selector": ".inaglance .right .row",
+                  "label": "استان‌ مورد بازدید",
+                  "value": "قزوین"
+                }
+              }
+            ],
+            "return_to_origin": null,
+            "order_known": true
+          },
+          "date": {
+            "id": "dalahoo:33426:departure:boarding:1",
+            "kind": "fixed",
+            "start": "2026-10-15",
+            "end": "2026-10-15",
+            "start_jalali": {
+              "y": 1405,
+              "m": 7,
+              "d": 23,
+              "month_name": "مهر"
+            },
+            "end_jalali": {
+              "y": 1405,
+              "m": 7,
+              "d": 23,
+              "month_name": "مهر"
+            },
+            "start_datetime": "2026-10-15T05:45:00+03:30",
+            "end_derivation": null
+          },
+          "dates": [
+            {
+              "id": "dalahoo:33426:departure:boarding:1",
+              "kind": "fixed",
+              "start": "2026-10-15",
+              "end": "2026-10-15",
+              "start_jalali": {
+                "y": 1405,
+                "m": 7,
+                "d": 23,
+                "month_name": "مهر"
+              },
+              "end_jalali": {
+                "y": 1405,
+                "m": 7,
+                "d": 23,
+                "month_name": "مهر"
+              },
+              "start_datetime": "2026-10-15T05:45:00+03:30",
+              "end_derivation": null
+            }
+          ],
+          "duration": {
+            "nights": 0,
+            "days": 1,
+            "flexible": null,
+            "label": "قلعه الموت و دریاچه اوان میدل باس-حرکت از تهران و کرج |یک‌روزه در 23 مهر 1405 محدود کد: 33426",
+            "bucket": "day_trip"
+          },
+          "transport_modes": [
+            "bus"
+          ],
+          "hotel": null,
+          "hotels": [],
+          "meal_plan": null,
+          "meal_plans": [],
+          "price": {
+            "kind": "exact",
+            "per_person_irr": "27000000",
+            "original": {
+              "amount": "27000000",
+              "currency": "IRR"
+            },
+            "basis": "قیمت هر نفر",
+            "completeness": "complete",
+            "requires_confirmation": true,
+            "additional_costs": [],
+            "components": [
+              {
+                "amount": "27000000",
+                "currency": "IRR"
+              }
+            ]
+          },
+          "availability": {
+            "status": "limited",
+            "checked_at": "2026-10-12T11:10:21.761277+00:00"
+          },
+          "freshness": {
+            "listing_checked_at": "2026-10-12T11:32:39.687818+00:00"
+          },
+          "capabilities": {
+            "live_quote": false
+          },
+          "source_url": "https://dalahoo.com/trip.cfm?id=33426",
+          "match": {
+            "score": 1.0,
+            "matched": [],
+            "unknown": [],
+            "relaxed": false
+          },
+          "matches_filters": true,
+          "quote_inputs": {
+            "supported": false,
+            "origins": [],
+            "reason": "agency_unsupported"
+          }
+        }
+      ],
+      "capabilities": {
+        "live_quote": false
+      },
+      "catalog_version": "1b8ab7abd2c17c5b5af90178"
+    }
+  },
+  "quote_inputs": {
+    "tour_id": "tahagasht:tour:445122d8781d88b124baa9dfcf5b",
+    "offer_id": "tahagasht:offer:4242fc5603eefe11a2126a79de74",
+    "quote_inputs": {
+      "supported": true,
+      "origins": [
+        {
+          "name": "تهران",
+          "names_by_language": {
+            "fa": "تهران",
+            "en": "Tehran"
+          },
+          "aliases": [
+            "ایران - تهران - همه فرودگاه ها",
+            "تهران",
+            "Tehran",
+            "THR"
+          ],
+          "country_code": "IR",
+          "city": "Tehran",
+          "code": "THR",
+          "code_system": "IATA",
+          "external_ids": {}
+        }
+      ],
+      "request_defaults": {
+        "agency_id": "tahagasht",
+        "tour_id": "tahagasht:tour:445122d8781d88b124baa9dfcf5b",
+        "origin": {
+          "name": "تهران",
+          "names_by_language": {
+            "fa": "تهران",
+            "en": "Tehran"
+          },
+          "aliases": [
+            "ایران - تهران - همه فرودگاه ها",
+            "تهران",
+            "Tehran",
+            "THR"
+          ],
+          "country_code": "IR",
+          "city": "Tehran",
+          "code": "THR",
+          "code_system": "IATA",
+          "external_ids": {}
+        },
+        "nationality": "IR",
+        "requested_currency": "IRR"
+      },
+      "required": [
+        "origin",
+        "start_date",
+        "end_date",
+        "party"
+      ],
+      "constraints": {
+        "max_rooms": 3,
+        "max_travelers": 9,
+        "adults_per_room_min": 1,
+        "adults_per_room_max": 4,
+        "children_per_room_max": 3,
+        "adult_age_min": 12,
+        "child_age_min": 3,
+        "child_age_max": 11,
+        "infant_age_min": 1,
+        "infant_age_max": 2,
+        "nights_min": 1,
+        "nights_max": 30,
+        "departure_after": "today_utc",
+        "departure_within_days": 365,
+        "cabin": "Economy"
+      },
+      "selection_fields": {
+        "accommodation_option_id": "live_quote.hotels[].id",
+        "transport_option_id": "live_quote.flights[].id"
+      },
+      "unsupported_fields": [
+        "offer_id",
+        "variant_id",
+        "residency"
+      ]
+    }
+  },
+  "availability_facet": [
+    {
+      "id": "available",
+      "count": 90
+    },
+    {
+      "id": "limited",
+      "count": 23
+    },
+    {
+      "id": "sold_out",
+      "count": 0
+    },
+    {
+      "id": "unknown",
+      "count": 852
+    }
+  ],
+  "zero_count_origin_options": [
+    {
+      "id": "place:ifn",
+      "count": 0,
+      "kind": "city",
+      "name_fa": "اصفهان"
+    },
+    {
+      "id": "place:mhd",
+      "count": 0,
+      "kind": "city",
+      "name_fa": "مشهد"
+    }
+  ],
+  "current_warnings": [],
+  "stale_warning_example": {
+    "context": "Actual catalog queried with a clock advanced 86402 seconds; not a current production incident",
+    "warnings": [
+      {
+        "agency_id": "tahagasht",
+        "code": "stale"
+      },
+      {
+        "agency_id": "dalahoo",
+        "code": "stale"
+      }
+    ]
+  }
+}

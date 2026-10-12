@@ -678,7 +678,10 @@ def create_app(
     bot_enabled=False,
     catalog_db=DEFAULT_CATALOG,
     tour_quote_service=None,
+    tours_v2_enabled=None,
 ):
+    if tours_v2_enabled is None:
+        tours_v2_enabled = os.environ.get('TELEGRAM_TOURS_V2_ENABLED', '').lower() in {'1', 'true', 'yes'}
     jobs = Jobs(state_dir, searcher, cdp_url, clock=clock)
     from travel_crawlers.agencies.tahagasht.quotes import LiveQuotes
     quote_service = tour_quote_service or LiveQuotes()
@@ -802,6 +805,7 @@ def create_app(
                 "csrf": session["csrf"],
                 "next_at": jobs.next_at(session["user_id"]),
                 "server_time": clock(),
+                "features": {"tours_v2_enabled": bool(tours_v2_enabled)},
                 "last_job_id": latest["id"] if latest else None,
                 **jobs.quota(session["user_id"]),
             }
@@ -972,6 +976,8 @@ def create_app(
 
     async def tour_catalog_v2(request):
         auth(request, write=request.method == 'POST')
+        if not tours_v2_enabled:
+            return response({'code': 'tours_v2_disabled', 'message': 'جستجوی یکپارچه هنوز فعال نشده است.'}, 503)
         try:
             endpoint = request.match_info.get('endpoint')
             if request.method == 'GET':

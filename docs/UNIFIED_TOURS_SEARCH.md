@@ -1,6 +1,6 @@
 # Unified Tours backend v2
 
-The backend searches saved **Tahagasht and Dalahoo offers** together. Agency is a filter. Hipersia is excluded. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Existing v1 and `/api/tours/{id}/quote` are unchanged. The frontend has not switched to v2 yet.
+The backend searches saved **Tahagasht and Dalahoo offers** together. Agency is a filter. Hipersia is excluded. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Existing v1 and `/api/tours/{id}/quote` are unchanged. Rollout is opt-in; frontend integration consumes the feature flag described below.
 
 ## Prepare the catalog
 
@@ -8,7 +8,7 @@ The backend searches saved **Tahagasht and Dalahoo offers** together. Agency is 
 .venv/bin/python scripts/rebuild_tour_search.py --catalog var/travel-catalog/catalog.sqlite3
 ```
 
-The additive backfill reads one validated bundle at a time. Each agency commits independently; a failure preserves its preceding projection, produces a typed warning and exits nonzero. No source archive or immutable bundle version changes. Subsequent `TourCatalog.save_bundle` writes refresh just that product in the same transaction as its normalized entities. Increment `search_projection.VERSION` and repeat the backfill when changing projection or place-resolution rules. An absent/incompatible projection returns 503; v1 still works. This order does not authorize deployment or service restart.
+The additive backfill reads one validated bundle at a time. Each agency commits independently; a failure preserves its preceding projection, produces a typed warning and exits nonzero. No source archive or immutable bundle version changes. A failed agency whose preceding projection is incompatible is suppressed until its successful rebuild; healthy agencies remain queryable. Compatible preceding rows can remain visible only while their evidence is fresh, with a failure warning. Subsequent `TourCatalog.save_bundle` writes refresh just that product in the same transaction as its normalized entities. Increment `search_projection.VERSION` and repeat the backfill when changing projection or place-resolution rules. An absent/incompatible projection returns 503; v1 still works. This order does not authorize deployment or service restart.
 
 ## Routes
 
@@ -56,7 +56,7 @@ V2 meta/search/detail consistently expose Persian agency `name_fa` labels; bilin
 
 An empty agency list means both active agencies. IDs come from meta/places, not guessed strings. Origin matching is exact against the offer's own evidenced city. An offer without owned origin uses evidenced product alternatives; selected alternatives are labelled `product_fallback`, and alternative origins never become sequential trip stops. Unknown meeting-point cities do not default to Tehran.
 
-Within multi-select filters the values are OR alternatives. Different filter groups are AND constraints on the same offer. Destination matches an evidenced ordered stop or its resolved ancestors. A partially unresolved route cannot prove a contradiction merely because the selected city is absent from its resolved subset. A route whose country facts are all known can contradict a country constraint.
+Within multi-select filters the values are OR alternatives. Different filter groups are AND constraints on the same offer. Destination matches an evidenced ordered stop, its resolved ancestors, or an explicitly published visited region. Visited regions are separate route facts and do not change the parents of transit stops. A partially unresolved route cannot prove a contradiction merely because the selected city is absent from its resolved subset. A route whose country facts are all known can contradict a country constraint.
 
 A known contradiction always excludes. Unknown active facts include with `match.unknown` in relaxed mode and exclude in strict mode. Explicit `unknown` availability or duration buckets can be requested directly. With a date range, on-request dates only appear when the toggle is enabled; they remain unknown dates, so strict date matching excludes them. No year or return date is fabricated.
 
@@ -75,7 +75,7 @@ Additional fidelity fields:
 - `price.completeness`, `requires_confirmation`, `additional_costs`, `components`: base rates stay distinct from unknown/extra costs and mixed currencies. An advertised base of zero does not make a tour with an unpriced mandatory ticket free.
 - `date.end_derivation`: supplied return estimates retain their provenance.
 
-`total` and `agency_counts` are fully filtered. Each facet is recomputed under the **other** active filters, omitting its own filter group. `applied` normalizes aliases/text, decimal strings and set ordering. `catalog_version` binds revision, eligibility transitions and refresh-status metadata. `next_cursor` is opaque and request/version-bound: unchanged requests page stable deterministic ordering; changed filters return 400; a changed version returns 409 with `code=catalog_changed`, prompting a fresh search. Maximum page size is 50.
+`total` and `agency_counts` are fully filtered. Each facet is recomputed under the **other** active filters, omitting its own filter group. Options from the whole currently eligible two-agency catalog remain present with count zero when the other filters eliminate them. This option universe excludes retired places; use `/places?include_empty=1` for empty gazetteer entries. The `availability` facet always has `available`, `limited`, `sold_out`, `unknown`; sold-out offers remain ineligible, so that option has count zero. `applied` normalizes aliases/text, decimal strings and set ordering. `catalog_version` binds revision, eligibility transitions and refresh-status metadata. `next_cursor` is opaque and request/version-bound: unchanged requests page stable deterministic ordering; changed filters return 400; a changed version returns 409 with `code=catalog_changed`, prompting a fresh search. Maximum page size is 50.
 
 ### Detail
 
@@ -87,8 +87,8 @@ Each detail offer includes `matches_filters`. Its matched/unknown facts and scor
 
 Agency-specific interpretation stays in each provider's `search_facts.py`; shared date/duration/price semantics live in `search_projection.py`. Legacy bundle models retain their meanings. Providers expose `CrawlerCapabilities.search_filters`.
 
-- **Origins:** explicit source city/code/alias or reviewed exact address mapping only. Dalahoo's full Argentine Square address is evidenced as Tehran on source trip 33426. A shortened or different address does not inherit that mapping. Verbatim meeting points remain separate.
-- **Places:** `core/search_places.json` contains reviewed Persian aliases with Natural Earth/source provenance. Ambiguous names such as مصر are not matched to Egypt or a village by guessing. Source-unique venue entries are restricted to reviewed Dalahoo executions, with country/region unknown if unproved. Unresolved nature stops retain their names and order. Region names retain supplied gazetteer spelling where a reviewed Persian name is absent.
+- **Origins:** explicit source city/code/alias or reviewed exact full-address mapping only. Dalahoo trip 33426 prefixes its address with تهران:, while 33453 and 33581 explicitly depart from Tehran in their owned day programs. Other reviewed Tehran city-walk addresses have their own evidence in `agencies/dalahoo/geography.json`. A shortened/different address never inherits a mapping. Verbatim meeting points remain separate; airport or metro references alone do not imply the city.
+- **Places:** `core/search_places.json` contains reviewed exact Persian aliases and provenance. All 31 Iranian provinces use the retained Natural Earth Persian labels; existing ids are preserved. Curated Dalahoo sites require reviewed execution ids and explicit source province context. For example, مصر on the reviewed Isfahan desert itinerary resolves to its attraction identity; it does not resolve globally to Egypt or to an unspecified village. `route.stops[].resolution_status` is `resolved`, `ambiguous` or `unresolved`; unproved names retain their text and order. Fuzzy matching is disabled. `resolution_evidence` identifies the source dataset or dated public capture. `route.visited_regions` carries explicit source geography and its evidence separately: فیروزکوه retains Tehran province on a Mazandaran itinerary. Karaj's obsolete Natural Earth Tehran-parent field is not adopted.
 - **Duration:** explicit counts only, never days-minus-one. Explicit one/half-day zero-night Dalahoo executions occupy one calendar-day bucket while retaining the original label. Buckets are `day_trip`, `1-3_nights`, `4-7_nights`, `8+_nights`, `flexible`, `unknown`.
 - **Dates:** `user_selected` becomes `on_request`; fixed/window dates preserve explicit ISO values and `jdatetime` conversion. Unknown kinds/counts remain null. Offset-bearing published start times can expire a departure before the next day; these are not new live flight observations.
 - **Prices:** adult double-sharing base when expressly available, otherwise an unambiguous unqualified adult/person base. No per-room/child/foreign amount becomes an IRR adult rate. Different unexplained base lines stay ambiguous; no cheapest-line guessing. Mixed compulsory currencies remain separate. Partial base rates retain their kind and extra costs; they are not payable totals.
@@ -113,3 +113,294 @@ Dated coverage, source captures, sanitized response example, resource results an
 Delivered evidence: [verification](../openspec/changes/archive/2026-10-12-unified-offer-search-v2/verification.md), [benchmark and example response](../openspec/changes/archive/2026-10-12-unified-offer-search-v2/benchmark.json), [scoped source captures](../openspec/changes/archive/2026-10-12-unified-offer-search-v2/source-evidence.json).
 
 Final metadata correction and latest measurements/example: [follow-up verification](../openspec/changes/archive/2026-10-12-align-v2-agency-display-names/verification.md), [latest benchmark](../openspec/changes/archive/2026-10-12-align-v2-agency-display-names/benchmark.json).
+
+
+## Frontend contract examples (2026-10-12)
+
+These are excerpts from actual safe service responses against the saved catalog, not invented tour facts. Full response excerpts and their capture time are in [contract-examples.json](../openspec/changes/archive/2026-10-12-improve-dalahoo-geography-and-v2-contract/contract-examples.json). Counts expire with source freshness.
+
+### Places envelope
+
+`GET /api/tours/v2/places?q=آمل` returns an **object**, not a bare array:
+
+```json
+{
+  "items": [
+    {
+      "id": "place:city:ir:4328b9fa547d",
+      "kind": "city",
+      "name_fa": "آمل",
+      "parent_name_fa": "مازندران",
+      "count": 4
+    }
+  ],
+  "catalog_version": "1b8ab7abd2c17c5b5af90178"
+}
+```
+
+`items[]` has `id`, `kind`, `name_fa`, nullable `parent_name_fa`, and distinct-current-offer `count`. Kinds are country/province/city/attraction. `limit` defaults 10, accepts 1–50; `q` is at most 200 characters. `include_empty` accepts only `0`/`1`. Origin controls must select a `city` item; destination controls can select any kind. Matching fa/en/aliases is autocomplete substring matching; offer filters still use canonical exact ids.
+
+### Facet options
+
+Actual unfiltered availability facet:
+
+```json
+[
+  {
+    "id": "available",
+    "count": 90
+  },
+  {
+    "id": "limited",
+    "count": 23
+  },
+  {
+    "id": "sold_out",
+    "count": 0
+  },
+  {
+    "id": "unknown",
+    "count": 852
+  }
+]
+```
+
+With `agency_ids:["dalahoo"], availability:["limited"], match_mode:"strict"`, the origin facet still includes these global current choices:
+
+```json
+[
+  {
+    "id": "place:ifn",
+    "count": 0,
+    "kind": "city",
+    "name_fa": "اصفهان"
+  },
+  {
+    "id": "place:mhd",
+    "count": 0,
+    "kind": "city",
+    "name_fa": "مشهد"
+  }
+]
+```
+
+Each option uses `id` and `count`; location options also use `kind`/`name_fa`. Facet keys: `origin_cities`, `destinations`, `trip_kinds`, `duration_buckets`, `transport_modes`, `meal_plans`, `stars`, `availability`, plus `price_range_irr` and `date_range`. Availability requests use the option `id` strings, not display translations.
+
+### Multiple offer detail
+
+`POST /api/tours/v2/dalahoo:33426` with `{}` yields two current boarding choices. Excerpt:
+
+```json
+{
+  "agency": {
+    "id": "dalahoo",
+    "name_fa": "دالاهو"
+  },
+  "preselected_offer_id": "dalahoo:33426:offer",
+  "offers": [
+    {
+      "offer_id": "dalahoo:33426:offer",
+      "route": {
+        "origin": {
+          "city": {
+            "id": "place:thr",
+            "name_fa": "تهران"
+          },
+          "meeting_point": "میدان آرژانتین، بالاتر از فروشگاه شهروند"
+        }
+      },
+      "date": {
+        "kind": "fixed",
+        "start": "2026-10-15",
+        "end": "2026-10-15",
+        "start_jalali": {
+          "y": 1405,
+          "m": 7,
+          "d": 23,
+          "month_name": "مهر"
+        },
+        "start_datetime": "2026-10-15T05:00:00+03:30"
+      },
+      "price": {
+        "kind": "exact",
+        "per_person_irr": "27000000",
+        "basis": "قیمت هر نفر"
+      },
+      "availability": {
+        "status": "limited",
+        "checked_at": "2026-10-12T11:10:21.761277+00:00"
+      },
+      "capabilities": {
+        "live_quote": false
+      },
+      "quote_inputs": {
+        "supported": false,
+        "origins": [],
+        "reason": "agency_unsupported"
+      }
+    },
+    {
+      "offer_id": "dalahoo:33426:offer:boarding:1",
+      "route": {
+        "origin": {
+          "city": {
+            "id": "place:karaj",
+            "name_fa": "کرج"
+          },
+          "meeting_point": "پلیس راه کرج-قزوین"
+        }
+      },
+      "date": {
+        "kind": "fixed",
+        "start": "2026-10-15",
+        "end": "2026-10-15",
+        "start_jalali": {
+          "y": 1405,
+          "m": 7,
+          "d": 23,
+          "month_name": "مهر"
+        },
+        "start_datetime": "2026-10-15T05:45:00+03:30"
+      },
+      "price": {
+        "kind": "exact",
+        "per_person_irr": "27000000",
+        "basis": "قیمت هر نفر"
+      },
+      "availability": {
+        "status": "limited",
+        "checked_at": "2026-10-12T11:10:21.761277+00:00"
+      },
+      "capabilities": {
+        "live_quote": false
+      },
+      "quote_inputs": {
+        "supported": false,
+        "origins": [],
+        "reason": "agency_unsupported"
+      }
+    }
+  ]
+}
+```
+
+All current offer-owned departures are in top-level `departures`; each offer also has `dates[]`. These two starts are distinct owned choices, not one combined تهران→کرج trip. Sending `origin_city_id:"place:thr"` restricts detail to the Tehran-owned offer. Other filters mark `matches_filters`/`matching_offer_ids` without hiding current alternatives for that origin. A fixed date is read from the selected offer; a quote-capable `on_request` offer requires user-selected dates.
+
+### Agency warnings
+
+At the actual capture both agencies were healthy, so `warnings:[]`. Querying the **same real catalog with a test clock advanced 86402 seconds** produced:
+
+```json
+[
+  {
+    "agency_id": "tahagasht",
+    "code": "stale"
+  },
+  {
+    "agency_id": "dalahoo",
+    "code": "stale"
+  }
+]
+```
+
+This demonstrates the real expiry path, not a current production incident. The incompatible failed-agency rebuild regression generates:
+
+```json
+[{"agency_id":"dalahoo","code":"unavailable","reason":"projection_refresh_failed"}]
+```
+
+An agency with no indexed rows generates `{"agency_id":"dalahoo","code":"unavailable"}`. A recent failed normalization checkpoint generates `reason:"partial_refresh_failed"`. Unsupported active agency filters generate `code:"filter_unsupported", filter:"meal_plan"` (for example). Known facts still control matching. Healthy agencies remain usable; warnings are not new tour facts.
+
+### V1/v2 rollout gate
+
+The backend environment flag is **`TELEGRAM_TOURS_V2_ENABLED`**, default **false**. Only `1`, `true`, or `yes` (case insensitive) enable it. For local tests, `create_app(tours_v2_enabled=True)` is an explicit override. `/api/me` returns:
+
+```json
+{"features":{"tours_v2_enabled":false}}
+```
+
+The frontend chooses v2 only when this bootstrap value is true; otherwise it uses v1. Authenticated v2 calls while disabled return HTTP 503, `code:"tours_v2_disabled"`; missing authentication/CSRF still returns 401/403 first. Enabled v2 with an unprepared projection returns 503, `code:"catalog_unavailable"`. V1 and the quote endpoint are not gated. Do not enable the flag until code, successful backfill, smoke checks and the frontend are ready. Disabling the flag is the immediate route rollback. This change does not modify a deployed environment.
+
+### Per-offer live quote inputs
+
+Detail `offers[].quote_inputs` is authoritative for building the form. Supported Tahagasht offers expose `origins[]` (actual source `Location` objects), `request_defaults`, `required`, `constraints`, `selection_fields`, and `unsupported_fields`. Unsupported offers return `{supported:false,origins:[],reason:...}`. Only show the form when the selected offer's `capabilities.live_quote` **and** `quote_inputs.supported` are true. Dalahoo is unsupported.
+
+| Form value | Quote request input |
+|---|---|
+| Detail tour identity | `tour_id` from `quote_inputs.request_defaults` / endpoint path |
+| Agency | `agency_id:"tahagasht"` from defaults (endpoint enforces it) |
+| Offer-owned source origin | One complete `quote_inputs.origins[]` object as `origin`; do not construct it from canonical city id |
+| User-selected outbound/return ISO dates | `start_date`, `end_date`; optional `nights` must equal their difference |
+| Stable local traveler ids, category, age | `party.travelers[]`; categories adult/child/infant |
+| Allocation of each traveler exactly once | `party.rooms:[{traveler_ids:[...]}]` |
+| Defaults nationality/currency | `nationality:"IR"`, `requested_currency:"IRR"` |
+| Subsequent live hotel/flight choices | `accommodation_option_id = quote.hotels[].id`, `transport_option_id = quote.flights[].id` |
+
+**Do not submit `offer_id`, a published accommodation id, `variant_id`, or `residency`.** The selected published offer owns the route/form context, not live inventory ids. The first request omits accommodation/transport selection ids; the result supplies valid live choices. No booked inventory or upstream request is produced by detail.
+
+Limits mirror the existing provider: 1–3 rooms, at most 9 travelers; each room 1–4 adults and at most 3 non-adults; adult age at least 12 if supplied, child integer age 3–11, infant integer age 1–2. Age zero is currently unsupported. All traveler ids must be unique and allocated exactly once. Departure must be after the current **UTC date**, no more than 365 days ahead, and the stay 1–30 nights. Currency IRR, nationality IR, cabin Economy only. These are implemented quote constraints, not newly inferred booking capabilities.
+
+Real request defaults came from `tahagasht:tour:445122d8781d88b124baa9dfcf5b` with its THR source origin. A first request derived from that detail is:
+
+```json
+{
+  "agency_id": "tahagasht",
+  "tour_id": "tahagasht:tour:445122d8781d88b124baa9dfcf5b",
+  "origin": {
+    "name": "تهران",
+    "names_by_language": {
+      "fa": "تهران",
+      "en": "Tehran"
+    },
+    "aliases": [
+      "ایران - تهران - همه فرودگاه ها",
+      "تهران",
+      "Tehran",
+      "THR"
+    ],
+    "country_code": "IR",
+    "city": "Tehran",
+    "code": "THR",
+    "code_system": "IATA",
+    "external_ids": {}
+  },
+  "nationality": "IR",
+  "requested_currency": "IRR",
+  "start_date": "2026-10-23",
+  "end_date": "2026-10-26",
+  "party": {
+    "travelers": [
+      {
+        "id": "adult-1",
+        "category": "adult"
+      },
+      {
+        "id": "adult-2",
+        "category": "adult"
+      }
+    ],
+    "rooms": [
+      {
+        "traveler_ids": [
+          "adult-1",
+          "adult-2"
+        ]
+      }
+    ]
+  }
+}
+```
+
+Dates and traveler identifiers above are illustrative form selections, not a collected live quote. Keep the source origin unchanged; the backend revalidates availability and configuration at quote time.
+
+## Projection lifecycle and deployment preparation
+
+- **After crawl/import:** automatic only when the importer persists via `TourCatalog.save_bundle`; the product plus safe offer projection commit atomically. Source discovery/archive writes alone do not update search. A direct SQL import must explicitly rebuild.
+- **After code/gazetteer revision or on first install:** manually run the command in “Prepare the catalog.” There is no request-time warm-up/rebuild and no automatic crawl when a search arrives. This revision is `offer-search-3`.
+- **Compatible agency refresh fails:** keep only still-fresh prior rows, warn, and continue other agencies. Failed incompatible revisions are agency-locally suppressed until a successful agency rebuild, with the same typed warning. Backfill exits nonzero on any failure; inspect its per-agency states.
+- **Index missing/incompatible:** enabled v2 returns `catalog_unavailable` 503, v1 continues. Source evidence older than 24 hours is excluded rather than served while waiting for a crawl. Expiry/version changes invalidate cached facets and page cursors independently of writes.
+- **Warm cache:** optional authenticated meta call after successful backfill; first reads are measured in the benchmark. Meta/facets are bounded and version cached. No production token/session is needed by the rebuild CLI.
+
+Deployment sequence: install backend changes → run offline streamed rebuild against the configured catalog → verify both agency states `ready` and v2 smoke checks in an isolated/authorized context → enable `TELEGRAM_TOURS_V2_ENABLED=1` together with the frontend rollout. Service operation remains controller-owned.
+
+Geography review and measurements: [verification](../openspec/changes/archive/2026-10-12-improve-dalahoo-geography-and-v2-contract/verification.md), [30 new resolution samples](../openspec/changes/archive/2026-10-12-improve-dalahoo-geography-and-v2-contract/geography-coverage.json).

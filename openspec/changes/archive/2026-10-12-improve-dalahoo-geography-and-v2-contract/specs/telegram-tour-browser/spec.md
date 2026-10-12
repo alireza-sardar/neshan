@@ -1,0 +1,42 @@
+## MODIFIED Requirements
+
+### Requirement: Additive unified v2 search API
+Authenticated v2 meta and places GET routes and CSRF-protected search/detail POST routes SHALL expose only eligible Tahagasht and Dalahoo offers without crawl work or Maps quota. Agency SHALL be a multi-select filter. Meta SHALL carry agency counts/freshness/capabilities and offer facets; places SHALL match canonical names/aliases with current counts and optional empty places. Search SHALL return safe offer facts, matched/unknown score, contextual facets, normalized request echo, agency warnings, total and versioned cursors. Detail SHALL preserve existing facts and all current departures with offer-shaped choices and valid preselection. V2 agency name_fa SHALL use the same Persian display name in meta, search and detail. Existing v1 and quote contracts SHALL remain unchanged.
+
+Contextual facets SHALL retain zero-count options from the current catalog universe and four availability choices. Detail SHALL supply safe offer-owned quote inputs. TELEGRAM_TOURS_V2_ENABLED SHALL default false and gate v2 with bootstrap feature metadata while preserving v1.
+
+#### Scenario: Multi-agency search
+- **WHEN** agency_ids is empty
+- **THEN** all eligible Tahagasht and Dalahoo offers can match while Hipersia remains excluded
+
+#### Scenario: Contextual facet
+- **WHEN** destination and transport filters are active
+- **THEN** each facet is counted under the other active filters rather than its own filter
+
+#### Scenario: Private or unauthenticated access
+- **WHEN** a caller lacks authentication or POST CSRF
+- **THEN** access is rejected and no raw source, cookie or private payload is exposed
+
+#### Scenario: Detail departure selection
+- **WHEN** a fixed-date product detail is opened with an offer choice
+- **THEN** all its current applicable departures remain selectable and the preselected offer belongs to this product
+
+#### Scenario: V1 compatibility
+- **WHEN** the existing v1 routes or quote endpoint are called
+- **THEN** their request and response meanings remain unchanged
+
+#### Scenario: Persian agency metadata
+- **WHEN** a source bundle has a bilingual or English fallback agency name
+- **THEN** v2 search/detail and meta use the same reviewed Persian name_fa without modifying the stored bundle
+
+#### Scenario: Zero-count choices and availability
+- **WHEN** other active filters remove all offers for a current facet option
+- **THEN** its option remains with count zero and availability has available, limited, sold_out and unknown options
+
+#### Scenario: Offer-owned live quote inputs
+- **WHEN** a current Tahagasht offer supports date-selected quoting
+- **THEN** detail supplies safe source origin choices and request constraints for that offer without reusing a published accommodation identifier as live inventory
+
+#### Scenario: Opt-in rollout
+- **WHEN** TELEGRAM_TOURS_V2_ENABLED is absent or false
+- **THEN** authenticated v2 routes return 503 with tours_v2_disabled, the bootstrap reports v2 disabled, and v1 remains available

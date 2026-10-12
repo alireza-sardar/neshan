@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "matching": "exact normalized aliases; fuzzy disabled",
+  "boarding": [
+    {
+      "address": "میدان آرژانتین، بالاتر از فروشگاه شهروند",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33426",
+        "observed_at": "2026-10-12T14:00:42.029628+00:00",
+        "content_hash": "da94462579f6f6b0228b7a460acf0779646337bc0e0006d1500a22a62615e372",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Source explicitly prefixes this address تهران:",
+        "capture": "geography-evidence.json#33426",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "میدان آرژانتین، جنب پایانه بیهقی",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33453",
+        "observed_at": "2026-10-12T14:02:26.379965+00:00",
+        "content_hash": "2693bdaf30e272a5967a60df4f17b82e22415a4898e40d0739e1f1cb0c70a859",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Program explicitly departs from Tehran; same source owns this meeting address",
+        "capture": "geography-evidence.json#33453",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "میدان ونک، جنب چرم مشهد",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33581",
+        "observed_at": "2026-10-12T14:02:45.838177+00:00",
+        "content_hash": "53758e0e4a0d2ec2a5cc13c7d059ab770b8cdcbe793a51ae6baaaf4bc2eea048",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Program explicitly departs from Tehran; same source owns this meeting address",
+        "capture": "geography-evidence.json#33581",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "ونک، خ برزیل، نبش لاهیجانی",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33651",
+        "observed_at": "2026-10-12T14:02:40.511777+00:00",
+        "content_hash": "5e822d8ff9c9dc7d17cfc01ea7dff8e0d5ed55e34a68a702aa5f9a509b9d55f1",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Program explicitly departs from Tehran; same source owns this meeting address",
+        "capture": "geography-evidence.json#33651",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "ورودی آرامستان دولاب: خ پاسدار گمنام، خ رضائی تاجری",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33670",
+        "observed_at": "2026-10-12T14:00:49.448985+00:00",
+        "content_hash": "adf96f0758eb9099620820b0dcc9fc950b0a7033db2fb165fa3b660f55f75c95",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Tehran city tour begins at the named cemetery entrance",
+        "capture": "geography-evidence.json#33670",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "خیابان امام خمینی. خ ولیعصر.موزه هنر ایران یا کاخ مرمر.‌ روبروی هنرستان موسیقی",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33671",
+        "observed_at": "2026-10-12T14:00:56.425263+00:00",
+        "content_hash": "7f05dc68ae9eeab8e1744e722d0ee56e38861620e72d2362fcf09ee296cdfde5",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Tehran city tour begins at the named Marble Palace entrance",
+        "capture": "geography-evidence.json#33671",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "میدان آزادی، برج آزادی",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33661",
+        "observed_at": "2026-10-12T14:01:00.802316+00:00",
+        "content_hash": "05ff8d6d79d63ecfb831f770d8421e0ed35e86bb825f20cdd8db803e4fead474",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Tehran city tour begins at the named Azadi Tower",
+        "capture": "geography-evidence.json#33661",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "میدان امام خمینی (مقابل بانک تجارت)",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33472",
+        "observed_at": "2026-10-12T14:01:04.409905+00:00",
+        "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Tehran city tour begins at Toopkhaneh / Imam Khomeini square",
+        "capture": "geography-evidence.json#33472",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "میدان تجریش، ابتدای خیابان ولیعصر",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33488",
+        "observed_at": "2026-10-12T14:01:42.542523+00:00",
+        "content_hash": "41fa6ff932dc5ed1581b757e15dcd2ba156ca5101d3eeecf66eeac1bf81cc190",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Tehran city tour begins at Tajrish square",
+        "capture": "geography-evidence.json#33488",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "خانه تاریخی صدراعظم (پیاده 10 دقیقه تا ایستگاه مترو امام خمینی)",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33472",
+        "observed_at": "2026-10-12T14:01:04.409905+00:00",
+        "content_hash": "afd86ef513d79455f375223501d1bf4c2c3c59e58618c6ba9fa3580bcbda9c54",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Same source-owned unique Sadr Azam house ends the Tehran city walking tour",
+        "capture": "geography-evidence.json#33472",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    },
+    {
+      "address": "پارکینگ بام تهران",
+      "city": "تهران",
+      "evidence": {
+        "source": "Dalahoo published trip geography",
+        "url": "https://dalahoo.com/trip.cfm?id=33538",
+        "observed_at": "2026-10-12T14:01:14.727817+00:00",
+        "content_hash": "6d0986902e5419280a5ea6800906622b604d5091103375789bc401dd4b429e3b",
+        "selector": ".inaglance / .itinerary .eachday",
+        "claim": "Named Bam Tehran origin is explicit, unlike the Alborz target province",
+        "capture": "geography-evidence.json#33538",
+        "review": "exact aliases and owned program locations, 2026-10-12"
+      }
+    }
+  ],
+  "ambiguous": [
+    {
+      "name": "قاسم‌آباد",
+      "reason": "Same-name settlements; source itinerary alone does not uniquely identify canonical village"
+    },
+    {
+      "name": "بهارستان",
+      "reason": "Same-name settlements"
+    },
+    {
+      "name": "رودبار",
+      "reason": "Same-name cities in multiple provinces; not reviewed in this scope"
+    },
+    {
+      "name": "رستم‌آباد",
+      "reason": "Same-name settlements"
+    },
+    {
+      "name": "امامزاده هاشم",
+      "reason": "Multiple shrines/places with this name"
+    },
+    {
+      "name": "سرچشمه",
+      "reason": "Generic feature name shared by multiple places"
+    },
+    {
+      "name": "آسیاب آبی قدیمی",
+      "reason": "Generic description without uniquely identified named mill"
+    },
+    {
+      "name": "نیزارها",
+      "reason": "Generic vegetation area, not a unique place"
+    },
+    {
+      "name": "مضیف",
+      "reason": "Venue type without a named owner/address"
+    },
+    {
+      "name": "نارنجستان",
+      "reason": "Generic feature name without unique site identity"
+    }
+  ],
+  "region_groups": {
+    "اردبیل گیلان": [
+      "اردبیل",
+      "گیلان"
+    ]
+  },
+  "region_group_evidence": {
+    "اردبیل گیلان": {
+      "source_url": "https://dalahoo.com/trip.cfm?id=33399",
+      "selector": ".inaglance .right .row",
+      "label": "استان‌های مورد بازدید",
+      "value": "اردبیل گیلان",
+      "reason": "Published adjacent province labels flattened by DOM text extraction; reviewed exact pair, no fuzzy splitting"
+    }
+  }
+}
