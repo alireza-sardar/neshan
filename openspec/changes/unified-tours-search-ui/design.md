@@ -15,6 +15,11 @@ The main checkout serves `telegram_web/` live. Backend change `unified-offer-sea
 - Keep UI filter state as a bounded JSON hash payload. Search requests use the contract's snake-case body and cursor. Normalized display helpers use Persian digits and no FX conversion. Source strings are inserted as text, never HTML.
 - Render cards incrementally to a max of 20 per mock page; debounce/cancel places requests; use IntersectionObserver plus a button for next pages. Keep details in the existing dialog.
 - Use app semantic color tokens, with Telegram themeParams overriding light/dark token values and `prefers-color-scheme` fallback. Validate contrast and widths in attached Chrome; no new framework or dependencies.
+- Keep the full search form in normal document flow and display a separate sticky summary (at most 56 px) only after scrolling past it. Quick chips may stay under that bar. This avoids a tall sticky form covering results. The review found the old screen capture harness did not reset the scheme before every named screenshot; force and assert each capture's mode.
+- Replace native date inputs with a dependency-free Jalali month grid. Calendar calculations are isolated in pure helpers, with Saturday-first columns, quick ranges and ISO state output. Use the displayed range button to reopen the sheet.
+- Group results only when agency, normalized tour title, origin, route, duration, price, hotel, transport, meal, availability, and other offer facts match after excluding date/offer identifiers. Dalahoo assigns separate source tour IDs to repeat cinema departures, so the display group may span those IDs while remaining within the same agency and evidenced tour identity; the detail picker fetches the selected source tour's own detail. Do not group any changed origin, price or hotel. Keep backend offer records separate. Map `other` trip kind to «برنامهٔ تفریحی» for cards; this is a presentation label, not a data rewrite.
+- Show unknown availability and transport only as compact unknown chips when relevant; never infer them. Deduplicate display route nodes against the meeting point without changing the source data. Render service text without leading list markers and with Persian display digits.
+- Place preview-only state controls in a floating development panel, absent without `?preview=1`.
 
 ## Risks / Trade-offs
 

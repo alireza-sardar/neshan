@@ -34,11 +34,22 @@
     if(!v)return 'مدت نامشخص';
     if(v.flexible)return 'مدت انتخابی';
     if(v.nights===0&&v.days===1)return 'یک‌روزه';
+    if(v.nights===0&&v.days==null)return 'مدت نامشخص';
     if(v.nights!=null&&v.days!=null)return digit(v.nights)+' شب و '+digit(v.days)+' روز';
     if(v.days!=null)return digit(v.days)+' روز';
-    if(v.nights!=null)return digit(v.nights)+' شب';
+    if(v.nights!=null&&v.nights>0)return digit(v.nights)+' شب';
     return 'مدت نامشخص';
   }
+  const persianParts=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+  const iso=d=>d.toISOString().slice(0,10);
+  const fromIso=value=>new Date(value+'T12:00:00Z');
+  function jalali(value){const parts=Object.fromEntries(persianParts.formatToParts(fromIso(value)).map(x=>[x.type,Number(x.value)]));return {y:parts.year,m:parts.month,d:parts.day};}
+  function jalaliMonthStart(y,m){let date=new Date(Date.UTC(y+621,2,20+(m-1)*30,12));for(let n=-20;n<=20;n++){const candidate=new Date(date.getTime()+n*86400000),p=jalali(iso(candidate));if(p.y===y&&p.m===m&&p.d===1)return iso(candidate);}throw Error('Jalali month unavailable');}
+  function jalaliMonth(y,m){const first=jalaliMonthStart(y,m),next=m===12?jalaliMonthStart(y+1,1):jalaliMonthStart(y,m+1);return {first,days:Math.round((fromIso(next)-fromIso(first))/86400000),offset:(fromIso(first).getUTCDay()+1)%7};}
+  function nextJalaliMonth(y,m,step){const n=y*12+m-1+step;return {y:Math.floor(n/12),m:(n%12+12)%12+1};}
+  function routeNodes(route){const point=String(route?.origin?.meeting_point||'').trim().replace(/\s*\([^)]*\)\s*$/u,'').replace(/[‌\s]+/gu,' ');const nodes=[];const city=route?.origin?.city?.name_fa;if(city)nodes.push(city);for(const stop of route?.stops||[]){const name=String(stop.name_fa||'').trim();if(name&&name.replace(/[‌\s]+/gu,' ')!==point)nodes.push(name);}if(route?.return_to_origin&&city&&nodes.length>1)nodes.push(city);return nodes;}
+  function groupKey(r){return JSON.stringify([r.agency?.id,norm(r.title),r.trip_kind,r.route,r.duration,r.transport_modes,r.hotel,r.meal_plan,r.price,r.availability?.status,r.capabilities]);}
+  function groupOffers(rows){const groups=[],seen=new Map();for(const r of rows){const key=groupKey(r);if(seen.has(key))seen.get(key).offers.push(r);else{const group={result:r,offers:[r]};seen.set(key,group);groups.push(group);}}return groups;}
   function state(value={}) {
     const s={...defaults};
     for(const key of Object.keys(defaults)) if(Object.hasOwn(value,key)) s[key]=arrays.has(key)?Array.isArray(value[key])?value[key].slice(0,100):[]:value[key];
@@ -117,7 +128,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,durationLabel,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,durationLabel,jalali,jalaliMonth,jalaliMonthStart,nextJalaliMonth,routeNodes,groupOffers,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);

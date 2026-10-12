@@ -14,3 +14,11 @@
 - [x] 3.1 Add focused frontend/fixture tests and run project baseline.
 - [x] 3.2 Run isolated preview server and inspect 320/390/1280 light/dark states through attached operator Chrome, retaining screenshots and measured accessibility/contrast notes.
 - [x] 3.3 Validate OpenSpec strictly, record contract gaps/results, and commit only the isolated UI branch; keep change active pending owner approval/backend finalization.
+
+## 4. Controller review round 1
+
+- [x] 4.1 Fix compact mobile search, blank/clipped results and deterministic theme; add capture assertions.
+- [x] 4.2 Replace native dates with a tested Jalali range sheet and ISO conversion.
+- [x] 4.3 Correct route, duration, transport, agency, trip-kind, availability and same-tour departure card presentation.
+- [x] 4.4 Refine filter chips, close icons, detail service/hotel/offer presentation and move preview selector into a development panel.
+- [x] 4.5 Rerun focused and baseline tests, strict validation and the complete named screenshot set; commit only this worktree branch while keeping the preview server running.

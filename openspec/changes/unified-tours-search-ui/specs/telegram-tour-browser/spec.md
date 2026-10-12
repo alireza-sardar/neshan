@@ -43,3 +43,25 @@ The preview SHALL show delayed-load skeletons, empty-result filter removal, dism
 #### Scenario: Partial agency failure
 - **WHEN** one agency is unavailable or stale but another returns offers
 - **THEN** available offers remain visible with a named dismissible warning
+
+### Requirement: Reviewable compact mobile search and calendar
+The preview SHALL keep search controls reachable without obscuring results, show a compact search summary while scrolling, and collect dates in a Saturday-first Jalali range picker while sending ISO dates to the API. Its theme SHALL follow Telegram's explicit scheme first and the device preference otherwise.
+
+#### Scenario: Mobile scroll
+- **WHEN** results are scrolled on a narrow screen
+- **THEN** only a summary bar no taller than 56 px and quick chips may remain sticky, without covering cards
+
+#### Scenario: Date selection
+- **WHEN** the user picks a Jalali range or quick date chip
+- **THEN** Persian calendar dates are displayed and corresponding ISO dates are submitted
+
+### Requirement: Concise truthful offer presentation
+The preview SHALL render only evidenced route nodes, compact unknown facts, meaningful duration and availability labels, and one card for otherwise identical same-tour offers differing only by date. It SHALL retain all offers in the detail picker and shall not merge across agencies or merge offers with different origin, price or hotel.
+
+#### Scenario: Unknown origin with meeting point
+- **WHEN** an offer has no origin city and its only stop equals its meeting point
+- **THEN** the route omits that duplicate stop and the meeting point appears once on its separate line
+
+#### Scenario: Same-tour departures
+- **WHEN** same-agency offers of one tour differ only by date
+- **THEN** one card shows the count of other dates while detail preserves their choice
