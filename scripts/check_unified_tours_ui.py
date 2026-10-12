@@ -14,6 +14,7 @@ from travel_crawlers.core.browser import validate_cdp_url
 
 CDP = validate_cdp_url("http://127.0.0.1:9339")
 URL = "http://127.0.0.1:8790/#tours"
+V1_URL = "http://127.0.0.1:8791/#tours"
 OUT = Path("var/health/unified-tours-ui")
 
 
@@ -54,6 +55,9 @@ async def main():
                     await page.locator(".unified-card").first.wait_for(timeout=30000)
 
                 await visit()
+                assert await page.locator("#unified-form").count() == 1
+                assert await page.locator("#tour-form").count() == 0
+                assert (await page.evaluate("async () => (await (await fetch('/api/me')).json()).features.tours_v2_enabled")) is True
                 for width in (320, 390, 1280):
                     await page.set_viewport_size({"width": width, "height": 850})
                     for mode in ("light", "dark"):
@@ -113,6 +117,19 @@ async def main():
                     assert last["y"] + last["height"] <= footer["y"] + 1, (last, footer)
                 await page.screenshot(path=str(OUT / "calendar-last-week-390-light.png"))
                 await page.locator('[data-close="u-calendar"]').click()
+                unknown_state = quote(json.dumps({"agency_ids": ["tahagasht"], "date_from": "2099-01-01",
+                                                  "include_on_request_dates": False, "match_mode": "relaxed"}))
+                await page.goto("http://127.0.0.1:8790/#tours?state=" + unknown_state, wait_until="domcontentloaded")
+                navigations += 1
+                await theme("light")
+                await page.locator(".unified-card").first.wait_for()
+                assert await page.locator(".unified-card").first.get_by_text("تاریخ نامشخص").count()
+                assert await page.locator(".unified-card").first.get_by_text("؟ تاریخ", exact=True).count()
+                await page.locator(".unified-card").first.scroll_into_view_if_needed()
+                await page.screenshot(path=str(OUT / "unknown-date-390-light.png"))
+                await visit()
+                await page.set_viewport_size({"width": 390, "height": 600})
+                await theme("light")
                 await page.locator("#u-agency-chips button").filter(has_text="طاهاگشت").click()
                 await page.locator(".unified-card").first.wait_for()
                 await page.locator(".unified-card").first.scroll_into_view_if_needed()
@@ -181,6 +198,7 @@ async def main():
                     navigations += 1
                     await theme("light")
                     await page.locator(target).wait_for(state="visible")
+                    await page.locator(target).scroll_into_view_if_needed()
                     await page.screenshot(path=str(OUT / f"{mode}-fixture-390-light.png"))
                 await page.goto("http://127.0.0.1:8790/?preview=1&demo=catalog_changed#tours", wait_until="domcontentloaded")
                 navigations += 1
@@ -188,7 +206,25 @@ async def main():
                 await page.locator(".unified-card").first.wait_for()
                 await page.locator("#u-more").evaluate("button => button.click()")
                 await page.locator("#u-error").wait_for(state="visible")
+                await page.locator("#u-error").scroll_into_view_if_needed()
                 await page.screenshot(path=str(OUT / "catalog-changed-fixture-390-light.png"))
+                await page.goto("http://127.0.0.1:8790/?preview=1&demo=projection_rebuild_needed#tours", wait_until="domcontentloaded")
+                navigations += 1
+                await theme("light")
+                await page.locator("#u-error").get_by_text("در حال به‌روزرسانی نتایج", exact=False).wait_for()
+                await page.locator("#u-error").scroll_into_view_if_needed()
+                await page.screenshot(path=str(OUT / "projection-rebuild-fixture-390-light.png"))
+                await page.goto(V1_URL, wait_until="domcontentloaded")
+                navigations += 1
+                await page.set_viewport_size({"width": 390, "height": 850})
+                await page.emulate_media(color_scheme="light")
+                assert await page.evaluate("matchMedia('(prefers-color-scheme: light)').matches")
+                await page.locator("#tour-form").wait_for()
+                assert await page.locator("#unified-form").count() == 0
+                assert await page.locator('script[src="/assets/tours.js"]').count() == 1
+                assert await page.locator('script[src="/assets/unified-tours.js"]').count() == 0
+                assert (await page.evaluate("async () => (await (await fetch('/api/me')).json()).features.tours_v2_enabled")) is False
+                await page.screenshot(path=str(OUT / "flag-off-v1-390-light.png"))
                 print(json.dumps({"observations": observations, "navigations": navigations,
                     "elapsed_seconds": round(time.monotonic() - start, 3),
                     "cpu_seconds": round(time.process_time() - cpu, 3),

@@ -48,3 +48,11 @@
 - [x] 8.1 Omit Tahagasht card images and render quote expiry as a readable Jalali date/time labelled Tehran.
 - [x] 8.2 Reconcile the committed v2 follow-up fields, including offer-owned quote inputs, places, facets and distinct detail choices, without backend edits.
 - [x] 8.3 Add focused checks for expiry formatting and image policy, then run the baseline, strict OpenSpec validation and real-data CDP screenshot set. Commit only this branch and keep the preview server running.
+
+## 9. Final backend contract and feature gate
+
+- [x] 9.1 Rebase onto `4d097ea`; copy the shared catalog read-only and rebuild only the ignored private copy to `offer-search-4`.
+- [x] 9.2 Restore exact v1 Tours markup/controller as the flag-off path and initialize the unified UI only when the authenticated bootstrap flag is true; test both paths.
+- [x] 9.3 Reconcile unknown dates, API facets/places, generic images, consolidated detail choices, repeated search rows and `projection_rebuild_needed` recovery.
+- [x] 9.4 Refresh bounded real-response fixtures, run focused and baseline tests plus strict OpenSpec validation, capture the full CDP set including flag-off v1, and record measured scope.
+- [x] 9.5 Commit on `unified-tours-ui`, keep this OpenSpec change active and the enabled preview server running, and give the controller a reviewed merge/deploy/rollback runbook without deploying.

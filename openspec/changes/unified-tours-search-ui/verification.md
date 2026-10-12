@@ -1,5 +1,15 @@
 # Verification, 2026-10-12
 
+## Final gated v2 preview against `4d097ea`
+
+- Rebasing onto main `4d097ea` completed without conflict. A read-only SQLite backup of the shared catalog produced a 436,883,456-byte ignored private snapshot in 1.05 seconds. The streamed rebuild ran only on that copy: `products_rebuilt=1381`, `offers_indexed=2402`, both agencies ready at `offer-search-4`. The shared catalog remained at `offer-search-3`.
+- Regenerated the sanitized preview fixture from real v2 responses: 58 bounded current offer results (30 Tahagasht, 28 Dalahoo), including real place parent names, consolidated detail `offer_ids`, explicit unknown dates and offer-owned `quote_inputs`. This is not an exhaustive crawl or evidence of bookable capacity.
+- `.venv/bin/python -m unittest tests.test_unified_tours_ui tests.test_unified_tours_preview_server tests.test_tours_v2_contract_gaps -v`: 11 passed. `.venv/bin/python -m unittest discover -s tests -v`: 405 ran in 46.662 seconds, 1 skipped, otherwise passed. `node --check` on changed JavaScript and `git diff --check` passed.
+- `openspec validate unified-tours-search-ui --strict`: valid. `openspec validate --specs --strict`: 27 passed, 0 failed.
+- The CDP capture used one owned preview tab against the two loopback worktree servers and preserved both pre-existing operator tabs. It checked real v2 default, unknown date, offers, filters, details, mixed agencies and empty result plus bounded fixture failure states, then flag-off v1. Six default captures cover 320/390/1280 px in explicit light/dark modes; each theme was asserted. Eleven navigations took 9.25 seconds, 0.335 seconds Python CPU and 41,520 KiB peak Python VmHWM, excluding Chrome/driver use.
+- Browser-computed document width stayed below each tested viewport; minimum visible button height was 44 px, card/input fonts were 14/16 px. Text/surface contrast measured 14.70:1 light and 13.95:1 dark; muted/surface was 6.31:1 and 8.90:1. The flag-off capture asserted the original v1 form and controller, with no unified form/controller and `/api/me.features.tours_v2_enabled=false`. This is a scoped browser check, not a complete accessibility audit.
+- `quote-expiry-fixture-390-light.png` intercepts a synthetic quote response to test the rendered time and request fields; no live source quote or production service was touched. The enabled preview stays on port 8790. The owner must approve before merge, production catalog rebuild, flag change, deploy and archival.
+
 - Generated `telegram_web/assets/unified-tours-preview.json` from the read-only local catalog with `current_bundle`: 59 bounded offer results, 30 Dalahoo and 29 Tahagasht. Unknown source facts remain null. This is a preview sample, not a full crawl or inventory guarantee.
 - `.venv/bin/python -m unittest tests.test_unified_tours_ui -v`: 3 tests passed.
 - `.venv/bin/python -m unittest discover -s tests -v`: 363 tests passed, 1 skipped, 49.139 seconds (captured in `/tmp/neshan-unified-ui-baseline.log`).

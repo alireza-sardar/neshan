@@ -34,6 +34,19 @@ class PreviewServerTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 await client.close()
 
+    async def test_disabled_preview_reports_flag_off(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            app = create_preview_app(root / "catalog.sqlite3", root / "archive.sqlite3", root / "state", v2_enabled=False)
+            client = TestClient(TestServer(app, host="127.0.0.1"))
+            await client.start_server()
+            try:
+                await client.get("/")
+                me = await client.get("/api/me")
+                self.assertFalse((await me.json())["features"]["tours_v2_enabled"])
+            finally:
+                await client.close()
+
 
 if __name__ == "__main__":
     unittest.main()

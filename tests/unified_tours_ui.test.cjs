@@ -4,9 +4,14 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const core=require(path.join(root,'telegram_web/assets/unified-tours-core.js'));
+const toursMode=require(path.join(root,'telegram_web/assets/tours-gate.js'));
 const fixture=JSON.parse(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours-preview.json'),'utf8'));
 
 async function main(){
+  assert.equal(toursMode({authenticated:true,toursEnabled:true,toursV2Enabled:false}),'v1');
+  assert.equal(toursMode({authenticated:true,toursEnabled:true}),'v1');
+  assert.equal(toursMode({authenticated:false,toursEnabled:true,toursV2Enabled:true}),'v1');
+  assert.equal(toursMode({authenticated:true,toursEnabled:true,toursV2Enabled:true}),'v2');
   assert.equal(core.latin('۱۲٬٣٤۵'),'12345');
   assert.equal(core.money({kind:'exact',original:{amount:'35000000',currency:'IRR'}}),'۳٬۵۰۰٬۰۰۰ تومان');
   assert.equal(core.money({kind:'quote_required',original:null}),'نیاز به استعلام');
@@ -21,6 +26,8 @@ async function main(){
   assert.equal(core.cardImageSource({agency:{id:'dalahoo'},image:{url:'https://example.test/photo.png'}}),'https://example.test/photo.png');
   assert.equal(core.durationLabel({nights:0,days:1,flexible:false}),'یک‌روزه');
   assert.equal(core.durationLabel({nights:0,days:null,flexible:false}),'مدت نامشخص');
+  assert.equal(core.dateLabel({kind:'unknown',start:null,end:null,start_jalali:null}),'تاریخ نامشخص');
+  assert.equal(core.dateLabel({kind:'on_request',start:null,end:null,start_jalali:null}),'تاریخ دلخواه');
   assert.deepEqual(core.jalali('2026-10-16'),{y:1405,m:7,d:24});
   assert.deepEqual(core.jalaliMonth(1405,7),{first:'2026-09-23',days:30,offset:4});
   assert.equal(core.jalaliMonth(1405,12).days>=29,true);
@@ -29,7 +36,12 @@ async function main(){
   assert.deepEqual(core.routeNodes({origin:{city:null,meeting_point:'پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)'},stops:[{name_fa:'پردیس سینمایی هدیش مال'}]}),[]);
   const groupSeed=fixture.search.results[0],otherDate={...groupSeed,offer_id:'different-date',date:{...groupSeed.date,start:'2026-10-17'}};
   assert.equal(core.groupOffers([groupSeed,otherDate]).length,1);
+  assert.equal(core.groupOffers([groupSeed,{...groupSeed,offer_id:'same-date-duplicate'}]).length,1);
+  assert.equal(core.otherDateCount([groupSeed,{...groupSeed,offer_id:'same-date-duplicate'}]),0);
+  assert.equal(core.otherDateCount([groupSeed,otherDate]),1);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,price:{...otherDate.price,kind:'indicative'}}]).length,2);
+  assert.equal(core.groupOffers([groupSeed,{...otherDate,route:{...otherDate.route,origin:{city:{id:'other-city',name_fa:'شهر دیگر'},meeting_point:null}}}]).length,2);
+  assert.equal(core.groupOffers([groupSeed,{...otherDate,hotel:{name_fa:'هتل دیگر',stars:4}}]).length,2);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,tour_id:'another-departure-id'}]).length,2);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,agency:{...otherDate.agency,id:'another-agency'}}]).length,2);
   const twin={...groupSeed,offer_id:'another-identical-offer'};
@@ -41,6 +53,9 @@ async function main(){
   assert.equal(core.fromHash('#tours?state=%ZZ').match_mode,'relaxed');
   const origin=fixture.meta.facets.origin_cities[0]?.id;
   assert.ok(origin);
+  assert.ok(fixture.search.results.some(x=>x.date.kind==='unknown'));
+  assert.ok(fixture.places.some(x=>x.parent_name_fa));
+  assert.ok(Object.values(fixture.details).some(item=>item.offers.some(offer=>offer.offer_ids?.length>1)));
   const relaxed=core.mockSearch(fixture,{...core.state(),origin_city_id:origin,limit:50});
   assert.ok(relaxed.results.some(x=>x.match.unknown.includes('origin_city_id')));
   const strict=core.mockSearch(fixture,{...core.state(),origin_city_id:origin,match_mode:'strict',limit:50});
@@ -50,6 +65,7 @@ async function main(){
   const next=core.mockSearch(fixture,{...core.state(),cursor:page.next_cursor,limit:10});
   assert.ok(!next.results.some(x=>page.results.some(y=>y.result_id===x.result_id)));
   assert.throws(()=>core.mockSearch(fixture,{...core.state(),cursor:'10'},'catalog_changed'),e=>e.status===409);
+  assert.throws(()=>core.mockSearch(fixture,core.state(),'projection_rebuild_needed'),e=>e.status===503&&e.code==='projection_rebuild_needed');
   global.window={UnifiedToursCore:core};global.location={search:'?preview=1'};
   global.fetch=async()=>({ok:true,json:async()=>fixture});
   require(path.join(root,'telegram_web/assets/unified-tours-adapter.js'));

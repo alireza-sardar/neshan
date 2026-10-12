@@ -21,7 +21,7 @@ async def disabled_map_search(*_args, **_kwargs):
     raise RuntimeError("Maps search is disabled in the Tours preview")
 
 
-def create_preview_app(catalog: Path, archive: Path, state_dir: Path):
+def create_preview_app(catalog: Path, archive: Path, state_dir: Path, *, v2_enabled: bool = True):
     session = secrets.token_urlsafe(32)
     csrf = secrets.token_urlsafe(24)
     quote_service = LiveQuotes(archive_db=archive, persist=False)
@@ -33,7 +33,7 @@ def create_preview_app(catalog: Path, archive: Path, state_dir: Path):
         bot_enabled=False,
         catalog_db=catalog,
         tour_quote_service=quote_service,
-        tours_v2_enabled=True,
+        tours_v2_enabled=v2_enabled,
     )
     jobs = app[APP_STATE]["jobs"]
     jobs.db.execute(
@@ -65,13 +65,14 @@ def main():
     parser.add_argument("--catalog", type=Path, required=True)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--port", type=int, default=8790)
+    parser.add_argument("--v2-disabled", action="store_true", help="Show the unchanged v1 Tours UI in a separate loopback preview")
     args = parser.parse_args()
     if not args.catalog.is_file() or not args.archive.is_file():
         parser.error("Existing catalog and Tahagasht archive paths are required")
     with tempfile.TemporaryDirectory(prefix="neshan-unified-tours-preview-") as state_dir:
         print(f"Unified Tours worktree preview: http://127.0.0.1:{args.port}/#tours", flush=True)
         web.run_app(
-            create_preview_app(args.catalog, args.archive, Path(state_dir)),
+            create_preview_app(args.catalog, args.archive, Path(state_dir), v2_enabled=not args.v2_disabled),
             host="127.0.0.1", port=args.port, access_log=None, print=None,
         )
 

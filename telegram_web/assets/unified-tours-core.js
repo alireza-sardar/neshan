@@ -24,9 +24,10 @@
     return ({exact:'قیمت قطعی هر نفر',from:'از',indicative:'قیمت تقریبی',quote_required:'نیاز به استعلام'})[price?.kind]||'نیاز به استعلام';
   }
   function dateLabel(value) {
-    if (!value || value.kind==='on_request') return 'تاریخ دلخواه';
+    if (!value || value.kind==='unknown') return 'تاریخ نامشخص';
+    if (value.kind==='on_request') return 'تاریخ دلخواه';
     const j=value.start_jalali;
-    if(!j) return value.kind==='window'?'بازهٔ سفر؛ تاریخ دقیق نامشخص':'تاریخ حرکت نامشخص';
+    if(!j) return value.kind==='window'?'بازهٔ سفر؛ تاریخ دقیق نامشخص':'تاریخ نامشخص';
     const day=value.start?new Intl.DateTimeFormat('fa-IR',{weekday:'long',timeZone:'UTC'}).format(new Date(value.start+'T12:00:00Z')):'';
     return (value.kind==='window'?'از ':'')+day+' '+digit(j.d)+' '+j.month_name;
   }
@@ -56,7 +57,8 @@
   function nextJalaliMonth(y,m,step){const n=y*12+m-1+step;return {y:Math.floor(n/12),m:(n%12+12)%12+1};}
   function routeNodes(route){const point=String(route?.origin?.meeting_point||'').trim().replace(/\s*\([^)]*\)\s*$/u,'').replace(/[‌\s]+/gu,' ');const nodes=[];const city=route?.origin?.city?.name_fa;if(city)nodes.push(city);for(const stop of route?.stops||[]){const name=String(stop.name_fa||'').trim();if(name&&name.replace(/[‌\s]+/gu,' ')!==point)nodes.push(name);}if(route?.return_to_origin&&city&&nodes.length>1)nodes.push(city);return nodes;}
   function groupKey(r){return JSON.stringify([r.agency?.id,r.tour_id,norm(r.title),r.trip_kind,r.route,r.duration,r.transport_modes,r.hotel,r.meal_plan,r.price,r.availability?.status,r.capabilities]);}
-  function groupOffers(rows){const groups=[],seen=new Map();for(const r of rows){const key=groupKey(r),date=r.date?.start,peers=seen.get(key)||[];const group=date?peers.find(g=>g.offers.every(o=>o.date?.start&&o.date.start!==date)):null;if(group)group.offers.push(r);else{const next={result:r,offers:[r]};peers.push(next);seen.set(key,peers);groups.push(next);}}return groups;}
+  function groupOffers(rows){const groups=[],seen=new Map();for(const r of rows){const key=groupKey(r);let group=seen.get(key);if(!group){group={result:r,offers:[]};seen.set(key,group);groups.push(group);}group.offers.push(r);}return groups;}
+  function otherDateCount(offers){return Math.max(0,new Set(offers.map(offer=>JSON.stringify([offer.date?.kind||'unknown',offer.date?.start||null,offer.date?.end||null]))).size-1);}
   function detailChoiceFacts(offer){
     const hotelNames=(offer.hotels||[]).map(h=>h.name_fa||h.name).filter(Boolean);
     if(!hotelNames.length&&offer.hotel)hotelNames.push(offer.hotel.name_fa||offer.hotel.name);
@@ -133,6 +135,7 @@
   }
   function mockSearch(fixture,request,mode='') {
     if(mode==='catalog_changed'&&request.cursor){const e=new Error('نتایج به‌روز شد');e.status=409;throw e;}
+    if(mode==='projection_rebuild_needed'){const e=new Error('Projection rebuild needed');e.status=503;e.code='projection_rebuild_needed';throw e;}
     const req={...state(request),cursor:request.cursor||null};
     let source=fixture.search.results;
     const warnings=[];
@@ -146,7 +149,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,durationLabel,detailChoiceFacts,distinctDetailChoices,jalali,jalaliMonth,jalaliMonthStart,nextJalaliMonth,routeNodes,groupOffers,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,durationLabel,detailChoiceFacts,distinctDetailChoices,jalali,jalaliMonth,jalaliMonthStart,nextJalaliMonth,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);

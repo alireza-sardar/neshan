@@ -11,6 +11,10 @@ The isolated Tours preview SHALL display Tahagasht and Dalahoo offers in one sea
 - **WHEN** an offer lacks an evidenced origin city, date, hotel or comparable price
 - **THEN** the preview displays the supplied fact or an explicit unknown/quote label without inventing a city, date, hotel or converted price
 
+#### Scenario: Unknown versus on-request date
+- **WHEN** an offer has `date.kind=unknown`
+- **THEN** its card reads «تاریخ نامشخص» with a compact «؟ تاریخ» explanation, never «تاریخ دلخواه»
+
 ### Requirement: Accessible filter workflow
 The preview SHALL provide destination autocomplete, origin and date controls, quick trip-kind/agency chips, contextual advanced facets, active-filter removal, strict/relaxed matching, sort and sharable filter state. Inputs and controls SHALL have accessible labels, keyboard focus and mobile touch targets.
 
@@ -68,6 +72,10 @@ The preview SHALL show delayed-load skeletons, empty-result filter removal, dism
 - **WHEN** a cursor request receives 409
 - **THEN** the user sees a refreshed-results message and can restart the search without mixing pages
 
+#### Scenario: Projection rebuild required
+- **WHEN** v2 returns 503 with `code=projection_rebuild_needed`
+- **THEN** the preview says «در حال به‌روزرسانی نتایج» and offers retry without presenting stale cards as current
+
 #### Scenario: Partial agency failure
 - **WHEN** one agency is unavailable or stale but another returns offers
 - **THEN** available offers remain visible with a named dismissible warning
@@ -94,6 +102,10 @@ The preview SHALL render only evidenced route nodes, compact unknown facts, mean
 - **WHEN** same-agency offers of one tour differ only by date
 - **THEN** one card shows the count of other dates while detail preserves their choice
 
+#### Scenario: Repeated equivalent search rows
+- **WHEN** one agency and tour produce repeated rows with the same displayed facts and date
+- **THEN** they form one card without a false extra-date count, while distinct origin, price or hotel facts remain separate
+
 ### Requirement: Authenticated real-v2 preview integration
 The isolated preview SHALL use the committed v2 meta, places, search and detail HTTP responses for normal viewing, with sanitized mocks reserved for tests and failure demonstrations. It SHALL preserve opaque cursors and respond to catalog-version 409 by restarting search. Its local runner SHALL use only loopback, a disposable synthetic session, and read-only catalog access without changing production authentication.
 
@@ -104,6 +116,14 @@ The isolated preview SHALL use the committed v2 meta, places, search and detail 
 #### Scenario: Quote-capable offer
 - **WHEN** a selected offer advertises `capabilities.live_quote`
 - **THEN** the detail exposes the existing authenticated Tahagasht quote workflow for that offer only
+
+#### Scenario: Feature flag disabled
+- **WHEN** `/api/me.features.tours_v2_enabled` is false or absent
+- **THEN** the existing v1 Tahagasht Tours UI remains the default and the unified UI does not initialize
+
+#### Scenario: Feature flag enabled
+- **WHEN** the authenticated bootstrap reports `tours_v2_enabled=true`
+- **THEN** the unified multi-agency Tours UI initializes and uses v2 search without the v1 controller also binding to the tab
 
 ### Requirement: Round-two controls
 The preview SHALL render fewer than eight detail offer choices as RTL-safe radio cards, render facet selections as pill buttons with `aria-pressed` and no visible checkbox squares, keep the collapsed development panel clear of card content, and keep the calendar's final week above its footer.

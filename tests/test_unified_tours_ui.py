@@ -22,7 +22,8 @@ class UnifiedToursPreviewTests(unittest.TestCase):
         self.assertEqual(len({r["result_id"] for r in rows}), len(rows))
         self.assertTrue(all(r["freshness"]["listing_checked_at"] for r in rows))
         self.assertTrue(any(r["route"]["origin"]["city"] is None for r in rows if r["agency"]["id"] == "dalahoo"))
-        self.assertTrue(any(r["date"]["kind"] is None for r in rows))
+        self.assertTrue(any(r["date"]["kind"] == "unknown" for r in rows))
+        self.assertTrue(all(r["date"]["kind"] in {"fixed", "window", "on_request", "unknown"} for r in rows))
         self.assertTrue(any(r["availability"]["status"] == "limited" for r in rows))
         self.assertTrue(any(r["hotel"] for r in rows))
 
@@ -43,6 +44,7 @@ class UnifiedToursPreviewTests(unittest.TestCase):
         self.assertTrue(all(set(d) <= {"agency", "source_url", "preselected_offer_id", "matching_offer_ids", "itinerary_days", "services", "hotels", "catalog_version", "offers"} for d in self.data["details"].values()))
         self.assertTrue(self.data["states"]["stale_agency"]["stale"])
         self.assertEqual(self.data["states"]["catalog_changed"]["status"], 409)
+        self.assertEqual(self.data["states"]["projection_rebuild_needed"]["status"], 503)
 
     @unittest.skipUnless(shutil.which("node"), "Node is needed for vanilla-JS unit checks")
     def test_javascript_formatters_state_and_adapter(self):

@@ -2,13 +2,13 @@
 
 This branch previews one offer-level Tahagasht and Dalahoo search at `http://127.0.0.1:8790/#tours`. It runs from the isolated `.worktrees/unified-tours-ui` checkout and does not change the live Mini App in the main checkout. Normal viewing uses the real v2 HTTP endpoints. `?preview=1` selects the bounded fixture and its empty, warning, stale, network-error and catalog-change demonstrations.
 
-The private read-only preview snapshot was copied from the local catalog after backend commit `8d414be`, with projection version `offer-search-3`. The fixture samples **58 eligible offer-level results: 30 Tahagasht and 28 Dalahoo**. Its detail excerpts retain public offer-owned quote inputs; 25 sampled Tahagasht detail offers support a quote form. The fixture is bounded and sanitized, not a full crawl or proof of bookable inventory. Missing origin, route, date, hotel and price facts remain unknown.
+The private read-only preview snapshot was copied from the local catalog after backend commit `4d097ea` and rebuilt on the private copy to projection version `offer-search-4`. The shared catalog remains at `offer-search-3`. The fixture samples **58 eligible offer-level results: 30 Tahagasht and 28 Dalahoo**. Its detail excerpts retain public offer-owned quote inputs. The fixture is bounded and sanitized, not a full crawl or proof of bookable inventory. Missing origin, route, date, hotel and price facts remain unknown.
 
 From this worktree, regenerate the fixture using the private catalog snapshot and the local Tahagasht archive:
 
 ```sh
 /home/sapo/Desktop/Finabce/other_projects/neshan/.venv/bin/python scripts/build_unified_tours_preview.py \
-  --catalog var/health/unified-tours-ui/catalog-v3-preview.sqlite3 \
+  --catalog var/health/unified-tours-ui/catalog-v4-preview.sqlite3 \
   --archive /home/sapo/Desktop/Finabce/other_projects/neshan/var/tahagasht/tahagasht.sqlite3 \
   --output telegram_web/assets/unified-tours-preview.json
 ```
@@ -17,10 +17,18 @@ Start the separate preview server from the worktree; it enables v2 only for this
 
 ```sh
 /home/sapo/Desktop/Finabce/other_projects/neshan/.venv/bin/python scripts/serve_unified_tours_preview.py \
-  --catalog var/health/unified-tours-ui/catalog-v3-preview.sqlite3 \
+  --catalog var/health/unified-tours-ui/catalog-v4-preview.sqlite3 \
   --archive /home/sapo/Desktop/Finabce/other_projects/neshan/var/tahagasht/tahagasht.sqlite3
 ```
 
-The preview uses offer-owned `quote_inputs` from v2 detail and submits supported requests to the existing authenticated quote route. Tahagasht cards omit their repeated promotional graphic entirely. Other agency images, when present and non-generic, use lazy-loaded 16:9 thumbnails no taller than 140 px. Quote expiry is displayed as a Jalali date and 24-hour Tehran time; invalid or offset-free timestamps are not printed raw. Visually identical detail offers are reduced to one choice with an inquiry note, while distinct choices remain selectable.
+The authenticated `/api/me.features.tours_v2_enabled` flag selects the UI. When false, the original v1 Tours markup and controller load; when true, the unified v2 UI loads. The preview runner enables v2 only for its disposable loopback session. `?preview=1` selects bounded fixtures only after the flag is enabled and cannot bypass the gate. A second local server on port 8791 with `--v2-disabled` supplies the flag-off screenshot.
 
-The CDP review script `scripts/check_unified_tours_ui.py` captures real-data states at 320, 390 and 1280 px in light and dark themes under `var/health/unified-tours-ui/`. Its `quote-expiry-fixture-390-light.png` uses a synthetic quote response to test timestamp presentation and request shape without making a live quote request. It owns and closes only its preview tab. The UI OpenSpec change stays active until owner review and any remaining rollout work are complete.
+The preview uses offer-owned `quote_inputs` from v2 detail and submits supported requests to the existing authenticated quote route. Tahagasht cards omit their repeated promotional graphic entirely. Other agency images, when present and non-generic, use lazy-loaded 16:9 thumbnails no taller than 140 px. Quote expiry is displayed as a Jalali date and 24-hour Tehran time; invalid or offset-free timestamps are not printed raw. Visually identical detail offers are reduced to one choice with an inquiry note, while distinct choices remain selectable. `date.kind=unknown` reads «تاریخ نامشخص»; a 503 `projection_rebuild_needed` shows a retryable update state.
+
+The CDP review script `scripts/check_unified_tours_ui.py` captures real-data states at 320, 390 and 1280 px in light and dark themes under `var/health/unified-tours-ui/`. It also captures `unknown-date-390-light.png`, `projection-rebuild-fixture-390-light.png`, and `flag-off-v1-390-light.png`. Its `quote-expiry-fixture-390-light.png` uses a synthetic quote response to test timestamp presentation and request shape without making a live quote request. It owns and closes only its preview tab. The UI OpenSpec change stays active until owner review.
+
+## Controller rollout after owner approval
+
+From the clean main checkout, merge with `git merge --no-ff unified-tours-ui`. This brings in the worktree's frontend assets, preview scripts/tests/docs, and the active OpenSpec change; it does not set the production flag. Rebuild the production catalog with `.venv/bin/python scripts/rebuild_tour_search.py --catalog var/travel-catalog/catalog.sqlite3` and confirm both agency projections report ready at `offer-search-4`. The deployed service reads `TELEGRAM_TOURS_V2_ENABLED` from `/home/sapo/.config/neshan-telegram/bot.env` via its user systemd unit. Set that variable to `1` only after the rebuild and approval, then run `.venv/bin/python scripts/deploy_telegram_tours.py` from main; this waits for current Maps jobs before restarting the service.
+
+For smoke checks, confirm `/api/meta` responds, an authenticated `/api/me` reports `features.tours_v2_enabled: true`, the authenticated v2 meta/places/search/detail routes work without a projection 503, both agencies appear in one Tours result list, and a supported Tahagasht offer exposes its quote form. Verify flag-off behavior with `TELEGRAM_TOURS_V2_ENABLED=0`: after the guarded restart, `/api/me` reports false and the original v1 Tours UI loads. Rollback is to set that flag to `0` in the same environment file and rerun `.venv/bin/python scripts/deploy_telegram_tours.py`; v1 stays available while the v2 catalog projection can remain in place. These steps are for the controller and were not executed for this preview.

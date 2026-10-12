@@ -15,7 +15,7 @@ RESULT_KEYS = (
     "result_id", "tour_id", "offer_id", "agency", "title", "image", "trip_kind",
     "route", "date", "dates", "duration", "transport_modes", "hotel", "hotels",
     "meal_plan", "meal_plans", "price", "availability", "match", "freshness",
-    "capabilities", "source_url", "matches_filters", "quote_inputs",
+    "capabilities", "source_url", "matches_filters", "quote_inputs", "offer_ids",
 )
 DETAIL_KEYS = ("agency", "source_url", "preselected_offer_id", "matching_offer_ids",
                "itinerary_days", "services", "hotels", "catalog_version")
@@ -52,6 +52,13 @@ async def build(catalog, archive):
     await include(SearchFilters(agency_ids=["tahagasht"], sort="price_asc", limit=10), 3)
     await include(SearchFilters(agency_ids=["tahagasht"], sort="departure", limit=10), 2)
     selected = selected[:58]
+    unknown_dates = await service.search(SearchFilters(agency_ids=["tahagasht"], date_from="2099-01-01",
+                                                       include_on_request_dates=False, match_mode="relaxed", limit=10))
+    unknown_sample = [result_public(row) for row in unknown_dates["results"]
+                      if row["date"]["kind"] == "unknown" and row["result_id"] not in seen][:2]
+    if len(unknown_sample) != 2:
+        raise RuntimeError("Current catalog has fewer than two sampled unknown-date offers")
+    selected[-2:] = unknown_sample
     details = {}
     for row in selected:
         tour_id = row["tour_id"]
@@ -60,9 +67,7 @@ async def build(catalog, archive):
             if detail:
                 details[tour_id] = detail_public(detail)
 
-    places = [{"id": p["id"], "kind": p["kind"], "name_fa": p["name_fa"],
-               "parent_name_fa": None, "count": p["count"]}
-              for p in meta["facets"]["destinations"][:50]]
+    places = (await service.places('', limit=50))["items"]
     search = {"results": selected, "total": len(selected), "next_cursor": None,
               "agency_counts": {a: sum(r["agency"]["id"] == a for r in selected)
                                 for a in ("tahagasht", "dalahoo")},
@@ -86,6 +91,7 @@ async def build(catalog, archive):
                        "relaxed_unknown": one(relaxed), "strict": one(strict),
                        "pagination": {**search, "results": selected[:20], "next_cursor": "20"},
                        "catalog_changed": {"status": 409, "code": "catalog_changed", "message": "نتایج به‌روز شد"},
+                       "projection_rebuild_needed": {"status": 503, "code": "projection_rebuild_needed", "message": "Projection rebuild needed"},
                        "network_error": {"message": "ارتباط برقرار نشد. دوباره تلاش کنید."}}}
 
 

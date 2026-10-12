@@ -31,6 +31,11 @@ The main checkout serves `telegram_web/` live. The backend v2 and Persian agency
 - Format an offset-bearing quote `expires_at` instant as a Jalali weekday/day/month/year and 24-hour clock in `Asia/Tehran`, explicitly naming Tehran; do not print raw ISO timestamps or a value that cannot be parsed. Keep the quote's expiry meaning in the label.
 - After rebasing onto the committed backend follow-up, refresh only the ignored private SQLite snapshot and reconnect the isolated server. Consume offer-owned `quote_inputs` when provided by detail, while retaining the established quote route; reconcile places/facets and offer distinctions against real v2 responses before the next screenshots.
 - The backend now defaults v2 routes off. Set its existing `create_app(tours_v2_enabled=True)` option only in the separate loopback preview runner, leaving the production default and deployed service untouched; cover the runner option in its test.
+- Use the `/api/me.features.tours_v2_enabled` value in the `miniapp-ready` event to choose one Tours template and one script path. Load the unchanged v1 markup and `tours.js` by default; only load the unified CSS/core/adapter/UI after an authenticated enabled bootstrap. `?preview=1` selects mock data only within an already enabled v2 UI and cannot override the flag. A second loopback preview process with v2 disabled supplies the v1 screenshot.
+- Refresh the ignored private SQLite copy from the shared catalog opened read-only, then run `scripts/rebuild_tour_search.py --catalog` on that private copy alone for `offer-search-4`. The shared catalog and deployed service remain untouched.
+- Use real `/places` item/parent fields and live zero-count/availability facets. Keep the bounded meta fallback only for an actual server failure. Treat `date.kind=unknown` as “تاریخ نامشخص” and a compact “؟ تاریخ” chip, distinct from on-request dates. Suppress `image.generic` for every agency.
+- Group list rows by agency, tour and all non-date displayed offer facts. Identical rows become one card; genuinely different dates contribute to the “تاریخ دیگر” count, while different price, origin or hotel remain separate. A backend detail choice's `offer_ids` covers its repeated source rows, so do not reinsert those rows as extra choices.
+- Map 503 `projection_rebuild_needed` to a recoverable “در حال به‌روزرسانی نتایج” message with retry; keep unrelated network/server errors distinct.
 
 ## Risks / Trade-offs
 
@@ -44,4 +49,4 @@ Owner reviews the isolated loopback preview and screenshots. A separate owner de
 
 ## Open Questions
 
-Many current Tahagasht offers have `date.kind: null` and no start date; the UI treats their timing as unknown rather than inventing an on-request state. Production rollout remains separately gated by `TELEGRAM_TOURS_V2_ENABLED` and requires catalog projection readiness and owner approval. Quote form dates still use native date inputs; the search date-range control is Jalali.
+Many current Tahagasht offers explicitly have `date.kind: unknown` and no start date; the UI labels their timing as unknown rather than inventing an on-request state. Production rollout remains separately gated by `TELEGRAM_TOURS_V2_ENABLED` and requires catalog projection readiness and owner approval. Quote form dates still use native date inputs; the search date-range control is Jalali.
