@@ -65,3 +65,21 @@ The preview SHALL render only evidenced route nodes, compact unknown facts, mean
 #### Scenario: Same-tour departures
 - **WHEN** same-agency offers of one tour differ only by date
 - **THEN** one card shows the count of other dates while detail preserves their choice
+
+### Requirement: Authenticated real-v2 preview integration
+The isolated preview SHALL use the committed v2 meta, places, search and detail HTTP responses for normal viewing, with sanitized mocks reserved for tests and failure demonstrations. It SHALL preserve opaque cursors and respond to catalog-version 409 by restarting search. Its local runner SHALL use only loopback, a disposable synthetic session, and read-only catalog access without changing production authentication.
+
+#### Scenario: Partial or unknown real facts
+- **WHEN** a current offer has unknown origin, unresolved stops or no comparable per-person IRR amount
+- **THEN** the preview displays only its evidenced values, explains active unknown matches, and leaves noncomparable prices unconverted
+
+#### Scenario: Quote-capable offer
+- **WHEN** a selected offer advertises `capabilities.live_quote`
+- **THEN** the detail exposes the existing authenticated Tahagasht quote workflow for that offer only
+
+### Requirement: Round-two controls
+The preview SHALL render fewer than eight detail offer choices as RTL-safe radio cards, render facet selections as pill buttons with `aria-pressed` and no visible checkbox squares, keep the collapsed development panel clear of card content, and keep the calendar's final week above its footer.
+
+#### Scenario: Multiple offer prices
+- **WHEN** a detail has several offers with long prices
+- **THEN** the full date, price kind and amount remain readable in each selectable card

@@ -5,8 +5,8 @@ The current Tours tab presents Tahagasht-only product cards and cannot explain o
 ## What Changes
 
 - Build an isolated multi-agency Tours frontend with destination autocomplete, agency and trip-kind filters, advanced facets, explainable offer cards, details, pagination and honest unknown/error states.
-- Add a small mock/real v2 data adapter and sanitized contract-shaped fixtures derived from current eligible catalog bundles.
-- Add an isolated local preview route and frontend tests. Preserve the Maps shell and existing backend/quote routes; do not deploy, merge or alter the served main checkout.
+- Connect the preview to the committed offer-level v2 endpoints, retaining sanitized mocks only for tests and failure-state fixtures.
+- Add an isolated loopback preview runner using the existing backend and a disposable local session, with the real catalog opened read-only by the tour services. Preserve the Maps shell and existing production auth/quote routes; do not deploy, merge or alter the served main checkout.
 
 ## Capabilities
 
@@ -20,4 +20,4 @@ None.
 
 ## Impact
 
-Only worktree frontend assets, mock-fixture generation, frontend tests and this OpenSpec change. The v2 backend contract is owned by `unified-offer-search-v2`; no backend or deployed service changes are included.
+Only worktree frontend assets, preview runner, fixture/test utilities and this OpenSpec change. The v2 backend contract is delivered by `unified-offer-search-v2`; no production backend or deployed service changes are included.

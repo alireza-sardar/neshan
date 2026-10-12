@@ -24,7 +24,7 @@ async function main(){
   const groupSeed=fixture.search.results[0],otherDate={...groupSeed,offer_id:'different-date',date:{...groupSeed.date,start:'2026-10-17'}};
   assert.equal(core.groupOffers([groupSeed,otherDate]).length,1);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,price:{...otherDate.price,kind:'indicative'}}]).length,2);
-  assert.equal(core.groupOffers([groupSeed,{...otherDate,tour_id:'another-departure-id'}]).length,1);
+  assert.equal(core.groupOffers([groupSeed,{...otherDate,tour_id:'another-departure-id'}]).length,2);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,agency:{...otherDate.agency,id:'another-agency'}}]).length,2);
   const state=core.state({agency_ids:['dalahoo'],match_mode:'strict',destination_ids:['place:thr']});
   assert.deepEqual(core.fromHash(core.hashState(state)).agency_ids,['dalahoo']);
@@ -45,11 +45,11 @@ async function main(){
   require(path.join(root,'telegram_web/assets/unified-tours-adapter.js'));
   const adapter=global.window.UnifiedToursAdapter;
   assert.equal((await adapter.meta()).agencies.length,2);
-  assert.ok((await adapter.places('تهران')).some(x=>x.name_fa==='تهران'));
+  assert.ok((await adapter.places(fixture.places[0].name_fa)).some(x=>x.id===fixture.places[0].id));
   const search=await adapter.search({...core.state(),limit:5});
   assert.equal(search.results.length,5);
   const detail=await adapter.detail(search.results[0].tour_id,search.results[0].offer_id);
-  assert.equal(detail.selected_offer_id,search.results[0].offer_id);
+  assert.equal(detail.preselected_offer_id,search.results[0].offer_id);
   const adapterPath=path.join(root,'telegram_web/assets/unified-tours-adapter.js');
   delete require.cache[require.resolve(adapterPath)];
   global.window={UnifiedToursCore:core};global.location={search:''};
@@ -59,7 +59,25 @@ async function main(){
   assert.equal((await real.places('تهران')).length,1);
   await real.detail('tour-id','offer-id',{origin_city_id:'place:thr',agency_ids:['dalahoo'],match_mode:'strict'});
   assert.equal(seen[1].options.headers['X-CSRF-Token'],'test-only');
-  assert.deepEqual(JSON.parse(seen[1].options.body),{offer_id:'offer-id',origin_city_id:'place:thr',agency_ids:['dalahoo'],match_mode:'strict'});
+  const posted=JSON.parse(seen[1].options.body);
+  assert.equal(posted.offer_id,'offer-id');assert.equal(posted.origin_city_id,'place:thr');
+  assert.deepEqual(posted.agency_ids,['dalahoo']);assert.equal(posted.match_mode,'strict');
+  assert.equal(posted.include_on_request_dates,true);assert.equal(posted.sort,'best');
+  delete require.cache[require.resolve(adapterPath)];
+  global.window={UnifiedToursCore:core};global.location={search:''};
+  global.fetch=async url=>url.includes('/places')?
+    {ok:false,status:500,json:async()=>({message:'places failed'})}:
+    {ok:true,json:async()=>fixture.meta};
+  require(adapterPath);
+  const fallback=global.window.UnifiedToursAdapter;
+  await fallback.meta();
+  const place=fixture.meta.facets.destinations[0];
+  assert.deepEqual((await fallback.places(place.name_fa))[0],{id:place.id,kind:place.kind,name_fa:place.name_fa,parent_name_fa:null,count:place.count});
+  delete require.cache[require.resolve(adapterPath)];
+  global.window={UnifiedToursCore:core};global.location={search:''};
+  global.fetch=async()=>({ok:false,status:409,json:async()=>({code:'catalog_changed',message:'changed'})});
+  require(adapterPath);
+  await assert.rejects(global.window.UnifiedToursAdapter.search(core.state()),e=>e.status===409&&e.code==='catalog_changed');
   console.log('unified UI formatter/state/adapter checks passed');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

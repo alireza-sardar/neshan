@@ -48,8 +48,8 @@
   function jalaliMonth(y,m){const first=jalaliMonthStart(y,m),next=m===12?jalaliMonthStart(y+1,1):jalaliMonthStart(y,m+1);return {first,days:Math.round((fromIso(next)-fromIso(first))/86400000),offset:(fromIso(first).getUTCDay()+1)%7};}
   function nextJalaliMonth(y,m,step){const n=y*12+m-1+step;return {y:Math.floor(n/12),m:(n%12+12)%12+1};}
   function routeNodes(route){const point=String(route?.origin?.meeting_point||'').trim().replace(/\s*\([^)]*\)\s*$/u,'').replace(/[‌\s]+/gu,' ');const nodes=[];const city=route?.origin?.city?.name_fa;if(city)nodes.push(city);for(const stop of route?.stops||[]){const name=String(stop.name_fa||'').trim();if(name&&name.replace(/[‌\s]+/gu,' ')!==point)nodes.push(name);}if(route?.return_to_origin&&city&&nodes.length>1)nodes.push(city);return nodes;}
-  function groupKey(r){return JSON.stringify([r.agency?.id,norm(r.title),r.trip_kind,r.route,r.duration,r.transport_modes,r.hotel,r.meal_plan,r.price,r.availability?.status,r.capabilities]);}
-  function groupOffers(rows){const groups=[],seen=new Map();for(const r of rows){const key=groupKey(r);if(seen.has(key))seen.get(key).offers.push(r);else{const group={result:r,offers:[r]};seen.set(key,group);groups.push(group);}}return groups;}
+  function groupKey(r){return JSON.stringify([r.agency?.id,r.tour_id,norm(r.title),r.trip_kind,r.route,r.duration,r.transport_modes,r.hotel,r.meal_plan,r.price,r.availability?.status,r.capabilities]);}
+  function groupOffers(rows){const groups=[],seen=new Map();for(const r of rows){const key=groupKey(r),date=r.date?.start,peers=seen.get(key)||[];const group=date?peers.find(g=>g.offers.every(o=>o.date?.start&&o.date.start!==date)):null;if(group)group.offers.push(r);else{const next={result:r,offers:[r]};peers.push(next);seen.set(key,peers);groups.push(next);}}return groups;}
   function state(value={}) {
     const s={...defaults};
     for(const key of Object.keys(defaults)) if(Object.hasOwn(value,key)) s[key]=arrays.has(key)?Array.isArray(value[key])?value[key].slice(0,100):[]:value[key];

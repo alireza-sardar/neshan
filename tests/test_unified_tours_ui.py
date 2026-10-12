@@ -22,16 +22,17 @@ class UnifiedToursPreviewTests(unittest.TestCase):
         self.assertEqual(len({r["result_id"] for r in rows}), len(rows))
         self.assertTrue(all(r["freshness"]["listing_checked_at"] for r in rows))
         self.assertTrue(any(r["route"]["origin"]["city"] is None for r in rows if r["agency"]["id"] == "dalahoo"))
-        self.assertTrue(any(r["date"]["kind"] == "on_request" for r in rows))
+        self.assertTrue(any(r["date"]["kind"] is None for r in rows))
         self.assertTrue(any(r["availability"]["status"] == "limited" for r in rows))
         self.assertTrue(any(r["hotel"] for r in rows))
 
     def test_public_contract_keys_and_no_raw_archive(self):
-        required = {"result_id", "tour_id", "offer_id", "agency", "title", "image", "trip_kind", "route", "date", "duration", "transport_modes", "hotel", "meal_plan", "price", "availability", "match", "freshness", "capabilities", "source_url"}
+        required = {"result_id", "tour_id", "offer_id", "agency", "title", "image", "trip_kind", "route", "date", "dates", "duration", "transport_modes", "hotel", "hotels", "meal_plan", "meal_plans", "price", "availability", "match", "freshness", "capabilities", "source_url"}
         for row in self.data["search"]["results"]:
             self.assertEqual(set(row), required)
-            self.assertEqual(set(row["route"]["origin"]), {"city", "meeting_point"})
-            self.assertEqual(set(row["price"]), {"kind", "per_person_irr", "original", "basis"})
+            self.assertTrue({"city", "meeting_point"} <= set(row["route"]["origin"]))
+            self.assertTrue({"kind", "per_person_irr", "original", "basis"} <= set(row["price"]))
+            self.assertIsInstance(row["price"]["per_person_irr"], (str, type(None)))
         text = FIXTURE.read_text()
         for secret in ("raw_payload", "bundle_json", "source_ids", "authorization", "cookie", "token", "/home/sapo/"):
             self.assertNotIn(secret, text.lower())
@@ -39,6 +40,7 @@ class UnifiedToursPreviewTests(unittest.TestCase):
         self.assertTrue(self.data["states"]["relaxed_unknown"]["results"][0]["match"]["unknown"])
         self.assertFalse(self.data["states"]["strict"]["results"][0]["match"]["unknown"])
         self.assertEqual(self.data["states"]["pagination"]["next_cursor"], "20")
+        self.assertTrue(all(set(d) <= {"agency", "source_url", "preselected_offer_id", "matching_offer_ids", "itinerary_days", "services", "hotels", "catalog_version", "offers"} for d in self.data["details"].values()))
         self.assertTrue(self.data["states"]["stale_agency"]["stale"])
         self.assertEqual(self.data["states"]["catalog_changed"]["status"], 409)
 

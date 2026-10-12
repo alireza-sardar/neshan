@@ -22,3 +22,11 @@
 - [x] 4.3 Correct route, duration, transport, agency, trip-kind, availability and same-tour departure card presentation.
 - [x] 4.4 Refine filter chips, close icons, detail service/hotel/offer presentation and move preview selector into a development panel.
 - [x] 4.5 Rerun focused and baseline tests, strict validation and the complete named screenshot set; commit only this worktree branch while keeping the preview server running.
+
+## 5. Real backend integration and controller review round 2
+
+- [x] 5.1 Rebase onto committed backend; compare and test real meta, places, search, detail, warning, cursor and 409 shapes. Regenerate sanitized fixtures from real v2 responses.
+- [x] 5.2 Run the unchanged worktree backend on loopback with a disposable synthetic local session and the catalog read-only; test the preview-only session mechanism.
+- [x] 5.3 Switch normal UI to real v2, preserve unknown Dalahoo location and Tahagasht price facts, and conditionally connect the existing Tahagasht quote workflow.
+- [x] 5.4 Replace detail select with radio cards, facet checkbox squares with pill toggles, dock the dev panel, and clear the calendar footer.
+- [x] 5.5 Run focused/baseline tests, strict OpenSpec validation, real-data CDP captures in an owned tab, record measurements/gaps, and commit the isolated branch. Keep this change active.
