@@ -1,0 +1,111 @@
+{
+  "observed_at": "2026-10-12T08:49:38.192497+00:00",
+  "url": "https://dalahoo.com/tourlist.cfm?type=2",
+  "capture_sha256": "83c2dba705ac32639544754c36ec9fbecb6caf1b847785c4a4c68092ffce6740",
+  "candidate_ids": [
+    "33385",
+    "33386",
+    "33387",
+    "33388",
+    "33389",
+    "33390",
+    "33392",
+    "33396",
+    "33399",
+    "33411",
+    "33412",
+    "33545",
+    "33547",
+    "33550",
+    "33551",
+    "33553",
+    "33554",
+    "33555",
+    "33556",
+    "33557",
+    "33558",
+    "33560",
+    "33561",
+    "33564",
+    "33566",
+    "33567",
+    "33569",
+    "33570",
+    "33571",
+    "33572",
+    "33573",
+    "33574",
+    "33575",
+    "33576",
+    "33580",
+    "33586",
+    "33587",
+    "33592",
+    "33612",
+    "33614",
+    "33615",
+    "33623",
+    "33632",
+    "33643",
+    "33644",
+    "33645",
+    "33646",
+    "33647",
+    "33648",
+    "33649",
+    "33650",
+    "33651",
+    "33652",
+    "33653",
+    "33654",
+    "33655",
+    "33656",
+    "33657",
+    "33658",
+    "33659",
+    "33660",
+    "33667",
+    "33668",
+    "33669",
+    "33675",
+    "33678"
+  ],
+  "listing_views": [
+    {
+      "control": "#listButton",
+      "visible_cards": 0,
+      "visible_group_rows": 1,
+      "visible_date_rows": 0
+    },
+    {
+      "control": "#dateButton",
+      "visible_cards": 0,
+      "visible_group_rows": 0,
+      "visible_date_rows": 1
+    },
+    {
+      "control": "#aksButton",
+      "visible_cards": 66,
+      "visible_group_rows": 0,
+      "visible_date_rows": 0
+    }
+  ],
+  "network": [
+    {
+      "url": "https://dalahoo.com/tourlist.cfm?type=2",
+      "status": 200,
+      "method": "GET",
+      "type": "document"
+    }
+  ],
+  "preview_network": [
+    {
+      "url": "https://dalahoo.com/tourlist.cfm?type=2",
+      "status": 200,
+      "method": "GET",
+      "type": "document"
+    }
+  ],
+  "all_captured_http_ids_match": true,
+  "operator_tabs_preserved": true
+}

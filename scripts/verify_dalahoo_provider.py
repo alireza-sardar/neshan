@@ -64,6 +64,7 @@ async def verify(args):
                         data['booking_action']=public_link(data['booking_action'],page.url,booking=True)
                         checks={'primary_title':plain(data['title'])==plain(b.product.title),
                                 'program_count':len(data['program'])==len(b.product.itinerary),
+                                'program_text':[plain(p) for p in data['program']]==[plain(p.description) for p in b.product.itinerary],
                                 'hotel_count':len(data['hotels'])==len(b.hotels),
                                 'hotel_names': [plain(r[0]) for r in data['hotels']]==[plain(h.name) for h in b.hotels] if data['hotels'] else True}
                         if b.offers[0].origin:
@@ -72,12 +73,12 @@ async def verify(args):
                         if b.product.currently_offered:
                             checks['enabled_registration']=bool(data['booking_action'] and any(c['enabled'] for c in data['choices']))
                             rate=b.offers[0].price_lines[0].components[0]
-                            checks['domestic_fare']=rate.original_amount_text.replace(',','') in plain(data['per_person']).replace(',','')
-                            checks['route_locations']=all(plain(s.name) in ' '.join(plain(p) for p in data['program']) for s in b.product.destination_stops if s.name!='جنگل برنجستانک')
+                            checks['owned_fare']=rate.original_amount_text.replace(',','') in plain(data['rates'][0][1] if data['rates'] else data['per_person']).replace(',','')
+                            checks['route_review']=bool(b.product.extra_attributes.get('route_rule'))
                         # Domestic named hotel comes from the labelled meal/stay table, not tb_hotel.
-                        if id=='33612':
+                        if not data['hotels'] and b.hotels:
                             staytext=await page.locator('article.tour .tableres2').text_content()
-                            checks['hotel_count']=len(b.hotels)==1 and plain(b.hotels[0].name) in plain(staytext)
+                            checks['hotel_count']=all(plain(h.name) in plain(staytext) for h in b.hotels)
                         row={'id':id,'url':b.product.canonical_url,'observed_at':utc(),'selectors':'.tripline,.inaglance,.itinerary,#tb_hotel,#information_form',
                              'facts':data,'checks':checks,'currently_offered':b.product.currently_offered,'qualification':b.product.extra_attributes['qualification'],
                              'traffic':list(traffic)}

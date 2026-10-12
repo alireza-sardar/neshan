@@ -19,3 +19,14 @@ checksum. Both variants are tested. These are dated evidence, not current invent
 venue normalization fix and redirect hardening. All recorded checks pass; the
 initial mismatch remains retained above as debugging evidence. Operator tabs were
 preserved in every scoped check.
+
+## Narrative interpretation extension
+
+`narrative-manifest.json` links 38 distinct developer-interpreted programs to
+sanitized HTTP semantic groups under `narratives/`, with source and fixture hashes,
+URLs, timestamps and owner selectors. These include the full activities, original
+stay/price conditions and independent listing ownership. The extractor is unchanged;
+existing actual-HTML fixtures still test parsing. `cdp-narratives.json` independently
+compares eight representative persisted bundles; `cdp-narrative-listing.json`
+records all 66 type-2 IDs and the native view toggles. These are public source
+readings, not bookings or confirmed inventory.

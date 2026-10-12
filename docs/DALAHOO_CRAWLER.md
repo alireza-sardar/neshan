@@ -51,19 +51,21 @@ are unpriced/unavailable rather than zero. Daily meal tables and responsive repe
 hotel labels do not duplicate hotels or nights. Fractional days remain original
 text/extra metadata; explicit hotel and vehicle nights remain distinct.
 
-Initial current publication supports **two reviewed program patterns**, across
-execution IDs with the same program: Branjestan day excursion and Sadr Azam onsite
-cultural event. Rules require the full reviewed normalized program digest plus
-explicit route/venue claims. Changed/unseen prose is archived but does not acquire
-an inferred route. All other details may be normalized with useful facts and
-unknowns, but cannot pass current qualification until their complete routes and
-commercial fields are implemented and independently checked in another change.
+Current publication now includes the two original day/event rules and 38
+reviewed domestic/foreign narrative programs. See the [semantic review and exact
+coverage](DALAHOO_NARRATIVE_REVIEW.md): all 66 observed type-2 executions plus two
+owner-named foreign examples were processed; 45 published offers qualified in
+that dated isolated capture. Novel/changed programs remain `needs_semantic_review`,
+not source unavailable. Actual source fields and negative gates stay independent
+for every execution. This is bounded observed coverage, not site-wide inventory.
 
 Current offers require same-ID fresh listing and detail evidence ≤24h, future
 explicit departure, enabled registration and available/limited source status,
 exact origin, qualified complete route, applicable transport/accommodation and a
-coherent single domestic per-person fare. Closed/disabled/past, missing-year,
-conflicting dates, mixed or unknown fares reject publication. Registration counts
+coherent domestic per-person fare or labelled foreign hotel-group base rates with
+explicitly additional indicative airfare. Foreign prices remain partial; no final
+total is synthesized. Closed/disabled/past, missing-year, conflicting dates and
+ambiguous/unknown fare meaning reject publication. Registration counts
 are not available seats. Every offer requires agency confirmation. Cultural venue,
 reception/start and end labels observed in the rendered browser are aliases of the
 same public source-owned facts; arrival instructions remain separate from the
@@ -71,10 +73,14 @@ exact venue name. The title “بلوچستان” does not create a trip to Bal
 
 Services, optional charges, hotel substitutions, age restrictions, restaurant
 credit and single-room supplements remain in original owned narratives/policies;
-no automatic discount or supplement pricing is advertised. Exact airline, flight
-number, arrival time and unsupported hotel-specific meal context remain unknown.
+no automatic discount or supplement pricing is advertised. Published airline descriptions remain in their original transport text; no airline
+code, flight number, arrival time or unsupported hotel-specific meal context is
+inferred.
 
-## Reproducible acceptance, 2026-10-12
+## Initial restricted acceptance, 2026-10-12
+
+The following records the original implementation before the narrative correction.
+Current expanded behavior and later checks are in [the narrative review](DALAHOO_NARRATIVE_REVIEW.md).
 
 The [fixture manifest](../tests/fixtures/dalahoo/manifest.json) links 12 sanitized
 HTTP captures to timestamps, fixture hashes and minimal actual source HTML. The

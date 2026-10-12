@@ -1,0 +1,1968 @@
+[
+  {
+    "id": "narrative-33374-v1",
+    "representative_id": "33374",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33374",
+    "observed_at": "2026-10-12T08:55:48.607871+00:00",
+    "source_sha256": "ef0cbaf8139e6dc83275fd6529f695e4ffe9a3200220e3bfd115ecc80d157784",
+    "program_sha256": "fff0ac3a0e3a16d45c0b688993e58dc4964e17c4bc8f517eea81a1b6cba88ce0",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "هوشی مین"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "هوشی مین",
+          "تونل های کوچی",
+          "هوشی مین"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "بن تر",
+          "دلتای مکونگ",
+          "هوشی مین"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "دانانگ",
+          "هوی آن"
+        ]
+      },
+      {
+        "day": 5,
+        "selector": ".itinerary .eachday[4]",
+        "stops": [
+          "دانانگ",
+          "پل دست خدا",
+          "دهکده فرانسوی ها",
+          "هوی آن"
+        ]
+      },
+      {
+        "day": 6,
+        "selector": ".itinerary .eachday[5]",
+        "stops": [
+          "دانانگ",
+          "هانوی",
+          "خیابان راه آهن هانوی"
+        ]
+      },
+      {
+        "day": 7,
+        "selector": ".itinerary .eachday[6]",
+        "stops": [
+          "روستای عود",
+          "نین بین",
+          "هانوی"
+        ]
+      },
+      {
+        "day": 8,
+        "selector": ".itinerary .eachday[7]",
+        "stops": [
+          "بندر هالونگ",
+          "هالونگ بی"
+        ]
+      },
+      {
+        "day": 9,
+        "selector": ".itinerary .eachday[8]",
+        "stops": [
+          "هالونگ بی",
+          "بندر هالونگ",
+          "هانوی"
+        ]
+      },
+      {
+        "day": 10,
+        "selector": ".itinerary .eachday[9]",
+        "stops": []
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Visit order comes from the numbered program, including incense village before Ninh Binh and return stays. Optional attraction list is not mandatory routing. Visa fee inclusion and reversed local flight direction in services remain original/conflicting wording; no final total or flight timetable inferred.",
+    "conflicts": [],
+    "aliases": {
+      "هوشی مین": [
+        "سایگون"
+      ]
+    }
+  },
+  {
+    "id": "narrative-33375-v1",
+    "representative_id": "33375",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33375",
+    "observed_at": "2026-10-12T08:55:50.576546+00:00",
+    "source_sha256": "835bb0c347e03daae272204aabd41a28eaa912c8c18a0c853b0e098025c8ddd8",
+    "program_sha256": "d73795c436247eae8a0a3aa56ec1c25a74d1b63443b75d071d22dcdaa52842a2",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "آنتالیا",
+          "فتحیه"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "کایاکوی",
+          "اولودنیز"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "باباداغ",
+          "اواجیک",
+          "دره پروانه ها"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "آلینجا",
+          "کاش"
+        ]
+      },
+      {
+        "day": 5,
+        "selector": ".itinerary .eachday[4]",
+        "stops": [
+          "کاش"
+        ]
+      },
+      {
+        "day": 6,
+        "selector": ".itinerary .eachday[5]",
+        "stops": [
+          "فانوس دریایی گلی دونیا",
+          "آدراسان"
+        ]
+      },
+      {
+        "day": 7,
+        "selector": ".itinerary .eachday[6]",
+        "stops": [
+          "المپوس",
+          "چیرالی",
+          "آنتالیا"
+        ]
+      },
+      {
+        "day": 8,
+        "selector": ".itinerary .eachday[7]",
+        "stops": [
+          "آنتالیا"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Oludeniz viewed from Babadağ is not another return visit. Hotel city order alone omits Kayakoy, Ovacik, Alinca, lighthouse and Olympus. Airfare and personal/exit charges are additional; 200 USD spending money is not a package rate.",
+    "conflicts": [],
+    "aliases": {
+      "دره پروانه ها": [
+        "فارالیا"
+      ]
+    }
+  },
+  {
+    "id": "narrative-33385-v1",
+    "representative_id": "33385",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33385",
+    "observed_at": "2026-10-12T08:55:55.157856+00:00",
+    "source_sha256": "eb77f212d03cfa5f65d8cd8d7c1e2b76c967da18c0b867633efa8f318f0c5547",
+    "program_sha256": "6cd1938a7d9b14a462cade8413565548fcbc55a6140f85b9dfd7dcbfe24cb678",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "سیاهکل"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "کاروانسرای تی تی",
+          "آبشار لونک",
+          "دیلمان",
+          "ملومه",
+          "بشکافته سنگ",
+          "سیاهکل",
+          "لاهیجان"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "شیطان کوه",
+          "آرامگاه کاشف السلطنه",
+          "موزه چای لاهیجان",
+          "ساحل چمخاله"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "اقامت گاه بوم گردی (سیاهکل)",
+        "property_type": "eco_lodge",
+        "location": "سیاهکل",
+        "named": false
+      }
+    ],
+    "notes": "Narrative overnight footer says Lahijan while named stay table says Siahkal. Preserve conflicting wording and do not qualify accommodation until resolved.",
+    "conflicts": [
+      "accommodation_city"
+    ],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33386-v1",
+    "representative_id": "33386",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33386",
+    "observed_at": "2026-10-12T08:55:56.105233+00:00",
+    "source_sha256": "3ac60468cfc1bff0a89cff405249f1731eb5d6ff146bc5bb5b4535052fc32b7f",
+    "program_sha256": "bb6cc5e8461389eaef30576dedbcae1e9039693a82bd8fb0b4125f55843ae319",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "شاهرود"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "شاهرود",
+          "جنگل ابر",
+          "شیرین آباد",
+          "علی آباد کتول"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "آبشارهای شیر آباد",
+          "علی آباد کتول"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل (کانیار علی آباد کتول)",
+        "property_type": "hotel",
+        "location": "علی آباد کتول",
+        "named": true
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33388-v1",
+    "representative_id": "33388",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33388",
+    "observed_at": "2026-10-12T08:55:59.852984+00:00",
+    "source_sha256": "1c77c30c7619b21921356a5e1e852b3129a1af50eaa0a3788b7f9104a2a32b6f",
+    "program_sha256": "3ef0063d0fe8caa5a8808cea581c6ecf8eb52a5898d37f3d1bde712a420c521d",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "نائین"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "مصر",
+          "تپه های شنی کویر مصر",
+          "نیزارها",
+          "مصر"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "گرمه",
+          "چشمه گرمه",
+          "خور",
+          "دریاچه نمک خور"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "اقامت گاه بوم گردی (خاطره مصر)",
+        "property_type": "eco_lodge",
+        "location": "مصر",
+        "named": true
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33390-v1",
+    "representative_id": "33390",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33390",
+    "observed_at": "2026-10-12T08:56:06.700982+00:00",
+    "source_sha256": "4af87a0be7be55e359c096323c88fac7e06a69d3c8985c20e235d4150158e7ca",
+    "program_sha256": "0f4540c9d0e9b7d75c5d3b7caaeb9d93f331bafea791dd6006421fd50ce045b0",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کرمانشاه"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "کرمانشاه",
+          "پالنگان",
+          "سرو آباد",
+          "اورامانات"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "اورامان",
+          "مقبره پیر شالیار",
+          "هجیج",
+          "دریاچه سد داریان",
+          "چشمه بل",
+          "اورامان"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "سرو آباد",
+          "گردنه ژالانه",
+          "مجموعه نگل",
+          "پل معلق شیشه ای نگل",
+          "سنندج"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل (سنگی شادی اورامان)",
+        "property_type": "hotel",
+        "location": "اورامان",
+        "named": true
+      }
+    ],
+    "notes": "Tateh/Zhivar/Selin are panoramic views, not visited village stops. Festival is an opportunity with no exact venue. On day four Negel is en route to Sanandaj, not after its arrival.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33392-v1",
+    "representative_id": "33392",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33392",
+    "observed_at": "2026-10-12T08:56:10.640374+00:00",
+    "source_sha256": "f45c0ff7a88ae3fefbb83d6f24a4bed5eea9a44fe934eb90311ed991364c190c",
+    "program_sha256": "2cdf1923089cd11fdf8d1fbbee64c83f39127eb95aef5140de7432028a0c0554",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "شوش"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "شوش",
+          "کاخ آپادانا",
+          "موزه شوش",
+          "کاخ دمرگان",
+          "شوشتر",
+          "سازه های آبی شوشتر"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "قلعه سلاسل",
+          "نهر داریون",
+          "مضیف",
+          "هفت تپه",
+          "چغازنبیل",
+          "شوشتر"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "آرامگاه یعقوب لیث صفاری",
+          "قمش مومنون دزفول",
+          "خرم آباد"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل (شوشتر)",
+        "property_type": "hotel",
+        "location": "شوشتر",
+        "named": false
+      }
+    ],
+    "notes": "Daniel shrine is a panorama; Yaqub shrine and Dezful are en route to Khorramabad despite target being stated first.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33396-v1",
+    "representative_id": "33396",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33396",
+    "observed_at": "2026-10-12T08:56:16.169896+00:00",
+    "source_sha256": "ee3896c2c65780b090100a19756a83b36f1a3ab028feda3aac8f118809aadabc",
+    "program_sha256": "7cd7d2d50c7d84b7521c4fb1bc2b417704869c4d0ed1d2578bb532b87ceb3884",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "یزد"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "یزد",
+          "زندان اسکندر",
+          "بقعه دوازده امام",
+          "مسجد جامع یزد",
+          "فهادان",
+          "کمپ کویری یزد",
+          "یزد"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "میدان امیر چخماق",
+          "آتشکده یزد",
+          "باغ دولت آباد"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل (سنتی یزد)",
+        "property_type": "hotel",
+        "location": "یزد",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33399-v1",
+    "representative_id": "33399",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33399",
+    "observed_at": "2026-10-12T08:56:17.458081+00:00",
+    "source_sha256": "7599758bb2f66bd5fc9f7f0353d5b8b51f8af1a2132cffdd5e21de635d96b358",
+    "program_sha256": "8d869131756e34d871683d723cb422f23398c991def0a39a36b45b7109d54193",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "زنجان",
+          "جاده سرچم",
+          "خلخال"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "خلخال",
+          "اندبیل",
+          "خرخوانی",
+          "سوله سه ناو",
+          "سه ناو"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "آبشار دریابن",
+          "لاکتاشون اسالم"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کلبه روستایی (روستای سه ناو)",
+        "property_type": "rural_cottage",
+        "location": "سه ناو",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33411-v1",
+    "representative_id": "33411",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33411",
+    "observed_at": "2026-10-12T08:56:20.690324+00:00",
+    "source_sha256": "bbe87657769510effde62a8e3d47c06c6b3c9ac89b2288ef0a69d2a490f7c343",
+    "program_sha256": "2ed608315d7c272290f566767d5e4a526c5357cd95722ed826727dbe2cb0d600",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "قزوین",
+          "فومن",
+          "روستای رودخان",
+          "قلعه رودخان",
+          "فومن"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "ماسوله",
+          "آبشار ماسوله",
+          "فومن",
+          "موزه روستایی گیلان"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل (فومن)",
+        "property_type": "hotel",
+        "location": "فومن",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33412-v1",
+    "representative_id": "33412",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33412",
+    "observed_at": "2026-10-12T08:56:21.784987+00:00",
+    "source_sha256": "b08b5d2b6724ac59b7b461c6c85fc755c39c21f8db66cd00ff43472e2561587c",
+    "program_sha256": "6ec7426541e564ab60fa4a732e91c83f21e2e4ef6b16143202f0bd699c183310",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "طبس"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "خرو",
+          "قلعه اسماعیلیه",
+          "تنگه خرو",
+          "چشمه آبگرم مرتضی علی",
+          "بند عباسی",
+          "طبس",
+          "باغ گلشن طبس",
+          "اصفهک"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "اصفهک",
+          "کال جنی",
+          "ازمیغان",
+          "آبشار ازمیغان",
+          "اصفهک"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "تپه های شن روان خیرآباد",
+          "خور",
+          "نائین"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "اقامت گاه بوم گردی (اصفهک)",
+        "property_type": "eco_lodge",
+        "location": "اصفهک",
+        "named": false
+      }
+    ],
+    "notes": "Kheirabad dunes precede arrival at Khur despite target first in prose.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33545-v1",
+    "representative_id": "33545",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33545",
+    "observed_at": "2026-10-12T08:56:27.191423+00:00",
+    "source_sha256": "f62813acb629d1bd2ee46eea6320531e70a3e2b9195624669eef12976136e86a",
+    "program_sha256": "fb71328bf73a0a8af24e2b652195e5a19a60151b09fa7833e1524fd46697df99",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "اسالم"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "تالش",
+          "ورگه دره",
+          "ییلاقات اسالم"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "آبشار ویسادار"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کلبه روستایی (دالاهو)",
+        "property_type": "rural_cottage",
+        "location": "ییلاقات اسالم",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33547-v1",
+    "representative_id": "33547",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33547",
+    "observed_at": "2026-10-12T08:56:30.169865+00:00",
+    "source_sha256": "0b3ab5e5c9c263288ae51867aef84618725e06e0291d4999f3b298d6968f0eb7",
+    "program_sha256": "2f8572d950e41cddfe17096e4d8356c568d49fa174d4ee88009cac281a52db37",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "توتکابن",
+          "شاه شهیدان",
+          "کفترخوانی"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "امامزاده هاشم"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (دامنه های درفک)",
+        "property_type": "camp",
+        "location": "دامنه های درفک",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33550-v1",
+    "representative_id": "33550",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33550",
+    "observed_at": "2026-10-12T08:56:33.268265+00:00",
+    "source_sha256": "0b86eb6358d9877e2a2997220a275553ed61f79ba3d0077327bd98dee62bcbf3",
+    "program_sha256": "8093bea9e63a4db312fe5106ae6fb511b51e7c370be09db5197ece5f2ecde999",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "ماسوله"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "ماسوله",
+          "گردنه ماسوله",
+          "کمپ جنگل مسیر ماسال"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "شالما"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (کمپ جنگل)",
+        "property_type": "camp",
+        "location": "مسیر ماسوله به ماسال",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33551-v1",
+    "representative_id": "33551",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33551",
+    "observed_at": "2026-10-12T08:56:37.095612+00:00",
+    "source_sha256": "94e43dcd48e9a09de34eb0b58d1bbb335ede50f751fb60a9ada96e483851c014",
+    "program_sha256": "09e3139ae19ed3185408eea9d72a270be04313880c2bc9306aceda8b40280701",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "جاده فیروزکوه",
+          "آلاشت",
+          "موزه مردم شناسی آلاشت",
+          "اسپرز"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "آبشار کتو",
+          "اسپر دره",
+          "شاه کلا"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کلبه روستایی (ییلاقات اسپرز)",
+        "property_type": "rural_cottage",
+        "location": "اسپرز",
+        "named": false
+      }
+    ],
+    "notes": "Alasht observatory only seen in panorama; not a visit. Isuzu alone is a vehicle model, not an evidenced bus mode.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33553-v1",
+    "representative_id": "33553",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33553",
+    "observed_at": "2026-10-12T08:56:41.434376+00:00",
+    "source_sha256": "45b9725888b6068c7d18bcc4ac2f228752a6848494f53f74e549b6144b0d2a56",
+    "program_sha256": "a39e05181adc2630c43c2534647abe9423eba6cd7675c26eef2c568583aabf4c",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "دورود",
+          "ایستگاه تله زنگ"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "تله زنگ",
+          "آبشار شوی"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "آبشار شوی",
+          "آبشار سنگ مار",
+          "پامنار"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "سد دز",
+          "دزفول"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (گردشگر)",
+        "property_type": "camp",
+        "location": "آبشار شوی",
+        "named": false
+      },
+      {
+        "cell": "خانه محلی (پامنار)",
+        "property_type": "local_house",
+        "location": "پامنار",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33554-v1",
+    "representative_id": "33554",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33554",
+    "observed_at": "2026-10-12T08:56:42.285620+00:00",
+    "source_sha256": "19fc4087fa11f9e16a3b82643f9702b14627244a7f06940b16d1fcafe9bd94e0",
+    "program_sha256": "03b7fdbc03d7711a18a915bc88ab1879d5ec3c3b4769cf07eee989f9fa998b30",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کاشان",
+          "ابوزید آباد",
+          "چاه عروس",
+          "کمپ کویر مرکزی"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "کویر مرنجاب",
+          "تپه های شنی مرنجاب",
+          "آران و بیدگل"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (گردشگر)",
+        "property_type": "camp",
+        "location": "کویر مرکزی",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33555-v1",
+    "representative_id": "33555",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33555",
+    "observed_at": "2026-10-12T08:56:47.877905+00:00",
+    "source_sha256": "56f1ea2e055ac8de9b36bce65f0bae1832468b84b6b7cbc02b96be990323e725",
+    "program_sha256": "4088bf8a463fbfa1cc3428f03bef44795273e0c9ce39ffeb1a30257deaa3e07f",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "نایین",
+          "انارک"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "انارک",
+          "گود دوباغ"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "ریگ جن",
+          "جنگل تاغ"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (گردشگر)",
+        "property_type": "camp",
+        "location": "گود دوباغ",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33558-v1",
+    "representative_id": "33558",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33558",
+    "observed_at": "2026-10-12T08:56:59.593387+00:00",
+    "source_sha256": "126f60223680704f77cfaeedbfc9aee9224b8e3ac34255ee7ee2b775d8064e5f",
+    "program_sha256": "cfe736d33283804d752d5e6f9dbf0389cea58620ea37f4534ed201ea1a200c9e",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "اردبیل",
+          "الادیزگه"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "اردبیل",
+          "سوها",
+          "دریاچه سوها",
+          "ییلاق لاتون",
+          "جنگلهای حیران"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "جنگل های حیران",
+          "بهارستان"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (گردشگر)",
+        "property_type": "camp",
+        "location": "ییلاقات لاتون",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33561-v1",
+    "representative_id": "33561",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33561",
+    "observed_at": "2026-10-12T08:57:08.272468+00:00",
+    "source_sha256": "f5d9a9c52cd7aa786af359a9bf0e41328fb317325689ed78285cb8f87f0e3f2f",
+    "program_sha256": "e206d85acfb5a672df74973068b38d2f31450df8783089f9d6a6cef82d2b22d8",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "جاده هراز",
+          "سنگچال",
+          "کمپ جنگلی سنگچال"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "دیوا"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (جنگلهای سنچگال)",
+        "property_type": "camp",
+        "location": "سنگچال",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33564-v1",
+    "representative_id": "33564",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33564",
+    "observed_at": "2026-10-12T08:57:12.485587+00:00",
+    "source_sha256": "0eb4936b5d9d792477b76db2d31a694e7ca31bc29e89674c23d8699c825a1024",
+    "program_sha256": "7bc6a6357885f777b3812defa0888ceaef0454b1f4dbe3136031ed5df60e7397",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "گرگان"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "تخت میرزا",
+          "قهوه خانه",
+          "جهان نما"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "دره جنوبی جهان نما",
+          "برج رادکان",
+          "گرگان"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کلبه روستایی (جهان نما )",
+        "property_type": "rural_cottage",
+        "location": "جهان نما",
+        "named": false
+      }
+    ],
+    "notes": "Radkan tower is visited on return toward Gorgan; intended target is not first physical arrival.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33570-v1",
+    "representative_id": "33570",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33570",
+    "observed_at": "2026-10-12T08:57:28.628743+00:00",
+    "source_sha256": "f57fb30f4dcaeff47cd5c081eda9479c3b2db2066b0aec57e76c5fc5219bd581",
+    "program_sha256": "d2e204f30f8c4c42a7beb1970724e792a5f4533d4f43d6167cc276a0e4ad67c2",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "جاده چالوس",
+          "کجور",
+          "کدیر",
+          "جنگل های کجور"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "دالان بهشت",
+          "حوضچه دالان بهشت",
+          "جنگل های سی سنگان"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "سی سنگان",
+          "آمل"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (طبیعت)",
+        "property_type": "camp",
+        "location": "مسیر کجور تا سی سنگان",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33573-v1",
+    "representative_id": "33573",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33573",
+    "observed_at": "2026-10-12T08:57:41.312962+00:00",
+    "source_sha256": "ea1d4c6ef9de8717c91f7e904781e7ec7ee96f5c83fae753317ccf846143a12a",
+    "program_sha256": "fe592fd546bd10ef48d832e2fc45d87db68095ff43f6237871b5754773bab060",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "اردبیل"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "اردبیل",
+          "سوها",
+          "دریاچه سوها",
+          "زرهونی",
+          "جنگلهای حیران"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "آبشار لوشکی",
+          "لمیر"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کلبه روستایی (جنگل های حیران)",
+        "property_type": "rural_cottage",
+        "location": "جنگل های حیران",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33574-v1",
+    "representative_id": "33574",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33574",
+    "observed_at": "2026-10-12T08:57:44.266248+00:00",
+    "source_sha256": "db7b329062cfced0ff7c905b4b622fea3ad9922df4eb9e945cc391ddf74fa8f0",
+    "program_sha256": "d153a73e41532ca65c5c29cdfee0ac967ac4de1788b65b2d210ceb0dcc7f0e3c",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "اردبیل"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "اردبیل",
+          "تیفیه",
+          "ییلاقات تالش"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "آبشار زمرد",
+          "حویق"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کلبه روستایی (ییلاقات تالش)",
+        "property_type": "rural_cottage",
+        "location": "ییلاقات تالش",
+        "named": false
+      }
+    ],
+    "notes": "Zomorod is the destination of the ongoing walk, reached on day three, not day two.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33576-v1",
+    "representative_id": "33576",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33576",
+    "observed_at": "2026-10-12T08:57:56.601706+00:00",
+    "source_sha256": "c6a3bc2a777bcd0037c6de8b2c58d678f43ae46f6c5fd2f090e899c83d3c7207",
+    "program_sha256": "cadc251e2eb9ae5cc85e6a61295b025a4cf999236f19033206e0b3ba9786f670",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "ایلام"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "زرانگوش",
+          "دره زرانگوش",
+          "دره زید",
+          "زید",
+          "ایلام"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "صالح آباد",
+          "غار زینگان",
+          "ایلام",
+          "قلعه والی"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "ایلام"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "اقامت گاه بوم گردی (ایلام)",
+        "property_type": "eco_lodge",
+        "location": "ایلام",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33580-v1",
+    "representative_id": "33580",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33580",
+    "observed_at": "2026-10-12T08:58:06.275959+00:00",
+    "source_sha256": "204f79b6bf1f399b60dc8f02c044d2b37e15fa780329f8a3d060dea774d218ef",
+    "program_sha256": "7b3af33d44f867e6b4677370c475819c0ba1f65ba83cecfddfa5c5b7512e41de",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "نائین",
+          "مصر"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "مصر",
+          "کمپ کویر مصر"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "عروسان"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (گردشگر)",
+        "property_type": "camp",
+        "location": "کویر مصر",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33586-v1",
+    "representative_id": "33586",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33586",
+    "observed_at": "2026-10-12T08:58:10.050973+00:00",
+    "source_sha256": "4668f7cc7d91629b53be29fa0ff90c3e432435dbe5e4a551ee5897a4ed9d1ca5",
+    "program_sha256": "096428146172eae0ca2f69be68ee1045ac0d0d24de07170e6fb0f8c1e4636fd5",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "شیرگاه",
+          "آبشار آنجلیکا"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "آبشار آهکی",
+          "دریاچه سد البرز"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "اقامت گاه بوم گردی (سوادکوه)",
+        "property_type": "eco_lodge",
+        "location": "سوادکوه",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33612-v1",
+    "representative_id": "33612",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33612",
+    "observed_at": "2026-10-12T08:58:20.529078+00:00",
+    "source_sha256": "b2f5bc4aa591318afde8e47868c0bacfcaeafa4b7d33bab7accf0b78d961f4dd",
+    "program_sha256": "1180cca4e42071854cdee692fbb1a37dca7772af453ab49fa3d4877f70967f5b",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "تبریز"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "کندوان",
+          "بازار تبریز",
+          "تبریز"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "جلفا",
+          "کلیسای سنت استاپانوس",
+          "جلفا",
+          "پل مرزی ارس",
+          "آرامگاه مرزبانان پایدار",
+          "آبشار آسیاب خرابه",
+          "بازارچه منطقه آزاد جلفا",
+          "تبریز"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "خانه مشروطیت",
+          "مسجد کبود",
+          "ارگ علیشاه"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل 5* (ایل گلی تبریز)",
+        "property_type": "hotel",
+        "location": "تبریز",
+        "named": true
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33623-v1",
+    "representative_id": "33623",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33623",
+    "observed_at": "2026-10-12T08:58:31.248671+00:00",
+    "source_sha256": "a49cb7b14419bdfad034c798ec88e29be07d8740b868f89a4d093ba0015562db",
+    "program_sha256": "1515d59056f9372aacf2705309ae73447ae6250acffbc6b53732fb805b966d8a",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کرمان",
+          "اکو کمپ لوکس ستاره لوت",
+          "لوت استودیو"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "کلوت های شهداد",
+          "نبکاهای کویری",
+          "اکو کمپ لوکس ستاره لوت"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "ماهان",
+          "باغ شازده ماهان",
+          "کرمان",
+          "مجموعه گنجعلی خان کرمان",
+          "بازار کرمان"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل (اکو کمپ لوکس ستاره ماکان لوت)",
+        "property_type": "hotel",
+        "location": "کویر لوت",
+        "named": true
+      }
+    ],
+    "notes": "Safari is optional with extra payment; keep out of required route and complete fare. Program says Setare Lut, stay cell specifies Setare Makan Lut; preserve both rather than invent another hotel.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33651-v1",
+    "representative_id": "33651",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33651",
+    "observed_at": "2026-10-12T08:59:06.938359+00:00",
+    "source_sha256": "6f806bd7fb5167b64570cc48ebec7f747a01bbdd1ed2d5bda6651929e05963cd",
+    "program_sha256": "c5c1d24abfb38323b024a16c114cf3c561ae945cb5d978c068a52e16ab6f4bbf",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "خوانسار"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "خوانسار",
+          "سرچشمه",
+          "آسیاب آبی قدیمی",
+          "ارگ تاریخی گوگد"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33655-v1",
+    "representative_id": "33655",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33655",
+    "observed_at": "2026-10-12T08:59:26.834177+00:00",
+    "source_sha256": "30226155032a653944f7a7515911c2f91a681449d1d869412d80fd2dfacb5da7",
+    "program_sha256": "f41295336ae3de68cb28efb02c429771a09552695b8c4776d713015160e7c8c2",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کرمان"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "کرمان",
+          "مجموعه گنجعلی خان",
+          "باغ فتح آباد",
+          "ماهان",
+          "شاه نعمت الله ولی"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "سرو کهنسال سیرچ",
+          "شهداد",
+          "آب انبار شهداد",
+          "نبکاهای لوت",
+          "شفیع آباد",
+          "قلعه شفیع آباد",
+          "کلوت ها",
+          "ماهان"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "باغ شازده ماهان",
+          "مهریز"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "اقامت گاه بوم گردی (ماهان)",
+        "property_type": "eco_lodge",
+        "location": "ماهان",
+        "named": false
+      }
+    ],
+    "notes": "Sirch is en route before arrival at Shahdad. Nights belong to Mahan eco-lodge; do not infer hotel nights in bus.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33656-v1",
+    "representative_id": "33656",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33656",
+    "observed_at": "2026-10-12T08:59:28.847977+00:00",
+    "source_sha256": "336e6dc053a3ebf0a0f4d254d899890177d488784630eb1baa9d388216f6345b",
+    "program_sha256": "7ad595d8a666ed3e9c7ba37192fe8093efb90e656c36f63f0e363f449fda3a6b",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "نیشابور"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "نیشابور",
+          "تربت جام",
+          "مقبره جامی",
+          "تایباد",
+          "آرامگاه ابوبکر تایبادی",
+          "نشتیفان"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "آسبادهای نشتیفان",
+          "قاسم آباد",
+          "مسجد زوزن",
+          "نشتیفان",
+          "خواف",
+          "مسجد غیاثیه خرگرد",
+          "سنگان",
+          "مسجد جامع سنگان",
+          "نشتیفان"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "نیشابور",
+          "مقبره عطار",
+          "مقبره خیام"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "اقامت گاه بوم گردی (شمیرون نشتیفان)",
+        "property_type": "eco_lodge",
+        "location": "نشتیفان",
+        "named": true
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33657-v1",
+    "representative_id": "33657",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33657",
+    "observed_at": "2026-10-12T08:59:30.946808+00:00",
+    "source_sha256": "e7130017fb32bc776f631384ccadd8e9613d533304fedef91b8805076e4edd0e",
+    "program_sha256": "108cc2838a364a68e4f5bb31c747e1b89e27044c29b049c9509123f85810e720",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "خرم آباد"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "آبشار بیشه",
+          "آبشار گریت",
+          "آبشار سرکانه",
+          "خرم آباد"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "آبشار نوژیان",
+          "خرم آباد"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل (رنگین کمان خرم آباد)",
+        "property_type": "hotel",
+        "location": "خرم آباد",
+        "named": true
+      }
+    ],
+    "notes": "Falak-ol-Aflak is a panorama not a visit.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33658-v1",
+    "representative_id": "33658",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33658",
+    "observed_at": "2026-10-12T08:59:34.150071+00:00",
+    "source_sha256": "6f3232b0dd652d7d655d9e7d45d1004655a8ee7a52c41c84b7ea5d00ea529ad2",
+    "program_sha256": "0eee7d997e22f78a711fbbd3681d2587e96eca029ef857f663e7c6eb866ed028",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کوهدشت"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "کوهدشت",
+          "تنگ شیرز",
+          "تنگه پل خدا",
+          "خرم آباد"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "مخملکوه",
+          "خرم آباد"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل (خرم آباد)",
+        "property_type": "hotel",
+        "location": "خرم آباد",
+        "named": false
+      }
+    ],
+    "notes": "Ordered activities interpreted from numbered days; execution date/origin/fare/status must be read independently.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33675-v1",
+    "representative_id": "33675",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33675",
+    "observed_at": "2026-10-12T08:59:52.245547+00:00",
+    "source_sha256": "629c99a1ea929cbf1700fa1ceab9538ee0893e0d2031bd74f25cab54b9c4f38e",
+    "program_sha256": "1b16dc0115706de72d9cdac32f368233acbc2af8c2e96b3eae48a241f5ade446",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کرمانشاه"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "کرمانشاه",
+          "پالنگان",
+          "سرو آباد",
+          "اورامانات",
+          "مریوان"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "گردنه ژالانه",
+          "اورامان",
+          "مقبره پیر شالیار",
+          "هجیج",
+          "دریاچه سد داریان",
+          "چشمه بل",
+          "مریوان"
+        ]
+      },
+      {
+        "day": 4,
+        "selector": ".itinerary .eachday[3]",
+        "stops": [
+          "مجموعه نگل",
+          "پل معلق شیشه ای نگل",
+          "سنندج"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "اقامت گاه بوم گردی (نشینگه بنار مریوان)",
+        "property_type": "eco_lodge",
+        "location": "مریوان",
+        "named": true
+      }
+    ],
+    "notes": "Tateh/Zhivar/Selin are panoramas, festival venue unspecified. Negel is en route to Sanandaj; lodging stays in Marivan. Footer typo میروان is retained raw, not a distinct city.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33615-v1",
+    "representative_id": "33615",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33615",
+    "observed_at": "2026-10-12T08:58:29.773305+00:00",
+    "source_sha256": "eef8d4d6868f3b6f7b432e9039e36af71f1fb981ed1af65b90fd0d09ac5479af",
+    "program_sha256": "48e8d49cf100d8c0369e2e7ea8400d64994e633213e0be66478e882f07274b32",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "توتکابن",
+          "شاه شهیدان",
+          "کفترخوانی"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "امامزاده هاشم"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کمپ (چادر) (دامنه های درفک)",
+        "property_type": "camp",
+        "location": "دامنه های درفک",
+        "named": false
+      }
+    ],
+    "notes": "Reviewed variant changes departure wording/time and local vehicle, retaining actual stops; no execution values inherited.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33667-v1",
+    "representative_id": "33667",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33667",
+    "observed_at": "2026-10-12T08:59:46.159874+00:00",
+    "source_sha256": "d420cad45323df908b6b716ff00611619f83114b0a7aa7a6f4aa89b95e66f66a",
+    "program_sha256": "60a97969c0f5a1d6ee1761af2f18bfd11a6774f2a83ea5f13e4c87de96bd01da",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "یزد"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "یزد",
+          "زندان اسکندر",
+          "بقعه دوازده امام",
+          "مسجد جامع یزد",
+          "فهادان",
+          "کمپ کویری یزد",
+          "یزد"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "میدان امیر چخماق",
+          "آتشکده یزد",
+          "باغ دولت آباد"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "هتل 5* (صفاییه یزد)",
+        "property_type": "hotel",
+        "location": "یزد",
+        "named": true
+      }
+    ],
+    "notes": "Reviewed variant explicitly changes stay to five-star Safaiyeh Yazd; do not borrow the traditional hotel from an earlier execution.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33659-v1",
+    "representative_id": "33659",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33659",
+    "observed_at": "2026-10-12T08:59:41.081727+00:00",
+    "source_sha256": "0556221c11450ccf817ab44f06a52da031cfc1b4f1293d3ee31d4343d603df44",
+    "program_sha256": "49753fe8d20c82201606c4b4d984d704676681dd31f3c5fc415303a150384c20",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "زنجان",
+          "جاده سرچم",
+          "خلخال"
+        ]
+      },
+      {
+        "day": 2,
+        "selector": ".itinerary .eachday[1]",
+        "stops": [
+          "خلخال",
+          "اندبیل",
+          "خرخوانی",
+          "سوله سه ناو",
+          "سه ناو"
+        ]
+      },
+      {
+        "day": 3,
+        "selector": ".itinerary .eachday[2]",
+        "stops": [
+          "آبشار دریابن",
+          "لاکتاشون اسالم"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [
+      {
+        "cell": "کلبه روستایی (روستای سه ناو)",
+        "property_type": "rural_cottage",
+        "location": "سه ناو",
+        "named": false
+      }
+    ],
+    "notes": "Reviewed variant changes lunch venue; route and rural stay are still explicit. Preserve its own conditions.",
+    "conflicts": [],
+    "aliases": {}
+  }
+]

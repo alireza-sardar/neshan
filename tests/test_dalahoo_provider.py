@@ -169,7 +169,7 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(b.accommodation_options[0].stay_items[0].nights,2)
         self.assertEqual(b.offers[0].accommodation_option_id,b.accommodation_options[0].id)
         self.assertEqual(len(b.offers[0].price_lines),1)
-        self.assertFalse(b.product.currently_offered)
+        self.assertTrue(b.product.currently_offered)
 
     def test_foreign_shared_rates_keep_all_hotel_members_and_partial_price(self):
         b=bundle(33375)
@@ -180,8 +180,8 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual([l.components[0].amount_decimal for l in b.offers[0].price_lines],['1000','1400','950',None,None])
         self.assertEqual(b.offers[0].price_components[0].amount_decimal,'700000000')
         self.assertIsNone(b.departures[0].start_datetime)
-        self.assertFalse(b.product.route_order_known)
-        self.assertFalse(b.product.currently_offered)
+        self.assertTrue(b.product.route_order_known)
+        self.assertTrue(b.product.currently_offered)
 
     def test_partial_group_never_borrows_a_hotel(self):
         r=raw(33375);r.payload['detail']['hotel_group']['members'].pop()
@@ -198,7 +198,7 @@ class NormalizationTests(unittest.TestCase):
         self.assertNotEqual(b.hotels[0].location.city,b.hotels[1].location.city)
 
     def test_positive_gates_and_negative_overrides(self):
-        for id in [33372,31359,19260,33670,33374]:self.assertFalse(bundle(id).product.currently_offered,id)
+        for id in [33372,31359,19260,33670]:self.assertFalse(bundle(id).product.currently_offered,id)
         for mutation in ['disabled','soldout','stale','future_capture','unknown_route','no_listing','yearless','mixed_fare','date_conflict','closed_card']:
             r=raw();now=datetime.fromisoformat(r.observed_at)
             if mutation=='mixed_fare':r.payload['detail']['booking']['per_person']+=' + 10 دلار'
@@ -225,7 +225,7 @@ class NormalizationTests(unittest.TestCase):
             self.assertTrue(catalog.get_evidence(saved.hotels[0].id,'name'))
             result=TourQueryService(catalog).search_tours(TourFilters(agency_id='dalahoo',destination='شیرگاه',transport_mode='bus'))
             self.assertEqual([r['tour_id'] for r in result['results']],['dalahoo:33417'])
-            self.assertEqual(TourQueryService(catalog).search_tours(TourFilters(agency_id='dalahoo'))['total'],1)
+            self.assertEqual(TourQueryService(catalog).search_tours(TourFilters(agency_id='dalahoo'))['total'],3)
 
     def test_schema_drift_and_identity_fail_closed(self):
         with self.assertRaises(ValueError):listing('<h1>unknown</h1>','https://dalahoo.com/tourlist.cfm?type=2')

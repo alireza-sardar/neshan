@@ -98,7 +98,7 @@ Before implementing or registering a new agency provider for the Tours experienc
 - **THEN** onboarding can accept only the evidenced template with explicit coverage counts and leaves the unsupported template out of active publication
 
 ### Requirement: Narrative source relationship extraction
-Agency onboarding SHALL inspect and evaluate source prose, section headings, bullet lists, daily programs and relevant links as well as HTML tables and JSON. The implementation SHALL derive fields from explicit textual claims and their section/package/day ownership, retain original text and provenance, distinguish included services from optional costs and substitutes, and preserve ordered travel facts when the text establishes chronology. Ambiguous, contradictory or unstated values SHALL remain unknown or conflicted; a developer LLM's reading SHALL be converted into reproducible bounded extraction rules and source fixtures rather than unsupported runtime inference.
+Agency onboarding SHALL inspect and evaluate source prose, section headings, bullet lists, daily programs and relevant links as well as HTML tables and JSON. The implementation SHALL derive fields from explicit textual claims and their section/package/day ownership, retain original text and provenance, distinguish included services from optional costs and substitutes, and preserve ordered travel facts when the text establishes chronology. The developer LLM SHALL actively interpret representative unstructured source sections, define their field ownership and evaluate candidate eligibility before implementing extraction. Reviews SHALL distinguish absent or contradictory source evidence from unimplemented normalization and unreviewed candidates, account for requested listing/template coverage, and retain traceable semantic decisions. Ambiguous, contradictory or unstated values SHALL remain unknown or conflicted; a developer LLM's reading SHALL be converted into reproducible bounded extraction rules and source fixtures rather than unsupported runtime inference.
 
 #### Scenario: China narrative groups
 - **WHEN** source text explicitly states nine days/eight nights, four nights in Beijing at a named four-star hotel, four nights in Shanghai at another named four-star hotel, and a numbered day program
@@ -111,4 +111,12 @@ Agency onboarding SHALL inspect and evaluate source prose, section headings, bul
 #### Scenario: Narrative alternatives and vague mode
 - **WHEN** text says a named hotel may be replaced by a similar class or refers only to a tourist vehicle
 - **THEN** the hotel is recorded as provisional and the unspecified vehicle mode remains unknown
+
+#### Scenario: Parser gap is not source unavailability
+- **WHEN** a listed candidate has explicit daily travel and lodging prose but extraction has not interpreted it
+- **THEN** the developer LLM reviews those claims and records supported fields or a pending implementation decision rather than asserting that the source tour is unavailable
+
+#### Scenario: Requested domestic listing coverage
+- **WHEN** a listing contains multiple executions and distinct overnight programs
+- **THEN** onboarding accounts for inspected and unreviewed candidates and interprets distinct relevant templates before claiming completed requested coverage
 
