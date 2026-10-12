@@ -24,6 +24,8 @@ All routes require the existing Telegram session. POST routes require `X-CSRF-To
 
 Meta `current_count` counts offers, while `current_tour_count` counts distinct products. Facet counts are distinct offers, never hotel rows or traveler-rate lines. Source freshness is not inventory confirmation. A failure or stale agency is identified in `warnings`; it does not hide healthy agencies.
 
+V2 meta/search/detail consistently expose Persian agency `name_fa` labels; bilingual source bundle names stay intact in storage.
+
 ### Search request
 
 ```json
@@ -109,3 +111,5 @@ The benchmark uses a local in-process aiohttp server, disposable fixture-auth st
 Dated coverage, source captures, sanitized response example, resource results and limitations live in the change verification archive. Missing geo/date/hotel/inventory facts are explicit data gaps, not a claim of exhaustive location resolution or confirmed availability. No frontend, deployment or service restart is included.
 
 Delivered evidence: [verification](../openspec/changes/archive/2026-10-12-unified-offer-search-v2/verification.md), [benchmark and example response](../openspec/changes/archive/2026-10-12-unified-offer-search-v2/benchmark.json), [scoped source captures](../openspec/changes/archive/2026-10-12-unified-offer-search-v2/source-evidence.json).
+
+Final metadata correction and latest measurements/example: [follow-up verification](../openspec/changes/archive/2026-10-12-align-v2-agency-display-names/verification.md), [latest benchmark](../openspec/changes/archive/2026-10-12-align-v2-agency-display-names/benchmark.json).

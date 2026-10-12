@@ -18,7 +18,7 @@ from travel_crawlers.core import places
 from travel_crawlers.core.serialization import utc
 from travel_crawlers.domain import Model
 from travel_crawlers.normalization import text_key
-from travel_crawlers.search_projection import AGENCIES, VERSION
+from travel_crawlers.search_projection import AGENCIES, AGENCY_NAMES, VERSION
 
 
 class SearchFilters(Model):
@@ -305,7 +305,7 @@ class UnifiedTours:
                     row=db.execute('SELECT COUNT(*),MAX(checked),COUNT(DISTINCT tour_id) FROM offer_search o WHERE '+where+' AND agency_id=?',args+[a]).fetchone()
                     refreshed=db.execute('SELECT MAX(checked) FROM offer_search WHERE agency_id=?',(a,)).fetchone()[0]
                     kinds=[r[0] for r in db.execute('SELECT DISTINCT trip_kind FROM offer_search o WHERE '+where+' AND agency_id=? ORDER BY trip_kind',args+[a])]
-                    agencies.append(dict(id=a,name_fa={'tahagasht':'طاهاگشت','dalahoo':'دالاهو'}[a],trip_kinds=kinds,
+                    agencies.append(dict(id=a,name_fa=AGENCY_NAMES[a],trip_kinds=kinds,
                                          capabilities=manifest(a),current_count=row[0],current_tour_count=row[2],last_refreshed_at=utc_from_timestamp(refreshed),
                                          stale=refreshed is None or not 0<=now-refreshed<=86400))
                 result=dict(agencies=agencies,facets=self._facets(db,filters,now),generated_at=utc(),catalog_version=version,

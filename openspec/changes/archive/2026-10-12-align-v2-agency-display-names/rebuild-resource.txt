@@ -1,0 +1,1 @@
+wall_seconds=9.01 cpu_user_seconds=5.66 cpu_system_seconds=2.48 peak_rss_kib=98412

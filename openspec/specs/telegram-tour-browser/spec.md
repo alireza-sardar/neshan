@@ -237,7 +237,7 @@ The tour detail UI SHALL expose supported source online quotation through an aut
 - **THEN** that time is omitted without raw invalid values, null/undefined text or empty separators, while other evidenced flight facts remain visible
 
 ### Requirement: Additive unified v2 search API
-Authenticated v2 meta and places GET routes and CSRF-protected search/detail POST routes SHALL expose only eligible Tahagasht and Dalahoo offers without crawl work or Maps quota. Agency SHALL be a multi-select filter. Meta SHALL carry agency counts/freshness/capabilities and offer facets; places SHALL match canonical names/aliases with current counts and optional empty places. Search SHALL return safe offer facts, matched/unknown score, contextual facets, normalized request echo, agency warnings, total and versioned cursors. Detail SHALL preserve existing facts and all current departures with offer-shaped choices and valid preselection. Existing v1 and quote contracts SHALL remain unchanged.
+Authenticated v2 meta and places GET routes and CSRF-protected search/detail POST routes SHALL expose only eligible Tahagasht and Dalahoo offers without crawl work or Maps quota. Agency SHALL be a multi-select filter. Meta SHALL carry agency counts/freshness/capabilities and offer facets; places SHALL match canonical names/aliases with current counts and optional empty places. Search SHALL return safe offer facts, matched/unknown score, contextual facets, normalized request echo, agency warnings, total and versioned cursors. Detail SHALL preserve existing facts and all current departures with offer-shaped choices and valid preselection. V2 agency name_fa SHALL use the same Persian display name in meta, search and detail. Existing v1 and quote contracts SHALL remain unchanged.
 
 #### Scenario: Multi-agency search
 - **WHEN** agency_ids is empty
@@ -258,4 +258,8 @@ Authenticated v2 meta and places GET routes and CSRF-protected search/detail POS
 #### Scenario: V1 compatibility
 - **WHEN** the existing v1 routes or quote endpoint are called
 - **THEN** their request and response meanings remain unchanged
+
+#### Scenario: Persian agency metadata
+- **WHEN** a source bundle has a bilingual or English fallback agency name
+- **THEN** v2 search/detail and meta use the same reviewed Persian name_fa without modifying the stored bundle
 

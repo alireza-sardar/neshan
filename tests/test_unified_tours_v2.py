@@ -304,11 +304,13 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.post('/api/tours/v2/search',json={})).status,403)
         r=await self.client.post('/api/tours/v2/search',json={},headers=headers);self.assertEqual(r.status,200)
         data=await r.json();self.assertEqual(data['total'],2);self.assertIn('catalog_version',data)
+        self.assertEqual({v['agency']['id']:v['agency']['name_fa'] for v in data['results']},{'dalahoo':'دالاهو','tahagasht':'طاهاگشت'})
         self.assertNotIn('extra_attributes',json.dumps(data));self.assertNotIn('raw_payload',json.dumps(data))
         self.assertEqual((await (await self.client.get('/api/tours/v2/meta')).json())['agencies'][1]['id'],'dalahoo')
         self.assertEqual((await (await self.client.get('/api/tours/v2/places?q=Dubai')).json())['items'][0]['id'],'place:dxb')
         r=await self.client.post('/api/tours/v2/'+self.b.product.id,json={'offer_id':self.b.offers[0].id},headers=headers)
         self.assertEqual(r.status,200);detail=await r.json();self.assertEqual(detail['preselected_offer_id'],self.b.offers[0].id);self.assertFalse(detail['capabilities']['live_quote'])
+        self.assertEqual(detail['agency']['name_fa'],'دالاهو')
         self.assertEqual((await (await self.client.post('/api/tours/search',json={},headers=headers)).json())['total'],1)
 
     async def test_bad_filters_cursor_conflict_missing_detail(self):

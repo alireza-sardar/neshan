@@ -1,0 +1,322 @@
+{
+  "observed_at": "2026-10-12T13:44:18.224834+00:00",
+  "catalog": "/home/sapo/Desktop/Finabce/other_projects/neshan/var/travel-catalog/catalog.sqlite3",
+  "catalog_version": "16d74d10983832bb9713f5fa",
+  "transport": "in-process aiohttp HTTP/TestClient, fixture auth and isolated disposable state",
+  "samples": 120,
+  "search_http": {
+    "samples": 120,
+    "p50_ms": 17.564,
+    "p95_ms": 37.395,
+    "max_ms": 51.047
+  },
+  "meta_http": {
+    "samples": 120,
+    "p50_ms": 5.151,
+    "p95_ms": 12.193,
+    "max_ms": 15.796
+  },
+  "cold_search_http": {
+    "samples": 9,
+    "p50_ms": 56.49,
+    "p95_ms": 89.769,
+    "max_ms": 129.145
+  },
+  "cold_meta_ms": 47.295,
+  "elapsed_seconds": 3.861,
+  "process_cpu_seconds": 3.524,
+  "process_peak_rss": "82420 kB",
+  "process_rss": "82420 kB",
+  "bounds": {
+    "upstream_requests": 0,
+    "concurrent_db_workers": 1,
+    "pending_requests": 16,
+    "max_results": 50,
+    "cache_entries": 32,
+    "cache_serialized_bytes": 4194304,
+    "sqlite_cache_kib": 4096
+  },
+  "coverage": {
+    "tahagasht": {
+      "offers": 852,
+      "origin_city": 852,
+      "meeting_point": 0,
+      "comparable_irr": 294,
+      "stops": 978,
+      "resolved_stops": 903,
+      "availability_checked": 0,
+      "duration_counts": 425,
+      "tours": 205,
+      "trip_kinds": {
+        "package": 852
+      },
+      "unresolved_stops": [
+        [
+          "بالی",
+          28
+        ],
+        [
+          "هانگژو",
+          28
+        ],
+        [
+          "خلیج هالونگ (کروز)",
+          12
+        ],
+        [
+          "هوی‌آن",
+          4
+        ],
+        [
+          "ژانگجیاجی",
+          3
+        ]
+      ]
+    },
+    "dalahoo": {
+      "offers": 114,
+      "origin_city": 51,
+      "meeting_point": 114,
+      "comparable_irr": 112,
+      "stops": 662,
+      "resolved_stops": 63,
+      "availability_checked": 114,
+      "duration_counts": 114,
+      "tours": 110,
+      "trip_kinds": {
+        "day_trip": 68,
+        "group_tour": 45,
+        "other": 1
+      },
+      "unresolved_stops": [
+        [
+          "مصر",
+          12
+        ],
+        [
+          "نائین",
+          10
+        ],
+        [
+          "خور",
+          10
+        ],
+        [
+          "طبس",
+          8
+        ],
+        [
+          "اصفهک",
+          8
+        ],
+        [
+          "تپه های شنی کویر مصر",
+          6
+        ],
+        [
+          "نیزارها",
+          6
+        ],
+        [
+          "گرمه",
+          6
+        ],
+        [
+          "چشمه گرمه",
+          6
+        ],
+        [
+          "دریاچه نمک خور",
+          6
+        ]
+      ]
+    }
+  },
+  "limitations": [
+    "Single-process local catalog benchmark; excludes Chrome and deployed service; not a concurrent load test.",
+    "Freshness is measured at capture time; unresolved geography is intentionally retained."
+  ],
+  "example_request": {
+    "agency_ids": [
+      "dalahoo"
+    ],
+    "origin_city_id": "place:thr",
+    "duration_buckets": [
+      "day_trip"
+    ],
+    "limit": 1,
+    "match_mode": "strict"
+  },
+  "example_response": {
+    "results": [
+      {
+        "result_id": "dalahoo:33426:offer",
+        "tour_id": "dalahoo:33426",
+        "offer_id": "dalahoo:33426:offer",
+        "agency": {
+          "id": "dalahoo",
+          "name_fa": "دالاهو"
+        },
+        "title": "قلعه الموت و دریاچه اوان",
+        "image": null,
+        "trip_kind": "day_trip",
+        "route": {
+          "origin": {
+            "city": {
+              "id": "place:thr",
+              "kind": "city",
+              "name_fa": "تهران",
+              "name_en": "Tehran",
+              "aliases": [
+                "THR",
+                "IKA",
+                "Mehrabad",
+                "Tehran"
+              ],
+              "country_code": "IR",
+              "region": "Tehran"
+            },
+            "meeting_point": "میدان آرژانتین، بالاتر از فروشگاه شهروند"
+          },
+          "origin_alternatives": [],
+          "stops": [
+            {
+              "id": null,
+              "name_fa": "منطقه الموت",
+              "resolved": false,
+              "country_code": null,
+              "province": null
+            },
+            {
+              "id": null,
+              "name_fa": "روستای گازرخان",
+              "resolved": false,
+              "country_code": null,
+              "province": null
+            },
+            {
+              "id": null,
+              "name_fa": "قلعه الموت",
+              "resolved": false,
+              "country_code": null,
+              "province": null
+            },
+            {
+              "id": null,
+              "name_fa": "صخره های اندج",
+              "resolved": false,
+              "country_code": null,
+              "province": null
+            },
+            {
+              "id": null,
+              "name_fa": "دریاچه اوان",
+              "resolved": false,
+              "country_code": null,
+              "province": null
+            }
+          ],
+          "return_to_origin": null,
+          "order_known": true
+        },
+        "date": {
+          "id": "dalahoo:33426:departure",
+          "kind": "fixed",
+          "start": "2026-10-15",
+          "end": "2026-10-15",
+          "start_jalali": {
+            "y": 1405,
+            "m": 7,
+            "d": 23,
+            "month_name": "مهر"
+          },
+          "end_jalali": {
+            "y": 1405,
+            "m": 7,
+            "d": 23,
+            "month_name": "مهر"
+          },
+          "start_datetime": "2026-10-15T05:00:00+03:30",
+          "end_derivation": null
+        },
+        "dates": [
+          {
+            "id": "dalahoo:33426:departure",
+            "kind": "fixed",
+            "start": "2026-10-15",
+            "end": "2026-10-15",
+            "start_jalali": {
+              "y": 1405,
+              "m": 7,
+              "d": 23,
+              "month_name": "مهر"
+            },
+            "end_jalali": {
+              "y": 1405,
+              "m": 7,
+              "d": 23,
+              "month_name": "مهر"
+            },
+            "start_datetime": "2026-10-15T05:00:00+03:30",
+            "end_derivation": null
+          }
+        ],
+        "duration": {
+          "nights": 0,
+          "days": 1,
+          "flexible": null,
+          "label": "قلعه الموت و دریاچه اوان میدل باس-حرکت از تهران و کرج |یک‌روزه در 23 مهر 1405 محدود کد: 33426",
+          "bucket": "day_trip"
+        },
+        "transport_modes": [
+          "bus"
+        ],
+        "hotel": null,
+        "hotels": [],
+        "meal_plan": null,
+        "meal_plans": [],
+        "price": {
+          "kind": "exact",
+          "per_person_irr": "27000000",
+          "original": {
+            "amount": "27000000",
+            "currency": "IRR"
+          },
+          "basis": "قیمت هر نفر",
+          "completeness": "complete",
+          "requires_confirmation": true,
+          "additional_costs": [],
+          "components": [
+            {
+              "amount": "27000000",
+              "currency": "IRR"
+            }
+          ]
+        },
+        "availability": {
+          "status": "limited",
+          "checked_at": "2026-10-12T11:10:21.761277+00:00"
+        },
+        "freshness": {
+          "listing_checked_at": "2026-10-12T11:32:39.687818+00:00"
+        },
+        "capabilities": {
+          "live_quote": false
+        },
+        "source_url": "https://dalahoo.com/trip.cfm?id=33426",
+        "match": {
+          "score": 1.0,
+          "matched": [
+            "origin_city",
+            "duration"
+          ],
+          "unknown": [],
+          "relaxed": false
+        }
+      }
+    ],
+    "total": 14,
+    "next_cursor": "eyJvZmZzZXQiOjEsInJlcXVlc3QiOiI5OTVmYTQ4NjIzMjVjOGIwNzlhYjIzM2ZiNDJlYzRlM2Q1MDcwNDUwZTUxYWVmYzM3ZGU4MzE3ODE4MmQ1ZWY3IiwidmVyc2lvbiI6IjE2ZDc0ZDEwOTgzODMyYmI5NzEzZjVmYSJ9",
+    "catalog_version": "16d74d10983832bb9713f5fa"
+  }
+}

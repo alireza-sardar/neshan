@@ -8,8 +8,9 @@ import jdatetime
 from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 
-VERSION = 'offer-search-1'
+VERSION = 'offer-search-2'
 AGENCIES = ('tahagasht', 'dalahoo')
+AGENCY_NAMES = {'tahagasht': 'طاهاگشت', 'dalahoo': 'دالاهو'}
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -183,7 +184,7 @@ def offer_fact(bundle, offer):
     status = offer.availability_status if offer.availability_status in ('available','limited','sold_out') else 'unknown'
     capabilities = bundle.product.extra_attributes.get('search_configurations')
     fact = dict(result_id=offer.id,tour_id=product.id,offer_id=offer.id,
-                agency=dict(id=bundle.agency.id,name_fa=bundle.agency.names_by_language.get('fa',bundle.agency.name)),
+                agency=dict(id=bundle.agency.id,name_fa=AGENCY_NAMES[bundle.agency.id]),
                 title=product.title,image=safe_image(product.images),
                 trip_kind=adapter.trip_kind(bundle,dur,departures,modes,stays),
                 route=dict(origin=dict(city=places.public(origin) if origin else None,meeting_point=meeting),
