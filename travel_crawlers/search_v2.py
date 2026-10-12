@@ -3,6 +3,7 @@ import asyncio
 import base64
 import hashlib
 import json
+import math
 import re
 import sqlite3
 import time
@@ -21,6 +22,13 @@ from travel_crawlers.domain import Model
 from travel_crawlers.normalization import text_key
 from travel_crawlers.search_projection import VERSION
 from travel_crawlers import registry
+
+RANKING_VERSION = 'agency-fair-best-1'
+
+
+def fair_priority(position, count, minimum):
+    """Bounded square-root proportional interleaving within a relevance tier."""
+    return (position - .5) / min(3.0, math.sqrt(count / minimum))
 
 
 class SearchFilters(Model):
@@ -236,6 +244,10 @@ class UnifiedTours:
         deadline = time.monotonic() + 2
         db.set_progress_handler(lambda: int(time.monotonic() > deadline), 10000)
         db.create_function('decimal_cmp',2,lambda a,b:(Decimal(a)>Decimal(b))-(Decimal(a)<Decimal(b)))
+        db.create_function('fair_priority',3,fair_priority,deterministic=True)
+        db.create_function('normalized_title',2,lambda title,tour_id:text_key(title) or tour_id,deterministic=True)
+        agency_order={spec.slug:i for i,spec in enumerate(registry.tours_agencies())}
+        db.create_function('agency_order',1,lambda agency:agency_order.get(agency,len(agency_order)),deterministic=True)
         db.create_collation('DECIMAL',lambda a,b:(Decimal(a)>Decimal(b))-(Decimal(a)<Decimal(b)))
         db.execute('BEGIN')
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='offer_search'").fetchone():
@@ -265,7 +277,7 @@ class UnifiedTours:
         # without a catalog write still changes the version and cached facets.
         projected={row[0] for row in db.execute('SELECT DISTINCT agency_id FROM offer_search')}
         marker='' if projected==set(enabled) else ':'+','.join(enabled)
-        return hashlib.sha256(f'{VERSION}:{revision[0] if revision else 0}:{transition}:{checkpoints}{marker}'.encode()).hexdigest()[:24]
+        return hashlib.sha256(f'{VERSION}:{RANKING_VERSION}:{revision[0] if revision else 0}:{transition}:{checkpoints}{marker}'.encode()).hexdigest()[:24]
 
     def _base(self,filters,now):
         where='o.qualified=1 AND o.checked<=? AND o.checked>=? AND (o.valid_until IS NULL OR o.valid_until>?)'
@@ -398,6 +410,9 @@ class UnifiedTours:
                 value['route']['origin']=dict(**alternatives[0],ownership='product_fallback')
                 value['route']['origin_alternatives']=alternatives
         if self.quotes is None:value['capabilities']['live_quote']=False
+        if 'same_title_count' in row.keys():
+            value['same_title_count']=row['same_title_count']
+            value['same_title_position']=row['same_title_position']
         return value
 
     @staticmethod
@@ -423,15 +438,40 @@ class UnifiedTours:
                     offset=cursor.get('offset')
                     if type(offset) is not int or offset<0 or offset>10000000:raise ValueError('Invalid cursor position')
                 sql,args,ps=self._select(filters,now)
-                matched='+'.join(f'COALESCE(m{i},0)' for i in range(len(ps))) or 'CAST(0 AS INTEGER)'
-                best=f'({matched}) DESC,(price_irr IS NOT NULL AND price_kind=\'exact\') DESC,checked DESC,price_irr IS NULL,price_irr COLLATE DECIMAL,result_id'
-                sort={'best':best,'price_asc':'price_irr IS NULL,price_irr COLLATE DECIMAL,result_id',
+                sort={'price_asc':'price_irr IS NULL,price_irr COLLATE DECIMAL,result_id',
                       'price_desc':'price_irr IS NULL,price_irr COLLATE DECIMAL DESC,result_id',
                       'departure':'departure_sort IS NULL,departure_sort,result_id',
-                      'duration':'nights IS NULL,nights,days IS NULL,days,result_id'}[filters.sort]
+                      'duration':'nights IS NULL,nights,days IS NULL,days,result_id'}.get(filters.sort)
                 counts=db.execute(f'SELECT agency_id,COUNT(*) n FROM ({sql}) GROUP BY agency_id',args).fetchall()
                 agency_counts={spec.slug:0 for spec in registry.tours_agencies()};agency_counts.update({r['agency_id']:r['n'] for r in counts});total=sum(agency_counts.values())
-                rows=db.execute(sql+' ORDER BY '+sort+' LIMIT ? OFFSET ?',args+[filters.limit,offset]).fetchall()
+                if filters.sort=='best':
+                    matched='+'.join(f'COALESCE(m{i},0)' for i in range(len(ps))) or 'CAST(0 AS INTEGER)'
+                    date_index=next((i for i,(name,_,_) in enumerate(ps) if name=='date'),None)
+                    date_priority=f'COALESCE(m{date_index},0)' if date_index is not None else '0'
+                    price_priority="(price_irr IS NOT NULL AND price_kind='exact')" if (
+                        filters.price_min_irr is not None or filters.price_max_irr is not None) else '0'
+                    tier='matched_count,date_priority,price_priority'
+                    local_order=('departure_sort IS NULL,departure_sort,checked DESC,result_id' if date_index is not None
+                                 else 'checked DESC,departure_sort IS NULL,departure_sort,result_id')
+                    ranked=f'''WITH matched AS ({sql}),
+                        scored AS (SELECT matched.*,({matched}) matched_count,{date_priority} date_priority,
+                                   {price_priority} price_priority,
+                                   normalized_title(json_extract(payload_json,'$.title'),tour_id) title_key FROM matched),
+                        titled AS (SELECT scored.*,
+                                   ROW_NUMBER() OVER (PARTITION BY {tier},agency_id,title_key ORDER BY {local_order}) same_title_position,
+                                   COUNT(*) OVER (PARTITION BY {tier},agency_id,title_key) same_title_count FROM scored),
+                        agency_rank AS (SELECT titled.*,
+                                       ROW_NUMBER() OVER (PARTITION BY {tier},agency_id
+                                           ORDER BY same_title_position>1,{local_order}) agency_position,
+                                       COUNT(*) OVER (PARTITION BY {tier},agency_id) agency_size FROM titled),
+                        fair AS (SELECT agency_rank.*,
+                                 MIN(agency_size) OVER (PARTITION BY {tier}) min_agency_size FROM agency_rank)
+                        SELECT * FROM fair ORDER BY matched_count DESC,date_priority DESC,price_priority DESC,
+                            fair_priority(agency_position,agency_size,min_agency_size),agency_order(agency_id),agency_id,result_id
+                        LIMIT ? OFFSET ?'''
+                    rows=db.execute(ranked,args+[filters.limit,offset]).fetchall()
+                else:
+                    rows=db.execute(sql+' ORDER BY '+sort+' LIMIT ? OFFSET ?',args+[filters.limit,offset]).fetchall()
                 # Index/version binding makes an offset cursor stable; client cannot
                 # reuse it with changed filters. No bundles are loaded during paging.
                 token=base64.urlsafe_b64encode(canonical_json(dict(version=version,request=fingerprint,offset=offset+len(rows))).encode()).decode().rstrip('=') if offset+len(rows)<total else None

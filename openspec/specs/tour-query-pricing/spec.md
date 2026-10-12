@@ -67,7 +67,7 @@ Internal catalog queries SHALL distinguish expired/excluded options and explicit
 - **THEN** historical records can be inspected without changing public eligibility
 
 ### Requirement: Explainable v2 matching and base prices
-V2 matching SHALL exclude contradictions, include unknown active facts with explicit unknown badges in relaxed mode, and exclude them in strict mode. All constraints SHALL use one offer including owned origins. Comparable IRR SHALL require an evidenced base adult per-person IRR amount, retain price kind/basis/completeness and exclusions, and never convert foreign currencies. Best sorting SHALL rank matched predicate count, exact comparable price, freshness and ascending price with stable identity ties.
+V2 matching SHALL exclude contradictions, include unknown active facts with explicit unknown badges in relaxed mode, and exclude them in strict mode. All constraints SHALL use one offer including owned origins. Comparable IRR SHALL require an evidenced base adult per-person IRR amount, retain price kind/basis/completeness and exclusions, and never convert foreign currencies. Best sorting SHALL rank the count of matched active predicates first; when a date range is active, an evidenced in-range fixed/window departure SHALL precede unknown or on-request dates at the same match count; and only when a price bound is active SHALL comparable exact-price evidence break the next tie. Among equal-relevance results, best sorting SHALL distribute enabled agencies deterministically with bounded proportional fairness and SHALL prioritize one representative of each repeated same-agency short title before further results with that title. It SHALL prefer nearer upcoming evidenced departures and fresher listings within each agency and use stable identity ties. Distinct tours and offers SHALL remain separately reachable, and same-title count/position metadata SHALL not assert that their facts are identical. Explicit price, departure and duration sort meanings SHALL remain unchanged. Versioned cursors SHALL not reuse an earlier ranking algorithm's position.
 
 #### Scenario: Unknown stars
 - **WHEN** stars are filtered on an offer with unknown stars
@@ -84,4 +84,24 @@ V2 matching SHALL exclude contradictions, include unknown active facts with expl
 #### Scenario: Requested dates
 - **WHEN** an on_request offer meets a date range
 - **THEN** it appears only when include_on_request_dates is enabled and its unknown date is flagged
+
+#### Scenario: Default agency fairness
+- **WHEN** two or more enabled agencies have equally matched current offers and no price constraint is active
+- **THEN** the first page interleaves their results deterministically without exact-price kind giving one agency all leading slots
+
+#### Scenario: Price evidence is requested
+- **WHEN** a price bound is active and equal-match offers differ in whether they have a comparable exact base
+- **THEN** best ordering prefers the exact comparable base within that relevance tier
+
+#### Scenario: Date evidence is requested
+- **WHEN** a date range is active and equally matched offers include an evidenced in-range fixed departure and an unknown or on-request date
+- **THEN** the evidenced fixed departure ranks first, with nearer eligible departures preferred locally
+
+#### Scenario: Repeated title diversity
+- **WHEN** multiple current offers from one agency share a short title, including distinct executions with different details
+- **THEN** one title representative ranks before later same-title cards in its relevance tier, all offers remain individually pageable, and count/position metadata identifies title repetition without merging facts
+
+#### Scenario: Cursor and explicit sorts
+- **WHEN** a search is paged with the same request and catalog/ranking version
+- **THEN** deterministic pages do not overlap, while an older ranking cursor requires refresh and price, departure and duration explicit sorts retain their documented order
 
