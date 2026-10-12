@@ -61,6 +61,20 @@
     return date;
   }
   function validIso(value){try{fromIso(value);return true;}catch{return false;}}
+  function shiftIso(value,days){if(!Number.isInteger(days))throw RangeError('Invalid day offset');return iso(new Date(fromIso(value).getTime()+days*86400000));}
+  function quoteDateBounds(constraints,today){
+    if(!validIso(today)||constraints?.departure_after!=='today_utc')throw RangeError('Unsupported quote date bounds');
+    const horizon=Number(constraints.departure_within_days),nightsMin=Number(constraints.nights_min),nightsMax=Number(constraints.nights_max);
+    if(!Number.isInteger(horizon)||horizon<1||!Number.isInteger(nightsMin)||nightsMin<1||!Number.isInteger(nightsMax)||nightsMax<nightsMin)throw RangeError('Invalid quote date bounds');
+    return {departureMin:shiftIso(today,1),departureMax:shiftIso(today,horizon),nightsMin,nightsMax};
+  }
+  function validQuoteRange(start,end,bounds){
+    if(!validIso(start)||!validIso(end)||!bounds||start<bounds.departureMin||start>bounds.departureMax)return false;
+    const nights=Math.round((fromIso(end)-fromIso(start))/86400000);
+    return nights>=bounds.nightsMin&&nights<=bounds.nightsMax;
+  }
+  function asciiDigits(value){return String(value).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
+  function persianInputDigits(value){return digit(asciiDigits(value));}
   function jalali(value){const parts=Object.fromEntries(persianParts.formatToParts(fromIso(value)).map(x=>[x.type,Number(x.value)]));if(![parts.year,parts.month,parts.day].every(Number.isInteger))throw RangeError('Jalali date unavailable');return {y:parts.year,m:parts.month,d:parts.day};}
   function jalaliDateLabel(value){const {y,m,d}=jalali(value);return digit(d)+' '+jalaliMonths[m-1]+' '+digit(y);}
   function jalaliMonthStart(y,m){if(!Number.isInteger(y)||y<1||!Number.isInteger(m)||m<1||m>12)throw RangeError('Invalid Jalali month');let date=new Date(Date.UTC(y+621,2,20+(m-1)*30,12));for(let n=-20;n<=20;n++){const candidate=new Date(date.getTime()+n*86400000),value=iso(candidate);if(!validIso(value))continue;const p=jalali(value);if(p.y===y&&p.m===m&&p.d===1)return value;}throw RangeError('Jalali month unavailable');}
@@ -173,7 +187,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,detailChoiceFacts,distinctDetailChoices,validIso,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,detailChoiceFacts,distinctDetailChoices,validIso,shiftIso,quoteDateBounds,validQuoteRange,asciiDigits,persianInputDigits,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);

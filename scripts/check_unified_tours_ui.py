@@ -156,8 +156,15 @@ async def main():
                     }))
 
                 await page.route("**/api/tours/**/quote", sample_quote)
-                await page.locator(".unified-quote-form input[type=date]").nth(0).fill("2026-10-23")
-                await page.locator(".unified-quote-form input[type=date]").nth(1).fill("2026-10-26")
+                await page.locator(".quote-date-open").click()
+                dates = await page.evaluate("""() => {const today=new Date().toISOString().slice(0,10);return [UnifiedToursCore.shiftIso(today,11),UnifiedToursCore.shiftIso(today,14)];}""")
+                for date in dates:
+                    for _ in range(14):
+                        if await page.locator(f'#u-cal-grid .calendar-day[data-iso="{date}"]').count():
+                            break
+                        await page.locator("#u-cal-next").click()
+                    await page.locator(f'#u-cal-grid .calendar-day[data-iso="{date}"]').click()
+                await page.locator("#u-cal-apply").click()
                 await page.locator(".unified-quote-form button[type=submit]").click()
                 await page.locator(".quote-output").get_by_text("اعتبار این نتیجه تا دوشنبه ۲۰ مهر ۱۴۰۵، ساعت ۱۸:۱۲ به وقت تهران است.").wait_for()
                 assert quote_requests and quote_requests[0]["agency_id"] == "tahagasht"
