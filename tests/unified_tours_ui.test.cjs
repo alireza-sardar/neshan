@@ -1,0 +1,152 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const core=require(path.join(root,'telegram_web/assets/unified-tours-core.js'));
+const toursMode=require(path.join(root,'telegram_web/assets/tours-gate.js'));
+const fixture=JSON.parse(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours-preview.json'),'utf8'));
+const countries=JSON.parse(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours-place-countries.json'),'utf8'));
+
+async function main(){
+  assert.equal(toursMode({authenticated:true,toursEnabled:true,toursV2Enabled:false}),'v1');
+  assert.equal(toursMode({authenticated:true,toursEnabled:true}),'v1');
+  assert.equal(toursMode({authenticated:false,toursEnabled:true,toursV2Enabled:true}),'v1');
+  assert.equal(toursMode({authenticated:true,toursEnabled:true,toursV2Enabled:true}),'v2');
+  assert.equal(core.latin('۱۲٬٣٤۵'),'12345');
+  assert.equal(core.money({kind:'exact',original:{amount:'35000000',currency:'IRR'}}),'۳٬۵۰۰٬۰۰۰ تومان');
+  assert.equal(core.money({kind:'quote_required',original:null}),'نیاز به استعلام');
+  assert.equal(core.money({kind:'indicative',original:{amount:'1750',currency:'USD'}}),'۱٬۷۵۰ دلار');
+  assert.equal(core.money({kind:'exact',original:{amount:'90071992547409930',currency:'IRR'}}),'۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳ تومان');
+  assert.equal(core.money({kind:'exact',original:{amount:'123',currency:'IRR'}}),'۱۲٫۳ تومان');
+  assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51.435818+00:00'),'دوشنبه ۲۰ مهر ۱۴۰۵، ساعت ۱۸:۱۲ به وقت تهران');
+  assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51'),null);
+  assert.equal(core.quoteExpiryLabel('invalid'),null);
+  assert.equal(core.cardImageSource({agency:{id:'tahagasht'},image:{url:'https://example.test/promo.png'}}),null);
+  assert.equal(core.cardImageSource({agency:{id:'dalahoo'},image:{url:'https://example.test/photo.png',generic:true}}),null);
+  assert.equal(core.cardImageSource({agency:{id:'dalahoo'},image:{url:'https://example.test/photo.png'}}),'https://example.test/photo.png');
+  assert.equal(core.durationLabel({nights:0,days:1,flexible:false}),'یک‌روزه');
+  assert.equal(core.durationLabel({nights:0,days:null,flexible:false}),'مدت نامشخص');
+  assert.equal(core.dateLabel({kind:'unknown',start:null,end:null,start_jalali:null}),'تاریخ نامشخص');
+  assert.equal(core.dateLabel({kind:'on_request',start:null,end:null,start_jalali:null}),'تاریخ دلخواه');
+  const foreign=core.popularPlaces(fixture.meta.facets.destinations,countries,'foreign');
+  const domestic=core.popularPlaces(fixture.meta.facets.destinations,countries,'domestic');
+  assert.equal(foreign.length,8);assert.equal(domestic.length,8);
+  assert.equal(foreign[0].name_fa,'ترکیه');assert.equal(domestic[0].name_fa,'ایران');
+  assert.ok(foreign.every(x=>core.placeRegion(x,countries)==='foreign'&&x.count>0));
+  assert.ok(domestic.every(x=>core.placeRegion(x,countries)==='domestic'&&x.count>0));
+  for(const group of [foreign,domestic]){
+    const firstProvince=group.findIndex(x=>x.kind==='province');
+    assert.ok(firstProvince>0);
+    assert.ok(group.slice(0,firstProvince).every(x=>['country','city'].includes(x.kind)));
+    assert.ok(group.slice(firstProvince).every(x=>x.kind==='province'));
+  }
+  assert.equal(core.placeRegion({id:'place:unreviewed'},countries),null);
+  assert.deepEqual(core.jalali('2026-10-16'),{y:1405,m:7,d:24});
+  assert.deepEqual(core.jalali('2025-03-20'),{y:1403,m:12,d:30});
+  assert.deepEqual(core.jalali('2025-03-21'),{y:1404,m:1,d:1});
+  assert.equal(core.jalaliDateLabel('2099-01-01'),'۱۲ دی ۱۴۷۷');
+  for(const value of ['2025-03-20','2025-03-21','2026-03-20','2026-03-21','2027-03-20','2027-03-21','2099-01-01','9999-12-31']){
+    assert.equal(core.jalaliToIso(...Object.values(core.jalali(value))),value);
+  }
+  for(let year=2024;year<=2028;year++)for(let month=1;month<=12;month++){
+    const last=new Date(Date.UTC(year,month,0)).getUTCDate();
+    for(const day of [1,last]){
+      const value=[year,month,day].map((x,index)=>index?String(x).padStart(2,'0'):String(x)).join('-');
+      assert.equal(core.jalaliToIso(...Object.values(core.jalali(value))),value);
+    }
+  }
+  for(let year=1402;year<=1406;year++)for(let month=1;month<=12;month++){
+    const info=core.jalaliMonth(year,month);
+    assert.deepEqual(core.jalali(core.jalaliToIso(year,month,1)),{y:year,m:month,d:1});
+    assert.deepEqual(core.jalali(core.jalaliToIso(year,month,info.days)),{y:year,m:month,d:info.days});
+  }
+  for(const value of ['2026-02-30','2025-02-29','2026-00-01','2026-13-01','2026-03-00','2026-3-01','0000-01-01','bad']){
+    assert.equal(core.validIso(value),false);
+    assert.throws(()=>core.jalali(value),RangeError);
+    assert.equal(core.fromHash('#tours?state='+encodeURIComponent(JSON.stringify({date_from:value}))).date_from,null);
+  }
+  assert.throws(()=>core.jalaliToIso(1404,12,30),RangeError);
+  assert.equal(core.jalaliToIso(1403,12,30),'2025-03-20');
+  assert.throws(()=>core.jalaliToIso(1405,13,1),RangeError);
+  assert.throws(()=>core.jalaliToIso(1405,1,0),RangeError);
+  assert.equal(core.state({date_from:'2026-03-21',date_to:'2026-03-20'}).date_to,null);
+  assert.deepEqual(core.jalaliMonth(1405,7),{first:'2026-09-23',days:30,offset:4});
+  assert.equal(core.jalaliMonth(1405,12).days>=29,true);
+  assert.deepEqual(core.routeNodes({origin:{city:null,meeting_point:'پردیس سینمایی هدیش مال'},stops:[{name_fa:'پردیس سینمایی هدیش مال'},{name_fa:'تهران'}],return_to_origin:false}),['تهران']);
+  assert.deepEqual(core.routeNodes({origin:{city:null,meeting_point:'تهران'},stops:[{name_fa:'تهران'}]}),[]);
+  assert.deepEqual(core.routeNodes({origin:{city:null,meeting_point:'پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)'},stops:[{name_fa:'پردیس سینمایی هدیش مال'}]}),[]);
+  const groupSeed=fixture.search.results[0],otherDate={...groupSeed,offer_id:'different-date',date:{...groupSeed.date,start:'2026-10-17'}};
+  assert.equal(core.groupOffers([groupSeed,otherDate]).length,1);
+  assert.equal(core.groupOffers([groupSeed,{...groupSeed,offer_id:'same-date-duplicate'}]).length,1);
+  assert.equal(core.otherDateCount([groupSeed,{...groupSeed,offer_id:'same-date-duplicate'}]),0);
+  assert.equal(core.otherDateCount([groupSeed,otherDate]),1);
+  assert.equal(core.groupOffers([groupSeed,{...otherDate,price:{...otherDate.price,kind:'indicative'}}]).length,2);
+  assert.equal(core.groupOffers([groupSeed,{...otherDate,route:{...otherDate.route,origin:{city:{id:'other-city',name_fa:'شهر دیگر'},meeting_point:null}}}]).length,2);
+  assert.equal(core.groupOffers([groupSeed,{...otherDate,hotel:{name_fa:'هتل دیگر',stars:4}}]).length,2);
+  assert.equal(core.groupOffers([groupSeed,{...otherDate,tour_id:'another-departure-id'}]).length,2);
+  assert.equal(core.groupOffers([groupSeed,{...otherDate,agency:{...otherDate.agency,id:'another-agency'}}]).length,2);
+  const twin={...groupSeed,offer_id:'another-identical-offer'};
+  assert.deepEqual(core.distinctDetailChoices([groupSeed,twin],twin.offer_id),{choices:[twin],similar:true});
+  assert.equal(core.distinctDetailChoices([groupSeed,{...twin,hotel:{name_fa:'هتل دیگر'}}],groupSeed.offer_id).choices.length,2);
+  assert.equal(core.distinctDetailChoices([groupSeed,otherDate],groupSeed.offer_id).choices.length,2);
+  const state=core.state({agency_ids:['dalahoo'],match_mode:'strict',destination_ids:['place:thr']});
+  assert.deepEqual(core.fromHash(core.hashState(state)).agency_ids,['dalahoo']);
+  assert.equal(core.fromHash('#tours?state=%ZZ').match_mode,'relaxed');
+  const origin=fixture.meta.facets.origin_cities[0]?.id;
+  assert.ok(origin);
+  assert.ok(fixture.search.results.some(x=>x.date.kind==='unknown'));
+  assert.ok(fixture.places.some(x=>x.parent_name_fa));
+  assert.ok(Object.values(fixture.details).some(item=>item.offers.some(offer=>offer.offer_ids?.length>1)));
+  const relaxed=core.mockSearch(fixture,{...core.state(),origin_city_id:origin,limit:50});
+  assert.ok(relaxed.results.some(x=>x.match.unknown.includes('origin_city_id')));
+  const strict=core.mockSearch(fixture,{...core.state(),origin_city_id:origin,match_mode:'strict',limit:50});
+  assert.ok(strict.total<relaxed.total);
+  const page=core.mockSearch(fixture,{...core.state(),limit:10});
+  assert.equal(page.results.length,10);assert.equal(page.next_cursor,'10');
+  const next=core.mockSearch(fixture,{...core.state(),cursor:page.next_cursor,limit:10});
+  assert.ok(!next.results.some(x=>page.results.some(y=>y.result_id===x.result_id)));
+  assert.throws(()=>core.mockSearch(fixture,{...core.state(),cursor:'10'},'catalog_changed'),e=>e.status===409);
+  assert.throws(()=>core.mockSearch(fixture,core.state(),'projection_rebuild_needed'),e=>e.status===503&&e.code==='projection_rebuild_needed');
+  global.window={UnifiedToursCore:core};global.location={search:'?preview=1'};
+  global.fetch=async()=>({ok:true,json:async()=>fixture});
+  require(path.join(root,'telegram_web/assets/unified-tours-adapter.js'));
+  const adapter=global.window.UnifiedToursAdapter;
+  assert.equal((await adapter.meta()).agencies.length,2);
+  assert.ok((await adapter.places(fixture.places[0].name_fa)).some(x=>x.id===fixture.places[0].id));
+  const search=await adapter.search({...core.state(),limit:5});
+  assert.equal(search.results.length,5);
+  const detail=await adapter.detail(search.results[0].tour_id,search.results[0].offer_id);
+  assert.equal(detail.preselected_offer_id,search.results[0].offer_id);
+  assert.ok(Object.values(fixture.details).some(item=>item.offers.some(offer=>offer.quote_inputs?.supported&&offer.quote_inputs.origins?.length)));
+  const adapterPath=path.join(root,'telegram_web/assets/unified-tours-adapter.js');
+  delete require.cache[require.resolve(adapterPath)];
+  global.window={UnifiedToursCore:core};global.location={search:''};
+  const seen=[];global.fetch=async(url,options)=>{seen.push({url,options});return {ok:true,json:async()=>url.includes('/places')?{items:[fixture.places[0]],catalog_version:'v'}:{offers:[]}};};
+  require(adapterPath);
+  const real=global.window.UnifiedToursAdapter;real.setCsrf('test-only');
+  assert.equal((await real.places('تهران')).length,1);
+  await real.detail('tour-id','offer-id',{origin_city_id:'place:thr',agency_ids:['dalahoo'],match_mode:'strict'});
+  assert.equal(seen[1].options.headers['X-CSRF-Token'],'test-only');
+  const posted=JSON.parse(seen[1].options.body);
+  assert.equal(posted.offer_id,'offer-id');assert.equal(posted.origin_city_id,'place:thr');
+  assert.deepEqual(posted.agency_ids,['dalahoo']);assert.equal(posted.match_mode,'strict');
+  assert.equal(posted.include_on_request_dates,true);assert.equal(posted.sort,'best');
+  delete require.cache[require.resolve(adapterPath)];
+  global.window={UnifiedToursCore:core};global.location={search:''};
+  global.fetch=async url=>url.includes('/places')?
+    {ok:false,status:500,json:async()=>({message:'places failed'})}:
+    {ok:true,json:async()=>fixture.meta};
+  require(adapterPath);
+  const fallback=global.window.UnifiedToursAdapter;
+  await fallback.meta();
+  const place=fixture.meta.facets.destinations[0];
+  assert.deepEqual((await fallback.places(place.name_fa))[0],{id:place.id,kind:place.kind,name_fa:place.name_fa,parent_name_fa:null,count:place.count});
+  delete require.cache[require.resolve(adapterPath)];
+  global.window={UnifiedToursCore:core};global.location={search:''};
+  global.fetch=async()=>({ok:false,status:409,json:async()=>({code:'catalog_changed',message:'changed'})});
+  require(adapterPath);
+  await assert.rejects(global.window.UnifiedToursAdapter.search(core.state()),e=>e.status===409&&e.code==='catalog_changed');
+  console.log('unified UI formatter/state/adapter checks passed');
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});
