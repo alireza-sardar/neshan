@@ -1,6 +1,6 @@
 ---
 name: agc-init
-description: "Develop and integrate a new travel agency crawler in the Neshan project. Use when adding a previously unsupported agency/provider; read the parent agc skill for mandatory ABC, Playwright/CDP observation and efficiency rules."
+description: "Develop a previously unsupported travel agency crawler in Neshan through validated normalized bundles. Use agc-front afterward for unified Tours app integration; read the parent agc skill for ABC, CDP and efficiency rules."
 ---
 
 # AGC Init — New Agency Crawler
@@ -91,4 +91,4 @@ For DOM-based collection, verify complete group membership, cardinality, source 
 
 Record the representative workload, upstream request/response-byte counts, actual concurrency, elapsed time, process CPU and available peak memory. Identify the measurement method and whether shared Chrome or the whole service is included. If inherited `getrusage` high-water marks are unrelated to the measured process, use a reliable process measurement such as Linux `/proc/self/status` VmHWM or report the limitation. Distinguish per-request payload limits from peak memory after parsing/concurrent work, and active-work peaks from idle retention. Do not present one workload as a universal limit or bounded choices as exhaustive inventory. An unavailable/busy operator session leaves the required live check pending and the OpenSpec change active; fixture success alone does not complete the new provider.
 
-Record actual results, complete only verified tasks, pass strict change validation and perform normal validated archive/canonical validation when all required work is complete. Report the new agency and commands, supported/unsupported capabilities, chosen transport/fallback, evidence/test/resource scope, limitations and OpenSpec path. Finish the requested implementation rather than stopping at a proposal when implementation is authorized.
+Record actual results, complete only verified tasks, pass strict change validation and perform normal validated archive/canonical validation when all required work is complete. Report the new agency and commands, supported/unsupported capabilities, chosen transport/fallback, evidence/test/resource scope, limitations and OpenSpec path. Finish the requested implementation rather than stopping at a proposal when implementation is authorized. Once the provider emits validated bundles, hand unified Tours app integration and app-data verification to [$agc-front](../agc-front/SKILL.md); crawler acceptance alone does not establish app publication.

@@ -1,6 +1,6 @@
 ---
 name: agc
-description: "Apply the Neshan project's shared agency-crawler architecture, Playwright/CDP investigation and efficiency rules. Route new agency implementations to agc-init; use the shared workflow to extend or debug existing providers."
+description: "Apply Neshan's shared agency-crawler rules. Route new providers to agc-init, registered providers' unified Tours integration or app-data debugging to agc-front, and source crawler debugging to the shared workflow."
 ---
 
 # AGC — Agency Crawlers
@@ -10,7 +10,8 @@ Build an agency provider that fits the project's common tour catalog, derives it
 ## Route the request
 
 - For a new agency/provider, use the [$agc-init subskill](../agc-init/SKILL.md). Read its focused workflow and apply the shared rules here throughout the work; skill composition does not require a separate agent.
-- For an existing provider's extension or debugging, use the shared workflow below and the relevant existing OpenSpec change. Preserve its evidenced contracts and add regressions for the actual defect/change.
+- Once a registered provider emits validated bundles and should appear in the shared Tours app, use [$agc-front](../agc-front/SKILL.md). Use it directly to debug an integrated agency's app data. It handles the offer projection, common UI and deploy handoff without per-agency frontend code.
+- For an existing provider's source collection or normalization debugging, use the shared workflow below and the relevant existing OpenSpec change. Preserve its evidenced contracts and add regressions for the actual defect/change.
 
 ## Establish project context
 

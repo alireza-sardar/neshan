@@ -1,0 +1,4 @@
+interface:
+  display_name: "AGC Front"
+  short_description: "Integrate agency offers into unified Tours"
+  default_prompt: "Use $agc-front to integrate this registered agency's normalized offers into unified Tours and verify the shared app contract."

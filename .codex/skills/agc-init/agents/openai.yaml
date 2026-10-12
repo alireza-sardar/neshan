@@ -1,4 +1,4 @@
 interface:
   display_name: "AGC Init"
   short_description: "Develop a new agency crawler under the AGC rules"
-  default_prompt: "Use $agc-init to develop a new agency crawler for the Neshan project under the shared $agc rules."
+  default_prompt: "Use $agc-init to develop a new Neshan agency crawler under $agc, then hand its validated bundles to $agc-front for app integration."
