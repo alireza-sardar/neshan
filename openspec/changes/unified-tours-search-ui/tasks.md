@@ -1,0 +1,16 @@
+## 1. Data and adapter
+
+- [x] 1.1 Generate a small sanitized v2-shaped fixture from read-only currently eligible Tahagasht/Dalahoo catalog bundles; include required state presets.
+- [x] 1.2 Implement a swappable mock/real v2 adapter and test request/response, pagination and 409 behavior.
+
+## 2. Frontend
+
+- [x] 2.1 Build mobile-first RTL search header, quick chips, agency checklist and advanced-filter sheet with contextual counts.
+- [x] 2.2 Build offer cards, truthful unknown/price/date labels, warnings, empty/error/loading/pagination states and details with offer picker.
+- [x] 2.3 Add URL-hash restoration, Telegram BackButton behavior, theme tokens and accessible controls.
+
+## 3. Preview acceptance
+
+- [x] 3.1 Add focused frontend/fixture tests and run project baseline.
+- [x] 3.2 Run isolated preview server and inspect 320/390/1280 light/dark states through attached operator Chrome, retaining screenshots and measured accessibility/contrast notes.
+- [x] 3.3 Validate OpenSpec strictly, record contract gaps/results, and commit only the isolated UI branch; keep change active pending owner approval/backend finalization.

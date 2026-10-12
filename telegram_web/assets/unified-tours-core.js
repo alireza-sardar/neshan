@@ -1,0 +1,123 @@
+'use strict';
+(function (root) {
+  const defaults = Object.freeze({agency_ids:[],query:null,origin_city_id:null,destination_ids:[],date_from:null,date_to:null,
+    include_on_request_dates:true,duration_buckets:[],nights_min:null,nights_max:null,trip_kinds:[],transport_modes:[],
+    meal_plans:[],stars_min:null,price_min_irr:null,price_max_irr:null,availability:[],match_mode:'relaxed',sort:'best',cursor:null,limit:20});
+  const arrays = new Set(['agency_ids','destination_ids','duration_buckets','trip_kinds','transport_modes','meal_plans','availability']);
+  const digit = value => String(value ?? '').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  const latin = value => String(value ?? '').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,\s]/g,'').replace(/٫/g,'.');
+  const num = value => new Intl.NumberFormat('fa-IR').format(Number(value));
+  function decimalText(value,divideTen=false){
+    const match=/^(\d+)(?:\.(\d+))?$/.exec(String(value));if(!match)return digit(value);
+    let whole=match[1],fraction=match[2]||'';
+    if(divideTen){fraction=whole.slice(-1)+fraction;whole=whole.slice(0,-1)||'0';}
+    fraction=fraction.replace(/0+$/,'');
+    return new Intl.NumberFormat('fa-IR').format(BigInt(whole))+(fraction?'٫'+digit(fraction):'');
+  }
+  function money(price) {
+    if (!price || price.kind==='quote_required' || !price.original) return 'نیاز به استعلام';
+    const original=price.original;
+    if(original.currency==='IRR') return decimalText(original.amount,true)+' تومان';
+    return decimalText(original.amount)+' '+({USD:'دلار',EUR:'یورو'}[original.currency]||original.currency);
+  }
+  function priceLabel(price) {
+    return ({exact:'قیمت قطعی هر نفر',from:'از',indicative:'قیمت تقریبی',quote_required:'نیاز به استعلام'})[price?.kind]||'نیاز به استعلام';
+  }
+  function dateLabel(value) {
+    if (!value || value.kind==='on_request') return 'تاریخ دلخواه';
+    const j=value.start_jalali;
+    if(!j) return value.kind==='window'?'بازهٔ سفر؛ تاریخ دقیق نامشخص':'تاریخ حرکت نامشخص';
+    const day=value.start?new Intl.DateTimeFormat('fa-IR',{weekday:'long',timeZone:'UTC'}).format(new Date(value.start+'T12:00:00Z')):'';
+    return (value.kind==='window'?'از ':'')+day+' '+digit(j.d)+' '+j.month_name;
+  }
+  function durationLabel(v) {
+    if(!v)return 'مدت نامشخص';
+    if(v.flexible)return 'مدت انتخابی';
+    if(v.nights===0&&v.days===1)return 'یک‌روزه';
+    if(v.nights!=null&&v.days!=null)return digit(v.nights)+' شب و '+digit(v.days)+' روز';
+    if(v.days!=null)return digit(v.days)+' روز';
+    if(v.nights!=null)return digit(v.nights)+' شب';
+    return 'مدت نامشخص';
+  }
+  function state(value={}) {
+    const s={...defaults};
+    for(const key of Object.keys(defaults)) if(Object.hasOwn(value,key)) s[key]=arrays.has(key)?Array.isArray(value[key])?value[key].slice(0,100):[]:value[key];
+    s.cursor=null;s.limit=Math.min(50,Math.max(1,Number(s.limit)||20));
+    if(!['relaxed','strict'].includes(s.match_mode))s.match_mode='relaxed';
+    if(!['best','price_asc','price_desc','departure','duration'].includes(s.sort))s.sort='best';
+    return s;
+  }
+  function hashState(s) {
+    const compact={};for(const [k,v] of Object.entries(state(s)))if(JSON.stringify(v)!==JSON.stringify(defaults[k]))compact[k]=v;
+    return '#tours?state='+encodeURIComponent(JSON.stringify(compact));
+  }
+  function fromHash(hash) {
+    if(!hash.startsWith('#tours'))return state();
+    try {const raw=new URLSearchParams(hash.split('?')[1]||'').get('state');return state(raw?JSON.parse(raw):{});}catch{return state();}
+  }
+  const norm = x=>String(x||'').trim().toLocaleLowerCase('fa-IR');
+  function evaluate(result,req,skip) {
+    const matched=[],unknown=[];
+    const check=(key,active,predicate,known=true)=>{
+      if(!active||key===skip)return true;
+      if(!known){unknown.push(key);return req.match_mode!=='strict';}
+      if(!predicate())return false;
+      matched.push(key);return true;
+    };
+    if(req.agency_ids.length&&!req.agency_ids.includes(result.agency.id))return null;
+    if(!check('query',!!req.query,()=>norm(result.title).includes(norm(req.query))))return null;
+    if(!check('origin_city_id',!!req.origin_city_id,()=>result.route.origin.city.id===req.origin_city_id,!!result.route.origin.city))return null;
+    if(!check('destination_ids',req.destination_ids.length,()=>result.route.stops.some(x=>x.id&&req.destination_ids.includes(x.id)),result.route.stops.some(x=>x.resolved)))return null;
+    const d=result.date;
+    if((req.date_from||req.date_to)&&d.kind==='on_request'&&!req.include_on_request_dates)return null;
+    if(!check('date',!!(req.date_from||req.date_to),()=>d.start>= (req.date_from||'') && (!req.date_to||d.start<=req.date_to),!!d.start))return null;
+    if(!check('duration_buckets',req.duration_buckets.length,()=>req.duration_buckets.includes(result.duration.bucket),!!result.duration.bucket))return null;
+    if(!check('nights',req.nights_min!=null||req.nights_max!=null,()=> (req.nights_min==null||result.duration.nights>=req.nights_min)&&(req.nights_max==null||result.duration.nights<=req.nights_max),result.duration.nights!=null))return null;
+    if(!check('trip_kinds',req.trip_kinds.length,()=>req.trip_kinds.includes(result.trip_kind),result.trip_kind!=='other'))return null;
+    if(!check('transport_modes',req.transport_modes.length,()=>req.transport_modes.some(v=>result.transport_modes.includes(v)),result.transport_modes.length>0))return null;
+    if(!check('meal_plans',req.meal_plans.length,()=>req.meal_plans.includes(result.meal_plan),!!result.meal_plan))return null;
+    if(!check('stars_min',req.stars_min!=null,()=>result.hotel.stars>=req.stars_min,result.hotel?.stars!=null))return null;
+    const p=result.price.per_person_irr;
+    if(!check('price',req.price_min_irr!=null||req.price_max_irr!=null,()=> (req.price_min_irr==null||Number(p)>=Number(req.price_min_irr))&&(req.price_max_irr==null||Number(p)<=Number(req.price_max_irr)),p!=null))return null;
+    if(!check('availability',req.availability.length,()=>req.availability.includes(result.availability.status),result.availability.status!=='unknown'))return null;
+    return {score:matched.length,matched,unknown,relaxed:req.match_mode==='relaxed'&&unknown.length>0};
+  }
+  function sortRows(rows,key) {
+    const cmp=(a,b)=>a<b?-1:a>b?1:0;
+    return rows.sort((a,b)=>{
+      const x=a.result,y=b.result;
+      if(key==='best')return cmp(b.match.matched.length,a.match.matched.length)||cmp(Number(y.price.kind==='exact'),Number(x.price.kind==='exact'))||cmp(y.freshness.listing_checked_at||'',x.freshness.listing_checked_at||'')||cmp(Number(x.price.per_person_irr??Infinity),Number(y.price.per_person_irr??Infinity))||cmp(x.result_id,y.result_id);
+      const value=r=>key.startsWith('price')?Number(r.price.per_person_irr??Infinity):key==='departure'?r.date.start||'9999-12-31':r.duration.days??Infinity;
+      const ax=value(x),by=value(y);
+      if(key==='price_desc'&&Number.isFinite(ax)&&Number.isFinite(by))return cmp(by,ax)||cmp(x.result_id,y.result_id);
+      return cmp(ax,by)||cmp(x.result_id,y.result_id);
+    });
+  }
+  function countFacets(all,req,seed) {
+    const facets=JSON.parse(JSON.stringify(seed));
+    const keys={origin_cities:'origin_city_id',destinations:'destination_ids',trip_kinds:'trip_kinds',duration_buckets:'duration_buckets',transport_modes:'transport_modes',meal_plans:'meal_plans',stars:'stars_min'};
+    for(const [name,key] of Object.entries(keys)) for(const option of facets[name]||[]) {
+      const rows=all.filter(r=>evaluate(r,req,key));
+      option.count=rows.filter(r=>name==='origin_cities'?r.route.origin.city?.id===option.id:name==='destinations'?r.route.stops.some(s=>s.id===option.id):name==='trip_kinds'?r.trip_kind===option.id:name==='duration_buckets'?r.duration.bucket===option.id:name==='transport_modes'?r.transport_modes.includes(option.id):name==='meal_plans'?r.meal_plan===option.id:r.hotel?.stars!=null&&r.hotel.stars>=option.id).length;
+    }
+    return facets;
+  }
+  function mockSearch(fixture,request,mode='') {
+    if(mode==='catalog_changed'&&request.cursor){const e=new Error('نتایج به‌روز شد');e.status=409;throw e;}
+    const req={...state(request),cursor:request.cursor||null};
+    let source=fixture.search.results;
+    const warnings=[];
+    if(mode==='warning'){source=source.filter(x=>x.agency.id!=='dalahoo');warnings.push(fixture.states.partial_failure);}
+    if(mode==='stale')warnings.push({agency_id:'dalahoo',message:'داده‌های دالاهو نیاز به به‌روزرسانی دارند.'});
+    let rows=source.map(result=>({result,match:evaluate(result,req)})).filter(x=>x.match);
+    if(mode==='empty')rows=[];
+    sortRows(rows,req.sort);
+    const total=rows.length,offset=Math.max(0,Number(req.cursor)||0),page=rows.slice(offset,offset+req.limit);
+    return {results:page.map(x=>({...x.result,match:x.match})),total,next_cursor:offset+req.limit<total?String(offset+req.limit):null,
+      agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
+      facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
+  }
+  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,durationLabel,evaluate,mockSearch};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+  root.UnifiedToursCore=api;
+})(typeof window!=='undefined'?window:globalThis);

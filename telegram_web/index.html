@@ -4,15 +4,15 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f8fb"><title>نقشه خوان · جست‌وجوی مکان</title>
   <script src="https://telegram.org/js/telegram-web-app.js?64"></script>
-  <link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/tours.css">
-  <script src="/assets/app.js" defer></script><script src="/assets/tours.js" defer></script>
+  <link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/tours.css"><link rel="stylesheet" href="/assets/unified-tours.css">
+  <script src="/assets/app.js" defer></script><script src="/assets/unified-tours-core.js" defer></script><script src="/assets/unified-tours-adapter.js" defer></script><script src="/assets/unified-tours.js" defer></script>
 </head>
 <body>
 <main>
   <header class="brand"><div class="brandmark" aria-hidden="true">⌖</div><div class="brand-title"><b>نقشه خوان</b></div><span class="source">Google Maps</span></header>
   <nav class="app-tabs" role="tablist" aria-label="بخش‌های برنامه">
     <button id="map-tab" type="button" role="tab" aria-selected="true" aria-controls="map-view">⌖ جست‌وجوی مکان</button>
-    <button id="tours-tab" type="button" role="tab" aria-selected="false" aria-controls="tours-view" tabindex="-1" disabled>✦ تورهای طاهاگشت</button>
+    <button id="tours-tab" type="button" role="tab" aria-selected="false" aria-controls="tours-view" tabindex="-1" disabled>✦ تورهای سفر</button>
   </nav>
   <div id="map-view" role="tabpanel" aria-labelledby="map-tab">
   <section class="intro"><span class="eyebrow">جست‌وجوی مکان هوشمند</span><h1>کجا را می‌خواهید پیدا کنید؟</h1><p>شهر را انتخاب کنید، عبارت دلخواهتان را بنویسید و نتایج را یک‌جا ببینید.</p></section>
@@ -53,41 +53,31 @@
   </section>
   </div>
   <section id="tours-view" role="tabpanel" aria-labelledby="tours-tab" hidden>
-    <div class="intro tour-intro"><span class="eyebrow">سفر بعدی شما</span><h1>تور دلخواهتان را پیدا کنید</h1><p>مقصد، زمان و شرایط سفرتان را انتخاب کنید؛ پیشنهادهای فعلی طاهاگشت را یک‌جا ببینید.</p></div>
-    <div id="tour-guest" class="notice" hidden>برای دیدن تورها، برنامه را از داخل تلگرام باز کنید. <a href="https://t.me/Naghshehbot" target="_blank" rel="noopener">باز کردن ربات ↗</a></div>
-    <form id="tour-form" class="search-panel tour-form">
-      <label for="tour-query">نام تور یا عبارت دلخواه</label><input id="tour-query" type="search" maxlength="200" placeholder="مثلاً استانبول، دبی یا نام یک هتل">
-      <div class="tour-filter-grid">
-        <label>مبدأ<select id="tour-origin"><option value="">همهٔ مبدأها</option></select></label>
-        <label>مقصد<select id="tour-destination"><option value="">همهٔ مقصدها</option></select></label>
-        <label>مدت سفر<select id="tour-nights"><option value="">هر تعداد شب</option></select></label>
+    <div class="unified-heading"><span class="eyebrow">پیشنهادهای سفر</span><h1>سفر بعدی از همین‌جا شروع می‌شود</h1><p>تورهای آژانس‌های مختلف را با یک جست‌وجو ببینید.</p><span id="preview-label" class="preview-label" hidden>پیش‌نمایش با دادهٔ نمونهٔ واقعی · بدون رزرو</span></div>
+    <form id="unified-form" class="unified-search" autocomplete="off">
+      <div class="unified-search-fields">
+        <div class="place-field"><label for="u-destination">مقصد</label><input id="u-destination" type="search" placeholder="شهر یا مقصد را بنویسید" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="u-place-list"><div id="u-place-list" class="place-suggestions" role="listbox" hidden></div></div>
+        <label>شهر مبدأ<select id="u-origin"><option value="">همهٔ مبدأها</option></select></label>
+        <label>از تاریخ<input id="u-date-from" type="date" aria-describedby="u-date-note"></label>
+        <label>تا تاریخ<input id="u-date-to" type="date" aria-describedby="u-date-note"></label>
       </div>
-      <details class="tour-advanced"><summary>فیلترهای بیشتر <span>هتل، تاریخ، قیمت و حمل‌ونقل</span></summary>
-        <div class="tour-filter-grid">
-          <label>حداقل ستارهٔ هتل<select id="tour-stars"><option value="">همه</option><option value="3">۳ ستاره و بیشتر</option><option value="4">۴ ستاره و بیشتر</option><option value="5">۵ ستاره</option></select></label>
-          <label>وعده‌های غذایی<select id="tour-meal"><option value="">همه</option></select></label>
-          <label>وسیلهٔ سفر<select id="tour-transport"><option value="">همه</option></select></label>
-          <label>نام هتل<input id="tour-hotel" maxlength="100" placeholder="نام کامل یا بخشی از نام"></label>
-          <label>تاریخ دقیق حرکت (میلادی)<input id="tour-date" type="date"></label>
-          <label>واحد قیمت<select id="tour-currency"><option value="">همهٔ ارزها</option><option value="IRR">تومان</option><option value="USD">دلار آمریکا</option><option value="EUR">یورو</option></select></label>
-          <label>حداقل قیمت<input id="tour-price-min" type="text" inputmode="decimal" maxlength="20" placeholder="مثلاً ۲۰۰۰۰۰۰۰"></label>
-          <label>حداکثر قیمت<input id="tour-price-max" type="text" inputmode="decimal" maxlength="20" placeholder="مثلاً ۵۰۰۰۰۰۰۰"></label>
-        </div>
-        <p class="quiet">قیمت و مرتب‌سازی بر اساس نرخ منتشرشدهٔ هر بزرگسال در اتاق دو‌تخته است. با انتخاب «همهٔ ارزها»، بازهٔ قیمت به تومان محاسبه می‌شود. نرخ‌های چندارزی یا نامشخص قابل مقایسه نیستند. فیلتر تاریخ فقط تاریخ دقیقِ دارای سال را می‌پذیرد.</p>
-      </details>
-      <div class="tour-form-actions"><button id="tour-submit" type="submit" class="primary">نمایش تورها <span aria-hidden="true">⌕</span></button><button id="tour-reset" type="button" class="secondary">پاک کردن فیلترها</button></div>
-      <p class="quiet tour-quota">مرور تورهای فعلی از سهمیهٔ جست‌وجوی مکان شما کم نمی‌کند.</p>
+      <p id="u-date-note" class="field-note">تاریخ انتخابی به تقویم شمسی نمایش داده می‌شود.</p>
+      <label class="toggle-line"><input id="u-on-request" type="checkbox" checked> تاریخ دلخواه هم نشان بده</label>
+      <button class="primary unified-submit" type="submit">جستجو</button>
     </form>
-    <div class="tour-catalog-note notice"><strong>تورهای فعلی طاهاگشت</strong><p id="tour-freshness">در حال دریافت اطلاعات فهرست…</p><span>قیمت، زمان حرکت و ظرفیت باید با آژانس تأیید شوند.</span></div>
-    <div id="tour-error" class="notice" role="alert" hidden></div>
-    <div id="tour-loading" class="tour-loading" role="status" aria-live="polite" hidden><span class="tour-spinner" aria-hidden="true"></span><div><strong>در حال آماده‌سازی پیشنهادها</strong><p>تورهای فعلی را با فیلترهای شما بررسی می‌کنیم…</p></div></div>
-    <div class="tour-results-heading"><h2>پیشنهادهای سفر <span id="tour-count" class="count">۰</span></h2><label>مرتب‌سازی<select id="tour-sort"><option value="title">نام تور</option><option value="price_asc">قیمت کمتر</option><option value="price_desc">قیمت بیشتر</option><option value="departure">نزدیک‌ترین تاریخ حرکت</option><option value="stars">ستارهٔ هتل</option><option value="newest">تازه‌ترین گردآوری</option></select></label></div>
-    <p id="tour-sort-note" class="quiet"></p><div id="tour-active-filters" class="badges" aria-live="polite"></div>
-    <div id="tour-cards" class="cards tour-cards"></div>
-    <div id="tour-empty" class="empty" hidden><span aria-hidden="true">✦</span><h3>توری با این فیلترها پیدا نشد</h3><p>یک فیلتر را حذف کنید یا فیلترها را پاک کنید.</p></div>
-    <button id="tour-more" class="secondary more" type="button" hidden>نمایش تورهای بیشتر</button>
+    <section class="quick-filters" aria-label="فیلترهای سریع"><div class="section-label">نوع سفر</div><div id="u-kind-chips" class="chip-row"></div><div class="section-label">آژانس‌ها</div><div id="u-agency-chips" class="chip-row"></div></section>
+    <div class="filter-actions"><button id="u-advanced-open" class="secondary" type="button">فیلترهای بیشتر <span id="u-filter-badge" class="mini-count">۰</span></button><div id="u-active" class="active-chips" aria-label="فیلترهای فعال"></div><button id="u-clear-all" class="text-button" type="button" hidden>پاک کردن همه</button></div>
+    <div id="u-warning" class="unified-warning" role="status" hidden></div><div id="u-error" class="unified-error" role="alert" hidden></div>
+    <div class="unified-result-bar"><div><h2>پیشنهادهای سفر</h2><p id="u-count" aria-live="polite">در حال آماده‌سازی…</p></div><label>مرتب‌سازی<select id="u-sort"><option value="best">بهترین تطابق</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option><option value="departure">نزدیک‌ترین تاریخ</option><option value="duration">کوتاه‌ترین</option></select></label></div>
+    <p class="best-explain">بهترین تطابق: فیلترهای شناخته‌شده، قیمت قابل مقایسه و تازگی نتیجه در اولویت‌اند.</p>
+    <div id="u-skeleton" class="unified-skeleton" role="status" hidden><div></div><div></div></div>
+    <div id="u-results" class="unified-results"></div>
+    <div id="u-empty" class="unified-empty" hidden><h3>پیشنهادی پیدا نشد</h3><p id="u-empty-reason"></p><button id="u-remove-limiting" type="button" class="secondary">حذف این فیلتر</button></div>
+    <div id="u-sentinel" aria-hidden="true"></div><button id="u-more" type="button" class="secondary unified-more" hidden>بیشتر</button>
   </section>
-  <dialog id="tour-dialog" aria-labelledby="tour-detail-title"><div class="tour-dialog-header"><h2 id="tour-detail-title">جزئیات تور</h2><button id="tour-close" type="button" class="secondary" aria-label="بستن جزئیات">✕</button></div><div id="tour-detail"></div></dialog>
+  <dialog id="u-filters" class="unified-sheet" aria-labelledby="u-filters-title"><div class="sheet-head"><h2 id="u-filters-title">فیلترهای بیشتر</h2><button class="sheet-close secondary" type="button" data-close="u-filters" aria-label="بستن فیلترها">×</button></div><div id="u-facet-fields" class="sheet-body"></div><div class="sheet-footer"><button id="u-show-results" type="button" class="primary">نمایش نتایج</button><button id="u-reset-advanced" type="button" class="secondary">پاک کردن</button></div></dialog>
+  <dialog id="u-agencies" class="unified-sheet" aria-labelledby="u-agencies-title"><div class="sheet-head"><h2 id="u-agencies-title">آژانس‌ها</h2><button class="sheet-close secondary" type="button" data-close="u-agencies" aria-label="بستن آژانس‌ها">×</button></div><div class="sheet-body"><label>جست‌وجوی آژانس<input id="u-agency-find" type="search" placeholder="نام آژانس"></label><div id="u-agency-list" class="agency-list"></div></div><div class="sheet-footer"><button id="u-agency-done" type="button" class="primary">اعمال</button></div></dialog>
+  <dialog id="tour-dialog" aria-labelledby="tour-detail-title"><div class="tour-dialog-header"><h2 id="tour-detail-title">جزئیات تور</h2><button id="tour-close" type="button" class="secondary" aria-label="بستن جزئیات">×</button></div><div id="tour-detail"></div></dialog>
   <footer><div>داده ها از اطلاعات عمومی گوگل مپ گردآوری می‌شوند.</div><div>توسعه داده شود توسط: علیرضا</div></footer>
 </main>
 </body></html>

@@ -300,6 +300,6 @@ async function boot(){
     }catch(e){if(tg?.initData)alertMessage(e.message);}
   }catch(e){alertMessage(e.message);}
   $('guest').hidden=authenticated;countdown();
-  document.dispatchEvent(new CustomEvent('miniapp-ready', {detail:{authenticated,toursEnabled:Boolean(meta?.tours_enabled)}}));
+  document.dispatchEvent(new CustomEvent('miniapp-ready', {detail:{authenticated,toursEnabled:Boolean(meta?.tours_enabled),csrf}}));
 }
 setInterval(countdown,1000);boot();
