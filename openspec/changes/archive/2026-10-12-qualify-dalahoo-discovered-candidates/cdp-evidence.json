@@ -1,0 +1,2263 @@
+{
+  "scope": "Dated public operator-CDP readings; no booking submissions, cookies, private inputs or inventory claims",
+  "comparisons": [
+    {
+      "id": "33426",
+      "url": "https://dalahoo.com/trip.cfm?id=33426",
+      "observed_at": "2026-10-12T11:26:00.307947+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": false,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "26debbb0bcf0d81982ad4d9b838b331b0df83c3dd1b2d388c2ed547502ba283c",
+      "public_facts": {
+        "title": "قلعه الموت و دریاچه اوان",
+        "primary": "قلعه الموت و دریاچه اوان میدل باس-حرکت از تهران و کرج |یک‌روزه در 23 مهر 1405 محدود کد: 33426 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "تهران: میدان آرژانتین، بالاتر از فروشگاه شهروند؛ کرج: پلیس راه کرج-قزوین"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/07/23 - ساعت 05:00 صبح (کرج: 5:45 - لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 23:00"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "وسیلۀ نقلیۀ توریستی میدل باس"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "قزوین"
+          ],
+          [
+            "",
+            "فاصله تا جاذبه",
+            "حدود 240 کیلومتر به مدت 6 ساعت (در ماشین و در شرایط عادی جاده)"
+          ],
+          [
+            "",
+            "درجه سختی",
+            "حدود 2 ساعت راهپیمایی (شیب متوسط)"
+          ],
+          [
+            "",
+            "ناهار",
+            "بر عهده مسافر"
+          ],
+          [
+            "",
+            "آب و هوا",
+            "مشاهده وضعیت"
+          ],
+          [
+            "",
+            "قیمت",
+            "2,700,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "2,700,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33426",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "550934a24e854de4482a5e3927b338e3ca23e102c70906f2a9761553c3e89644",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33517",
+      "url": "https://dalahoo.com/trip.cfm?id=33517",
+      "observed_at": "2026-10-12T11:26:04.413901+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "b8b30be9b6ce25d3334dc26c56af04065d2f0c8427b40cdc572e3821b01ff8d3",
+      "public_facts": {
+        "title": "شب سینما",
+        "primary": "شب سینما The Prestige - پردیس هدیش مال |نیم‌روزه در 24 مهر 1405 موجود کد: 33517 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "جمعه 1405/07/24 - ساعت 19:00"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 21:30"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "احتمال اجرا",
+            "احتمال زیاد"
+          ],
+          [
+            "",
+            "قیمت",
+            "500,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "500,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33517",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33606",
+      "url": "https://dalahoo.com/trip.cfm?id=33606",
+      "observed_at": "2026-10-12T11:26:09.089588+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "9e59e1a90e89f047c90e45b351dfed59e0ff4c998932be6dcdfd69ad2ca8d02c",
+      "public_facts": {
+        "title": "دورهمی؛ کوه‌پیمایی",
+        "primary": "دورهمی؛ کوه‌پیمایی بام تهران تا ایستگاه دوم توچال |نیم‌روزه در 20 مهر 1405 موجود کد: 33606 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "انتهای پارکینگ مجموعه بام تهران، قبل از گیت ورودی اصلی"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "دوشنبه 1405/07/20 - ساعت 17:15 (لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید.)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 21:30"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            "حدود 4 ساعت کوهپیمایی (شیب متوسط)"
+          ],
+          [
+            "",
+            "قیمت",
+            "رایگان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "رایگان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33606",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "cbedfb713a5f6edc687ccf116b8f3603e1ec713749abee3858d8c31242c2947f",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33626",
+      "url": "https://dalahoo.com/trip.cfm?id=33626",
+      "observed_at": "2026-10-12T11:26:13.847320+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "d7fa19075c4077a875ff576fd3306a20857681b59152856112cc6805dddee3a6",
+      "public_facts": {
+        "title": "دالاهو در جهان کتاب",
+        "primary": "دالاهو در جهان کتاب از پوشکین تا بولگاکف؛ سفری به ادبیات روسیه |نیم‌روزه در 14 آبان 1405 موجود کد: 33626 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "سالن همایش شهر کتاب شریعتی (نزدیک‌ترین ایستگاه مترو: شهید قدوسی)"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/08/14 - ساعت 17:00"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 20:00"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "احتمال اجرا",
+            "احتمال زیاد"
+          ],
+          [
+            "",
+            "قیمت",
+            "رایگان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "رایگان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33626",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33662",
+      "url": "https://dalahoo.com/trip.cfm?id=33662",
+      "observed_at": "2026-10-12T11:26:16.743446+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "54250696387845e624a628e1cd7c53bcf95e49fbe566502d44b429393ac9fd17",
+      "public_facts": {
+        "title": "تهران گردی",
+        "primary": "تهران گردی کاخ مرمر |نیم‌روزه در 24 مهر 1405 محدود کد: 33662 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "خیابان امام خمینی. خ ولیعصر.موزه هنر ایران یا کاخ مرمر.‌ روبروی هنرستان موسیقی"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "جمعه 1405/07/24 - ساعت 10:00 صبح (لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 14:00"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            "حدود 1 ساعت پیاده‌روی (فضای شهری)"
+          ],
+          [
+            "",
+            "آب و هوا",
+            "مشاهده وضعیت"
+          ],
+          [
+            "",
+            "قیمت",
+            "950,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "950,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33662",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "a4aa406dd32a6b6a74a2d8998385a7540d624335599e2a0136c5bd630891dc3e",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33670",
+      "url": "https://dalahoo.com/trip.cfm?id=33670",
+      "observed_at": "2026-10-12T11:26:20.565878+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "af457c6563abae78e59115cf323179279b5b34425e4e538c1ad8b4cee3c641e8",
+      "public_facts": {
+        "title": "تهران گردی",
+        "primary": "تهران گردی آرامستان ممنوعه دولاب |نیم‌روزه در 21 مهر 1405 موجود کد: 33670 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "ورودی آرامستان دولاب: خ پاسدار گمنام، خ رضائی تاجری"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "سه‌شنبه 1405/07/21 - ساعت 15:00 (لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 18:00"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            "حدود 2 ساعت پیاده‌روی (فضای شهری)"
+          ],
+          [
+            "",
+            "آب و هوا",
+            "مشاهده وضعیت"
+          ],
+          [
+            "",
+            "قیمت",
+            "950,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "950,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33670",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "24f223634a6a298acab6c42273bdeb629acbfc020f0f7b33b9c1a3f099d8e6ca",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33672",
+      "url": "https://dalahoo.com/trip.cfm?id=33672",
+      "observed_at": "2026-10-12T11:26:23.610687+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "809433aa7e6e26651274adf8071b8c33c81998a1dac39dd32d8259e3b22dcf38",
+      "public_facts": {
+        "title": "دورهمی شب سینما",
+        "primary": "دورهمی شب سینما زنده‌شور - سینما آزادی |نیم‌روزه در 23 مهر 1405 موجود کد: 33672 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "سینما آزادی (نزدیک‌ترین ایستگاه مترو: میرزای شیرازی)"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/07/23 - ساعت 18:30"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 20:30"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "احتمال اجرا",
+            "احتمال زیاد"
+          ],
+          [
+            "",
+            "قیمت",
+            "رایگان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "رایگان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33672",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "18fef33348002bfe31f6102bf10342544b74ffbe22cfa4d4afbf20cf208b12d7",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33673",
+      "url": "https://dalahoo.com/trip.cfm?id=33673",
+      "observed_at": "2026-10-12T11:26:28.239438+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "dd7e81851163f6b9af4e79da2cedd188bbf4c697ac28d224ba13afd974c0d38e",
+      "public_facts": {
+        "title": "هشتمین لیگ تخته نرد",
+        "primary": "هشتمین لیگ تخته نرد مسابقات پاییز؛ ۱۲ میلیون تومان جایزه نقدی |نیم‌روزه در 24 مهر 1405 محدود کد: 33673 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "کافه رستوران «عمارت کلاه فرنگی» (روبروی پاساژ چهارسو)"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "جمعه 1405/07/24 - ساعت 10:00 صبح (لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 15:00"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "1,500,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "1,500,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33673",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "f070cc8af0b22ac3c0a7fa039bc0f107ac8ffcffabbb79c7af3f3044c38a1219",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33543",
+      "url": "https://dalahoo.com/trip.cfm?id=33543",
+      "observed_at": "2026-10-12T11:26:34.731562+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "source_conflict_onsite_venue"
+      ],
+      "capture_sha256": "a6dd90134fdec826cf4a2fc2754d16a28c495f81a25cb1658b69a48972ea258b",
+      "public_facts": {
+        "title": "یک‌روز، یک‌تجربه",
+        "primary": "یک‌روز، یک‌تجربه یک روز تفریح، تعامل و زندگی به زبان انگلیسی |یک‌روزه در 30 بهمن 1405 موجود کد: 33543 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "کافه رستوران «عمارت کلاه فرنگی» (روبروی پاساژ چهارسو)"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "جمعه 1405/11/30 - ساعت 09:30 صبح"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 18:00"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "احتمال اجرا",
+            "احتمال زیاد"
+          ],
+          [
+            "",
+            "قیمت",
+            "1,500,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "1,500,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33543",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "4f0e802fcb7ca41c5d3aeaf8a4617b7b1731905f5987a5b7a21b57c19d8346a7",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33586",
+      "url": "https://dalahoo.com/trip.cfm?id=33586",
+      "observed_at": "2026-10-12T11:26:43.590628+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "unknown_included_mode"
+      ],
+      "capture_sha256": "b652316c86681a1be3f920d4c8039ad5fe1c6b03e8f3520ee724381296a542f8",
+      "public_facts": {
+        "title": "پیمایش آبشار انجلیکا تا آبشار آهکی",
+        "primary": "پیمایش آبشار انجلیکا تا آبشار آهکی (بدون کوله‌کشی)-بوم‌گردی-ایسوزو |2 روزه از 28 آبان 1405 موجود کد: 33586 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "اقامت",
+            "1 شب اقامت‌گاه بوم‌گردی"
+          ],
+          [
+            "",
+            "تعداد وعده‌های غذایی",
+            "3 وعده با دالاهو"
+          ],
+          [
+            "",
+            "محل حرکت",
+            "میدان آرژانتین، بالاتر از فروشگاه شهروند"
+          ],
+          [
+            "",
+            "مدت",
+            "2 روزه از 28 آبان"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به مرخصی ندارد + 1 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/08/28 - ساعت 04:00 صبح (لطفا نیم ساعت قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 23:00"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "وسیلۀ نقلیۀ توریستی ایسوزو"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "مازندران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "8,550,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "8,550,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33586",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "837ae68060c781621f3bc6fa389b05c1386a7f2fd6cd195f140215d6c1a22ceb",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": false
+    },
+    {
+      "id": "33426",
+      "url": "https://dalahoo.com/trip.cfm?id=33426",
+      "observed_at": "2026-10-12T11:27:32.705865+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "boarding_owned_departures": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "918c5d33dc48f6de2c579601da1657103c1c28b1dfc03c7905fd527a7e09b9db",
+      "public_facts": {
+        "title": "قلعه الموت و دریاچه اوان",
+        "primary": "قلعه الموت و دریاچه اوان میدل باس-حرکت از تهران و کرج |یک‌روزه در 23 مهر 1405 محدود کد: 33426 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "تهران: میدان آرژانتین، بالاتر از فروشگاه شهروند؛ کرج: پلیس راه کرج-قزوین"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/07/23 - ساعت 05:00 صبح (کرج: 5:45 - لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 23:00"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "وسیلۀ نقلیۀ توریستی میدل باس"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "قزوین"
+          ],
+          [
+            "",
+            "فاصله تا جاذبه",
+            "حدود 240 کیلومتر به مدت 6 ساعت (در ماشین و در شرایط عادی جاده)"
+          ],
+          [
+            "",
+            "درجه سختی",
+            "حدود 2 ساعت راهپیمایی (شیب متوسط)"
+          ],
+          [
+            "",
+            "ناهار",
+            "بر عهده مسافر"
+          ],
+          [
+            "",
+            "آب و هوا",
+            "مشاهده وضعیت"
+          ],
+          [
+            "",
+            "قیمت",
+            "2,700,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "2,700,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33426",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "550934a24e854de4482a5e3927b338e3ca23e102c70906f2a9761553c3e89644",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    },
+    {
+      "id": "33426",
+      "url": "https://dalahoo.com/trip.cfm?id=33426",
+      "observed_at": "2026-10-12T11:40:41.328978+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "boarding_owned_departures": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "55b3d41cebc13e1f53fd57a482a0cb6142da2be9f82614d8d9473184f3bb032d",
+      "public_facts": {
+        "title": "قلعه الموت و دریاچه اوان",
+        "primary": "قلعه الموت و دریاچه اوان میدل باس-حرکت از تهران و کرج |یک‌روزه در 23 مهر 1405 محدود کد: 33426 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "تهران: میدان آرژانتین، بالاتر از فروشگاه شهروند؛ کرج: پلیس راه کرج-قزوین"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/07/23 - ساعت 05:00 صبح (کرج: 5:45 - لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 23:00"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "وسیلۀ نقلیۀ توریستی میدل باس"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "قزوین"
+          ],
+          [
+            "",
+            "فاصله تا جاذبه",
+            "حدود 240 کیلومتر به مدت 6 ساعت (در ماشین و در شرایط عادی جاده)"
+          ],
+          [
+            "",
+            "درجه سختی",
+            "حدود 2 ساعت راهپیمایی (شیب متوسط)"
+          ],
+          [
+            "",
+            "ناهار",
+            "بر عهده مسافر"
+          ],
+          [
+            "",
+            "آب و هوا",
+            "مشاهده وضعیت"
+          ],
+          [
+            "",
+            "قیمت",
+            "2,700,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "2,700,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33426",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "550934a24e854de4482a5e3927b338e3ca23e102c70906f2a9761553c3e89644",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    },
+    {
+      "id": "33672",
+      "url": "https://dalahoo.com/trip.cfm?id=33672",
+      "observed_at": "2026-10-12T11:40:43.970003+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "6ea2a261a68d3bcae4edacc5b4aa593c4bfce34391ddeacd9567025a97d30983",
+      "public_facts": {
+        "title": "دورهمی شب سینما",
+        "primary": "دورهمی شب سینما زنده‌شور - سینما آزادی |نیم‌روزه در 23 مهر 1405 موجود کد: 33672 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "سینما آزادی (نزدیک‌ترین ایستگاه مترو: میرزای شیرازی)"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/07/23 - ساعت 18:30"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 20:30"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "ندارد"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "احتمال اجرا",
+            "احتمال زیاد"
+          ],
+          [
+            "",
+            "قیمت",
+            "رایگان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "رایگان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33672",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "18fef33348002bfe31f6102bf10342544b74ffbe22cfa4d4afbf20cf208b12d7",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    },
+    {
+      "id": "33673",
+      "url": "https://dalahoo.com/trip.cfm?id=33673",
+      "observed_at": "2026-10-12T11:40:53.172611+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "0ef73622aea95eac9de085e3a0b849de84c3fbbcc694070c3f3d748f4b316495",
+      "public_facts": {
+        "title": "هشتمین لیگ تخته نرد",
+        "primary": "هشتمین لیگ تخته نرد مسابقات پاییز؛ ۱۲ میلیون تومان جایزه نقدی |نیم‌روزه در 24 مهر 1405 محدود کد: 33673 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "کافه رستوران «عمارت کلاه فرنگی» (روبروی پاساژ چهارسو)"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "جمعه 1405/07/24 - ساعت 10:00 صبح (لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 15:00"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "تهران"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "1,500,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "1,500,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33673",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "f070cc8af0b22ac3c0a7fa039bc0f107ac8ffcffabbb79c7af3f3044c38a1219",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    },
+    {
+      "id": "33374",
+      "url": "https://dalahoo.com/trip.cfm?id=33374",
+      "observed_at": "2026-10-12T11:41:01.243166+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "9679fcfc75aec28a13bc6077df308ec6d46ef6da8f3c52a97aa40a48e35d6be8",
+      "public_facts": {
+        "title": "ویتنام",
+        "primary": "ویتنام هانوی، سایگون، هالونگ‌بی، دانانگ |10 روزه از 17 آبان 1405 موجود کد: 33374 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); }); 75 رای شما هم امتیاز بدهید! $(document).ready(function(){ $('.radioSelect').change(function(){ // alert($('.radioSelect:checked').val()); $('#radioValue').val($('.radioSelect:checked').val()); //alert($('#radioValue').val()); showRep('fumost_aj.cfm?type=star&NewsID=4071&StarID=',document.getElementById('radioValue').value, 'givestar'); }) });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "فرودگاه امام خمینی"
+          ],
+          [
+            "",
+            "مدت",
+            "10 روزه از 17 آبان"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به 8 روز مرخصی + 1 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "یکشنبه 1405/08/17 (طبق ساعت مندرج در بلیط)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "هواپیما پرواز مستقیم تهران - هوش مین و هانوی - تهران ماهان ایرلاین"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "وسیلۀ نقلیۀ توریستی (+ پروازهای داخلی هوشی مین-دانانگ و دانانگ-هانوی)"
+          ],
+          [
+            "",
+            "کشور‌ مورد بازدید",
+            "ویتنام"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "از 125,000,000 تومان + 1,750 دلار خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [
+          [
+            "هتل Sila",
+            "سایگون",
+            "2"
+          ],
+          [
+            "ریزورت Koi Resort",
+            "هوی آن",
+            "2"
+          ],
+          [
+            "هتل Le Jardin",
+            "هانوی",
+            "2"
+          ],
+          [
+            "کشتی کروز L'amour Cruise",
+            "هالونگ بی",
+            "1"
+          ]
+        ],
+        "rates": [
+          [
+            "اتاق 2 تخته (هر نفر)",
+            "1750 دلار + بلیط هواپیما"
+          ],
+          [
+            "اتاق 1 تخته (هر نفر)",
+            "2250 دلار + بلیط هواپیما"
+          ],
+          [
+            "تخت اضافه",
+            "1650 دلار + بلیط هواپیما"
+          ],
+          [
+            "کودک ۲~۴ سال (بدون تخت)",
+            "1150 دلار + بلیت هواپیما"
+          ],
+          [
+            "کودک 0~2 سال (بدون تخت)",
+            "امکان ثبت نام نیست"
+          ]
+        ],
+        "per_person": "از 125,000,000 تومان + 1,750 دلار",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33374",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "ca02469b06404bd22dca70288c9183cc969809919328eb523e04754b643f9252",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    },
+    {
+      "id": "33375",
+      "url": "https://dalahoo.com/trip.cfm?id=33375",
+      "observed_at": "2026-10-12T11:41:04.483703+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "8c2186a8991b4e792f99fd89793c51f99c90665dee42c35e4fadad3ed54f8c85",
+      "public_facts": {
+        "title": "پیمایش لیکیه ترکیه",
+        "primary": "پیمایش لیکیه ترکیه فتحیه، اولودنیز، کاش، آنتالیا |8 روزه از 7 آبان 1405 موجود کد: 33375 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "فرودگاه امام خمینی"
+          ],
+          [
+            "",
+            "مدت",
+            "8 روزه از 7 آبان"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به 5 روز مرخصی + 2 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/08/07 (سه ساعت قبل از زمان پرواز مندرج در بلیط)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "هواپیما پرواز رفت و برگشت تهران- آنتالیا"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "وسیلۀ نقلیۀ توریستی"
+          ],
+          [
+            "",
+            "کشور‌ مورد بازدید",
+            "ترکیه"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "از 70,000,000 تومان + 1,000 دلار خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [
+          [
+            "هتل Yeniceri City",
+            "فتحیه",
+            "1"
+          ],
+          [
+            "هتل Tonoz Beach",
+            "اولودنیز",
+            "1"
+          ],
+          [
+            "هتل Highclere",
+            "فارالیا",
+            "1"
+          ],
+          [
+            "هتل Belinda",
+            "کاش",
+            "2"
+          ],
+          [
+            "هتل Yonca",
+            "آدراسان",
+            "1"
+          ],
+          [
+            "هتل Falcon",
+            "آنتالیا",
+            "1"
+          ]
+        ],
+        "rates": [
+          [
+            "اتاق 2 تخته (هر نفر)",
+            "1000 دلار + بلیط هواپیما"
+          ],
+          [
+            "اتاق 1 تخته (هر نفر)",
+            "1400 دلار + بلیط هواپیما"
+          ],
+          [
+            "تخت اضافه",
+            "950 دلار + بلیط هواپیما"
+          ],
+          [
+            "کودک ۲~۴ سال (بدون تخت)",
+            "امکان ثبت نام نیست"
+          ],
+          [
+            "کودک 0~2 سال (بدون تخت)",
+            "امکان ثبت نام نیست"
+          ]
+        ],
+        "per_person": "از 70,000,000 تومان + 1,000 دلار",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33375",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "153ee679ea171ff3c4bd067d97c937da5bc824173c2742104c8d089b97b9b03f",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    },
+    {
+      "id": "33612",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T11:41:09.476812+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "e82d66f5a8337adbf0ab882e264883a71a38883d151d043652fc071be9591940",
+      "public_facts": {
+        "title": "تبریز، کندوان و جلفا",
+        "primary": "تبریز، کندوان و جلفا هتل 5 ستاره-اتوبوس VIP (آخرین اجرای سال 1405) |3.5 روزه از 21 مهر 1405 محدود کد: 33612 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "اقامت",
+            "1 شب وسیلۀ نقلیه 2 شب هتل ۵*"
+          ],
+          [
+            "",
+            "تعداد وعده‌های غذایی",
+            "4 وعده با دالاهو"
+          ],
+          [
+            "",
+            "محل حرکت",
+            "میدان آرژانتین، بالاتر از فروشگاه شهروند"
+          ],
+          [
+            "",
+            "مدت",
+            "3.5 روزه از 21 مهر"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به 1 روز مرخصی + 1 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "سه‌شنبه 1405/07/21 - ساعت 22:30 (لطفا نیم ساعت قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "اتوبوس ۲۵ نفره VIP"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "آذربایجان شرقی"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "19,550,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "19,550,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33612",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "eba775eb7f3a96ec7f61b863eb4e9d9f9ff541851ebea75bc1f9d0b60f2b17d7",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    },
+    {
+      "id": "33675",
+      "url": "https://dalahoo.com/trip.cfm?id=33675",
+      "observed_at": "2026-10-12T11:41:11.842449+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "13409a6d71abf3b502e75432668ee6390d00fd62fb743a56f1d3ebe5657cca3b",
+      "public_facts": {
+        "title": "کردستان و اورامان (گروه دوم)",
+        "primary": "کردستان و اورامان (گروه دوم) بومگردی-اتوبوس VIP (مقارن جشن انار کردستان) |3.5 روزه از 21 مهر 1405 محدود کد: 33675 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "اقامت",
+            "1 شب وسیلۀ نقلیه 2 شب اقامت‌گاه بوم‌گردی"
+          ],
+          [
+            "",
+            "تعداد وعده‌های غذایی",
+            "5 وعده با دالاهو"
+          ],
+          [
+            "",
+            "محل حرکت",
+            "میدان آرژانتین، جنب پایانه بیهقی"
+          ],
+          [
+            "",
+            "مدت",
+            "3.5 روزه از 21 مهر"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به 1 روز مرخصی + 1 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "سه‌شنبه 1405/07/21 - ساعت 23:00 (لطفا نیم ساعت قبل از حرکت در محل حضور داشته باشید)"
+          ],
+          [
+            "",
+            "زمان بازگشت",
+            "حدود ساعت 23:00"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "اتوبوس ۲۵ نفره VIP تهران- کرمانشاه و سنندج-تهران"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "مینی‌بوس (تمامی گشت های منطقه)"
+          ],
+          [
+            "",
+            "استان‌ مورد بازدید",
+            "کردستان"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "16,950,000 تومان خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [],
+        "rates": [],
+        "per_person": "16,950,000 تومان",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33675",
+        "choices": [
+          {
+            "value": "1",
+            "text": "خرید آنلاین",
+            "enabled": true
+          },
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": null,
+      "program_sha256": "5581fdd3616dbd863738d9b1acb72d30d26d86bde023f6f5ff0cf4ed49c1981b",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    },
+    {
+      "id": "33374",
+      "url": "https://dalahoo.com/trip.cfm?id=33374",
+      "observed_at": "2026-10-12T11:47:37.263312+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true,
+        "all_owned_rate_rows": true,
+        "owned_hotel_locations": true,
+        "owned_stay_nights": true,
+        "owned_hotel_stars": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "f03799ce100044bba6fa88e2ce66fdab9aa738574f431914a3095fcc19dc4d2d",
+      "public_facts": {
+        "title": "ویتنام",
+        "primary": "ویتنام هانوی، سایگون، هالونگ‌بی، دانانگ |10 روزه از 17 آبان 1405 موجود کد: 33374 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); }); 75 رای شما هم امتیاز بدهید! $(document).ready(function(){ $('.radioSelect').change(function(){ // alert($('.radioSelect:checked').val()); $('#radioValue').val($('.radioSelect:checked').val()); //alert($('#radioValue').val()); showRep('fumost_aj.cfm?type=star&NewsID=4071&StarID=',document.getElementById('radioValue').value, 'givestar'); }) });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "فرودگاه امام خمینی"
+          ],
+          [
+            "",
+            "مدت",
+            "10 روزه از 17 آبان"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به 8 روز مرخصی + 1 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "یکشنبه 1405/08/17 (طبق ساعت مندرج در بلیط)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "هواپیما پرواز مستقیم تهران - هوش مین و هانوی - تهران ماهان ایرلاین"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "وسیلۀ نقلیۀ توریستی (+ پروازهای داخلی هوشی مین-دانانگ و دانانگ-هانوی)"
+          ],
+          [
+            "",
+            "کشور‌ مورد بازدید",
+            "ویتنام"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "از 125,000,000 تومان + 1,750 دلار خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [
+          [
+            "هتل Sila",
+            "سایگون",
+            "2"
+          ],
+          [
+            "ریزورت Koi Resort",
+            "هوی آن",
+            "2"
+          ],
+          [
+            "هتل Le Jardin",
+            "هانوی",
+            "2"
+          ],
+          [
+            "کشتی کروز L'amour Cruise",
+            "هالونگ بی",
+            "1"
+          ]
+        ],
+        "rates": [
+          [
+            "اتاق 2 تخته (هر نفر)",
+            "1750 دلار + بلیط هواپیما"
+          ],
+          [
+            "اتاق 1 تخته (هر نفر)",
+            "2250 دلار + بلیط هواپیما"
+          ],
+          [
+            "تخت اضافه",
+            "1650 دلار + بلیط هواپیما"
+          ],
+          [
+            "کودک ۲~۴ سال (بدون تخت)",
+            "1150 دلار + بلیت هواپیما"
+          ],
+          [
+            "کودک 0~2 سال (بدون تخت)",
+            "امکان ثبت نام نیست"
+          ]
+        ],
+        "per_person": "از 125,000,000 تومان + 1,750 دلار",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33374",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": [
+        4,
+        4,
+        4,
+        5
+      ],
+      "program_sha256": "ca02469b06404bd22dca70288c9183cc969809919328eb523e04754b643f9252",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    },
+    {
+      "id": "33375",
+      "url": "https://dalahoo.com/trip.cfm?id=33375",
+      "observed_at": "2026-10-12T11:47:43.551759+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true,
+        "all_owned_rate_rows": true,
+        "owned_hotel_locations": true,
+        "owned_stay_nights": true,
+        "owned_hotel_stars": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "9e0753846c194b9f49f5aae97aacdbf74831108f06b5709ac3b44694734c3af5",
+      "public_facts": {
+        "title": "پیمایش لیکیه ترکیه",
+        "primary": "پیمایش لیکیه ترکیه فتحیه، اولودنیز، کاش، آنتالیا |8 روزه از 7 آبان 1405 موجود کد: 33375 $(document).ready(function(){ $(\"#wantstar\").click(function(){ $('#showstar').attr('style', 'display:none;'); $('#givestar').attr('style', ''); }); });",
+        "glance": [
+          [
+            "",
+            "محل حرکت",
+            "فرودگاه امام خمینی"
+          ],
+          [
+            "",
+            "مدت",
+            "8 روزه از 7 آبان"
+          ],
+          [
+            "",
+            "تعداد روز مرخصی",
+            "نیاز به 5 روز مرخصی + 2 روز 5شنبه"
+          ],
+          [
+            "",
+            "زمان حرکت",
+            "پنج‌شنبه 1405/08/07 (سه ساعت قبل از زمان پرواز مندرج در بلیط)"
+          ],
+          [
+            "",
+            "وسیله نقلیه اصلی",
+            "هواپیما پرواز رفت و برگشت تهران- آنتالیا"
+          ],
+          [
+            "",
+            "وسیله نقلیه محلی",
+            "وسیلۀ نقلیۀ توریستی"
+          ],
+          [
+            "",
+            "کشور‌ مورد بازدید",
+            "ترکیه"
+          ],
+          [
+            "",
+            "درجه سختی",
+            ""
+          ],
+          [
+            "",
+            "قیمت",
+            "از 70,000,000 تومان + 1,000 دلار خرید آنلاین خرید آنلاین"
+          ]
+        ],
+        "hotels": [
+          [
+            "هتل Yeniceri City",
+            "فتحیه",
+            "1"
+          ],
+          [
+            "هتل Tonoz Beach",
+            "اولودنیز",
+            "1"
+          ],
+          [
+            "هتل Highclere",
+            "فارالیا",
+            "1"
+          ],
+          [
+            "هتل Belinda",
+            "کاش",
+            "2"
+          ],
+          [
+            "هتل Yonca",
+            "آدراسان",
+            "1"
+          ],
+          [
+            "هتل Falcon",
+            "آنتالیا",
+            "1"
+          ]
+        ],
+        "rates": [
+          [
+            "اتاق 2 تخته (هر نفر)",
+            "1000 دلار + بلیط هواپیما"
+          ],
+          [
+            "اتاق 1 تخته (هر نفر)",
+            "1400 دلار + بلیط هواپیما"
+          ],
+          [
+            "تخت اضافه",
+            "950 دلار + بلیط هواپیما"
+          ],
+          [
+            "کودک ۲~۴ سال (بدون تخت)",
+            "امکان ثبت نام نیست"
+          ],
+          [
+            "کودک 0~2 سال (بدون تخت)",
+            "امکان ثبت نام نیست"
+          ]
+        ],
+        "per_person": "از 70,000,000 تومان + 1,000 دلار",
+        "booking_action": "https://dalahoo.com/trip_order.cfm?id=33375",
+        "choices": [
+          {
+            "value": "3",
+            "text": "رزرو بدون پرداخت (موقتی)",
+            "enabled": true
+          }
+        ]
+      },
+      "hotel_stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        4
+      ],
+      "program_sha256": "153ee679ea171ff3c4bd067d97c937da5bc824173c2742104c8d089b97b9b03f",
+      "operator_tabs_preserved": true,
+      "run_checks_passed": true
+    }
+  ],
+  "mode_and_redirect_observations": [
+    {
+      "id": "33586",
+      "observed_at": "2026-10-12T11:33:21.346506+00:00",
+      "rows": [
+        {
+          "text": "اقامت 1 شب اقامت‌گاه بوم‌گردی",
+          "icons": [
+            {
+              "class": "fa fa-home",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "تعداد وعده‌های غذایی 3 وعده با دالاهو",
+          "icons": [
+            {
+              "class": "fa fa-coffee",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "محل حرکت میدان آرژانتین، بالاتر از فروشگاه شهروند",
+          "icons": [
+            {
+              "class": "fa fa-street-view",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "مدت 2 روزه از 28 آبان",
+          "icons": [
+            {
+              "class": "fa fa-hourglass-half",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "تعداد روز مرخصی نیاز به مرخصی ندارد + 1 روز 5شنبه",
+          "icons": [
+            {
+              "class": "fa fa-calendar-times-o",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "زمان حرکت پنج‌شنبه 1405/08/28 - ساعت 04:00 صبح (لطفا نیم ساعت قبل از حرکت در محل حضور داشته باشید)",
+          "icons": [
+            {
+              "class": "fa fa-clock-o",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "زمان بازگشت حدود ساعت 23:00",
+          "icons": [
+            {
+              "class": "fa fa-history",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "وسیله نقلیه اصلی وسیلۀ نقلیۀ توریستی ایسوزو",
+          "icons": [
+            {
+              "class": "fa fa-subway",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "استان‌ مورد بازدید مازندران",
+          "icons": [
+            {
+              "class": "fa fa-map-signs",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "درجه سختی",
+          "icons": [
+            {
+              "class": "fa fa-signal",
+              "title": null
+            }
+          ],
+          "images": [
+            {
+              "alt": "5",
+              "title": "5"
+            }
+          ]
+        },
+        {
+          "text": "قیمت 8,550,000 تومان خرید آنلاین خرید آنلاین",
+          "icons": [
+            {
+              "class": "fa fa-money",
+              "title": null
+            }
+          ],
+          "images": []
+        }
+      ]
+    },
+    {
+      "id": "33482",
+      "observed_at": "2026-10-12T11:33:42.441672+00:00",
+      "rows": [
+        {
+          "text": "محل حرکت ایستگاه مترو مولوی",
+          "icons": [
+            {
+              "class": "fa fa-street-view",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "زمان حرکت پنج‌شنبه 1405/07/30 - ساعت 09:30 صبح (لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)",
+          "icons": [
+            {
+              "class": "fa fa-clock-o",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "زمان بازگشت حدود ساعت 13:00",
+          "icons": [
+            {
+              "class": "fa fa-history",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "استان‌ مورد بازدید تهران",
+          "icons": [
+            {
+              "class": "fa fa-map-signs",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "درجه سختی",
+          "icons": [
+            {
+              "class": "fa fa-signal",
+              "title": null
+            }
+          ],
+          "images": [
+            {
+              "alt": "1",
+              "title": "1"
+            }
+          ]
+        },
+        {
+          "text": "قیمت 950,000 تومان خرید آنلاین خرید آنلاین",
+          "icons": [
+            {
+              "class": "fa fa-money",
+              "title": null
+            }
+          ],
+          "images": []
+        }
+      ]
+    },
+    {
+      "id": "33681",
+      "observed_at": "2026-10-12T11:34:01.633132+00:00",
+      "rows": [
+        {
+          "text": "محل حرکت ایستگاه مترو 15 خرداد",
+          "icons": [
+            {
+              "class": "fa fa-street-view",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "زمان حرکت پنج‌شنبه 1405/07/30 - ساعت 09:00 صبح (لطفا 15 دقیقه قبل از حرکت در محل حضور داشته باشید)",
+          "icons": [
+            {
+              "class": "fa fa-clock-o",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "زمان بازگشت حدود ساعت 14:00",
+          "icons": [
+            {
+              "class": "fa fa-history",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "استان‌ مورد بازدید تهران",
+          "icons": [
+            {
+              "class": "fa fa-map-signs",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "درجه سختی",
+          "icons": [
+            {
+              "class": "fa fa-signal",
+              "title": null
+            }
+          ],
+          "images": [
+            {
+              "alt": "1",
+              "title": "1"
+            }
+          ]
+        },
+        {
+          "text": "ناهار بر عهده مسافر",
+          "icons": [
+            {
+              "class": "fa fa-cutlery",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "آب و هوا مشاهده وضعیت",
+          "icons": [
+            {
+              "class": "fa fa-cloud",
+              "title": null
+            },
+            {
+              "class": "fa fa-external-link",
+              "title": null
+            }
+          ],
+          "images": []
+        },
+        {
+          "text": "قیمت 950,000 تومان خرید آنلاین خرید آنلاین",
+          "icons": [
+            {
+              "class": "fa fa-money",
+              "title": null
+            }
+          ],
+          "images": []
+        }
+      ]
+    },
+    {
+      "id": "17743",
+      "observed_at": "2026-10-12T11:34:17.345807+00:00",
+      "status": 301,
+      "target": "https://dalahoo.com/destination.cfm?loc=2&id=18946"
+    }
+  ]
+}

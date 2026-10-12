@@ -1,0 +1,97 @@
+{
+  "source_url": "https://dalahoo.com/trip.cfm?id=33627",
+  "observed_at": "2026-10-12T11:15:14.871019+00:00",
+  "source_sha256": "62edeb8e28bf1bb9645c128be496783459b4e3d700828a2964be13707ac2e180",
+  "payload": {
+    "version": "dalahoo-dom-2",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33627",
+    "source_id": "33627",
+    "title": "دالاهو در جهان کتاب",
+    "primary": "دالاهو در جهان کتاب مترجم؛ پلی میان ما و جهان ادبیات |نیم‌روزه در 12 آذر 1405 موجود کد: 33627",
+    "glance": [
+      {
+        "label": "محل حرکت",
+        "value": "سالن همایش شهر کتاب شریعتی (نزدیک‌ترین ایستگاه مترو: شهید قدوسی)",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان حرکت",
+        "value": "پنج‌شنبه 1405/09/12 - ساعت 17:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان بازگشت",
+        "value": "حدود ساعت 20:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه اصلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه محلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "استان‌ مورد بازدید",
+        "value": "تهران",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "درجه سختی",
+        "value": "",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "احتمال اجرا",
+        "value": "احتمال زیاد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "قیمت",
+        "value": "رایگان خرید آنلاین خرید آنلاین",
+        "selector": ".inaglance .right .row"
+      }
+    ],
+    "program": [],
+    "hotel_group": {
+      "id": "tb_hotel",
+      "complete": false,
+      "expected": 0,
+      "members": [],
+      "rates": [],
+      "additional_fare": ""
+    },
+    "booking": {
+      "action": "https://dalahoo.com/trip_order.cfm?id=33627",
+      "enabled": true,
+      "choices": [
+        "3"
+      ],
+      "per_person": "رایگان"
+    },
+    "sections": [
+      {
+        "selector": ".attraction[0]",
+        "text": "جاذبه‌ها مترجمان ایرانی نقش مهمی در آشنایی ما با ادبیات و فرهنگ جهان داشته‌اند؛ مترجمانی که با انتخاب آثار، شناخت زبان و فرهنگ مبدأ و انتقال درست آن به فارسی، راه ارتباط ما با نویسندگان و اندیشه‌های مختلف را هموار کرده‌اند. در این برنامه قرار است با تعدادی از مترجمان تأثیرگذار و شناخته‌شده ایرانی آشنا شویم و درباره مسیر حرفه‌ای، نگاه و شیوه کار آن‌ها صحبت کنیم. در کنار معرفی مترجمان و آثارشان، به این موضوع می‌پردازیم که یک ترجمه خوب چه ویژگی‌هایی دارد، مترجم در انتقال یک اثر با چه چالش‌هایی روبه‌روست و انتخاب و ترجمه یک کتاب چگونه می‌تواند بر تجربه ما از ادبیات تأثیر بگذارد."
+      },
+      {
+        "selector": ".some[0]",
+        "text": ""
+      }
+    ],
+    "source_sha256": "62edeb8e28bf1bb9645c128be496783459b4e3d700828a2964be13707ac2e180"
+  },
+  "listing": {
+    "id": "33627",
+    "url": "https://dalahoo.com/trip.cfm?id=33627",
+    "text": "مترجم؛ پلی میان ما و جهان ادبیات دالاهو در جهان کتاب سفر 0.5 روزه در 1405/09/12 - رایگان مقایسه جزئیات بیشتر / خرید آنلاین",
+    "selector": "#moreInfo .trippack[58]",
+    "listing_urls": [
+      "https://dalahoo.com/tourlist.cfm?type=3"
+    ]
+  },
+  "listing_at": "2026-10-12T11:09:48.817828+00:00"
+}

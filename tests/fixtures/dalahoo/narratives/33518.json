@@ -1,0 +1,98 @@
+{
+  "source_url": "https://dalahoo.com/trip.cfm?id=33518",
+  "observed_at": "2026-10-12T11:11:45.744017+00:00",
+  "source_sha256": "6c4989e8601608c9a1b26df83fa6b7a953b51dc8f151743cf6830f1cde13aa6a",
+  "payload": {
+    "version": "dalahoo-dom-2",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33518",
+    "source_id": "33518",
+    "title": "شب سینما",
+    "primary": "شب سینما Life Is Beautiful - پردیس هدیش مال |نیم‌روزه در 1 آبان 1405 موجود کد: 33518",
+    "glance": [
+      {
+        "label": "محل حرکت",
+        "value": "پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان حرکت",
+        "value": "جمعه 1405/08/01 - ساعت 19:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان بازگشت",
+        "value": "حدود ساعت 21:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه اصلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه محلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "استان‌ مورد بازدید",
+        "value": "تهران",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "درجه سختی",
+        "value": "",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "احتمال اجرا",
+        "value": "احتمال زیاد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "قیمت",
+        "value": "500,000 تومان خرید آنلاین خرید آنلاین",
+        "selector": ".inaglance .right .row"
+      }
+    ],
+    "program": [],
+    "hotel_group": {
+      "id": "tb_hotel",
+      "complete": false,
+      "expected": 0,
+      "members": [],
+      "rates": [],
+      "additional_fare": ""
+    },
+    "booking": {
+      "action": "https://dalahoo.com/trip_order.cfm?id=33518",
+      "enabled": true,
+      "choices": [
+        "1",
+        "3"
+      ],
+      "per_person": "500,000 تومان"
+    },
+    "sections": [
+      {
+        "selector": ".attraction[0]",
+        "text": "جاذبه‌ها فیلم Life Is Beautiful (زندگی زیباست) در ژانر کمدی، درام و جنگی، به کارگردانی و بازی Roberto Benigni ساخته شده است. داستان فیلم در ایتالیا و در آستانه و دوران جنگ جهانی دوم روایت می‌شود و درباره گیدو، مردی یهودی و خوش‌ذوق است که با وجود شرایط سخت زندگی، با شوخ‌طبعی و نگاه متفاوتش دل دورا را به دست می‌آورد و تشکیل خانواده می‌دهد. اما با آغاز جنگ و شدت گرفتن آزار یهودیان، گیدو و پسر خردسالش به اردوگاه کار اجباری فرستاده می‌شوند و او برای محافظت از پسرش، واقعیت هولناک اردوگاه را به شکل یک بازی و مسابقه بزرگ برای او جلوه می‌دهد؛ تلاشی پدرانه برای حفظ امید و معصومیت کودک در دل یکی از تاریک‌ترین دوره‌های تاریخ. این فیلم با بازی Roberto Benigni، Nicoletta Braschi و Giorgio Cantarini در ۲۰ دسامبر ۱۹۹۷ در ایتالیا اکران شد و در سایت IMDb امتیاز ۸.۶ از ۱۰ را به دست آورده است."
+      },
+      {
+        "selector": ".some[0]",
+        "text": ""
+      }
+    ],
+    "source_sha256": "6c4989e8601608c9a1b26df83fa6b7a953b51dc8f151743cf6830f1cde13aa6a"
+  },
+  "listing": {
+    "id": "33518",
+    "url": "https://dalahoo.com/trip.cfm?id=33518",
+    "text": "Life Is Beautiful - پردیس هدیش مال شب سینما سفر 0.5 روزه در 1405/08/01 - 500,000 تومان مقایسه جزئیات بیشتر / خرید آنلاین",
+    "selector": "#moreInfo .trippack[33]",
+    "listing_urls": [
+      "https://dalahoo.com/tourlist.cfm?type=3"
+    ]
+  },
+  "listing_at": "2026-10-12T11:09:48.817828+00:00"
+}

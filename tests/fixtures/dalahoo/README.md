@@ -39,3 +39,14 @@ XML documents, with source time, complete URL-set hashes and runtime comparison.
 CDP loc values for deterministic parsing, not original full response bodies.
 All map URL sets matched the isolated HTTP inventory. Indexed trip IDs are
 research candidates and do not establish current availability.
+
+## Candidate qualification
+
+`qualification-manifest.json` links 49 additional sanitized narrative captures to
+their URLs, timestamps, source/program/fixture checksums and review IDs. These cover
+day walks, onsite cinema/workshop/book events, distinct optional/return stops,
+alternative boarding origins, free versus unknown admission, extra tickets,
+credit/prizes and a conflicting venue. Dates and prices belong to each execution;
+an identical program does not permit borrowing another execution's availability.
+The candidate evidence report records full-cohort decisions separately from these
+representative source fixtures and from independent operator-CDP observations.

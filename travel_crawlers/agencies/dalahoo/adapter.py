@@ -8,4 +8,5 @@ AGENCY=AgencySpec(slug='dalahoo',name='Dalahoo / دالاهو',origin='https://d
         'normalize':'Resume deterministic normalization from the separate sanitized archive',
         'status':'Read archive status without collection or state reset',
         'discover':'Refresh primary listings and resumable sitemap inventory without detail collection',
+        'qualify':'Resume examination of discovered candidates and persist individually qualified normalized offers',
     }.items()})

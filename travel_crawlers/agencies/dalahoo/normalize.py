@@ -14,7 +14,7 @@ from travel_crawlers.domain import (
 from .narratives import review_for, ordered_stops, reviewed_stays, vehicle_only_nights
 
 AGENCY=AgencyIdentity(id='dalahoo',slug='dalahoo',name='Dalahoo / دالاهو',website_url='https://dalahoo.com/')
-VERSION='dalahoo-normalizer-6'
+VERSION='dalahoo-normalizer-7'
 DIGITS=str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩','01234567890123456789')
 
 def plain(value):
@@ -133,8 +133,18 @@ def normalize(raw, *, now=None):
     ev(depid,'start',movement,'.inaglance .right .row',status='derived' if start else 'unavailable',derivation='Explicit Jalali year; jdatetime; stated local time Asia/Tehran')
     # Explicit primary mode; no guessing bus from tourist vehicle or airport transfer.
     mode_text=glance.get('وسیله نقلیه اصلی','')
-    mode='bus' if any(x in plain(mode_text) for x in ['اتوبوس','مینی بوس']) else 'flight' if 'هواپیما' in mode_text else 'train' if 'قطار' in mode_text else 'unknown'
+    mode='bus' if any(x in plain(mode_text) for x in ['اتوبوس','مینی بوس','میدل باس']) else 'flight' if 'هواپیما' in mode_text else 'train' if 'قطار' in mode_text else 'unknown'
+    if mode=='unknown' and mode_text and 'وسیل' in plain(mode_text):
+        if 'مینی بوس' in primary:mode='bus'
     if not mode_text and 'پیاده' in plain(glance.get('درجه سختی','')):mode='walking';mode_text=glance['درجه سختی']
+    if review and not mode_text and review.get('included_mode')=='walking':
+        mode='walking';mode_text=' '.join(p['text'] for p in program)
+    no_transport=bool(review and review.get('transport_not_applicable') and
+                      plain(glance.get('وسیله نقلیه اصلی','')) in {'','ندارد'} and
+                      plain(glance.get('وسیله نقلیه محلی','')) in {'','ندارد'})
+    if no_transport:
+        mode_text=''
+        product.extra_attributes['transport_applicability']='not_applicable_onsite'
     transport=[];tid=None
     if mode_text:
         tid=key+':transport'
@@ -149,6 +159,12 @@ def normalize(raw, *, now=None):
             local_mode=local_modes[0] if len(local_modes)==1 else 'unknown'
             transport[0].segments.append(TransportSegment(id=tid+':1',sequence=1,direction='transfer',
                 mode=local_mode,vehicle_type=local,original_text=local))
+        for additional in review.get('additional_modes',[]) if review else []:
+            index=len(transport[0].segments)
+            transport[0].segments.append(TransportSegment(id=tid+':'+str(index),sequence=index,
+                direction='transfer',mode='bus' if additional=='bus' else 'other',
+                vehicle_type='بی آر تی' if additional=='bus' else 'تله کابین',
+                original_text=' '.join(p['text'] for p in program)))
         ev(tid,'segments',{'primary':mode_text,'local':local},'.inaglance .right .row')
     hotels=[];stays=[];aid=None;group=dict(d['hotel_group'])
     group['complete']=bool(group['complete'] and group['expected']==len(group['members']) and group['members'] and all(h['name'] and h['city'] and h['nights'].isdigit() for h in group['members']))
@@ -181,12 +197,13 @@ def normalize(raw, *, now=None):
     offerid=key+':offer';lines=[]
     def component(label,value,i,basis='unknown',kind='package'):
         v=plain(value);m=re.search(r'(\d[\d,]*)\s*(تومان|ریال|دلار|یورو)',v)
+        free=kind=='package' and v=='رایگان'
         currency={'تومان':'IRR','ریال':'IRR','دلار':'USD','یورو':'EUR'}
         return MoneyComponent(id=offerid+':component:'+str(i),component_type=kind,
-            amount_decimal=str(int(m[1].replace(',',''))*(10 if m[2]=='تومان' else 1)) if m else None,
-            currency_code=currency[m[2]] if m else None,original_amount_text=m[1] if m else value,
+            amount_decimal=str(int(m[1].replace(',',''))*(10 if m[2]=='تومان' else 1)) if m else '0' if free else None,
+            currency_code=currency[m[2]] if m else 'IRR' if free else None,original_amount_text=m[1] if m else value,
             original_unit=m[2] if m else None,canonical_unit_factor='10' if m and m[2]=='تومان' else '1' if m else None,
-            charge_basis=basis,mandatory=True if kind=='package' else None,amount_status='known' if m else 'unavailable' if 'امکان ثبت نام نیست' in v else 'unpriced',
+            charge_basis=basis,mandatory=True if kind=='package' else None,amount_status='known' if m or free else 'unavailable' if 'امکان ثبت نام نیست' in v else 'unpriced',
             conditions=label+' · '+value,source_ids=[sid])
     rawrates=group['rates']
     price=glance.get('قیمت','');person=d['booking'].get('per_person','')
@@ -203,24 +220,37 @@ def normalize(raw, *, now=None):
         lines.append(line);ev(line.id,'components',r,r['selector'])
     partial=bool(group['rates'] or any(x in plain(price+' '+person) for x in ['دلار','یورو','بلیط','بلیت','از ']))
     fare_known=bool(lines and len(lines)==1 and lines[0].charge_basis=='per_person' and
-                    lines[0].components[0].amount_status=='known' and lines[0].components[0].currency_code=='IRR' and not partial and re.fullmatch(r'\d[\d,]*\s*(?:تومان|ریال)',plain(person)))
+                    lines[0].components[0].amount_status=='known' and lines[0].components[0].currency_code=='IRR' and not partial and (plain(person)=='رایگان' or re.fullmatch(r'\d[\d,]*\s*(?:تومان|ریال)',plain(person))))
     extra=[]
     if group['additional_fare']:
         extra=[component('بلیط هواپیما؛ حدودی، خارج از نرخ جدول',group['additional_fare'], 'airfare',kind='airfare')]
         extra[0].included_in_displayed_total=False
         ev(extra[0].id,'amount_decimal',group['additional_fare'],'#tb_hotel #tb_desc',status='observed')
+    additional_costs=review.get('additional_costs',[]) if review else []
+    for i,cost in enumerate(additional_costs):
+        extra.append(MoneyComponent(id=offerid+':additional:'+str(i),component_type='admission',
+            amount_status='unpriced',mandatory=cost['mandatory'],included_in_displayed_total=False,
+            charge_basis='per_person',conditions=cost['label'],source_ids=[sid]))
+        ev(extra[-1].id,'conditions',cost['claim'],cost['selector'])
     # A published hotel-group base fare is meaningful without being a final
     # mixed-currency total. Scope qualification to labelled adult per-person rows.
     adult_rates=[r for r in rawrates if 'هر نفر' in plain(r['label']) and 'کودک' not in plain(r['label'])]
     published_base_fare=bool(group['complete'] and adult_rates and extra and
         extra[0].amount_status=='known' and 'حدود' in plain(group['additional_fare']) and
         all(re.fullmatch(r'\d[\d,]*\s*(?:دلار|یورو)\s*\+\s*(?:بلیط|بلیت) هواپیما',plain(r['value'])) for r in adult_rates))
+    if additional_costs and fare_known:
+        published_base_fare=True;fare_known=False;partial=True
     offer=Offer(id=offerid,tour_id=key,source_offer_id=d['source_id'],origin=origin,departure_scope='specified',departure_ids=[depid],
         accommodation_option_id=aid,transport_option_id=tid,price_kind='exact' if fare_known else 'indicative' if partial else 'unknown',
         price_completeness='complete' if fare_known else 'partial' if partial else 'unknown',price_lines=lines,price_components=extra,
         advertised_price_text=price or person or None,availability_status=status,availability_checked_at=at,price_observed_at=at,
         booking_url=raw.reference.source_url if d['booking']['enabled'] else None,booking_method='source_registration' if d['booking']['enabled'] else None,
         pricing_conditions=texts,policies=Policies(original_text=texts),extra_attributes={'booking_evidence':d['booking'],'additional_fare_kind':'indicative' if extra else None},**common)
+    if review:
+        for field in ('included_credit','price_basis_context'):
+            if field in review:
+                offer.extra_attributes[field]=review[field]
+                ev(offerid,field,review[field],'.itinerary',status='derived',derivation=review['id'])
     reasons=[]
     checked=raw.payload.get('listing_at')
     if listing and checked and listing.get('id')==d['source_id']:
@@ -231,7 +261,7 @@ def normalize(raw, *, now=None):
         product.listing_visibility='visible'
         ev(key,'currently_offered',listing,'#moreInfo .trippack',source_id=ls.id,observed=checked)
     else:reasons.append('no_matching_primary_listing')
-    if not fresh(checked,now) or not fresh(at,now):reasons.append('stale_or_unverified_capture')
+    if not fresh(at,now) or checked is not None and not fresh(checked,now):reasons.append('stale_or_unverified_capture')
     if not start or start.iso_date<now.date().isoformat() or (not stamp and start.iso_date==now.date().isoformat()) or (stamp and datetime.fromisoformat(stamp)<=now):reasons.append('no_future_departure')
     first=date_spec(program[0]['date']) if program else None
     if start and first and start.iso_date!=first.iso_date:reasons.append('conflicting_departure_date')
@@ -240,7 +270,7 @@ def normalize(raw, *, now=None):
     if not origin:reasons.append('unknown_exact_origin')
     if not route_rule:reasons.append('needs_semantic_review')
     if review and review['conflicts']:reasons.extend('source_conflict_'+c for c in review['conflicts'])
-    if mode=='unknown' and route_rule!='onsite-sadr-program-v1':reasons.append('unknown_included_mode')
+    if mode=='unknown' and route_rule!='onsite-sadr-program-v1' and not no_transport:reasons.append('unknown_included_mode')
     if not daytrip and not aid and not vehicle_only_nights(glance):
         if review and review['stays'] and any(s['selector'].startswith('.tableres2') for s in d['sections']):
             reasons.append('needs_accommodation_review')
@@ -254,5 +284,8 @@ def normalize(raw, *, now=None):
     if reasons:
         offer.quality_flags.append('pending_semantic_review' if any(r in reasons for r in ['needs_semantic_review','needs_accommodation_review']) else
             'excluded_by_source_page' if status in {'sold_out','expired'} or not d['booking']['enabled'] else 'incomplete_source_qualification')
-    return NormalizedTourBundle(agency=AGENCY,product=product,departures=[departure],hotels=hotels,
-        accommodation_options=accommodation,transport_options=transport,offers=[offer],sources=sources,evidence=evidence)
+    from .boarding import owned_boardings
+    offers,departures,transport=owned_boardings(glance.get('محل حرکت',''),plain(movement),
+                                              (product,[offer],[departure],transport),ev)
+    return NormalizedTourBundle(agency=AGENCY,product=product,departures=departures,hotels=hotels,
+        accommodation_options=accommodation,transport_options=transport,offers=offers,sources=sources,evidence=evidence)

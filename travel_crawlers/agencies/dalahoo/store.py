@@ -20,6 +20,12 @@ class Store:
         ''')
         from .sitemap import SCHEMA
         self.db.executescript(SCHEMA)
+        from .qualification import SCHEMA as QUALIFICATION_SCHEMA
+        self.db.executescript(QUALIFICATION_SCHEMA)
+        with self.db:
+            self.db.execute("UPDATE units SET status='retired',error=NULL WHERE id IN (SELECT id FROM qualification WHERE status='retired')")
+            self.db.execute("UPDATE qualification SET reasons=? WHERE status='retired' AND reasons=?",
+                (json.dumps(['trip_redirected_to_retired_target']),json.dumps(['trip_redirected_to_destination'])))
 
     def commit_listings(self,records,at):
         with self.db:

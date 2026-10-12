@@ -1,0 +1,98 @@
+{
+  "source_url": "https://dalahoo.com/trip.cfm?id=33519",
+  "observed_at": "2026-10-12T11:11:49.149433+00:00",
+  "source_sha256": "ce126a4498164ba412fd5eed0e8e92d35593b413b28a968979e70760cfd6a960",
+  "payload": {
+    "version": "dalahoo-dom-2",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33519",
+    "source_id": "33519",
+    "title": "شب سینما",
+    "primary": "شب سینما Wallace & Gromit: Vengeance Most Fowl - پردیس هدیش مال |نیم‌روزه در 8 آبان 1405 موجود کد: 33519",
+    "glance": [
+      {
+        "label": "محل حرکت",
+        "value": "پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان حرکت",
+        "value": "جمعه 1405/08/08 - ساعت 19:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان بازگشت",
+        "value": "حدود ساعت 21:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه اصلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه محلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "استان‌ مورد بازدید",
+        "value": "تهران",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "درجه سختی",
+        "value": "",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "احتمال اجرا",
+        "value": "احتمال زیاد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "قیمت",
+        "value": "500,000 تومان خرید آنلاین خرید آنلاین",
+        "selector": ".inaglance .right .row"
+      }
+    ],
+    "program": [],
+    "hotel_group": {
+      "id": "tb_hotel",
+      "complete": false,
+      "expected": 0,
+      "members": [],
+      "rates": [],
+      "additional_fare": ""
+    },
+    "booking": {
+      "action": "https://dalahoo.com/trip_order.cfm?id=33519",
+      "enabled": true,
+      "choices": [
+        "1",
+        "3"
+      ],
+      "per_person": "500,000 تومان"
+    },
+    "sections": [
+      {
+        "selector": ".attraction[0]",
+        "text": "جاذبه‌ها فیلم Wallace & Gromit: Vengeance Most Fowl (والاس و گرومیت: انتقام پرندگان) در ژانر انیمیشن، کمدی، ماجراجویی و جنایی، به کارگردانی Nick Park و Merlin Crossingham ساخته شده است. داستان فیلم درباره والاس، مخترع خوش‌فکر اما دردسرساز، و سگ باهوش و وفادارش گرومیت است که این بار با یک تهدید غیرمنتظره روبه‌رو می‌شوند؛ اختراع جدید والاس، یک «نوم» هوشمند، باعث به‌وجود آمدن مجموعه‌ای از اتفاقات عجیب می‌شود و زمانی که جنایت‌هایی در محله رخ می‌دهد، گرومیت به این نتیجه می‌رسد که شاید اختراع صاحبش دیگر قابل کنترل نباشد. در ادامه، پای دشمن قدیمی والاس و گرومیت، Feathers McGraw، نیز به ماجرا باز می‌شود و این دو باید برای جلوگیری از نقشه‌ای خطرناک با زمان مسابقه دهند. این فیلم با صداپیشگی Ben Whitehead، Peter Kay و Lauren Patel در ۲۵ اکتبر ۲۰۲۴ در جشنواره بین‌المللی فیلم لندن اکران شد و در سایت IMDb امتیاز ۷.۹ از ۱۰ را به دست آورده است."
+      },
+      {
+        "selector": ".some[0]",
+        "text": ""
+      }
+    ],
+    "source_sha256": "ce126a4498164ba412fd5eed0e8e92d35593b413b28a968979e70760cfd6a960"
+  },
+  "listing": {
+    "id": "33519",
+    "url": "https://dalahoo.com/trip.cfm?id=33519",
+    "text": "Wallace & Gromit: Vengeance Most Fowl - پردیس هدیش مال شب سینما سفر 0.5 روزه در 1405/08/08 - 500,000 تومان مقایسه جزئیات بیشتر / خرید آنلاین",
+    "selector": "#moreInfo .trippack[45]",
+    "listing_urls": [
+      "https://dalahoo.com/tourlist.cfm?type=3"
+    ]
+  },
+  "listing_at": "2026-10-12T11:09:48.817828+00:00"
+}

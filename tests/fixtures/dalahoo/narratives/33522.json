@@ -1,0 +1,98 @@
+{
+  "source_url": "https://dalahoo.com/trip.cfm?id=33522",
+  "observed_at": "2026-10-12T11:11:59.320604+00:00",
+  "source_sha256": "d9a5acd32fd3f24cfa99f0e914a24c398ac7cb8ef316d2cf86fde9562a94b92f",
+  "payload": {
+    "version": "dalahoo-dom-2",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33522",
+    "source_id": "33522",
+    "title": "شب سینما",
+    "primary": "شب سینما Ikiru - پردیس هدیش مال |نیم‌روزه در 29 آبان 1405 موجود کد: 33522",
+    "glance": [
+      {
+        "label": "محل حرکت",
+        "value": "پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان حرکت",
+        "value": "جمعه 1405/08/29 - ساعت 19:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان بازگشت",
+        "value": "حدود ساعت 21:30",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه اصلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه محلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "استان‌ مورد بازدید",
+        "value": "تهران",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "درجه سختی",
+        "value": "",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "احتمال اجرا",
+        "value": "احتمال زیاد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "قیمت",
+        "value": "500,000 تومان خرید آنلاین خرید آنلاین",
+        "selector": ".inaglance .right .row"
+      }
+    ],
+    "program": [],
+    "hotel_group": {
+      "id": "tb_hotel",
+      "complete": false,
+      "expected": 0,
+      "members": [],
+      "rates": [],
+      "additional_fare": ""
+    },
+    "booking": {
+      "action": "https://dalahoo.com/trip_order.cfm?id=33522",
+      "enabled": true,
+      "choices": [
+        "1",
+        "3"
+      ],
+      "per_person": "500,000 تومان"
+    },
+    "sections": [
+      {
+        "selector": ".attraction[0]",
+        "text": "جاذبه‌ها فیلم Ikiru (زیستن) در ژانر درام، به کارگردانی Akira Kurosawa ساخته شده است. داستان فیلم درباره کانجی واتانابه، کارمند سالخورده‌ای در اداره شهرداری توکیو است که پس از آگاهی از بیماری سخت خود، برای نخستین‌بار با جدیت به معنای زندگی و اینکه چگونه می‌خواهد از باقی‌مانده عمرش استفاده کند فکر می‌کند. او تصمیم می‌گیرد پیش از پایان زندگی، کاری انجام دهد که واقعاً برای دیگران مفید باشد. این فیلم با بازی Takashi Shimura، Shin'ichi Himori و Haruo Tanaka در ۲۵ اکتبر ۱۹۵۲ در ژاپن اکران شد و در سایت IMDb امتیاز ۸.۳ از ۱۰ را به دست آورده است."
+      },
+      {
+        "selector": ".some[0]",
+        "text": ""
+      }
+    ],
+    "source_sha256": "d9a5acd32fd3f24cfa99f0e914a24c398ac7cb8ef316d2cf86fde9562a94b92f"
+  },
+  "listing": {
+    "id": "33522",
+    "url": "https://dalahoo.com/trip.cfm?id=33522",
+    "text": "Ikiru - پردیس هدیش مال شب سینما سفر 0.5 روزه در 1405/08/29 - 500,000 تومان مقایسه جزئیات بیشتر / خرید آنلاین",
+    "selector": "#moreInfo .trippack[54]",
+    "listing_urls": [
+      "https://dalahoo.com/tourlist.cfm?type=3"
+    ]
+  },
+  "listing_at": "2026-10-12T11:09:48.817828+00:00"
+}

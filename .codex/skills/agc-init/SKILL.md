@@ -25,6 +25,14 @@ Use the parent's required attached Playwright/CDP strategy to observe representa
 
 Probe a bounded read-only HTTP/API path where appropriate to establish efficient collection feasibility. Record the observed inputs, pagination/termination semantics, date/currency interpretation and failures in sanitized evidence. Update the design/specs/tasks with findings before dependent implementation, including any necessary browser fallback and CPU/memory/work bounds.
 
+## Examine the discovered candidate cohort
+
+After sitemap/listing discovery, examine every valid discovered tour candidate in the requested cohort. Continue bounded resumable detail passes until each candidate has a dated decision or an explicitly reported unresolved failure. Record source identity, capture time/checksum, classifier/normalizer version and reasons. Keep discovered, fetched, examined, approved, rejected, source-incomplete/conflicting, pending semantic review, failed and database-persisted counts separate. Discovery completion does not complete crawler implementation.
+
+Determine ongoing eligibility from the candidate's own fresh departure, registration and source-owned facts under the parent's positive classifier. Explicit expiry, disabled booking, service pages and sold-out choices can be rejected independently of missing historical route rules. If the source explicitly defers pricing or contradicts its location/stay claims, preserve that source limitation and exclude it from the qualified current catalog. A new narrative containing usable facts requires developer interpretation and implementation, not a source-unavailable label. Never promote a sitemap-only page because it is reachable or recently indexed.
+
+Normalize approved candidates into the shared consensus models, validate each `NormalizedTourBundle`, and persist through the shared ABC/catalog checkpoints. Verify the persisted origin, ordered route, dates, transport, hotel/stay and fare ownership against the original source groups; retain rejected/historical evidence separately and noncurrent. Reconcile the final discovery cohort with decisions and catalog records before claiming completion. Budget cutoffs, failures, stale evidence and unfinished semantic work remain visible and resumable.
+
 ## Preserve relationships when digesting DOM
 
 Apply this to parsing HTTP HTML and rendered DOM. Before flattening fields, map which source elements own each entity, value and relationship; record those boundaries and expected cardinalities in the design.

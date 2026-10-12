@@ -1,7 +1,7 @@
 # Dalahoo provider: scope and qualification
 
 Implemented `DalahooCrawler` inherits `BaseTravelCrawler` and registers `dalahoo` with
-`crawl`, `normalize`, `status`, `discover`. It uses anonymous pooled HTTP and deterministic
+`crawl`, `normalize`, `status`, `discover`, `qualify`. It uses anonymous pooled HTTP and deterministic
 source parsing. Imports, identity and help do not connect to HTTP, Chrome or SQLite.
 No live quotation, passenger submission, seat inventory or final foreign total is
 implemented. The Telegram Mini App's agency selector remains Tahagasht-only.
@@ -15,6 +15,8 @@ This change does not publish Dalahoo in the deployed app or restart services.
 .venv/bin/python -m travel_crawlers dalahoo status
 # Refresh listings and all sitemap maps; do not collect trip details:
 .venv/bin/python -m travel_crawlers dalahoo discover --max-requests 30 --seconds 120
+# Examine the entire discovered cohort in bounded, resumable invocations:
+.venv/bin/python -m travel_crawlers dalahoo qualify --max-tours 0 --max-requests 500 --seconds 1200
 # Shared catalog import accepts the same separate raw archive:
 .venv/bin/python -m travel_crawlers catalog import dalahoo --archive-db /path/to/archive.sqlite3
 ```
@@ -26,11 +28,22 @@ work, while the three primary listings are still refreshed. `--force-refresh`
 bypasses the 24h detail reuse; normalizer version changes reprocess retained facts.
 Archive-only normalization enumerates captured units, keeping uncaptured candidates
 pending for live resume. Explicit uncaptured archive requests fail honestly.
+`qualify` prioritizes due candidates after discovery, persists a dated decision for
+each examination, and returns 2 while the cohort is incomplete. Repeat bounded
+invocations sequentially against an archive. Do not run concurrent writers against
+the same SQLite archive. `status` reports discovered, examined, due, normalized and
+decision-state counts separately. Fresh completed decisions reuse their captures;
+failed examinations require explicit bounded retry with `--url`/`--force-refresh`.
+After a normalizer change, `normalize --max-tours 0 --force-normalize` reprocesses
+captured facts without HTTP. Normalization cannot examine uncaptured candidates.
 
 Library callers use `async with DalahooCrawler(...)` or await `aclose()`. The shared
 catalog CLI closes provider resources in a `finally` block. Raw observations,
 content-addressed capture history and pending frontier stay in the agency database;
 normalized entities, evidence and orchestration checkpoints stay in the catalog.
+Library qualification callers acknowledge `saved`/`skipped` shared events through
+`crawler.catalog_persisted(event.tour_id)`; the CLI does this automatically. An
+assessment written before a failed/interrupted catalog write remains due.
 
 ## Primary discovery seeds
 
@@ -70,12 +83,13 @@ URL records and 3,669 unique URLs, including 800 trip IDs. The three listings ha
 trip ID was 32968; it omits the current listed executions. Indexed old departures
 and visa/services remain research candidates, not current offers. Primary-listed
 candidates receive priority; listing omission from the sitemap never removes
-their independently qualifying evidence. No all-939-detail crawl is claimed.
+their independently qualifying evidence. That discovery verification did not
+examine all 939 details; the subsequent candidate qualification is tracked separately.
 
 Map ownership/checksum/time and exact candidate URLs survive raw and normalized
 source observations (normalizer v6). The sitemap tables are additive and separate
 from positive listing membership; raw captures and normalized catalog stay separate.
-Anonymous HTTP retains one active request, pool 2, ≥.8s spacing and a 4MiB decoded
+Ordinary anonymous crawl retains one active request, pool 2, ≥.8s spacing and a 4MiB decoded
 response cap, with bounded gzip/XML parsing and pre-request redirect scope checks.
 Traversal limits are 128 maps, 100,000 loc records and 10,000 trip IDs; only three
 inventory generations are retained. SQL-backed deduplication handles index cycles
@@ -130,6 +144,44 @@ credit and single-room supplements remain in original owned narratives/policies;
 no automatic discount or supplement pricing is advertised. Published airline descriptions remain in their original transport text; no airline
 code, flight number, arrival time or unsupported hotel-specific meal context is
 inferred.
+
+## Post-discovery candidate qualification
+
+Normalizer v7 adds 49 traceable reviewed day/urban/onsite programs to the 38 earlier
+narrative reviews. Complete source fingerprints gate their reuse; each execution
+retains its own date, boarding origin, fee and registration state. The developer
+reads and maps explicit program claims; production collection makes no LLM calls.
+See the [qualification evidence](DALAHOO_CANDIDATE_QUALIFICATION.md).
+
+Explicit Tehran/Karaj alternatives become separate offer/departure/transport
+associations with the source-owned boarding time and shared execution fare. A
+missing second boarding time remains unknown. Walking and onsite events retain
+their applicable mode or explicit absence of vehicle travel. Story geography,
+architectural comparisons and optional excursions do not become mandatory stops.
+Explicit returns remain in order, including repeated visits.
+
+Free registration is a known zero base fee. Cinema Azadi's additional unpriced
+ticket makes its price partial; a zero final total is not advertised. Contestant
+menu credit, free spectators and prizes remain distinct from contestant admission.
+Future “fare will be announced” pages stay source-incomplete. Conflicting venues
+stay excluded. Brand-only Isuzu and walks without explicit mode evidence remain
+unknown rather than being guessed from icons or geography.
+
+The additive `qualification` table records source/membership checksums, capture
+and check times, version, status, reasons and catalog acknowledgement. Explicit
+past/service/disabled states can reject a historical candidate independently of
+unreviewed route facts. Missing primary membership is source-incomplete for current
+qualification, not stale detail evidence. Safe public redirects to retired
+destination/replacement pages are recorded without following or inventing a tour.
+Failures, stale facts and prospective unreviewed programs prevent completion.
+
+Qualification uses bounded precollection, pooled HTTP and shared request pacing.
+It admits at most four references/active requests, pool four, and awaits the entire
+batch before yielding. Every request start still shares ≥.8s pacing. Ordinary crawl
+remains single-request collection with pool two. Decisions/captures persist
+incrementally; no task fanout scales with cohort size. Published approvals require
+agency confirmation and are not seat inventory. Local database acceptance does
+not enable Dalahoo in the deployed Telegram selector.
 
 ## Initial restricted acceptance, 2026-10-12
 

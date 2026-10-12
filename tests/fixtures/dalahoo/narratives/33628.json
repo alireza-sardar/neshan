@@ -1,0 +1,97 @@
+{
+  "source_url": "https://dalahoo.com/trip.cfm?id=33628",
+  "observed_at": "2026-10-12T11:15:17.712745+00:00",
+  "source_sha256": "ae8057a36286555502f83420f0da0e67e1fdf1c794d26c4e1f332e666a648156",
+  "payload": {
+    "version": "dalahoo-dom-2",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33628",
+    "source_id": "33628",
+    "title": "دالاهو در جهان کتاب",
+    "primary": "دالاهو در جهان کتاب جهان عرب در آینه ادبیات |نیم‌روزه در 10 دی 1405 موجود کد: 33628",
+    "glance": [
+      {
+        "label": "محل حرکت",
+        "value": "سالن همایش شهر کتاب شریعتی (نزدیک‌ترین ایستگاه مترو: شهید قدوسی)",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان حرکت",
+        "value": "پنج‌شنبه 1405/10/10 - ساعت 17:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان بازگشت",
+        "value": "حدود ساعت 20:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه اصلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه محلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "استان‌ مورد بازدید",
+        "value": "تهران",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "درجه سختی",
+        "value": "",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "احتمال اجرا",
+        "value": "احتمال زیاد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "قیمت",
+        "value": "رایگان خرید آنلاین خرید آنلاین",
+        "selector": ".inaglance .right .row"
+      }
+    ],
+    "program": [],
+    "hotel_group": {
+      "id": "tb_hotel",
+      "complete": false,
+      "expected": 0,
+      "members": [],
+      "rates": [],
+      "additional_fare": ""
+    },
+    "booking": {
+      "action": "https://dalahoo.com/trip_order.cfm?id=33628",
+      "enabled": true,
+      "choices": [
+        "3"
+      ],
+      "per_person": "رایگان"
+    },
+    "sections": [
+      {
+        "selector": ".attraction[0]",
+        "text": "جاذبه‌ها ادبیات عرب یکی از قدیمی‌ترین و متنوع‌ترین جریان‌های ادبی جهان است؛ ادبیاتی که از میراث کلاسیک و آثاری مثل هزار و یک شب تا رمان، شعر و داستان معاصر کشورهای مختلف عرب‌زبان را در بر می‌گیرد. در این برنامه قرار است با نگاهی به مهم‌ترین نویسندگان و آثار ادبی جهان عرب، با بخشی از فرهنگ، تاریخ و دغدغه‌های جوامع عرب‌زبان آشنا شویم و ببینیم نویسندگان این منطقه چگونه درباره موضوعاتی مثل عشق، هویت، مهاجرت، جنگ، آزادی و زندگی روزمره نوشته‌اند. در کنار معرفی آثار و نویسندگان، درباره تفاوت‌های ادبی میان کشورهای عرب‌زبان و تصویری که ادبیات از جامعه و فرهنگ این منطقه به ما ارائه می‌دهد نیز گفت‌وگو خواهیم کرد."
+      },
+      {
+        "selector": ".some[0]",
+        "text": ""
+      }
+    ],
+    "source_sha256": "ae8057a36286555502f83420f0da0e67e1fdf1c794d26c4e1f332e666a648156"
+  },
+  "listing": {
+    "id": "33628",
+    "url": "https://dalahoo.com/trip.cfm?id=33628",
+    "text": "جهان عرب در آینه ادبیات دالاهو در جهان کتاب سفر 0.5 روزه در 1405/10/10 - رایگان مقایسه جزئیات بیشتر / خرید آنلاین",
+    "selector": "#moreInfo .trippack[67]",
+    "listing_urls": [
+      "https://dalahoo.com/tourlist.cfm?type=3"
+    ]
+  },
+  "listing_at": "2026-10-12T11:09:48.817828+00:00"
+}

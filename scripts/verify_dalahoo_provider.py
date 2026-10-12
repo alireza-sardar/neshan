@@ -56,6 +56,7 @@ async def verify(args):
                             glance:Array.from(tour.querySelectorAll('.inaglance .right .row')).map(r=>Array.from(r.children).map(tx)),
                             program:Array.from(tour.querySelectorAll('.itinerary .eachday')).map(e=>Array.from(e.querySelectorAll('.dish')).map(tx).join(' ')),
                             hotels:Array.from(tour.querySelectorAll('#tb_hotel .tb_second tr')).slice(1).map(r=>Array.from(r.cells).map(tx)),
+                            hotel_stars:Array.from(tour.querySelectorAll('#tb_hotel .tb_second tr')).slice(1).map(r=>r.querySelectorAll('.fa-star').length),
                             rates:Array.from(tour.querySelectorAll('#tb_hotel .tb_first > div')).map(r=>Array.from(r.children).filter(e=>e.tagName==='DIV').map(tx)).filter(r=>r.length===2),
                             per_person:tx(form?.querySelector('#cspan_show')),
                             booking_action:form?.getAttribute('action')||null,
@@ -69,12 +70,26 @@ async def verify(args):
                                 'hotel_names': [plain(r[0]) for r in data['hotels']]==[plain(h.name) for h in b.hotels] if data['hotels'] else True}
                         if b.offers[0].origin:
                             origins=[r[2] for r in data['glance'] if len(r)==3 and plain(r[1]) in {'محل حرکت','محل برگزاری'}]
-                            checks['exact_origin']=(len(origins)==1 and (plain(origins[0].split('(')[0].split('؛')[0])==plain(b.offers[0].origin.name) if id=='33617' else plain(origins[0])==plain(b.offers[0].origin.name)))
+                            if len(b.offers)>1:
+                                actual=[plain(v) for v in origins[0].split('؛')] if len(origins)==1 else []
+                                checks['exact_origin']=actual==[plain(o.origin.name) for o in b.offers]
+                                checks['boarding_owned_departures']=all(len(o.departure_ids)==1 and
+                                    next(d for d in b.departures if d.id==o.departure_ids[0]).extra_attributes['boarding_origin']['name']==o.origin.name for o in b.offers)
+                            else:
+                                checks['exact_origin']=(len(origins)==1 and (plain(origins[0].split('(')[0].split('؛')[0])==plain(b.offers[0].origin.name) if b.offers[0].origin.name=='خانه تاریخی صدراعظم' else plain(origins[0])==plain(b.offers[0].origin.name)))
                         if b.product.currently_offered:
                             checks['enabled_registration']=bool(data['booking_action'] and any(c['enabled'] for c in data['choices']))
                             rate=b.offers[0].price_lines[0].components[0]
                             checks['owned_fare']=rate.original_amount_text.replace(',','') in plain(data['rates'][0][1] if data['rates'] else data['per_person']).replace(',','')
                             checks['route_review']=bool(b.product.extra_attributes.get('route_rule'))
+                        if data['rates']:
+                            checks['all_owned_rate_rows']=[(plain(l.original_label),plain(l.components[0].conditions)) for l in b.offers[0].price_lines]==[
+                                (plain(label),plain(label+' · '+value)) for label,value in data['rates']]
+                        if data['hotels']:
+                            a=next(a for a in b.accommodation_options if a.id==b.offers[0].accommodation_option_id)
+                            checks['owned_hotel_locations']=[plain(h.location.name) for h in b.hotels]==[plain(r[1]) for r in data['hotels']]
+                            checks['owned_stay_nights']=[s.nights for s in a.stay_items]==[int(plain(r[2])) for r in data['hotels']]
+                            checks['owned_hotel_stars']=[h.star_rating for h in b.hotels]==data['hotel_stars']
                         # Domestic named hotel comes from the labelled meal/stay table, not tb_hotel.
                         if not data['hotels'] and b.hotels:
                             staytext=await page.locator('article.tour .tableres2').text_content()

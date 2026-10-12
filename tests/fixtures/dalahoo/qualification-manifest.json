@@ -1,0 +1,492 @@
+[
+  {
+    "id": "33426",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33426",
+    "observed_at": "2026-10-12T11:10:21.761277+00:00",
+    "source_sha256": "9f49ab1c3caf7c70752f665c6751a587c44a3ea849a69148b6cfbf1f848496aa",
+    "program_sha256": "cd11be7a09905e38a650a93317232d367210e30b95af97900f794467b61b16c5",
+    "review_id": "narrative-33426-v1",
+    "file": "narratives/33426.json",
+    "fixture_sha256": "1b33ec5cce3bcdf4a7d0c67b5807295863e5428b90dc60cedc589cd70cedae44"
+  },
+  {
+    "id": "33439",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33439",
+    "observed_at": "2026-10-12T11:10:28.997980+00:00",
+    "source_sha256": "30ff8e9ef0e96f606628ee9daafe2130c1949c2f175d2e828ceabd1ffb2b2c43",
+    "program_sha256": "89e0c563fb9a25b9b9fcfd3f5803c3fd667f7ad7863c9b65745c612d2431f71b",
+    "review_id": "narrative-33439-v1",
+    "file": "narratives/33439.json",
+    "fixture_sha256": "1492fe2317e54471290f7cf6c9983a15f224317f47be9c906807825e2c650a2b"
+  },
+  {
+    "id": "33440",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33440",
+    "observed_at": "2026-10-12T11:10:32.379630+00:00",
+    "source_sha256": "28190626beadf93090488cda2bafc28f9e3634c6b6315da08ced852f92ff770b",
+    "program_sha256": "f62643a31d5f9c49b1bdaca84515a5b575a93739523b2c42c2c6849382338430",
+    "review_id": "narrative-33440-v1",
+    "file": "narratives/33440.json",
+    "fixture_sha256": "b012cdfa609257d1b4ca238da04b8592e35f59ec1c3d391622414c6df248e839"
+  },
+  {
+    "id": "33441",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33441",
+    "observed_at": "2026-10-12T11:10:43.592100+00:00",
+    "source_sha256": "addf123b54e12ea35f64764017bdbfa1b01defd76d46b833cb2edffff9b92cb0",
+    "program_sha256": "bc55b5172b7f1bdb2a2dcc2993f29ceb1232b3c55e60b3e5d672917752e67ca1",
+    "review_id": "narrative-33441-v1",
+    "file": "narratives/33441.json",
+    "fixture_sha256": "661c7a472558d322e1b7438454b366333620755b70148a317b0fc210a495c1a1"
+  },
+  {
+    "id": "33446",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33446",
+    "observed_at": "2026-10-12T11:10:47.593067+00:00",
+    "source_sha256": "7445d22046ccc7a1e3eef56c09187cfa28c21af4871ec6857a5d1e73981e944e",
+    "program_sha256": "840db7f3624364c02d708eceb77e8909a2c9ff9d360639f6b41b5632c0cd769f",
+    "review_id": "narrative-33446-v1",
+    "file": "narratives/33446.json",
+    "fixture_sha256": "db3690704db607b62117357daf505fc945eee9bd28932ba6989902216b872475"
+  },
+  {
+    "id": "33450",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33450",
+    "observed_at": "2026-10-12T11:10:47.966888+00:00",
+    "source_sha256": "706d8d7c30bc28a54088ae7eea5ff28a74fbd31cb4800a1e20e6d71daa5214e9",
+    "program_sha256": "13ca7590b58a8587009ef2494426d8f0d7fe5a1bfa9f0090e1b8bc40ec63a2c8",
+    "review_id": "narrative-33450-v1",
+    "file": "narratives/33450.json",
+    "fixture_sha256": "ae15e08e44d6a3f1793d204eb576e3905b9ab8b5c1ea278692dd37d27bd159f0"
+  },
+  {
+    "id": "33453",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33453",
+    "observed_at": "2026-10-12T11:10:53.001473+00:00",
+    "source_sha256": "a6eb9599eeee35ac099392419b2b098f9ccb0d0650382cf4547dd58f01449fb6",
+    "program_sha256": "ade25730bc2d2799eb2c7a857232f9df133ba254abaf27a2fa198f8267da3d28",
+    "review_id": "narrative-33453-v1",
+    "file": "narratives/33453.json",
+    "fixture_sha256": "7a4f485dc4c9dda27ddf9dc94ccd01a89ccb1638e1cc1807689bd054fb0820dc"
+  },
+  {
+    "id": "33456",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33456",
+    "observed_at": "2026-10-12T11:10:56.461134+00:00",
+    "source_sha256": "927dd604c44d46b259af75e7b5a1845c1ddf32ca64a273389936a393f0c12f2e",
+    "program_sha256": "d706d86a9ab12a1d3feda204dfad4219b739e97b204a23f96ae4334ff8a74db9",
+    "review_id": "narrative-33456-v1",
+    "file": "narratives/33456.json",
+    "fixture_sha256": "205695efee49d49788e268ae39948e3ada5c0a9f0e2a9447890cc308f280bd20"
+  },
+  {
+    "id": "33457",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33457",
+    "observed_at": "2026-10-12T11:11:02.224450+00:00",
+    "source_sha256": "ef774871245244b7ded6b89497e5eb639a96d34f23fa24a8d17f5fe6e734fb0f",
+    "program_sha256": "83097f652a94ea7960e3726b2c759b1560a834b7984a614c9b2c7a714a31f50e",
+    "review_id": "narrative-33457-v1",
+    "file": "narratives/33457.json",
+    "fixture_sha256": "65002b0a77d3f6cb828212ee0e6414ff22b39b21cc59a330a86549cd757b7bb6"
+  },
+  {
+    "id": "33459",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33459",
+    "observed_at": "2026-10-12T11:11:12.265174+00:00",
+    "source_sha256": "01085a32d3a74e76a8eb162041c796686e44ae4065b6902ec4f4f9a20ddb2271",
+    "program_sha256": "9da70fb1f63926a8ac4a138125827148920f4de924087f2012321cfdce701fb5",
+    "review_id": "narrative-33459-v1",
+    "file": "narratives/33459.json",
+    "fixture_sha256": "2b3518741e17e8b48dfa87a638484695dc6af6497f9561d252ab9e418761e62e"
+  },
+  {
+    "id": "33463",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33463",
+    "observed_at": "2026-10-12T11:11:17.729474+00:00",
+    "source_sha256": "46ff7f4e4bbcdcaedfe4a13dc1f7479d489dc81cb5856f3f5462ae80801ecc89",
+    "program_sha256": "91df5c7703fcf646c717a07475947d4a1e0c9ee6612fa1f6ef7a89664ed739fd",
+    "review_id": "narrative-33463-v1",
+    "file": "narratives/33463.json",
+    "fixture_sha256": "4c4f49a43d103ae64f75f7c249f16b333d235e8c21c4d63e1b8ea078831b8006"
+  },
+  {
+    "id": "33466",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33466",
+    "observed_at": "2026-10-12T11:11:21.117148+00:00",
+    "source_sha256": "ccefb833ee2171a61f1af50e34aeb62a20c466df11363cd58000484e718c4324",
+    "program_sha256": "436900c324bd25062d0e021cd793e92aad63329ca307865963cd772cd1b6ac60",
+    "review_id": "narrative-33466-v1",
+    "file": "narratives/33466.json",
+    "fixture_sha256": "1cae1ea44221b10e67876b109caa9f0fad02430539604d0aa095eaf32292eea7"
+  },
+  {
+    "id": "33472",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33472",
+    "observed_at": "2026-10-12T11:11:21.992909+00:00",
+    "source_sha256": "c756bf72e267b60e79c957deb478ca1225c608f3119cfecae240476a0650c810",
+    "program_sha256": "f3e44544804d9349f028a7334193bdb3f97331bbd4bdc9a3243354c9c5e72150",
+    "review_id": "narrative-33472-v1",
+    "file": "narratives/33472.json",
+    "fixture_sha256": "0e1d952d3fad80f69916515692430f8107207879ba7e2e1d133114600a3ab475"
+  },
+  {
+    "id": "33482",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33482",
+    "observed_at": "2026-10-12T11:11:24.487823+00:00",
+    "source_sha256": "9897982196f0108beea18b6ee12f3cf8b9af7da6fe95b9abdf9da495f116a99e",
+    "program_sha256": "8abdd28c1393a581c7e82b857a867fb407d5e651b2cf2496946ffa8618e3d6b0",
+    "review_id": "narrative-33482-v1",
+    "file": "narratives/33482.json",
+    "fixture_sha256": "3a72238017c2b590a8624e7ea320372f9f8b106c9fbfec2a37ea8b5979e54133"
+  },
+  {
+    "id": "33487",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33487",
+    "observed_at": "2026-10-12T11:11:27.475808+00:00",
+    "source_sha256": "1674ee28266c8484902049b37d58c6830e5b3d62ab770e6a5fc94e6e0aa74e5a",
+    "program_sha256": "77e00b0f44e71b5ec4006be0fc9f5b2bdd2df6757afac75dfdfa902e914a6c42",
+    "review_id": "narrative-33487-v1",
+    "file": "narratives/33487.json",
+    "fixture_sha256": "4c3d68c812880f344815aeb070e7375d702b12ebce3dfc61a8235734016bc716"
+  },
+  {
+    "id": "33488",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33488",
+    "observed_at": "2026-10-12T11:11:32.459157+00:00",
+    "source_sha256": "a8579893c5bfa63c00fa25d91ebba8f6f2819577698e7d3651982deeb2306d87",
+    "program_sha256": "3351d6d9e99cfaf10ff1eebdbb21192b7f2041248b9070602aa27ee2d68264a2",
+    "review_id": "narrative-33488-v1",
+    "file": "narratives/33488.json",
+    "fixture_sha256": "7513aa5f0bc501e10ed2db7a571cc40c772888020ce58eeb2bc5ec4910d118b8"
+  },
+  {
+    "id": "33503",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33503",
+    "observed_at": "2026-10-12T11:11:35.325891+00:00",
+    "source_sha256": "ffb2c0385eff84908fed1166b2b906d4f1dc70d671dbebd923c8034d608e4715",
+    "program_sha256": "e20bfa198cd3d30a8963aaec851c62d33bbd773ff61275d12670cbbffd18897f",
+    "review_id": "narrative-33503-v1",
+    "file": "narratives/33503.json",
+    "fixture_sha256": "7bc5e77e9e0f052435f75a17956ecf3eddb628f5a9ee8676b0a509e7e230e8ab"
+  },
+  {
+    "id": "33538",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33538",
+    "observed_at": "2026-10-12T11:12:18.839753+00:00",
+    "source_sha256": "f8bea6700006219745bef54ceaaf896076f6a2c99a6d660de21b5474cda98c01",
+    "program_sha256": "847952ed47f835ac03fb0b1fe3227ac330a780b5e9052adb7566ccea81a92b7b",
+    "review_id": "narrative-33538-v1",
+    "file": "narratives/33538.json",
+    "fixture_sha256": "7b43e03b11ebbc343b7fa0a970d68056ff41ad04ab0323356ecc08acf12afbee"
+  },
+  {
+    "id": "33517",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33517",
+    "observed_at": "2026-10-12T11:11:39.494219+00:00",
+    "source_sha256": "137d654a01de282a5c5701d153b254eaeb840191a70803bf09a3b84a10a8cd37",
+    "program_sha256": "1584ae68d5dd8c231d6ea956f85a18a45f1374334df9441c23786540fb4b723d",
+    "review_id": "narrative-33517-v1",
+    "file": "narratives/33517.json",
+    "fixture_sha256": "ac8e653d2fadc427240509c703b984c2400236bc13f05becefe2519445451dca"
+  },
+  {
+    "id": "33518",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33518",
+    "observed_at": "2026-10-12T11:11:45.744017+00:00",
+    "source_sha256": "6c4989e8601608c9a1b26df83fa6b7a953b51dc8f151743cf6830f1cde13aa6a",
+    "program_sha256": "7e005ffa16ac83358d1f294c032136acf5904467279c0ae1e4a89ef937327e26",
+    "review_id": "narrative-33518-v1",
+    "file": "narratives/33518.json",
+    "fixture_sha256": "3636f808ee406106425ba5882f220ec073b0acaf50789a9f6cbeb24f9c1ad9fd"
+  },
+  {
+    "id": "33519",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33519",
+    "observed_at": "2026-10-12T11:11:49.149433+00:00",
+    "source_sha256": "ce126a4498164ba412fd5eed0e8e92d35593b413b28a968979e70760cfd6a960",
+    "program_sha256": "2ced3c1c4e6be965c9742b554287d1877660e22e6b7c32a94e65658834b925fd",
+    "review_id": "narrative-33519-v1",
+    "file": "narratives/33519.json",
+    "fixture_sha256": "05903bd5b0586053aa5791e613e63f2b2450b6d8f60f305fa9ae59a237dda94e"
+  },
+  {
+    "id": "33520",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33520",
+    "observed_at": "2026-10-12T11:11:53.353982+00:00",
+    "source_sha256": "5044c1614256b33e980107fd550ebafbbbe0eeaee8008c60b0b9bd238498b1e2",
+    "program_sha256": "3bc17d6c6db4bd0ca2087895c956719f36fb698830c35e65bd72b8bc8ab4fc9f",
+    "review_id": "narrative-33520-v1",
+    "file": "narratives/33520.json",
+    "fixture_sha256": "d1c5fa8651a0ced778befc912caa788d21a765ebf5db1d1b94b47ffd2dff2f55"
+  },
+  {
+    "id": "33521",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33521",
+    "observed_at": "2026-10-12T11:11:56.317834+00:00",
+    "source_sha256": "b4049cad2e05ed82ad4d9480f690eb5368dbf422f206ea2d80da8818508f2ff7",
+    "program_sha256": "764d87e023828dcaac084db18934dc931be2d74c8977b59120b8e3600276b101",
+    "review_id": "narrative-33521-v1",
+    "file": "narratives/33521.json",
+    "fixture_sha256": "2c14c58959c149af5d2cbe1eefe963b431bc02e2574893c0d2f194400b414f38"
+  },
+  {
+    "id": "33522",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33522",
+    "observed_at": "2026-10-12T11:11:59.320604+00:00",
+    "source_sha256": "d9a5acd32fd3f24cfa99f0e914a24c398ac7cb8ef316d2cf86fde9562a94b92f",
+    "program_sha256": "887a9d6a9219bf7294d7b1b7c7492ab863e68e2d4379fcdc85c2e0f2d8fa3f24",
+    "review_id": "narrative-33522-v1",
+    "file": "narratives/33522.json",
+    "fixture_sha256": "5749a286fe9d113ef3c0db81a5f0f4559706f0b88f59a92273738ad2b8b91df7"
+  },
+  {
+    "id": "33523",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33523",
+    "observed_at": "2026-10-12T11:12:02.630785+00:00",
+    "source_sha256": "87385e48bfab8f670d2cd7acfcd4daac8be967f086365f582e1e11956fa6ac84",
+    "program_sha256": "99c2a564691b4a99c3752f52c08ecd05a48b7276976910672e341d28db7177d0",
+    "review_id": "narrative-33523-v1",
+    "file": "narratives/33523.json",
+    "fixture_sha256": "46ab8170c43dafc255266a1b2b606ad2f304725546382f98159e6ff45f62308d"
+  },
+  {
+    "id": "33524",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33524",
+    "observed_at": "2026-10-12T11:12:05.722622+00:00",
+    "source_sha256": "fba58795db19936e42ca672aee3e9bc34065828201ff408d53fb3de0fab7de90",
+    "program_sha256": "ec57d60bcfe16c3fc3cd2819502561d3fab80c310d4667c0f943f74a6f07abbc",
+    "review_id": "narrative-33524-v1",
+    "file": "narratives/33524.json",
+    "fixture_sha256": "bb621374871018880c26d98b25d992bfdbc19c063076fb1ff555f6a578d72233"
+  },
+  {
+    "id": "33525",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33525",
+    "observed_at": "2026-10-12T11:12:12.528079+00:00",
+    "source_sha256": "a63b200f5310750fdd9bb614dfb63c29e2bdea0e26758e2ef0ab2c29982f781b",
+    "program_sha256": "1e042ea2079eb3c6e3cca7ba06a0a021a702242a593409919ee63553f960561d",
+    "review_id": "narrative-33525-v1",
+    "file": "narratives/33525.json",
+    "fixture_sha256": "dce71b7e5d6bed817ef3cabb865792ef5c6e5477c869360b6472f31ae041dfb0"
+  },
+  {
+    "id": "33526",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33526",
+    "observed_at": "2026-10-12T11:12:18.368566+00:00",
+    "source_sha256": "d27d8d1e9bb6be5db37f3050b7e7f650834c2751ad080e5679a2af09828ecdfd",
+    "program_sha256": "14e590a475c2cb4d711fd3bc1f19568b3371919aa90d87915bbcbcf78e0d6041",
+    "review_id": "narrative-33526-v1",
+    "file": "narratives/33526.json",
+    "fixture_sha256": "e74624af92ee6b604970c0929dba4175f3186cfc87b48348de8a143e8e20d106"
+  },
+  {
+    "id": "33540",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33540",
+    "observed_at": "2026-10-12T11:12:23.044742+00:00",
+    "source_sha256": "739f359f431a7c989400dfb7331d6b93d301bd173e0788eff31a96cf05c038d0",
+    "program_sha256": "8a9ae21a8892b5bab87b8861a5e091caf46f6b04d69e5e4bae5bf3d0c448f79f",
+    "review_id": "narrative-33540-v1",
+    "file": "narratives/33540.json",
+    "fixture_sha256": "05464d68b7faa51b7855cdc2698aba8f4ddee76c2bb62c4ca3f38c0dbc6861fb"
+  },
+  {
+    "id": "33541",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33541",
+    "observed_at": "2026-10-12T11:12:29.799149+00:00",
+    "source_sha256": "063ab51084bb9c07fdd7bf4368bdc5c8bdabb672f3ad5d82a6a13a533ef946fd",
+    "program_sha256": "4b5f6b74f1db2e8b970ad5ed6cadedafc91c80c7d2c8ed8c79c0203c4b595c8d",
+    "review_id": "narrative-33541-v1",
+    "file": "narratives/33541.json",
+    "fixture_sha256": "0d8e7d1055dda13da5a45e1f6cb8958a35fd34c0babbf823134700049cf8c13d"
+  },
+  {
+    "id": "33542",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33542",
+    "observed_at": "2026-10-12T11:12:32.606162+00:00",
+    "source_sha256": "dce33b429dcba75d961b57c07ae51056bfd89b2c49efc762cd5afdc6c8627357",
+    "program_sha256": "a9d8858f0da2cbf6e0129c52a95dfa0257f26f4c59193798cdac12340c671c90",
+    "review_id": "narrative-33542-v1",
+    "file": "narratives/33542.json",
+    "fixture_sha256": "e5229fea9b6bdef760ff48f33fda1346ad65ff9cd4f3067cf48e2530e4435b3e"
+  },
+  {
+    "id": "33543",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33543",
+    "observed_at": "2026-10-12T11:12:38.116540+00:00",
+    "source_sha256": "3f997200728376712ffc1918c71141eaf6a76d9787e4fd744a44fa9df1e4b123",
+    "program_sha256": "c3a3a078829b41a93b9e2f91b1355f02cc4ba3cc497c219ad3739f5302bf729e",
+    "review_id": "narrative-33543-v1",
+    "file": "narratives/33543.json",
+    "fixture_sha256": "1ea91673963c296328a0030fd8e792757af70b83a59367d6b0691fffe58924e9"
+  },
+  {
+    "id": "33544",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33544",
+    "observed_at": "2026-10-12T11:12:41.266491+00:00",
+    "source_sha256": "e933ed73b4e34428dde1a9f94a79656d5421f63063fa56cda19b9744c72deed9",
+    "program_sha256": "15a31c91b61569ffe1b9f2082f5625c2195ce842439d84c60c7d48e91de7588f",
+    "review_id": "narrative-33544-v1",
+    "file": "narratives/33544.json",
+    "fixture_sha256": "824d15fb592d80d0f3f255e3b6bec1eb8bac679da32777d5b6ebcc6ed7849fd9"
+  },
+  {
+    "id": "33565",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33565",
+    "observed_at": "2026-10-12T11:13:23.599800+00:00",
+    "source_sha256": "68f3ab300799c90d7ba19685ffb42621e692aeb703bf128c3af136ba8776f666",
+    "program_sha256": "a6e42db3e067d601954cd9a10503af0efba8ad9530b47b0a45b49d2a3dc155b4",
+    "review_id": "narrative-33565-v1",
+    "file": "narratives/33565.json",
+    "fixture_sha256": "7243bc54a36814b98fed8081c06412f3b8c6ef535521abf4e396cf606e349c62"
+  },
+  {
+    "id": "33581",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33581",
+    "observed_at": "2026-10-12T11:14:06.477209+00:00",
+    "source_sha256": "53cff8c11c1a8c50489f4f26d3d439affcf8a5edf3f63fd32133384563c37c91",
+    "program_sha256": "48fbb0fd0bdfdff01543dede9e35033bc53d9e59e01843a9f503a17fb229803a",
+    "review_id": "narrative-33581-v1",
+    "file": "narratives/33581.json",
+    "fixture_sha256": "77f25a93222ced74254ba2dcc705828d8fb37483c64b4e45633931fcb3ce92b9"
+  },
+  {
+    "id": "33582",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33582",
+    "observed_at": "2026-10-12T11:14:10.463766+00:00",
+    "source_sha256": "dc3512f103a1385c2213c819e47d398f5f58bd9cb1c4779859adc6a79822c06a",
+    "program_sha256": "97e74b164a7120dc6be6b657d76d05556859d7ed5c1858c9158dddb504ddda47",
+    "review_id": "narrative-33582-v1",
+    "file": "narratives/33582.json",
+    "fixture_sha256": "5884100c30207d563c5fe5e8d663d60624e2b84792daf7c5c39f4c97f8b453d3"
+  },
+  {
+    "id": "33606",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33606",
+    "observed_at": "2026-10-12T11:14:31.335181+00:00",
+    "source_sha256": "ceecb1f9ed20e5ca2c034cc55031265e7e21a92f02df04252ef122c31de38004",
+    "program_sha256": "19c79d64cce0caa20aa62ff1fe1896d8e0db0b48bd9043d2b2c2083fef480a45",
+    "review_id": "narrative-33606-v1",
+    "file": "narratives/33606.json",
+    "fixture_sha256": "19d72219f84f3fc9d1644b4ec5c14fdcf72fcebf82df4986af3c4510abb48982"
+  },
+  {
+    "id": "33616",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33616",
+    "observed_at": "2026-10-12T11:14:57.023430+00:00",
+    "source_sha256": "48eac1e6f25de8433b057cf5181049fdfe9652cda31b022a9fd0405c7638f65e",
+    "program_sha256": "eec4742725481d1ce1ea7667150f7c94422c3e6e30c05f52a045944d42b76e3c",
+    "review_id": "narrative-33616-v1",
+    "file": "narratives/33616.json",
+    "fixture_sha256": "d335d4c73c26aa86aef3c941e9dc18b8fc226e591a80dc0e9c80f40f393c836c"
+  },
+  {
+    "id": "33617",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33617",
+    "observed_at": "2026-10-12T11:14:58.794517+00:00",
+    "source_sha256": "cb38f378ff7412b239dc5223746d9b6648548d674b575a494b207e998e1948d3",
+    "program_sha256": "438f401522ef26615fa9b1404a91e89c7d9c0ae467466d253a0f134c6634ac90",
+    "review_id": "narrative-33617-v1",
+    "file": "narratives/33617.json",
+    "fixture_sha256": "9b8e3d76b45aa6ec49db6277160fd0151c0db6ee26c5fcfd30466b94f85922e6"
+  },
+  {
+    "id": "33626",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33626",
+    "observed_at": "2026-10-12T11:15:06.604976+00:00",
+    "source_sha256": "4987e3d93040e39a2c7fc1c6fb3d87664a1a7e85f25f1615b6aae3d0511760fe",
+    "program_sha256": "e96c878386021567161fdc6a7df34798f58ac371a8f280e880f7636018f28223",
+    "review_id": "narrative-33626-v1",
+    "file": "narratives/33626.json",
+    "fixture_sha256": "2ba654590d8e11c55245724b2a9b961cd2d792c6af6cb4782d42c8c4cee2c8c2"
+  },
+  {
+    "id": "33627",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33627",
+    "observed_at": "2026-10-12T11:15:14.871019+00:00",
+    "source_sha256": "62edeb8e28bf1bb9645c128be496783459b4e3d700828a2964be13707ac2e180",
+    "program_sha256": "f1d6a38c0c12136ab1b2d32bc84b3c940a64381f4d7363941cf64d50ea80173c",
+    "review_id": "narrative-33627-v1",
+    "file": "narratives/33627.json",
+    "fixture_sha256": "3dbc63bd38377a94bd5ff27a3058ab6f4956230168d88915e60a102c9ecc2ad6"
+  },
+  {
+    "id": "33628",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33628",
+    "observed_at": "2026-10-12T11:15:17.712745+00:00",
+    "source_sha256": "ae8057a36286555502f83420f0da0e67e1fdf1c794d26c4e1f332e666a648156",
+    "program_sha256": "937fc02bee1dde05904b856a62e3636b87cf80d690d98a09ed92dcf538af0eeb",
+    "review_id": "narrative-33628-v1",
+    "file": "narratives/33628.json",
+    "fixture_sha256": "6656c379371f35fdf78b62eda50a1dc4b47ff865282ecfb1dde4226fa67fa4a1"
+  },
+  {
+    "id": "33629",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33629",
+    "observed_at": "2026-10-12T11:15:22.642722+00:00",
+    "source_sha256": "d9937ac45f93151fb4e5795bd394dad42f10426c49276681cb0efbcccf9046ab",
+    "program_sha256": "cc1d1c079fb5fd3de763ce94aeb83d8ac958ad0ca75f83c1ed808e65b7576a73",
+    "review_id": "narrative-33629-v1",
+    "file": "narratives/33629.json",
+    "fixture_sha256": "2cf5879f062a07952437c3273e653acfeec3aea0cb1e2cf9bdc28966ff6f2317"
+  },
+  {
+    "id": "33630",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33630",
+    "observed_at": "2026-10-12T11:15:25.720826+00:00",
+    "source_sha256": "3b2e924eed0a2aa209cda293b7bbc9a1a0f551168c94f8ba59cd67e48b2bc4cd",
+    "program_sha256": "83d48d3c136e5fc84dc9ff34f575041cf25e4b0e3e9b85f4040c775102c6bb50",
+    "review_id": "narrative-33630-v1",
+    "file": "narratives/33630.json",
+    "fixture_sha256": "36aca9dfefd3d4614afbedd4d18667ae493a3a8379cd9919605b17ce5a5884c9"
+  },
+  {
+    "id": "33662",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33662",
+    "observed_at": "2026-10-12T11:16:47.469607+00:00",
+    "source_sha256": "5289ab337a56b26b4aee3861ee455c5022f99eef31717ca8177d1c674be42b7e",
+    "program_sha256": "ea649afce69a0784af0bcb0a6d7ed260ce4a3d116b41155ad84e0f8b9fc49456",
+    "review_id": "narrative-33662-v1",
+    "file": "narratives/33662.json",
+    "fixture_sha256": "9709305236f9cf02c4b3d37f61c8994d60383d83d3d65c3c99c125679657dbc5"
+  },
+  {
+    "id": "33670",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33670",
+    "observed_at": "2026-10-12T11:17:16.157067+00:00",
+    "source_sha256": "c3daec492760c115cb2b022adacfd8b316514a4a1c95a5efa11e5566a887a30d",
+    "program_sha256": "e03f771c0a21ffb4e2fdf9528bbf6125e44e9931115d9b63a2e9b6bb41363c33",
+    "review_id": "narrative-33670-v1",
+    "file": "narratives/33670.json",
+    "fixture_sha256": "3157c2707c71af566720f85f885e3943e17a240eb6845375ea516556795f150f"
+  },
+  {
+    "id": "33672",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33672",
+    "observed_at": "2026-10-12T11:17:39.029345+00:00",
+    "source_sha256": "66a787c98eaa724b14a1fd078c60aa87186958ac47e5ee9ab2b6cf55e9c8dd90",
+    "program_sha256": "240a6c54e0d8bd17c1cb5d580da83a5753ea0c75ba680c71fbd5301709d74148",
+    "review_id": "narrative-33672-v1",
+    "file": "narratives/33672.json",
+    "fixture_sha256": "e570a38455f440169c6e1abcafae823014cc03da228934072d13443247ea7969"
+  },
+  {
+    "id": "33673",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33673",
+    "observed_at": "2026-10-12T11:17:42.729468+00:00",
+    "source_sha256": "32c1132928ffe3ab4e67e7f09e8d4a013b0b85c210e410fa341e6a769c112cb1",
+    "program_sha256": "360961dcd7d7db78e7533df55844b63415b38d1d34cbcc55f44ad3fc50c5b3d5",
+    "review_id": "narrative-33673-v1",
+    "file": "narratives/33673.json",
+    "fixture_sha256": "141cf110ccfecb52c2b66c1416722991691e7c87db65af87a90d6e5839154e63"
+  },
+  {
+    "id": "33681",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33681",
+    "observed_at": "2026-10-12T11:18:00.092284+00:00",
+    "source_sha256": "625d226eb60bdeeb88d1a00b96e9eba79a8b77df4bcf230bd4bcaf5b951a043a",
+    "program_sha256": "2db68121f84008463f28b4288328e8a5dcce40281fd02aa73c4b340b13b77bb9",
+    "review_id": "narrative-33681-v1",
+    "file": "narratives/33681.json",
+    "fixture_sha256": "d104d0931b076734b26daaaecf1788ea788cd06d0eea84e69c248e35c57e81f8"
+  }
+]

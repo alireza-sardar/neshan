@@ -31,7 +31,7 @@ The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-archi
 | [agency-framework](specs/agency-framework/spec.md) | Qualify sources and register collectors behind shared discovery, narrative extraction and command contracts. | 8 / 21 |
 | [tahagasht-archive](specs/tahagasht-archive/spec.md) | Retain a resumable scoped archive of public Tahagasht pages, category cards, articles and source evidence. | 5 / 7 |
 | [hipersia-archive](specs/hipersia-archive/spec.md) | Retain the retired Hipersia implementation and historical evidence without active registration or collection. | 6 / 31 |
-| [dalahoo-archive](specs/dalahoo-archive/spec.md) | Collect bounded Dalahoo public departures, preserve source ownership and publish only individually qualified offers. | 4 / 7 |
+| [dalahoo-archive](specs/dalahoo-archive/spec.md) | Collect bounded Dalahoo public departures, preserve source ownership and publish only individually qualified offers. | 6 / 25 |
 | [tahagasht-search-observations](specs/tahagasht-search-observations/spec.md) | Preserve explicitly performed dated flight/hotel searches independently of published tour package offers. | 4 / 4 |
 | [tour-normalization](specs/tour-normalization/spec.md) | Represent tours as validated source-based products, choices, departures, transport, prices and evidence. | 8 / 13 |
 | [tour-current-availability](specs/tour-current-availability/spec.md) | Admit only tours supported by fresh positive source evidence while excluding sold-out and expired offers. | 9 / 22 |
@@ -142,7 +142,7 @@ Verification / supporting evidence: [tests/test_tahagasht.py](../tests/test_taha
 
 Implementation / policy: [provider](../travel_crawlers/agencies/dalahoo/provider.py), [collector](../travel_crawlers/agencies/dalahoo/http.py), [grouped parsing](../travel_crawlers/agencies/dalahoo/extract.py), [normalization](../travel_crawlers/agencies/dalahoo/normalize.py), [scope and qualification](../docs/DALAHOO_CRAWLER.md).
 
-Verification / supporting evidence: [provider regressions](../tests/test_dalahoo_provider.py), [sanitized fixtures and manifest](../tests/fixtures/dalahoo/README.md), [operator CDP comparison](../scripts/verify_dalahoo_provider.py), [source diagnostic](../scripts/audit_dalahoo_source.py).
+Verification / supporting evidence: [provider regressions](../tests/test_dalahoo_provider.py), [candidate qualification regressions](../tests/test_dalahoo_qualification.py), [candidate examination report](../docs/DALAHOO_CANDIDATE_QUALIFICATION.md), [sanitized fixtures and manifest](../tests/fixtures/dalahoo/README.md), [operator CDP comparison](../scripts/verify_dalahoo_provider.py), [source diagnostic](../scripts/audit_dalahoo_source.py).
 
 ### hipersia-archive
 

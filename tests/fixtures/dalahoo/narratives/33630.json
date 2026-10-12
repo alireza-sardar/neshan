@@ -1,0 +1,97 @@
+{
+  "source_url": "https://dalahoo.com/trip.cfm?id=33630",
+  "observed_at": "2026-10-12T11:15:25.720826+00:00",
+  "source_sha256": "3b2e924eed0a2aa209cda293b7bbc9a1a0f551168c94f8ba59cd67e48b2bc4cd",
+  "payload": {
+    "version": "dalahoo-dom-2",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33630",
+    "source_id": "33630",
+    "title": "دالاهو در جهان کتاب",
+    "primary": "دالاهو در جهان کتاب در جست‌وجوی معنای سفر |نیم‌روزه در 13 اسفند 1405 موجود کد: 33630",
+    "glance": [
+      {
+        "label": "محل حرکت",
+        "value": "سالن همایش شهر کتاب شریعتی (نزدیک‌ترین ایستگاه مترو: شهید قدوسی)",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان حرکت",
+        "value": "پنج‌شنبه 1405/12/13 - ساعت 17:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان بازگشت",
+        "value": "حدود ساعت 20:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه اصلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه محلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "استان‌ مورد بازدید",
+        "value": "تهران",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "درجه سختی",
+        "value": "",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "احتمال اجرا",
+        "value": "احتمال زیاد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "قیمت",
+        "value": "رایگان خرید آنلاین خرید آنلاین",
+        "selector": ".inaglance .right .row"
+      }
+    ],
+    "program": [],
+    "hotel_group": {
+      "id": "tb_hotel",
+      "complete": false,
+      "expected": 0,
+      "members": [],
+      "rates": [],
+      "additional_fare": ""
+    },
+    "booking": {
+      "action": "https://dalahoo.com/trip_order.cfm?id=33630",
+      "enabled": true,
+      "choices": [
+        "3"
+      ],
+      "per_person": "رایگان"
+    },
+    "sections": [
+      {
+        "selector": ".attraction[0]",
+        "text": "جاذبه‌ها سفر فقط جابه‌جا شدن از یک نقطه به نقطه دیگر نیست؛ گاهی فرصتی است برای دیدن جهان از زاویه‌ای تازه و شناخت بهتر خودمان. در این برنامه قرار است با نگاهی به کتاب‌ها، نوشته‌ها و دیدگاه‌های مختلف درباره سفر، به این پرسش بپردازیم که چرا سفر می‌کنیم و سفر چه چیزی به زندگی ما اضافه می‌کند؟ درباره رابطه سفر با شناخت، تجربه، آزادی، تغییر و مواجهه با فرهنگ‌ها و آدم‌های تازه صحبت می‌کنیم و می‌بینیم نویسندگان و متفکران مختلف چگونه به مفهوم سفر نگاه کرده‌اند. در ادامه نیز در یک گفت‌وگوی جمعی، تجربه‌ها و نگاه‌های خودمان به سفر را با هم به اشتراک می‌گذاریم."
+      },
+      {
+        "selector": ".some[0]",
+        "text": ""
+      }
+    ],
+    "source_sha256": "3b2e924eed0a2aa209cda293b7bbc9a1a0f551168c94f8ba59cd67e48b2bc4cd"
+  },
+  "listing": {
+    "id": "33630",
+    "url": "https://dalahoo.com/trip.cfm?id=33630",
+    "text": "در جست‌وجوی معنای سفر دالاهو در جهان کتاب سفر 0.5 روزه در 1405/12/13 - رایگان مقایسه جزئیات بیشتر / خرید آنلاین",
+    "selector": "#moreInfo .trippack[71]",
+    "listing_urls": [
+      "https://dalahoo.com/tourlist.cfm?type=3"
+    ]
+  },
+  "listing_at": "2026-10-12T11:09:48.817828+00:00"
+}

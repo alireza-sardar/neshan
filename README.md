@@ -72,8 +72,13 @@ var/
 ### Dalahoo fixed departures
 
 Dalahoo uses bounded anonymous HTTP collection and a separate resumable archive.
+After discovery, `python -m travel_crawlers dalahoo qualify` examines due candidates,
+records dated decisions and persists validated offers. Use `.venv/bin/python` and
+repeat bounded runs until status reports complete cohort qualification. See the
+[candidate examination report](docs/DALAHOO_CANDIDATE_QUALIFICATION.md).
 Current publication is restricted to individually qualified source programs; foreign
-partial fares and unsupported routes stay noncurrent. See [scope, commands and
+base fares retain partial pricing and additional airfare, while unreviewed routes
+stay pending and noncurrent. See [scope, commands and
 qualification evidence](docs/DALAHOO_CRAWLER.md). The Telegram browser still exposes
 only Tahagasht; this provider registration does not deploy a new Mini App agency.
 

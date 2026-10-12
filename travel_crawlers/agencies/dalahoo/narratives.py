@@ -15,7 +15,16 @@ def canonical(value):
     return re.sub(r'\s+',' ',value.translate(DIGITS).replace('\u200c',' ')).strip()
 
 def fingerprint(data):
-    return hashlib.sha256(' '.join(canonical(p['text']) for p in data['program']).encode()).hexdigest()
+    text=' '.join(canonical(p['text']) for p in data['program'])
+    if not data['program']:
+        # Films/events have no day table. Their synopsis is not a travel route:
+        # bind the complete event prose and explicit venue/mode labels instead.
+        text=json.dumps({'sections':[{**s,'text':canonical(s['text'])} for s in data['sections']
+                                    if s['selector'].startswith(('.attraction','.some'))],
+                         'venue_modes':[{**g,'value':canonical(g['value'])} for g in data['glance']
+                                        if canonical(g['label']) in {'محل حرکت','محل برگزاری','وسیله نقلیه اصلی','وسیله نقلیه محلی'}]},
+                        ensure_ascii=False,sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()
 
 @lru_cache(maxsize=1)
 def reviews():
@@ -32,7 +41,7 @@ def review_for(data):
     return None
 
 def ordered_stops(review):
-    result=[]
+    result=list(review.get('onsite_stops',[]))
     for day in review['days']:
         for name in day['stops']:
             # Continuing the same visit over midnight is not another movement;

@@ -1964,5 +1964,1148 @@
     "notes": "Reviewed variant changes lunch venue; route and rural stay are still explicit. Preserve its own conditions.",
     "conflicts": [],
     "aliases": {}
+  },
+  {
+    "id": "narrative-33426-v1",
+    "representative_id": "33426",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33426",
+    "observed_at": "2026-10-12T11:10:21.761277+00:00",
+    "source_sha256": "9f49ab1c3caf7c70752f665c6751a587c44a3ea849a69148b6cfbf1f848496aa",
+    "program_sha256": "cd11be7a09905e38a650a93317232d367210e30b95af97900f794467b61b16c5",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "منطقه الموت",
+          "روستای گازرخان",
+          "قلعه الموت",
+          "صخره های اندج",
+          "دریاچه اوان"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Road Qazvin is transit, not an invented visit; the return city is not explicitly named.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33439-v1",
+    "representative_id": "33439",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33439",
+    "observed_at": "2026-10-12T11:10:28.997980+00:00",
+    "source_sha256": "30ff8e9ef0e96f606628ee9daafe2130c1949c2f175d2e828ceabd1ffb2b2c43",
+    "program_sha256": "89e0c563fb9a25b9b9fcfd3f5803c3fd667f7ad7863c9b65745c612d2431f71b",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "آمل",
+          "چمستان",
+          "جنگل چمستان",
+          "دریاچه الیمالات"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Amol then Chamestan then forest walk to lake; optional leisure is not another stop.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33440-v1",
+    "representative_id": "33440",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33440",
+    "observed_at": "2026-10-12T11:10:32.379630+00:00",
+    "source_sha256": "28190626beadf93090488cda2bafc28f9e3634c6b6315da08ced852f92ff770b",
+    "program_sha256": "f62643a31d5f9c49b1bdaca84515a5b575a93739523b2c42c2c6849382338430",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "فیروزکوه",
+          "پل سفید",
+          "روستای سنگده",
+          "جنگل راش"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Explicit movement order; return city is unspecified.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33441-v1",
+    "representative_id": "33441",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33441",
+    "observed_at": "2026-10-12T11:10:43.592100+00:00",
+    "source_sha256": "addf123b54e12ea35f64764017bdbfa1b01defd76d46b833cb2edffff9b92cb0",
+    "program_sha256": "bc55b5172b7f1bdb2a2dcc2993f29ceb1232b3c55e60b3e5d672917752e67ca1",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "روستای ارفع ده",
+          "چشمه پراو",
+          "روستای ارفع ده"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Repeat village on return retained; Savadkuh identifies region, not an additional stop.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33446-v1",
+    "representative_id": "33446",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33446",
+    "observed_at": "2026-10-12T11:10:47.593067+00:00",
+    "source_sha256": "7445d22046ccc7a1e3eef56c09187cfa28c21af4871ec6857a5d1e73981e944e",
+    "program_sha256": "840db7f3624364c02d708eceb77e8909a2c9ff9d360639f6b41b5632c0cd769f",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "قزوین",
+          "رودبار",
+          "رستم آباد",
+          "جنگل نقله بر",
+          "روستای نقله بر"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Village on return explicit; local vehicle and walking keep owned travel modes.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33450-v1",
+    "representative_id": "33450",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33450",
+    "observed_at": "2026-10-12T11:10:47.966888+00:00",
+    "source_sha256": "706d8d7c30bc28a54088ae7eea5ff28a74fbd31cb4800a1e20e6d71daa5214e9",
+    "program_sha256": "13ca7590b58a8587009ef2494426d8f0d7fe5a1bfa9f0090e1b8bc40ec63a2c8",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "فیروزکوه",
+          "پل سفید",
+          "روستای کارمزد",
+          "جنگل آلاشت"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Day narrative travel order, not forest title inferred geography.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33453-v1",
+    "representative_id": "33453",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33453",
+    "observed_at": "2026-10-12T11:10:53.001473+00:00",
+    "source_sha256": "a6eb9599eeee35ac099392419b2b098f9ccb0d0650382cf4547dd58f01449fb6",
+    "program_sha256": "ade25730bc2d2799eb2c7a857232f9df133ba254abaf27a2fa198f8267da3d28",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "آمل",
+          "روستای بلیران",
+          "جنگل بلیران"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Hot spring walk explicitly optional, omitted from mandatory route and retained in full itinerary.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33456-v1",
+    "representative_id": "33456",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33456",
+    "observed_at": "2026-10-12T11:10:56.461134+00:00",
+    "source_sha256": "927dd604c44d46b259af75e7b5a1845c1ddf32ca64a273389936a393f0c12f2e",
+    "program_sha256": "d706d86a9ab12a1d3feda204dfad4219b739e97b204a23f96ae4334ff8a74db9",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "دریاچه آویدر",
+          "ساحل سی سنگان"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Lake before beach; lake boat leisure does not imply an extra place.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33457-v1",
+    "representative_id": "33457",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33457",
+    "observed_at": "2026-10-12T11:11:02.224450+00:00",
+    "source_sha256": "ef774871245244b7ded6b89497e5eb639a96d34f23fa24a8d17f5fe6e734fb0f",
+    "program_sha256": "83097f652a94ea7960e3726b2c759b1560a834b7984a614c9b2c7a714a31f50e",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "روستای طلاجو",
+          "جنگل مشعل",
+          "مرداب وربن",
+          "مرداب هسل"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Narrative names Varbon before Hasal, retained even though title reverses them.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33459-v1",
+    "representative_id": "33459",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33459",
+    "observed_at": "2026-10-12T11:11:12.265174+00:00",
+    "source_sha256": "01085a32d3a74e76a8eb162041c796686e44ae4065b6902ec4f4f9a20ddb2271",
+    "program_sha256": "9da70fb1f63926a8ac4a138125827148920f4de924087f2012321cfdce701fb5",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "آهار",
+          "آبشار شکرآب",
+          "آهار"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Repeated Ahār return retained.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33463-v1",
+    "representative_id": "33463",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33463",
+    "observed_at": "2026-10-12T11:11:17.729474+00:00",
+    "source_sha256": "46ff7f4e4bbcdcaedfe4a13dc1f7479d489dc81cb5856f3f5462ae80801ecc89",
+    "program_sha256": "91df5c7703fcf646c717a07475947d4a1e0c9ee6612fa1f6ef7a89664ed739fd",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "قم",
+          "خورهه",
+          "معبد سلوکی خورهه",
+          "دلیجان",
+          "غار چال نخجیر",
+          "نیاسر",
+          "چهارطاقی نیاسر"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Explicit morning towns and named monument visits; unspecified return not guessed.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33466-v1",
+    "representative_id": "33466",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33466",
+    "observed_at": "2026-10-12T11:11:21.117148+00:00",
+    "source_sha256": "ccefb833ee2171a61f1af50e34aeb62a20c466df11363cd58000484e718c4324",
+    "program_sha256": "436900c324bd25062d0e021cd793e92aad63329ca307865963cd772cd1b6ac60",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "چلاو",
+          "الیمستان"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Explicit forest trek; local vehicle return is not a new location.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33472-v1",
+    "representative_id": "33472",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33472",
+    "observed_at": "2026-10-12T11:11:21.992909+00:00",
+    "source_sha256": "c756bf72e267b60e79c957deb478ca1225c608f3119cfecae240476a0650c810",
+    "program_sha256": "f3e44544804d9349f028a7334193bdb3f97331bbd4bdc9a3243354c9c5e72150",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "میدان توپخانه",
+          "محله عودلاجان",
+          "خانه سلطان بیگم",
+          "خانه موتمن الاطبا",
+          "خانه اردیبهشت",
+          "محله عودلاجان",
+          "خیابان باب همایون",
+          "خانه تاریخی صدراعظم"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Walking tour, exact sequence and termination at Sadr house, not return to origin.",
+    "conflicts": [],
+    "aliases": {},
+    "included_mode": "walking"
+  },
+  {
+    "id": "narrative-33482-v1",
+    "representative_id": "33482",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33482",
+    "observed_at": "2026-10-12T11:11:24.487823+00:00",
+    "source_sha256": "9897982196f0108beea18b6ee12f3cf8b9af7da6fe95b9abdf9da495f116a99e",
+    "program_sha256": "8abdd28c1393a581c7e82b857a867fb407d5e651b2cf2496946ffa8618e3d6b0",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "آرامگاه سر قبر آقا",
+          "کاروانسرای خانات"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Urban walk visit sequence; home return not an invented location. No explicit vehicle or walking mode claim; included transport mode remains unknown.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33487-v1",
+    "representative_id": "33487",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33487",
+    "observed_at": "2026-10-12T11:11:27.475808+00:00",
+    "source_sha256": "1674ee28266c8484902049b37d58c6830e5b3d62ab770e6a5fc94e6e0aa74e5a",
+    "program_sha256": "77e00b0f44e71b5ec4006be0fc9f5b2bdd2df6757afac75dfdfa902e914a6c42",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "برج آزادی"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Interior venue visit, walking degree explicitly stated.",
+    "conflicts": [],
+    "aliases": {},
+    "included_mode": "walking"
+  },
+  {
+    "id": "narrative-33488-v1",
+    "representative_id": "33488",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33488",
+    "observed_at": "2026-10-12T11:11:32.459157+00:00",
+    "source_sha256": "a8579893c5bfa63c00fa25d91ebba8f6f2819577698e7d3651982deeb2306d87",
+    "program_sha256": "3351d6d9e99cfaf10ff1eebdbb21192b7f2041248b9070602aa27ee2d68264a2",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "میدان تجریش",
+          "خیابان ولیعصر",
+          "پارک قلمستان",
+          "باغ فردوس",
+          "پارک وی",
+          "بازار صفویه",
+          "پارک ملت",
+          "پارک ساعی",
+          "میدان ولیعصر",
+          "بلوار کشاورز",
+          "چهارراه ولیعصر",
+          "پارک دانشجو",
+          "تئاتر شهر",
+          "میدان منیریه",
+          "میدان راه آهن"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Narrative alternating walking/BRT; exterior Garden Ferdows/Theatre and distant railway view are not interior visits. Tour ends at railway square.",
+    "conflicts": [],
+    "aliases": {},
+    "included_mode": "walking",
+    "additional_modes": [
+      "bus"
+    ]
+  },
+  {
+    "id": "narrative-33503-v1",
+    "representative_id": "33503",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33503",
+    "observed_at": "2026-10-12T11:11:35.325891+00:00",
+    "source_sha256": "ffb2c0385eff84908fed1166b2b906d4f1dc70d671dbebd923c8034d608e4715",
+    "program_sha256": "e20bfa198cd3d30a8963aaec851c62d33bbd773ff61275d12670cbbffd18897f",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "لفور",
+          "جنگل لفور",
+          "آبشار ترز"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "River crossing is activity, not an invented destination.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33538-v1",
+    "representative_id": "33538",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33538",
+    "observed_at": "2026-10-12T11:12:18.839753+00:00",
+    "source_sha256": "f8bea6700006219745bef54ceaaf896076f6a2c99a6d660de21b5474cda98c01",
+    "program_sha256": "847952ed47f835ac03fb0b1fe3227ac330a780b5e9052adb7566ccea81a92b7b",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "بام تهران",
+          "قله توچال",
+          "شهرستانک",
+          "چشمه کل کیله",
+          "شکارگاه ناصری"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Cable car explicitly precedes trek, rock inscription belongs to hunting lodge visit.",
+    "conflicts": [],
+    "aliases": {},
+    "additional_modes": [
+      "cable_car"
+    ]
+  },
+  {
+    "id": "narrative-33517-v1",
+    "representative_id": "33517",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33517",
+    "observed_at": "2026-10-12T11:11:39.494219+00:00",
+    "source_sha256": "137d654a01de282a5c5701d153b254eaeb840191a70803bf09a3b84a10a8cd37",
+    "program_sha256": "1584ae68d5dd8c231d6ea956f85a18a45f1374334df9441c23786540fb4b723d",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33518-v1",
+    "representative_id": "33518",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33518",
+    "observed_at": "2026-10-12T11:11:45.744017+00:00",
+    "source_sha256": "6c4989e8601608c9a1b26df83fa6b7a953b51dc8f151743cf6830f1cde13aa6a",
+    "program_sha256": "7e005ffa16ac83358d1f294c032136acf5904467279c0ae1e4a89ef937327e26",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33519-v1",
+    "representative_id": "33519",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33519",
+    "observed_at": "2026-10-12T11:11:49.149433+00:00",
+    "source_sha256": "ce126a4498164ba412fd5eed0e8e92d35593b413b28a968979e70760cfd6a960",
+    "program_sha256": "2ced3c1c4e6be965c9742b554287d1877660e22e6b7c32a94e65658834b925fd",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33520-v1",
+    "representative_id": "33520",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33520",
+    "observed_at": "2026-10-12T11:11:53.353982+00:00",
+    "source_sha256": "5044c1614256b33e980107fd550ebafbbbe0eeaee8008c60b0b9bd238498b1e2",
+    "program_sha256": "3bc17d6c6db4bd0ca2087895c956719f36fb698830c35e65bd72b8bc8ab4fc9f",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33521-v1",
+    "representative_id": "33521",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33521",
+    "observed_at": "2026-10-12T11:11:56.317834+00:00",
+    "source_sha256": "b4049cad2e05ed82ad4d9480f690eb5368dbf422f206ea2d80da8818508f2ff7",
+    "program_sha256": "764d87e023828dcaac084db18934dc931be2d74c8977b59120b8e3600276b101",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33522-v1",
+    "representative_id": "33522",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33522",
+    "observed_at": "2026-10-12T11:11:59.320604+00:00",
+    "source_sha256": "d9a5acd32fd3f24cfa99f0e914a24c398ac7cb8ef316d2cf86fde9562a94b92f",
+    "program_sha256": "887a9d6a9219bf7294d7b1b7c7492ab863e68e2d4379fcdc85c2e0f2d8fa3f24",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33523-v1",
+    "representative_id": "33523",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33523",
+    "observed_at": "2026-10-12T11:12:02.630785+00:00",
+    "source_sha256": "87385e48bfab8f670d2cd7acfcd4daac8be967f086365f582e1e11956fa6ac84",
+    "program_sha256": "99c2a564691b4a99c3752f52c08ecd05a48b7276976910672e341d28db7177d0",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33524-v1",
+    "representative_id": "33524",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33524",
+    "observed_at": "2026-10-12T11:12:05.722622+00:00",
+    "source_sha256": "fba58795db19936e42ca672aee3e9bc34065828201ff408d53fb3de0fab7de90",
+    "program_sha256": "ec57d60bcfe16c3fc3cd2819502561d3fab80c310d4667c0f943f74a6f07abbc",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33525-v1",
+    "representative_id": "33525",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33525",
+    "observed_at": "2026-10-12T11:12:12.528079+00:00",
+    "source_sha256": "a63b200f5310750fdd9bb614dfb63c29e2bdea0e26758e2ef0ab2c29982f781b",
+    "program_sha256": "1e042ea2079eb3c6e3cca7ba06a0a021a702242a593409919ee63553f960561d",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33526-v1",
+    "representative_id": "33526",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33526",
+    "observed_at": "2026-10-12T11:12:18.368566+00:00",
+    "source_sha256": "d27d8d1e9bb6be5db37f3050b7e7f650834c2751ad080e5679a2af09828ecdfd",
+    "program_sha256": "14e590a475c2cb4d711fd3bc1f19568b3371919aa90d87915bbcbcf78e0d6041",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite cinema screening; movie story locations/release years are not travel stops/dates. Venue and no-vehicle labels own applicability.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "پردیس سینمایی هدیش مال"
+    ]
+  },
+  {
+    "id": "narrative-33540-v1",
+    "representative_id": "33540",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33540",
+    "observed_at": "2026-10-12T11:12:23.044742+00:00",
+    "source_sha256": "739f359f431a7c989400dfb7331d6b93d301bd173e0788eff31a96cf05c038d0",
+    "program_sha256": "8a9ae21a8892b5bab87b8861a5e091caf46f6b04d69e5e4bae5bf3d0c448f79f",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کافه رستوران عمارت کلاه فرنگی"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Single-venue interaction workshop with day-owned time blocks. No intercity transport or accommodation. Source-declared language remains in full prose.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true
+  },
+  {
+    "id": "narrative-33541-v1",
+    "representative_id": "33541",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33541",
+    "observed_at": "2026-10-12T11:12:29.799149+00:00",
+    "source_sha256": "063ab51084bb9c07fdd7bf4368bdc5c8bdabb672f3ad5d82a6a13a533ef946fd",
+    "program_sha256": "4b5f6b74f1db2e8b970ad5ed6cadedafc91c80c7d2c8ed8c79c0203c4b595c8d",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کافه رستوران عمارت کلاه فرنگی"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Single-venue interaction workshop with day-owned time blocks. No intercity transport or accommodation. Source-declared language remains in full prose.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true
+  },
+  {
+    "id": "narrative-33542-v1",
+    "representative_id": "33542",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33542",
+    "observed_at": "2026-10-12T11:12:32.606162+00:00",
+    "source_sha256": "dce33b429dcba75d961b57c07ae51056bfd89b2c49efc762cd5afdc6c8627357",
+    "program_sha256": "a9d8858f0da2cbf6e0129c52a95dfa0257f26f4c59193798cdac12340c671c90",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کافه رستوران عمارت کلاه فرنگی"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Single-venue interaction workshop with day-owned time blocks. No intercity transport or accommodation. Source-declared language remains in full prose.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true
+  },
+  {
+    "id": "narrative-33543-v1",
+    "representative_id": "33543",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33543",
+    "observed_at": "2026-10-12T11:12:38.116540+00:00",
+    "source_sha256": "3f997200728376712ffc1918c71141eaf6a76d9787e4fd744a44fa9df1e4b123",
+    "program_sha256": "c3a3a078829b41a93b9e2f91b1355f02cc4ba3cc497c219ad3739f5302bf729e",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کافه رستوران عمارت کلاه فرنگی"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Single-venue interaction workshop with day-owned time blocks. No intercity transport or accommodation. Source-declared language remains in full prose. Conflict: day narrative names cafe Ann while labelled venue names Kolah Farangi; not current until source resolves.",
+    "conflicts": [
+      "onsite_venue"
+    ],
+    "aliases": {},
+    "transport_not_applicable": true
+  },
+  {
+    "id": "narrative-33544-v1",
+    "representative_id": "33544",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33544",
+    "observed_at": "2026-10-12T11:12:41.266491+00:00",
+    "source_sha256": "e933ed73b4e34428dde1a9f94a79656d5421f63063fa56cda19b9744c72deed9",
+    "program_sha256": "15a31c91b61569ffe1b9f2082f5625c2195ce842439d84c60c7d48e91de7588f",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کافه رستوران عمارت کلاه فرنگی"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Single-venue interaction workshop with day-owned time blocks. No intercity transport or accommodation. Source-declared language remains in full prose.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true
+  },
+  {
+    "id": "narrative-33565-v1",
+    "representative_id": "33565",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33565",
+    "observed_at": "2026-10-12T11:13:23.599800+00:00",
+    "source_sha256": "68f3ab300799c90d7ba19685ffb42621e692aeb703bf128c3af136ba8776f666",
+    "program_sha256": "a6e42db3e067d601954cd9a10503af0efba8ad9530b47b0a45b49d2a3dc155b4",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کلاردشت",
+          "مرداب دیوک",
+          "جنگل های کلاردشت",
+          "سلمان شهر"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Trek lake to MotelleQu ends at Salman Shahr, the same source city; retain alias without duplicate city visits. Chalus road is transit.",
+    "conflicts": [],
+    "aliases": {
+      "سلمان شهر": [
+        "متل قو"
+      ]
+    }
+  },
+  {
+    "id": "narrative-33581-v1",
+    "representative_id": "33581",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33581",
+    "observed_at": "2026-10-12T11:14:06.477209+00:00",
+    "source_sha256": "53cff8c11c1a8c50489f4f26d3d439affcf8a5edf3f63fd32133384563c37c91",
+    "program_sha256": "48fbb0fd0bdfdff01543dede9e35033bc53d9e59e01843a9f503a17fb229803a",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "روستای بلیران",
+          "جنگل بلیران",
+          "آبگرم بلیران",
+          "نارنجستان"
+        ]
+      }
+    ],
+    "return_destination": "تهران",
+    "stays": [],
+    "notes": "Here hot springs are explicitly visited, unlike optional 33453. Explicit minibus summary and bus return prose retained.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33582-v1",
+    "representative_id": "33582",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33582",
+    "observed_at": "2026-10-12T11:14:10.463766+00:00",
+    "source_sha256": "dc3512f103a1385c2213c819e47d398f5f58bd9cb1c4779859adc6a79822c06a",
+    "program_sha256": "97e74b164a7120dc6be6b657d76d05556859d7ed5c1858c9158dddb504ddda47",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "شیرگاه",
+          "دریاچه لفور",
+          "روستای بورخانی",
+          "جنگل لفور",
+          "شیرگاه"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Explicit lake viewpoint is a peripheral visit before village-to-forest trek; repeated Shirgah arrival retained. Return city unspecified.",
+    "conflicts": [],
+    "aliases": {}
+  },
+  {
+    "id": "narrative-33606-v1",
+    "representative_id": "33606",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33606",
+    "observed_at": "2026-10-12T11:14:31.335181+00:00",
+    "source_sha256": "ceecb1f9ed20e5ca2c034cc55031265e7e21a92f02df04252ef122c31de38004",
+    "program_sha256": "19c79d64cce0caa20aa62ff1fe1896d8e0db0b48bd9043d2b2c2083fef480a45",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "بام تهران",
+          "ایستگاه دوم تله کابین توچال",
+          "بام تهران"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Free walk to station and back. Optional return cable car is contingent and excluded from included transport.",
+    "conflicts": [],
+    "aliases": {},
+    "included_mode": "walking"
+  },
+  {
+    "id": "narrative-33616-v1",
+    "representative_id": "33616",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33616",
+    "observed_at": "2026-10-12T11:14:57.023430+00:00",
+    "source_sha256": "48eac1e6f25de8433b057cf5181049fdfe9652cda31b022a9fd0405c7638f65e",
+    "program_sha256": "eec4742725481d1ce1ea7667150f7c94422c3e6e30c05f52a045944d42b76e3c",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "خانه تاریخی صدراعظم"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite Kerman music; Kerman is cultural theme, not travel destination. 1.5m Toman credit included in ticket, menu overage and optional dishes not a fabricated total.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true
+  },
+  {
+    "id": "narrative-33617-v1",
+    "representative_id": "33617",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33617",
+    "observed_at": "2026-10-12T11:14:58.794517+00:00",
+    "source_sha256": "cb38f378ff7412b239dc5223746d9b6648548d674b575a494b207e998e1948d3",
+    "program_sha256": "438f401522ef26615fa9b1404a91e89c7d9c0ae467466d253a0f134c6634ac90",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "خانه تاریخی صدراعظم"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite Baluch music; Baluchistan is a theme, not travel. Included restaurant credit and optional separate henna cost retained in prose.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true
+  },
+  {
+    "id": "narrative-33626-v1",
+    "representative_id": "33626",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33626",
+    "observed_at": "2026-10-12T11:15:06.604976+00:00",
+    "source_sha256": "4987e3d93040e39a2c7fc1c6fb3d87664a1a7e85f25f1615b6aae3d0511760fe",
+    "program_sha256": "e96c878386021567161fdc6a7df34798f58ac371a8f280e880f7636018f28223",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite free literary discussion. Russian/Arab/Spanish locations and authors describe literature, not itinerary or travel dates.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "سالن همایش شهر کتاب شریعتی"
+    ]
+  },
+  {
+    "id": "narrative-33627-v1",
+    "representative_id": "33627",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33627",
+    "observed_at": "2026-10-12T11:15:14.871019+00:00",
+    "source_sha256": "62edeb8e28bf1bb9645c128be496783459b4e3d700828a2964be13707ac2e180",
+    "program_sha256": "f1d6a38c0c12136ab1b2d32bc84b3c940a64381f4d7363941cf64d50ea80173c",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite free literary discussion. Russian/Arab/Spanish locations and authors describe literature, not itinerary or travel dates.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "سالن همایش شهر کتاب شریعتی"
+    ]
+  },
+  {
+    "id": "narrative-33628-v1",
+    "representative_id": "33628",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33628",
+    "observed_at": "2026-10-12T11:15:17.712745+00:00",
+    "source_sha256": "ae8057a36286555502f83420f0da0e67e1fdf1c794d26c4e1f332e666a648156",
+    "program_sha256": "937fc02bee1dde05904b856a62e3636b87cf80d690d98a09ed92dcf538af0eeb",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite free literary discussion. Russian/Arab/Spanish locations and authors describe literature, not itinerary or travel dates.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "سالن همایش شهر کتاب شریعتی"
+    ]
+  },
+  {
+    "id": "narrative-33629-v1",
+    "representative_id": "33629",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33629",
+    "observed_at": "2026-10-12T11:15:22.642722+00:00",
+    "source_sha256": "d9937ac45f93151fb4e5795bd394dad42f10426c49276681cb0efbcccf9046ab",
+    "program_sha256": "cc1d1c079fb5fd3de763ce94aeb83d8ac958ad0ca75f83c1ed808e65b7576a73",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite free literary discussion. Russian/Arab/Spanish locations and authors describe literature, not itinerary or travel dates.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "سالن همایش شهر کتاب شریعتی"
+    ]
+  },
+  {
+    "id": "narrative-33630-v1",
+    "representative_id": "33630",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33630",
+    "observed_at": "2026-10-12T11:15:25.720826+00:00",
+    "source_sha256": "3b2e924eed0a2aa209cda293b7bbc9a1a0f551168c94f8ba59cd67e48b2bc4cd",
+    "program_sha256": "83d48d3c136e5fc84dc9ff34f575041cf25e4b0e3e9b85f4040c775102c6bb50",
+    "days": [],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Onsite free literary discussion. Russian/Arab/Spanish locations and authors describe literature, not itinerary or travel dates.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "onsite_stops": [
+      "سالن همایش شهر کتاب شریعتی"
+    ]
+  },
+  {
+    "id": "narrative-33662-v1",
+    "representative_id": "33662",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33662",
+    "observed_at": "2026-10-12T11:16:47.469607+00:00",
+    "source_sha256": "5289ab337a56b26b4aee3861ee455c5022f99eef31717ca8177d1c674be42b7e",
+    "program_sha256": "ea649afce69a0784af0bcb0a6d7ed260ce4a3d116b41155ad84e0f8b9fc49456",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کاخ مرمر"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Single interior palace visit. Sheikh Lotfollah dome is an architectural comparison, not another stop.",
+    "conflicts": [],
+    "aliases": {},
+    "included_mode": "walking"
+  },
+  {
+    "id": "narrative-33670-v1",
+    "representative_id": "33670",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33670",
+    "observed_at": "2026-10-12T11:17:16.157067+00:00",
+    "source_sha256": "c3daec492760c115cb2b022adacfd8b316514a4a1c95a5efa11e5566a887a30d",
+    "program_sha256": "e03f771c0a21ffb4e2fdf9528bbf6125e44e9931115d9b63a2e9b6bb41363c33",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "آرامستان دولاب"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Visit to Polish/Russian cemetery sections; Poland/Russia are not destinations. Exact Dolab entrance retained.",
+    "conflicts": [],
+    "aliases": {},
+    "included_mode": "walking"
+  },
+  {
+    "id": "narrative-33672-v1",
+    "representative_id": "33672",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33672",
+    "observed_at": "2026-10-12T11:17:39.029345+00:00",
+    "source_sha256": "66a787c98eaa724b14a1fd078c60aa87186958ac47e5ee9ab2b6cf55e9c8dd90",
+    "program_sha256": "240a6c54e0d8bd17c1cb5d580da83a5753ea0c75ba680c71fbd5301709d74148",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "سینما آزادی"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Free meetup registration excludes mandatory cinema ticket payable by companions; not a free final total. 18:15 assembly and 18:30 declared start retain original contexts.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "additional_costs": [
+      {
+        "label": "بلیط سینما بر عهده همراهان",
+        "claim": "هزینه بلیط سینما بر عهده همراهان عزیز است.",
+        "selector": ".itinerary .eachday[0] .dish[0]",
+        "mandatory": true,
+        "amount_status": "unpriced"
+      }
+    ]
+  },
+  {
+    "id": "narrative-33673-v1",
+    "representative_id": "33673",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33673",
+    "observed_at": "2026-10-12T11:17:42.729468+00:00",
+    "source_sha256": "32c1132928ffe3ab4e67e7f09e8d4a013b0b85c210e410fa341e6a769c112cb1",
+    "program_sha256": "360961dcd7d7db78e7533df55844b63415b38d1d34cbcc55f44ad3fc50c5b3d5",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "کافه رستوران عمارت کلاه فرنگی"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Paid contestant admission includes 500k Toman menu credit. 12m Toman prize is not tour price. Noncontestant companions can enter free, own food extra; contestant fare must not price companions.",
+    "conflicts": [],
+    "aliases": {},
+    "transport_not_applicable": true,
+    "included_credit": {
+      "amount_decimal": "5000000",
+      "currency_code": "IRR",
+      "original_text": "۵۰۰ هزار تومان اعتبار خرید",
+      "selector": ".itinerary .eachday[0] .dish[0]"
+    },
+    "price_basis_context": "Contestant admission; free noncontestant companion admission and separately payable food are not this price line."
+  },
+  {
+    "id": "narrative-33681-v1",
+    "representative_id": "33681",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33681",
+    "observed_at": "2026-10-12T11:18:00.092284+00:00",
+    "source_sha256": "625d226eb60bdeeb88d1a00b96e9eba79a8b77df4bcf230bd4bcaf5b951a043a",
+    "program_sha256": "2db68121f84008463f28b4288328e8a5dcce40281fd02aa73c4b340b13b77bb9",
+    "days": [
+      {
+        "day": 1,
+        "selector": ".itinerary .eachday[0]",
+        "stops": [
+          "سبزه میدان",
+          "تیمچه حاجب الدوله",
+          "مسجد عتیق",
+          "مسجد امام بازار",
+          "سرای امیر",
+          "چهارسوق بزرگ",
+          "مقبره لطفعلی خان زند",
+          "قهوه خانه حاج علی درویش",
+          "بازار تهران"
+        ]
+      }
+    ],
+    "return_destination": null,
+    "stays": [],
+    "notes": "Ordered market walking visits; historical periods not date fields; endpoint market, no invented return. No explicit vehicle or walking mode claim; included transport mode remains unknown.",
+    "conflicts": [],
+    "aliases": {}
   }
 ]

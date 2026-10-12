@@ -1,0 +1,98 @@
+{
+  "source_url": "https://dalahoo.com/trip.cfm?id=33525",
+  "observed_at": "2026-10-12T11:12:12.528079+00:00",
+  "source_sha256": "a63b200f5310750fdd9bb614dfb63c29e2bdea0e26758e2ef0ab2c29982f781b",
+  "payload": {
+    "version": "dalahoo-dom-2",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33525",
+    "source_id": "33525",
+    "title": "شب سینما",
+    "primary": "شب سینما The Peanut Butter Falcon - پردیس هدیش مال |نیم‌روزه در 20 آذر 1405 موجود کد: 33525",
+    "glance": [
+      {
+        "label": "محل حرکت",
+        "value": "پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان حرکت",
+        "value": "جمعه 1405/09/20 - ساعت 19:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان بازگشت",
+        "value": "حدود ساعت 22:30",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه اصلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه محلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "استان‌ مورد بازدید",
+        "value": "تهران",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "درجه سختی",
+        "value": "",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "احتمال اجرا",
+        "value": "احتمال زیاد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "قیمت",
+        "value": "500,000 تومان خرید آنلاین خرید آنلاین",
+        "selector": ".inaglance .right .row"
+      }
+    ],
+    "program": [],
+    "hotel_group": {
+      "id": "tb_hotel",
+      "complete": false,
+      "expected": 0,
+      "members": [],
+      "rates": [],
+      "additional_fare": ""
+    },
+    "booking": {
+      "action": "https://dalahoo.com/trip_order.cfm?id=33525",
+      "enabled": true,
+      "choices": [
+        "1",
+        "3"
+      ],
+      "per_person": "500,000 تومان"
+    },
+    "sections": [
+      {
+        "selector": ".attraction[0]",
+        "text": "جاذبه‌ها فیلم The Peanut Butter Falcon (شاهین کره بادام‌زمینی) در ژانر ماجراجویی، کمدی و درام، به کارگردانی Tyler Nilson و Michael Schwartz ساخته شده است. داستان فیلم درباره زک، جوانی مبتلا به سندرم داون است که برای دنبال کردن رؤیای خود و تبدیل شدن به یک کشتی‌گیر حرفه‌ای، از محل نگهداری‌اش فرار می‌کند. او در مسیر با تایلر، ماهیگیری جوان که از دست گذشته‌اش فرار می‌کند، آشنا می‌شود و این دو همراه با النور، سفری جاده‌ای را آغاز می‌کنند که به دوستی، امید و پیدا کردن مسیر تازه‌ای در زندگی منجر می‌شود. این فیلم با بازی Shia LaBeouf، Zack Gottsagen، Dakota Johnson و John Hawkes در ۹ آگوست ۲۰۱۹ در آمریکا اکران شد و در سایت IMDb امتیاز ۷.۶ از ۱۰ را به دست آورده است."
+      },
+      {
+        "selector": ".some[0]",
+        "text": ""
+      }
+    ],
+    "source_sha256": "a63b200f5310750fdd9bb614dfb63c29e2bdea0e26758e2ef0ab2c29982f781b"
+  },
+  "listing": {
+    "id": "33525",
+    "url": "https://dalahoo.com/trip.cfm?id=33525",
+    "text": "The Peanut Butter Falcon - پردیس هدیش مال شب سینما سفر 0.5 روزه در 1405/09/20 - 500,000 تومان مقایسه جزئیات بیشتر / خرید آنلاین",
+    "selector": "#moreInfo .trippack[63]",
+    "listing_urls": [
+      "https://dalahoo.com/tourlist.cfm?type=3"
+    ]
+  },
+  "listing_at": "2026-10-12T11:09:48.817828+00:00"
+}

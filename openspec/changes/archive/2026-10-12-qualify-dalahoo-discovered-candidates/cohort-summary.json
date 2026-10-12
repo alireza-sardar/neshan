@@ -1,0 +1,20 @@
+{
+  "candidates": 939,
+  "examined": 939,
+  "unexamined": 0,
+  "due": 0,
+  "catalog_saved": 909,
+  "states": {
+    "approved": 110,
+    "source_conflict": 2,
+    "rejected": 729,
+    "source_incomplete": 68,
+    "retired": 30
+  },
+  "complete": true,
+  "checked_at": "2026-10-12T12:20:12.684852+00:00",
+  "current_products": 110,
+  "current_owned_offers": 114,
+  "inconsistencies": [],
+  "scope": "Latest seven-map discovery cohort plus three primary listings; public offers require agency confirmation"
+}

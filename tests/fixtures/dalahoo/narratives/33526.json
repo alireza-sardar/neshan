@@ -1,0 +1,98 @@
+{
+  "source_url": "https://dalahoo.com/trip.cfm?id=33526",
+  "observed_at": "2026-10-12T11:12:18.368566+00:00",
+  "source_sha256": "d27d8d1e9bb6be5db37f3050b7e7f650834c2751ad080e5679a2af09828ecdfd",
+  "payload": {
+    "version": "dalahoo-dom-2",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33526",
+    "source_id": "33526",
+    "title": "شب سینما",
+    "primary": "شب سینما A Haunting in Venice - پردیس هدیش مال |نیم‌روزه در 27 آذر 1405 موجود کد: 33526",
+    "glance": [
+      {
+        "label": "محل حرکت",
+        "value": "پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان حرکت",
+        "value": "جمعه 1405/09/27 - ساعت 19:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان بازگشت",
+        "value": "حدود ساعت 21:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه اصلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه محلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "استان‌ مورد بازدید",
+        "value": "تهران",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "درجه سختی",
+        "value": "",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "احتمال اجرا",
+        "value": "احتمال زیاد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "قیمت",
+        "value": "500,000 تومان خرید آنلاین خرید آنلاین",
+        "selector": ".inaglance .right .row"
+      }
+    ],
+    "program": [],
+    "hotel_group": {
+      "id": "tb_hotel",
+      "complete": false,
+      "expected": 0,
+      "members": [],
+      "rates": [],
+      "additional_fare": ""
+    },
+    "booking": {
+      "action": "https://dalahoo.com/trip_order.cfm?id=33526",
+      "enabled": true,
+      "choices": [
+        "1",
+        "3"
+      ],
+      "per_person": "500,000 تومان"
+    },
+    "sections": [
+      {
+        "selector": ".attraction[0]",
+        "text": "جاذبه‌ها فیلم A Haunting in Venice (تسخیرشدگی در ونیز) در ژانر جنایی، درام، معمایی و ترسناک، به کارگردانی Kenneth Branagh ساخته شده است. داستان فیلم در ونیز پس از جنگ جهانی دوم روایت می‌شود؛ جایی که هرکول پوآرو بازنشسته، در یک جلسه احضار ارواح شرکت می‌کند، اما پس از وقوع یک قتل، مجبور می‌شود بار دیگر توانایی خود را در حل یک معمای پیچیده به کار بگیرد. این فیلم با بازی Kenneth Branagh، Michelle Yeoh، Tina Fey و Jamie Dornan در ۱۵ سپتامبر ۲۰۲۳ در آمریکا اکران شد و در سایت IMDb امتیاز ۶.۵ از ۱۰ را به دست آورده است"
+      },
+      {
+        "selector": ".some[0]",
+        "text": ""
+      }
+    ],
+    "source_sha256": "d27d8d1e9bb6be5db37f3050b7e7f650834c2751ad080e5679a2af09828ecdfd"
+  },
+  "listing": {
+    "id": "33526",
+    "url": "https://dalahoo.com/trip.cfm?id=33526",
+    "text": "A Haunting in Venice - پردیس هدیش مال شب سینما سفر 0.5 روزه در 1405/09/27 - 500,000 تومان مقایسه جزئیات بیشتر / خرید آنلاین",
+    "selector": "#moreInfo .trippack[66]",
+    "listing_urls": [
+      "https://dalahoo.com/tourlist.cfm?type=3"
+    ]
+  },
+  "listing_at": "2026-10-12T11:09:48.817828+00:00"
+}

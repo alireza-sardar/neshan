@@ -1,0 +1,97 @@
+{
+  "source_url": "https://dalahoo.com/trip.cfm?id=33629",
+  "observed_at": "2026-10-12T11:15:22.642722+00:00",
+  "source_sha256": "d9937ac45f93151fb4e5795bd394dad42f10426c49276681cb0efbcccf9046ab",
+  "payload": {
+    "version": "dalahoo-dom-2",
+    "source_url": "https://dalahoo.com/trip.cfm?id=33629",
+    "source_id": "33629",
+    "title": "دالاهو در جهان کتاب",
+    "primary": "دالاهو در جهان کتاب از سروانتس تا مارکز؛ سفری به ادبیات اسپانیایی‌زبان |نیم‌روزه در 15 بهمن 1405 موجود کد: 33629",
+    "glance": [
+      {
+        "label": "محل حرکت",
+        "value": "سالن همایش شهر کتاب شریعتی (نزدیک‌ترین ایستگاه مترو: شهید قدوسی)",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان حرکت",
+        "value": "پنج‌شنبه 1405/11/15 - ساعت 17:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "زمان بازگشت",
+        "value": "حدود ساعت 20:00",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه اصلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "وسیله نقلیه محلی",
+        "value": "ندارد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "استان‌ مورد بازدید",
+        "value": "تهران",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "درجه سختی",
+        "value": "",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "احتمال اجرا",
+        "value": "احتمال زیاد",
+        "selector": ".inaglance .right .row"
+      },
+      {
+        "label": "قیمت",
+        "value": "رایگان خرید آنلاین خرید آنلاین",
+        "selector": ".inaglance .right .row"
+      }
+    ],
+    "program": [],
+    "hotel_group": {
+      "id": "tb_hotel",
+      "complete": false,
+      "expected": 0,
+      "members": [],
+      "rates": [],
+      "additional_fare": ""
+    },
+    "booking": {
+      "action": "https://dalahoo.com/trip_order.cfm?id=33629",
+      "enabled": true,
+      "choices": [
+        "3"
+      ],
+      "per_person": "رایگان"
+    },
+    "sections": [
+      {
+        "selector": ".attraction[0]",
+        "text": "جاذبه‌ها ادبیات اسپانیایی‌زبان یکی از متنوع‌ترین و تأثیرگذارترین جریان‌های ادبی جهان است؛ ادبیاتی که از آثار کلاسیک نویسندگانی مثل میگل د سروانتس تا رمان‌ها و داستان‌های معاصر اسپانیا و آمریکای لاتین را در بر می‌گیرد. در این برنامه قرار است با نگاهی به مهم‌ترین نویسندگان و آثار ادبیات اسپانیایی‌زبان، با بخشی از فرهنگ، تاریخ و فضای اجتماعی این کشورها آشنا شویم و ببینیم نویسندگان این حوزه چگونه درباره موضوعاتی مثل عشق، تنهایی، هویت، خانواده، سیاست و زندگی روزمره نوشته‌اند. در کنار معرفی آثار و نویسندگان، درباره ویژگی‌های ادبیات اسپانیایی‌زبان و تأثیر آن بر ادبیات جهان نیز گفت‌وگو خواهیم کرد."
+      },
+      {
+        "selector": ".some[0]",
+        "text": ""
+      }
+    ],
+    "source_sha256": "d9937ac45f93151fb4e5795bd394dad42f10426c49276681cb0efbcccf9046ab"
+  },
+  "listing": {
+    "id": "33629",
+    "url": "https://dalahoo.com/trip.cfm?id=33629",
+    "text": "از سروانتس تا مارکز؛ سفری به ادبیات اسپانیایی‌زبان دالاهو در جهان کتاب سفر 0.5 روزه در 1405/11/15 - رایگان مقایسه جزئیات بیشتر / خرید آنلاین",
+    "selector": "#moreInfo .trippack[69]",
+    "listing_urls": [
+      "https://dalahoo.com/tourlist.cfm?type=3"
+    ]
+  },
+  "listing_at": "2026-10-12T11:09:48.817828+00:00"
+}

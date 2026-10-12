@@ -11,7 +11,7 @@ from .provider import DalahooCrawler
 
 async def run(args):
     started,cpu=time.monotonic(),time.process_time()
-    async with DalahooCrawler(db=args.db,max_requests=args.max_requests,seconds=args.seconds,force_refresh=args.force_refresh) as crawler:
+    async with DalahooCrawler(db=args.db,max_requests=args.max_requests,seconds=args.seconds,force_refresh=args.force_refresh,qualify=args.command=='qualify') as crawler:
         final=None
         discovery_status=None
         if args.command=='discover':
@@ -25,17 +25,18 @@ async def run(args):
                                                 CrawlBudget(max_tours=args.max_tours,delay=args.delay),force=args.force_normalize):
                     print(event.model_dump_json(),flush=True)
                     final=event
+                    if event.kind in {'saved','skipped'}:crawler.catalog_persisted(event.tour_id)
             finally:catalog.close()
         metrics={**crawler.client.metrics(),'elapsed_seconds':round(time.monotonic()-started,3),
                  'process_cpu_seconds':round(time.process_time()-cpu,3),
                  'process_vmhwm':next(l.strip() for l in Path('/proc/self/status').read_text().splitlines() if l.startswith('VmHWM')),
                  'memory_scope':'Fresh Python process; excludes Chrome; raw archive/catalog are separate'}
         print(json.dumps({'metrics':metrics}),flush=True)
-    return 2 if final and final.failed or args.command=='discover' and discovery_status!='complete' else 0
+    return 2 if final and (final.failed or args.command=='qualify' and not final.coverage['qualification']['complete']) or args.command=='discover' and discovery_status!='complete' else 0
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['crawl','normalize','status','discover'])
+    parser.add_argument('command',choices=['crawl','normalize','status','discover','qualify'])
     parser.add_argument('--db',type=Path,default=agency_data_dir('dalahoo')/'archive.sqlite3')
     parser.add_argument('--catalog',type=Path,default=DEFAULT_CATALOG)
     parser.add_argument('--url',action='append',default=[],help='Restrict details; primary listings and sitemap discovery are still checked')
@@ -52,12 +53,18 @@ def main(argv=None):
         import sqlite3
         from types import SimpleNamespace
         from .sitemap import Inventory
+        from .qualification import Qualification
+        from .normalize import VERSION
         db=sqlite3.connect(args.db.resolve().as_uri()+'?mode=ro',uri=True)
         db.row_factory=sqlite3.Row
         try:
             print(json.dumps({'units':db.execute('SELECT count(*) FROM units').fetchone()[0],
                               'states':dict(db.execute('SELECT status,count(*) FROM units GROUP BY status')),
                               'sitemap':Inventory(SimpleNamespace(db=db)).summary() if db.execute("SELECT 1 FROM sqlite_master WHERE name='sitemap_runs'").fetchone() else {'status':'not_checked'}}))
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='qualification'").fetchone():
+                from .store import Store
+                store=Store.__new__(Store);store.db=db
+                print(json.dumps({'qualification':Qualification(store,VERSION).summary()}))
         finally:db.close()
         return 0
     return asyncio.run(run(args))

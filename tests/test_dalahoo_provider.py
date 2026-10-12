@@ -198,7 +198,9 @@ class NormalizationTests(unittest.TestCase):
         self.assertNotEqual(b.hotels[0].location.city,b.hotels[1].location.city)
 
     def test_positive_gates_and_negative_overrides(self):
-        for id in [33372,31359,19260,33670]:self.assertFalse(bundle(id).product.currently_offered,id)
+        for id in [33372,31359,19260]:self.assertFalse(bundle(id).product.currently_offered,id)
+        # The Dolab walking program now has a complete source-owned review.
+        self.assertTrue(bundle(33670).product.currently_offered)
         for mutation in ['disabled','soldout','stale','future_capture','unknown_route','no_listing','yearless','mixed_fare','date_conflict','closed_card']:
             r=raw();now=datetime.fromisoformat(r.observed_at)
             if mutation=='mixed_fare':r.payload['detail']['booking']['per_person']+=' + 10 دلار'
