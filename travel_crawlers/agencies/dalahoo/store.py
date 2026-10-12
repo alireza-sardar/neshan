@@ -18,6 +18,8 @@ class Store:
         CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);
         CREATE TABLE IF NOT EXISTS captures(id TEXT,hash TEXT,at TEXT,raw_gzip BLOB,PRIMARY KEY(id,hash));
         ''')
+        from .sitemap import SCHEMA
+        self.db.executescript(SCHEMA)
 
     def commit_listings(self,records,at):
         with self.db:
@@ -28,9 +30,9 @@ class Store:
                     (id,record['url'],json.dumps(record,ensure_ascii=False),at))
             self.db.execute("INSERT OR REPLACE INTO meta VALUES('discovery_at',?)",(at,))
 
-    def add_url(self,id,url):
-        with self.db:
-            self.db.execute('INSERT OR IGNORE INTO units(id,url) VALUES(?,?)',(id,url))
+    def add_url(self,id,url,*,commit=True):
+        self.db.execute('INSERT OR IGNORE INTO units(id,url) VALUES(?,?)',(id,url))
+        if commit:self.db.commit()
 
     def get(self,id):
         return self.db.execute('SELECT * FROM units WHERE id=?',(id,)).fetchone()
@@ -53,10 +55,13 @@ class Store:
         if ids:
             query+=' WHERE id IN ('+','.join('?' for _ in ids)+')';params=tuple(ids)
         elif not archive_only:
-            query+=' WHERE listing_at IS NOT NULL'
+            query+=""" WHERE listing_at IS NOT NULL OR EXISTS (SELECT 1 FROM sitemap_trips s
+                WHERE s.run_id=(SELECT max(id) FROM sitemap_runs) AND s.trip_id=units.id)"""
         else:
             query+=' WHERE raw_gzip IS NOT NULL'
-        yield from self.db.execute(query+" ORDER BY (status='complete'),id LIMIT 501",params).fetchall()
+        cursor=self.db.execute(query+" ORDER BY (listing_at IS NULL),(status='complete'),id LIMIT 10001",params)
+        while batch:=cursor.fetchmany(50):
+            yield from batch
 
     @staticmethod
     def raw(row):

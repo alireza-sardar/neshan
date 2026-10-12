@@ -1,0 +1,114 @@
+{
+  "observed_at": "2026-10-12T10:01:53.262431+00:00",
+  "checks_passed": true,
+  "operator_tabs_preserved": true,
+  "capture_sha256": "b0c0e6d221ebdd55c0aa68fa678e2a22f8f4c581bc984e29884e6ae70f63c8a0",
+  "rows": [
+    {
+      "id": "33374",
+      "url": "https://dalahoo.com/trip.cfm?id=33374",
+      "observed_at": "2026-10-12T10:01:42.151763+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "9a8a29d1664c24955c54b24f59ed9ae7f8e5ee685eb58d9319c5abe8d50e59b1"
+    },
+    {
+      "id": "33375",
+      "url": "https://dalahoo.com/trip.cfm?id=33375",
+      "observed_at": "2026-10-12T10:01:44.433434+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "bc5370e3ac18d93d5ee04c0393e95f2fe1549d16435cb81962eca64dd5de9b51"
+    },
+    {
+      "id": "33612",
+      "url": "https://dalahoo.com/trip.cfm?id=33612",
+      "observed_at": "2026-10-12T10:01:47.345787+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "eac874bad3be23f239095723b0d24df01b91b427d9d05e9186d5691e52d136b4"
+    },
+    {
+      "id": "33675",
+      "url": "https://dalahoo.com/trip.cfm?id=33675",
+      "observed_at": "2026-10-12T10:01:50.397833+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true,
+        "exact_origin": true,
+        "enabled_registration": true,
+        "owned_fare": true,
+        "route_review": true
+      },
+      "currently_offered": true,
+      "qualification": [],
+      "capture_sha256": "b0f96eff01fd1c94e2760cfc45a71aa32fca4ff367ba0ef2fd67a5ad9fb95358"
+    },
+    {
+      "id": "19267",
+      "url": "https://dalahoo.com/trip.cfm?id=19267",
+      "observed_at": "2026-10-12T10:01:52.405770+00:00",
+      "selectors": ".tripline,.inaglance,.itinerary,#tb_hotel,#information_form",
+      "checks": {
+        "primary_title": true,
+        "program_count": true,
+        "program_text": true,
+        "hotel_count": true,
+        "hotel_names": true
+      },
+      "currently_offered": false,
+      "qualification": [
+        "no_matching_primary_listing",
+        "stale_or_unverified_capture",
+        "no_future_departure",
+        "nonpositive_capacity",
+        "unknown_exact_origin",
+        "needs_semantic_review",
+        "unknown_included_mode",
+        "unqualified_accommodation",
+        "incomplete_or_unqualified_price"
+      ],
+      "capture_sha256": "06edf3045b9520c03ae456c37991dc16790ff4dcefbfea25b9ceafe62abb042f"
+    }
+  ]
+}

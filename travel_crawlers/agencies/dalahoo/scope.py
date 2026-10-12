@@ -1,5 +1,6 @@
 """Public Dalahoo URL/control policy, shared by diagnostics and collection."""
 import re
+from travel_crawlers.core.serialization import SECRET
 from urllib.parse import urlsplit, urljoin, parse_qsl, urlencode, urlunsplit
 
 HOSTS = {'dalahoo.com', 'www.dalahoo.com'}
@@ -8,6 +9,15 @@ PUBLIC_PATHS = {'/', '/robots.txt', '/404.html', '/trip.cfm', '/tourlist.cfm',
  '/news.cfm', '/wtourtype.cfm', '/wreltours.cfm', '/compare.cfm', '/about.cfm',
  '/contact.cfm', '/feedback.cfm', '/en/index.cfm', '/en/news.cfm', '/en/services.cfm'}
 PUBLIC_KEYS = {'id', 'type', 'tab', 'loc', 'page', 'yseason', 'chandrooze', 'tid', 'error'}
+
+def sitemap_link(url, base='https://dalahoo.com/'):
+    if not isinstance(url,str) or len(url)>2048:
+        return None
+    try:result=urljoin(base,url);p=urlsplit(result)
+    except ValueError:return None
+    if not scoped(result) or p.query or p.fragment or '..' in p.path or SECRET.search(p.path) or re.search(r'/(?:api|private|account|admin|profile)(?:/|\.)',p.path,re.I) or not re.fullmatch(r'/[A-Za-z0-9_./-]+\.xml(?:\.gz)?',p.path):
+        return None
+    return urlunsplit(('https',p.hostname,p.path,'',''))
 
 def scoped(url):
     try:
@@ -20,7 +30,7 @@ def audit_url(url):
     if not scoped(url):
         return False
     p = urlsplit(url)
-    return bool(p.path in PUBLIC_PATHS or re.fullmatch(r'/sitemap(?:_[a-z_]+)?\.xml',p.path)) and all(
+    return bool(p.path in PUBLIC_PATHS or sitemap_link(url)) and all(
         k in PUBLIC_KEYS and re.fullmatch(r'\d{1,9}', v) for k,v in parse_qsl(p.query, keep_blank_values=True))
 
 def public_link(url, base, *, booking=False):

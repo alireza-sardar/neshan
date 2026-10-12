@@ -1,7 +1,7 @@
 # Dalahoo provider: scope and qualification
 
 Implemented `DalahooCrawler` inherits `BaseTravelCrawler` and registers `dalahoo` with
-`crawl`, `normalize`, `status`. It uses anonymous pooled HTTP and deterministic
+`crawl`, `normalize`, `status`, `discover`. It uses anonymous pooled HTTP and deterministic
 source parsing. Imports, identity and help do not connect to HTTP, Chrome or SQLite.
 No live quotation, passenger submission, seat inventory or final foreign total is
 implemented. The Telegram Mini App's agency selector remains Tahagasht-only.
@@ -13,6 +13,8 @@ This change does not publish Dalahoo in the deployed app or restart services.
 .venv/bin/python -m travel_crawlers dalahoo crawl --max-tours 25 --max-requests 180
 .venv/bin/python -m travel_crawlers dalahoo normalize --max-tours 25
 .venv/bin/python -m travel_crawlers dalahoo status
+# Refresh listings and all sitemap maps; do not collect trip details:
+.venv/bin/python -m travel_crawlers dalahoo discover --max-requests 30 --seconds 120
 # Shared catalog import accepts the same separate raw archive:
 .venv/bin/python -m travel_crawlers catalog import dalahoo --archive-db /path/to/archive.sqlite3
 ```
@@ -54,21 +56,38 @@ candidate. These captures are dated evidence, not present inventory guarantees.
 
 ### Sitemap discovery coverage
 
-The [source audit](DALAHOO_SOURCE_AUDIT.md#1-discovery-map) explored the published
-`sitemap.xml` index and all six child maps: 3,670 URL records, 3,669 unique URLs,
-including 800 `trip.cfm` records. The children also cover destinations, blog and
-static/category pages. Those dated counts include historical departures and
-visa/services; they are neither successfully crawled detail counts nor available
-tour counts. The current provider's live discovery still uses the three primary
-listings above. Full sitemap exploration is now mandatory onboarding guidance;
-it does not mean this provider has a new recurring sitemap/detail sweep. Sitemap-only
-tour candidates need source review and independent fresh qualification, and
-listed offers absent from a sitemap retain their positive evidence.
+Live discovery now checks `robots.txt` and the default sitemap, follows declared
+roots and every in-scope index child/URL set, and retains a resumable map frontier.
+The discovery-only command returns nonzero for incomplete/unavailable sitemap
+coverage. Status reads coverage without collection or state mutation. Completed
+inventories reuse a 24h freshness window; interrupted inventories resume successful
+map checkpoints, while `--force-refresh` starts a new inventory. Primary listings
+continue to refresh independently, atomically after all three succeed.
+
+The 2026-10-12 verification found seven maps (one index, six children), 3,670 leaf
+URL records and 3,669 unique URLs, including 800 trip IDs. The three listings had
+139 other trip IDs: 939 combined candidates, zero overlap. The sitemap's highest
+trip ID was 32968; it omits the current listed executions. Indexed old departures
+and visa/services remain research candidates, not current offers. Primary-listed
+candidates receive priority; listing omission from the sitemap never removes
+their independently qualifying evidence. No all-939-detail crawl is claimed.
+
+Map ownership/checksum/time and exact candidate URLs survive raw and normalized
+source observations (normalizer v6). The sitemap tables are additive and separate
+from positive listing membership; raw captures and normalized catalog stay separate.
+Anonymous HTTP retains one active request, pool 2, ≥.8s spacing and a 4MiB decoded
+response cap, with bounded gzip/XML parsing and pre-request redirect scope checks.
+Traversal limits are 128 maps, 100,000 loc records and 10,000 trip IDs; only three
+inventory generations are retained. SQL-backed deduplication handles index cycles
+and host aliases by source trip ID; references stream in batches of 50. Failed or
+budget-limited maps report partial coverage, retaining resumable work. No accessible
+root reports unavailable; sitemap `lastmod` never implies availability.
 
 ## Source ownership and supported publication
 
-Discovery reads only `#moreInfo .trippack` in types 1/2/3, deduplicated by dated trip
-ID. Sitemap/navigation/related execution rows are not active membership. All three
+Positive primary membership reads only `#moreInfo .trippack` in types 1/2/3,
+deduplicated by dated trip ID. Sitemap/navigation/related execution rows are not
+active membership. Sitemap trip IDs separately extend discovery candidates. All three
 listings must parse successfully before replacing membership. View toggles reveal
 already-loaded cards; recurring collection does not request each view separately.
 

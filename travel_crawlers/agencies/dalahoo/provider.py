@@ -11,6 +11,7 @@ from .store import Store
 from .extract import listing, detail, trip_id
 from .normalize import AGENCY, VERSION, normalize, fresh
 from .scope import audit_url
+from .sitemap import Inventory
 from datetime import datetime, timezone
 
 class DalahooCrawler(BaseTravelCrawler):
@@ -26,6 +27,7 @@ class DalahooCrawler(BaseTravelCrawler):
         self.discovery_count=0
         self.discovery_complete=False
         self.detail_reused=0
+        self.frontier_truncated=False
 
     @property
     def agency(self): return AGENCY
@@ -59,14 +61,17 @@ class DalahooCrawler(BaseTravelCrawler):
                 if len(records)>500:raise ValueError('discovery_frontier_limit')
             store.commit_listings(records,utc())
             self.discovery_count=len(records);self.discovery_complete=True
+            await Inventory(store).refresh(self.client,force=self.force_refresh)
         for url in scope.urls:
             store.add_url(trip_id(url),url)
 
     async def discover_tours(self,scope):
+        if not scope.archive_only and self.client.exhausted():return
         ids=[trip_id(url) for url in scope.urls]
         for i,row in enumerate(self._store().rows(ids,scope.archive_only)):
-            if i>=500:
-                self.discovery_complete=False
+            if not scope.archive_only and self.client.exhausted():break
+            if i>=10000:
+                self.frontier_truncated=True
                 break
             yield TourReference(id='dalahoo:'+row['id'],agency_id='dalahoo',source_url=row['url'],source_kind='detail_page',source_key=row['id'])
 
@@ -91,13 +96,17 @@ class DalahooCrawler(BaseTravelCrawler):
                 store.fail(reference.source_key,type(exc).__name__)
                 raise
         return RawTourObservation(reference=reference,observed_at=at,payload={
-            'detail':data,'listing':json.loads(row['listing_json']) if row['listing_json'] else None,'listing_at':row['listing_at']})
+            'detail':data,'listing':json.loads(row['listing_json']) if row['listing_json'] else None,'listing_at':row['listing_at'],
+            'sitemap':Inventory(store).provenance(row['url'])})
 
     def normalize_tour(self,observation):return normalize(observation)
 
     def coverage(self):
-        return {'scope':'Persian types 1/2/3 candidate membership; current only individually qualified fixed departures',
+        return {'scope':'Primary types 1/2/3 plus scoped sitemap trip candidates; current only individually qualified fixed departures',
             'listing_candidates':self.discovery_count,'listing_refresh_complete':self.discovery_complete,
+            'candidate_frontier_truncated':self.frontier_truncated,
+            'sitemap':Inventory(self.store).summary() if self.store else {'status':'not_checked'},
+            'resource_budget_exhausted':self.client.exhausted(),
             'detail_cache_reused':self.detail_reused,'live_quotes':'unsupported','resource_bounds':self.client.metrics()}
 
     async def aclose(self):

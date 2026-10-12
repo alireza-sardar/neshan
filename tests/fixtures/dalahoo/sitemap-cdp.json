@@ -1,0 +1,125 @@
+{
+  "observed_date": "2026-10-12",
+  "scope": "One index and all six children through operator CDP; no booking or inventory verification",
+  "rows": [
+    {
+      "url": "https://dalahoo.com/sitemap.xml",
+      "observed_at": "2026-10-12T09:55:57.723831+00:00",
+      "selector": "loc",
+      "records": 6,
+      "unique_urls": 6,
+      "set_sha256": "1416925eb1349fbf9923e1b44d6d88a60aa1818b4f4fac334c0d8e5bd0cafd37",
+      "capture_sha256": "4d13cf41ca7059189a007d6d2018b5d58646f17fab003be4f9bf17df82d75930",
+      "runtime_map_sha256": "b658011fa97c11df4e0583c6a2472b8282d399c2dd6079f80e51854fe16b7057",
+      "http_cdp_equal": true,
+      "representative_urls": [
+        "https://dalahoo.com/sitemap_blog.xml",
+        "https://dalahoo.com/sitemap_static_daily.xml",
+        "https://dalahoo.com/sitemap_destination.xml",
+        "https://dalahoo.com/sitemap_tour.xml"
+      ]
+    },
+    {
+      "url": "https://dalahoo.com/sitemap_blog.xml",
+      "observed_at": "2026-10-12T09:56:01.517836+00:00",
+      "selector": "loc",
+      "records": 2581,
+      "unique_urls": 2581,
+      "set_sha256": "0e064717576ec3f4c3252ee4d008f661fb54d085b201924726df0f92a58ed70a",
+      "capture_sha256": "d1eeb949d0a7977e180075999f34cec641b5de689d5a179843d2721a35581c1e",
+      "runtime_map_sha256": "be31d91151dced363a674c102e9858ab9dd6272dd79568781122b4ac58927622",
+      "http_cdp_equal": true,
+      "representative_urls": [
+        "https://dalahoo.com/news.cfm?id=5963",
+        "https://dalahoo.com/news.cfm?id=5965",
+        "https://dalahoo.com/news.cfm?id=1",
+        "https://dalahoo.com/news.cfm?id=4720"
+      ]
+    },
+    {
+      "url": "https://dalahoo.com/sitemap_static_daily.xml",
+      "observed_at": "2026-10-12T09:56:06.816581+00:00",
+      "selector": "loc",
+      "records": 5,
+      "unique_urls": 5,
+      "set_sha256": "7c890b4a08b1fdb9ab47874f8381d93f525d36a7472d33e6b80d763f72a26ed8",
+      "capture_sha256": "68ecd3e889f57ce73c290227384f9fac826ec5e6788d55fa014745b23c3099e8",
+      "runtime_map_sha256": "9a86761d93561b8101338db4aebf4d2c3a5b235e9bf85b1ad987e16a0b56159e",
+      "http_cdp_equal": true,
+      "representative_urls": [
+        "https://dalahoo.com/",
+        "https://dalahoo.com/tourlist.cfm?type=1",
+        "https://dalahoo.com/tourlist.cfm?type=3",
+        "https://dalahoo.com/services.cfm"
+      ]
+    },
+    {
+      "url": "https://dalahoo.com/sitemap_static_weekly.xml",
+      "observed_at": "2026-10-12T09:56:09.110312+00:00",
+      "selector": "loc",
+      "records": 27,
+      "unique_urls": 27,
+      "set_sha256": "6dabb842518f6ec00e3db17bd2d792fbb7122f5f5f0f56c6ccb22766664e030a",
+      "capture_sha256": "6c9e84eb1380e4a223e5c6346254d49a5a9e226f999f259db73d51b3067e6800",
+      "runtime_map_sha256": "501c6147b0600b70ccdc375ebea474f0c103830cd9cf73e04862084d8624ed1e",
+      "http_cdp_equal": true,
+      "representative_urls": [
+        "https://dalahoo.com/",
+        "https://dalahoo.com/tourlist.cfm?type=5",
+        "https://dalahoo.com/tourlist.cfm?tab=29",
+        "https://dalahoo.com/tourlist.cfm?tab=6"
+      ]
+    },
+    {
+      "url": "https://dalahoo.com/sitemap_static_yearly.xml",
+      "observed_at": "2026-10-12T09:56:11.479318+00:00",
+      "selector": "loc",
+      "records": 3,
+      "unique_urls": 3,
+      "set_sha256": "2c6f4715a30295a663bf9187bff89795fc32de0bb7510d3a2fb7037ce3806527",
+      "capture_sha256": "b469115d98e0eee5934ae1b561eb0cb3bda5b36e76a40b167b93ff21bb26f199",
+      "runtime_map_sha256": "c916b9a0e81078081149135f3b8d8170638e60bac422ab330f5a346bfa2e2f72",
+      "http_cdp_equal": true,
+      "representative_urls": [
+        "https://dalahoo.com/contact.cfm",
+        "https://dalahoo.com/about.cfm",
+        "https://dalahoo.com/about.cfm",
+        "https://dalahoo.com/feedback.cfm"
+      ]
+    },
+    {
+      "url": "https://dalahoo.com/sitemap_destination.xml",
+      "observed_at": "2026-10-12T09:56:13.849665+00:00",
+      "selector": "loc",
+      "records": 254,
+      "unique_urls": 254,
+      "set_sha256": "68536b5cf929ef947d7f0c4d1b4c8aa88fc085facd3e62fb73e6531af552bdcc",
+      "capture_sha256": "61450c996d8852935f02f8cb8ebdf260f9ffbc8066e8bf1ecf949d54b9d7bc71",
+      "runtime_map_sha256": "30d88d8592b02b94b02f5468e6143356e68b894fb60c885dad58de4e5f587da4",
+      "http_cdp_equal": true,
+      "representative_urls": [
+        "https://dalahoo.com/destination.cfm?loc=1&id=28302",
+        "https://dalahoo.com/destination.cfm?loc=1&id=17499",
+        "https://dalahoo.com/destination.cfm?loc=1&id=16346",
+        "https://dalahoo.com/destination.cfm?loc=1&id=16220"
+      ]
+    },
+    {
+      "url": "https://dalahoo.com/sitemap_tour.xml",
+      "observed_at": "2026-10-12T09:56:16.610541+00:00",
+      "selector": "loc",
+      "records": 800,
+      "unique_urls": 800,
+      "set_sha256": "88af5c2cb9cb828a548cc973420b78afd920e4386c12abdc99ddb56324db4c4c",
+      "capture_sha256": "f75bf1b798cc14540775a87cb2734e687eebf695f83b5d20a1bb3bd073f7091c",
+      "runtime_map_sha256": "9c00edc2d1cda1cf70e748a0d299d83cfe59161f070591fd68aa461883dd98de",
+      "http_cdp_equal": true,
+      "representative_urls": [
+        "https://dalahoo.com/trip.cfm?id=19267",
+        "https://dalahoo.com/trip.cfm?id=22845",
+        "https://dalahoo.com/trip.cfm?id=31365",
+        "https://dalahoo.com/trip.cfm?id=31359"
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ from travel_crawlers.domain import (
 from .narratives import review_for, ordered_stops, reviewed_stays, vehicle_only_nights
 
 AGENCY=AgencyIdentity(id='dalahoo',slug='dalahoo',name='Dalahoo / دالاهو',website_url='https://dalahoo.com/')
-VERSION='dalahoo-normalizer-5'
+VERSION='dalahoo-normalizer-6'
 DIGITS=str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩','01234567890123456789')
 
 def plain(value):
@@ -71,6 +71,10 @@ def normalize(raw, *, now=None):
     source=SourceObservation(id=sid,agency_id='dalahoo',source_url=raw.reference.source_url,observed_at=at,
         source_type='detail_page',content_hash=content_hash(d),raw_payload=d)
     sources=[source];evidence=[]
+    for indexed in raw.payload.get('sitemap',[]):
+        sources.append(SourceObservation(id=key+':sitemap:'+content_hash(indexed)[:16],agency_id='dalahoo',
+            source_url=indexed['sitemap_url'],observed_at=indexed['checked_at'],source_type='document',
+            content_hash=indexed['hash'],raw_payload=indexed))
     common={'agency_id':'dalahoo','source_ids':[sid],'observed_at':at,'extraction_version':VERSION}
     def ev(entity,field,value,selector,*,source_id=sid,observed=at,status='observed',derivation=None):
         evidence.append(Evidence(id=key+':e:'+str(len(evidence)),entity_id=entity,field_path=field,source_id=source_id,

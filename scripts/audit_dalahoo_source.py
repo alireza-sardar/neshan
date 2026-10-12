@@ -24,7 +24,7 @@ from travel_crawlers.core.browser import validate_cdp_url
 from travel_crawlers.core.serialization import safe_url, write_private, utc, SECRET
 
 from travel_crawlers.agencies.dalahoo.scope import (
-    HOSTS, scoped, public_link, audit_url, browser_guard, sanitize_groups)
+    HOSTS, scoped, public_link, audit_url, browser_guard, sanitize_groups, sitemap_link)
 MAX_BYTES = 4 * 1024 * 1024
 
 
@@ -158,6 +158,11 @@ async def browser(urls,output,cdp,preview=False):
                           forms:Array.from(document.forms).map(e=>({id:e.id,method:e.method,action:e.getAttribute('action')}))
                         })''')
                         row['groups'] = sanitize_groups(row['groups'],page.url)
+                        if sitemap_link(page.url):
+                            locations=await page.locator('loc').evaluate_all('es=>es.slice(0,50001).map(e=>e.textContent.trim())')
+                            if len(locations)>50000:raise ValueError('XML location limit')
+                            row['sitemap_locations']=[link for v in locations if (link:=public_link(v,page.url))]
+                            row['sitemap_location_count']=len(locations)
                         if preview and urlsplit(page.url).path == '/tourlist.cfm':
                             row['season_links']=await page.locator('#line_tag a').evaluate_all('es=>es.map(e=>({text:e.textContent,url:e.href}))')
                             row['season_links']=[{'text':v['text'][:160],'url':link} for v in row['season_links'] if (link:=public_link(v['url'],page.url))]

@@ -30,3 +30,12 @@ existing actual-HTML fixtures still test parsing. `cdp-narratives.json` independ
 compares eight representative persisted bundles; `cdp-narrative-listing.json`
 records all 66 type-2 IDs and the native view toggles. These are public source
 readings, not bookings or confirmed inventory.
+
+## Sitemap discovery
+
+`sitemap-cdp.json` is a sanitized manifest of seven independently observed public
+XML documents, with source time, complete URL-set hashes and runtime comparison.
+`sitemap-index.xml` and `sitemap-tour.xml` are semantic XML projections of those
+CDP loc values for deterministic parsing, not original full response bodies.
+All map URL sets matched the isolated HTTP inventory. Indexed trip IDs are
+research candidates and do not establish current availability.

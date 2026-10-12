@@ -247,7 +247,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             with patch('sqlite3.connect',side_effect=AssertionError('Identity opened DB')),patch('aiohttp.ClientSession',side_effect=AssertionError('Identity started HTTP')):
                 other=create_crawler('dalahoo',archive_db=Path(tmp)/'alias.sqlite3',cdp_url='http://127.0.0.1:9339')
                 self.assertEqual(other.agency.id,'dalahoo')
-                for command in ['crawl','normalize','status']:
+                for command in ['crawl','normalize','status','discover']:
                     with contextlib.redirect_stdout(io.StringIO()),self.assertRaises(SystemExit):dispatch(['dalahoo',command,'--help'])
             await crawler.aclose()
 
@@ -268,6 +268,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             async with DalahooCrawler(db=Path(tmp)/'archive.sqlite3') as c:
                 async def get(url):
                     calls.append(url)
+                    if url.endswith(('/robots.txt','/sitemap.xml')):raise SourceError('http_missing')
                     kind='listing-'+url.split('type=')[-1] if 'tourlist' in url else 'detail-'+url.split('id=')[-1]
                     return (FIXTURES/(kind+'.html')).read_text(),url
                 with patch.object(c.client,'get',get),TourCatalog(Path(tmp)/'catalog.sqlite3') as catalog:
