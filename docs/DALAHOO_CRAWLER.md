@@ -52,6 +52,19 @@ All-seed discovery does not mean all-seed detail qualification. The latest
 executions plus two foreign examples; it did not qualify every type-1/type-3
 candidate. These captures are dated evidence, not present inventory guarantees.
 
+### Sitemap discovery coverage
+
+The [source audit](DALAHOO_SOURCE_AUDIT.md#1-discovery-map) explored the published
+`sitemap.xml` index and all six child maps: 3,670 URL records, 3,669 unique URLs,
+including 800 `trip.cfm` records. The children also cover destinations, blog and
+static/category pages. Those dated counts include historical departures and
+visa/services; they are neither successfully crawled detail counts nor available
+tour counts. The current provider's live discovery still uses the three primary
+listings above. Full sitemap exploration is now mandatory onboarding guidance;
+it does not mean this provider has a new recurring sitemap/detail sweep. Sitemap-only
+tour candidates need source review and independent fresh qualification, and
+listed offers absent from a sitemap retain their positive evidence.
+
 ## Source ownership and supported publication
 
 Discovery reads only `#moreInfo .trippack` in types 1/2/3, deduplicated by dated trip
