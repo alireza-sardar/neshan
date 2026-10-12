@@ -3,6 +3,7 @@ import asyncio
 import base64
 import hashlib
 import json
+import re
 import sqlite3
 import time
 from collections import OrderedDict
@@ -150,6 +151,17 @@ def place_parent_name_fa(place):
     return name
 
 
+def reviewed_place_label(place):
+    """Only reviewed Persian display labels are publishable as v2 place names."""
+    name=place.get('name_fa') or ''
+    return bool(re.search(r'[\u0600-\u06ff]',name)) and not re.search(r'[A-Za-z]',name)
+
+
+def place_name_keys(place):
+    return {(language,text_key(value)) for language,value in
+            (('fa',place.get('name_fa')),('en',place.get('name_en'))) if value}
+
+
 def predicates(filters, now, omit=None):
     """SQL expressions return 1 (match), 0 (contradiction), NULL (unknown)."""
     result=[]
@@ -234,6 +246,33 @@ class UnifiedTours:
             where+=' AND o.agency_id IN ('+placeholders(filters.agency_ids)+')';args+=filters.agency_ids
         return where,args
 
+    def _visible_place_ids(self,db,now,base=None,base_args=None):
+        """Keep internal place identities while publishing distinct Persian choices."""
+        if base is None:base,base_args=self._base(SearchFilters(),now)
+        visible={p['id'] for p in places.PLACES if reviewed_place_label(p)}
+        cities={}
+        for place in places.PLACES:
+            if place['kind']!='city' or place['id'] not in visible or not place.get('country_code'):continue
+            for key in place_name_keys(place):
+                cities.setdefault((place['country_code'],key),set()).add(place['id'])
+        sql=f'''SELECT 1 FROM offer_search_values v JOIN offer_search o ON o.result_id=v.result_id
+                  WHERE {base} AND v.facet='destinations' AND v.value=?
+                    AND NOT EXISTS(SELECT 1 FROM offer_search_values other
+                        WHERE other.result_id=v.result_id AND other.facet='destinations' AND other.value=?)
+                  LIMIT 1'''
+        for region in places.PLACES:
+            if region['kind']!='province' or region['id'] not in visible or not region.get('country_code'):continue
+            candidates=set()
+            for key in place_name_keys(region):
+                candidates.update(cities.get((region['country_code'],key),()))
+            for city_id in candidates:
+                # Indexed existence checks use constant Python memory even for large catalogs.
+                if not db.execute(sql,[*base_args,region['id'],city_id]).fetchone() and not db.execute(
+                        sql,[*base_args,city_id,region['id']]).fetchone():
+                    visible.remove(region['id'])
+                    break
+        return visible
+
     def _select(self,filters,now,*,omit=None):
         ps=predicates(filters,now,omit)
         select="o.*,(SELECT MIN(d.start) FROM offer_search_dates d WHERE d.result_id=o.result_id AND (d.valid_until IS NULL OR d.valid_until>?) AND d.kind IN ('fixed','window')) departure_sort"+''.join(',('+sql+') AS m'+str(i) for i,(_,sql,_) in enumerate(ps))
@@ -248,6 +287,7 @@ class UnifiedTours:
         # Options come from the whole current catalog; counts alone are contextual.
         # No bundle JSON is read to form this bounded/version-cached universe.
         base,base_args=self._base(SearchFilters(),now)
+        visible_places=self._visible_place_ids(db,now,base,base_args)
         universe={}
         for row in db.execute('SELECT v.facet,v.value FROM offer_search_values v JOIN offer_search o ON o.result_id=v.result_id WHERE '+base+' GROUP BY v.facet,v.value',base_args):
             universe.setdefault(row['facet'],set()).add(row['value'])
@@ -269,6 +309,7 @@ class UnifiedTours:
                   ON v.result_id=r.result_id WHERE v.facet=? GROUP BY v.value''',args+[facet])}
             rows=[]
             for value in sorted(universe.get(facet,()),key=lambda v:(-counts.get(v,0),v)):
+                if facet in ('origin_cities','destinations') and value not in visible_places:continue
                 p=places.BY_ID.get(value)
                 rows.append(dict(id=value,count=counts.get(value,0),**({k:p[k] for k in ('kind','name_fa')} if p else {})))
             facets[facet]=rows
@@ -389,10 +430,12 @@ class UnifiedTours:
         with closing(self._connect()) as db:
             try:
                 where,args=self._base(SearchFilters(),now)
+                visible_places=self._visible_place_ids(db,now,where,args)
                 counts={r['value']:r['n'] for r in db.execute('''SELECT v.value,COUNT(DISTINCT o.result_id) n FROM offer_search o JOIN offer_search_values v
                      ON v.result_id=o.result_id WHERE '''+where+" AND v.facet IN ('destinations','origin_cities') GROUP BY v.value",args)}
                 items=[]
                 for p in places.PLACES:
+                    if p['id'] not in visible_places:continue
                     if not include_empty and not counts.get(p['id']):continue
                     if q and not any(q in text_key(v) for v in [p['name_fa'],p.get('name_en') or '',*p.get('aliases',[])]):continue
                     items.append(dict(id=p['id'],kind=p['kind'],name_fa=p['name_fa'],

@@ -239,7 +239,7 @@ The tour detail UI SHALL expose supported source online quotation through an aut
 ### Requirement: Additive unified v2 search API
 Authenticated v2 meta and places GET routes and CSRF-protected search/detail POST routes SHALL expose only eligible Tahagasht and Dalahoo offers without crawl work or Maps quota. Agency SHALL be a multi-select filter. Meta SHALL carry agency counts/freshness/capabilities and offer facets; places SHALL match canonical names/aliases with current counts and optional empty places. Search SHALL return safe offer facts, matched/unknown score, contextual facets, normalized request echo, agency warnings, total and versioned cursors. Detail SHALL preserve existing facts and all current departures with offer-shaped choices and valid preselection. V2 agency name_fa SHALL use the same Persian display name in meta, search and detail. Existing v1 and quote contracts SHALL remain unchanged.
 
-Contextual facets SHALL retain every known option with zero counts where applicable and four availability choices. Detail SHALL supply safe offer-owned quote inputs and consolidate identical source presentations while retaining their offer IDs. Places SHALL handle unresolved parents. For a foreign place with an evidenced country_code, parent_name_fa SHALL be that country’s Persian registry name when available, otherwise null; an English region or city name SHALL NOT be used as its parent. Incompatible projections SHALL produce a typed rebuild-needed error. TELEGRAM_TOURS_V2_ENABLED SHALL default false and gate v2 with bootstrap feature metadata while preserving v1.
+Contextual facets SHALL retain every useful reviewed option with zero counts where applicable and four availability choices. V2 places and place facets SHALL publish `name_fa` only when it is a reviewed Persian-script label without Latin fallback. For a same-country province and city with the same canonical Persian or English name and identical sets of currently eligible destination offers, they SHALL publish only the city; if the sets differ, both reviewed choices SHALL remain. Hidden place IDs SHALL remain valid exact filter identifiers. Detail SHALL supply safe offer-owned quote inputs and consolidate identical source presentations while retaining their offer IDs. Places SHALL handle unresolved parents. For a foreign place with an evidenced country_code, parent_name_fa SHALL be that country’s Persian registry name when available, otherwise null; an English region or city name SHALL NOT be used as its parent. Incompatible projections SHALL produce a typed rebuild-needed error. TELEGRAM_TOURS_V2_ENABLED SHALL default false and gate v2 with bootstrap feature metadata while preserving v1.
 
 #### Scenario: Multi-agency search
 - **WHEN** agency_ids is empty
@@ -282,7 +282,7 @@ Contextual facets SHALL retain every known option with zero counts where applica
 - **THEN** places returns it with parent_name_fa null instead of failing
 
 #### Scenario: Every known facet choice
-- **WHEN** a known location, transport, trip kind, duration or availability option has no matching current offer under the other filters
+- **WHEN** a reviewed, nonduplicative known location, transport, trip kind, duration or availability option has no matching current offer under the other filters
 - **THEN** its facet count is zero and the option remains present
 
 #### Scenario: Duplicate source presentation
@@ -300,4 +300,16 @@ Contextual facets SHALL retain every known option with zero counts where applica
 #### Scenario: Missing Persian country parent
 - **WHEN** a foreign place has no reviewed country mapping or the mapping lacks a Persian name
 - **THEN** parent_name_fa is null rather than a Latin region or the city’s English name
+
+#### Scenario: Unreviewed Latin place label
+- **WHEN** a canonical province has only a Latin `name_fa` fallback
+- **THEN** v2 places and place facets omit it while its registry identity and exact filter semantics remain available
+
+#### Scenario: Equivalent same-name province and city
+- **WHEN** a same-country province and city share a canonical name and exactly the same current eligible destination offer IDs
+- **THEN** v2 places and destination facets expose the city alone, including when both counts are zero
+
+#### Scenario: Distinct same-name province and city
+- **WHEN** a same-name province and city have different current eligible destination offer sets
+- **THEN** v2 places and destination facets retain both reviewed choices with their respective counts
 
