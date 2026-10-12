@@ -37,7 +37,8 @@
     const parts=Object.fromEntries(new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant).map(part=>[part.type,part.value]));
     return `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}، ساعت ${parts.hour}:${parts.minute} به وقت تهران`;
   }
-  function cardImageSource(result){if(result.agency?.id==='tahagasht'||result.image?.generic===true)return null;return typeof result.image==='string'?result.image:result.image?.url||null;}
+  function cardImageSource(result){if(result.image?.generic===true)return null;return typeof result.image==='string'?result.image:result.image?.url||null;}
+  function agencyLabel(meta,id){return meta?.agencies?.find(agency=>agency.id===id)?.name_fa||'آژانس';}
   function durationLabel(v) {
     if(!v)return 'مدت نامشخص';
     if(v.flexible)return 'مدت انتخابی';
@@ -162,8 +163,8 @@
     const req={...state(request),cursor:request.cursor||null};
     let source=fixture.search.results;
     const warnings=[];
-    if(mode==='warning'){source=source.filter(x=>x.agency.id!=='dalahoo');warnings.push(fixture.states.partial_failure);}
-    if(mode==='stale')warnings.push({agency_id:'dalahoo',message:'داده‌های دالاهو نیاز به به‌روزرسانی دارند.'});
+    if(mode==='warning'){const failure=fixture.states.partial_failure;source=source.filter(x=>x.agency.id!==failure.agency_id);warnings.push(failure);}
+    if(mode==='stale')warnings.push({agency_id:fixture.states.stale_agency.id,code:'stale'});
     let rows=source.map(result=>({result,match:evaluate(result,req)})).filter(x=>x.match);
     if(mode==='empty')rows=[];
     sortRows(rows,req.sort);
@@ -172,7 +173,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,durationLabel,detailChoiceFacts,distinctDetailChoices,validIso,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,latin,num,decimalText,money,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,detailChoiceFacts,distinctDetailChoices,validIso,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);

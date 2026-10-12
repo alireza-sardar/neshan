@@ -5,6 +5,8 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from travel_crawlers.registry import AGENCIES
+
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "telegram_web/assets/unified-tours-preview.json"
 PLACE_COUNTRIES = ROOT / "telegram_web/assets/unified-tours-place-countries.json"
@@ -52,6 +54,18 @@ class UnifiedToursPreviewTests(unittest.TestCase):
         expected = {p["id"]: p["country_code"] for p in places if p.get("country_code")}
         self.assertEqual(json.loads(PLACE_COUNTRIES.read_text()), expected)
         self.assertTrue(all(p["id"] in expected for p in places if p.get("country_code")))
+
+    def test_runtime_assets_contain_no_agency_slugs_or_names(self):
+        assets = ROOT / "telegram_web/assets"
+        scripts = sorted(assets.glob("unified-tours*.js")) + [assets / "tours-gate.js"]
+        self.assertTrue(all(path.is_file() for path in scripts))
+        forbidden = {name.casefold() for agency in AGENCIES.values()
+                     for name in (agency.slug, agency.name_fa) if name}
+        for path in scripts:
+            source = path.read_text().casefold()
+            for name in forbidden:
+                with self.subTest(path=path.name, agency=name):
+                    self.assertNotIn(name, source)
 
     @unittest.skipUnless(shutil.which("node"), "Node is needed for vanilla-JS unit checks")
     def test_javascript_formatters_state_and_adapter(self):
