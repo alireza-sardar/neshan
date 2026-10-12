@@ -40,7 +40,7 @@ The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-archi
 | [telegram-auth](specs/telegram-auth/spec.md) | Authenticate Telegram users and protect private job/tour access and mutations. | 5 / 8 |
 | [telegram-search-jobs](specs/telegram-search-jobs/spec.md) | Run bounded serialized city searches with durable per-user quota, cancellation and partial-result recovery. | 7 / 12 |
 | [telegram-results](specs/telegram-results/spec.md) | Present private live/cached Maps results in the Persian interface and allow quota-free saved-result exploration. | 7 / 9 |
-| [telegram-tour-browser](specs/telegram-tour-browser/spec.md) | Browse the saved current Tahagasht catalog with exact filters and complete ordered routes without Maps quota. | 9 / 16 |
+| [telegram-tour-browser](specs/telegram-tour-browser/spec.md) | Browse current tour offers with exact routes and filters; show the unified multi-agency v2 UI only when enabled, preserving the Tahagasht v1 default. | 25 / 100 |
 | [deployment-operations](specs/deployment-operations/spec.md) | Operate the local Telegram service, bot/tunnel integration and scheduled catalog refresh with explicit deployment limits. | 7 / 9 |
 | [openspec-workflow](specs/openspec-workflow/spec.md) | Require reviewable OpenSpec artifacts for every future project change and keep canonical behavior synchronized with verified work. | 7 / 17 |
 
@@ -205,9 +205,9 @@ Verification / supporting evidence: [tests/test_telegram_app.py](../tests/test_t
 
 ### telegram-tour-browser
 
-Implementation / policy: [travel_crawlers/miniapp.py](../travel_crawlers/miniapp.py), [telegram_app.py](../telegram_app.py), [telegram_web/index.html](../telegram_web/index.html).
+Implementation / policy: [travel_crawlers/miniapp.py](../travel_crawlers/miniapp.py), [telegram_app.py](../telegram_app.py), [telegram_web/index.html](../telegram_web/index.html), [telegram_web/assets/unified-tours.js](../telegram_web/assets/unified-tours.js), [docs/UNIFIED_TOURS_UI_PREVIEW.md](../docs/UNIFIED_TOURS_UI_PREVIEW.md).
 
-Verification / supporting evidence: [tests/test_telegram_tours.py](../tests/test_telegram_tours.py), [tests/test_travel_catalog.py](../tests/test_travel_catalog.py), [scripts/check_telegram_tours_ui.py](../scripts/check_telegram_tours_ui.py), [scripts/check_telegram_tours_public.py](../scripts/check_telegram_tours_public.py), [scripts/check_telegram_tour_empty_fields.py](../scripts/check_telegram_tour_empty_fields.py).
+Verification / supporting evidence: [tests/test_telegram_tours.py](../tests/test_telegram_tours.py), [tests/test_travel_catalog.py](../tests/test_travel_catalog.py), [tests/test_unified_tours_ui.py](../tests/test_unified_tours_ui.py), [scripts/check_telegram_tours_ui.py](../scripts/check_telegram_tours_ui.py), [scripts/check_telegram_tours_public.py](../scripts/check_telegram_tours_public.py), [scripts/check_telegram_tour_empty_fields.py](../scripts/check_telegram_tour_empty_fields.py), [scripts/check_unified_tours_ui.py](../scripts/check_unified_tours_ui.py).
 
 ### deployment-operations
 

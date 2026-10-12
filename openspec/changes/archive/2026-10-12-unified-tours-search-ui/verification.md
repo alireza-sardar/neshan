@@ -1,5 +1,12 @@
 # Verification, 2026-10-12
 
+## Owner approval and archive readiness
+
+- The owner approved the unified Tours UI preview for the controller's later merge and deployment. All 45 tasks in this change are checked complete. This approval authorizes archiving and synchronizing the `telegram-tour-browser` delta; it does not itself enable the production feature flag.
+- Final isolated baseline: `/home/sapo/Desktop/Finabce/other_projects/neshan/.venv/bin/python -m unittest discover -s tests -v` ran 412 tests in 48.608 seconds: OK, one skipped. It was run once for this approval pass.
+- `openspec validate unified-tours-search-ui --type change --strict --no-interactive` passed before archival. `openspec archive unified-tours-search-ui --yes` completed and synchronized eight added requirements into `telegram-tour-browser` (25 requirements, 100 scenarios total). `openspec validate --specs --strict --no-interactive` passed all 27 canonical specs, with zero failures.
+- The ignored preview SQLite snapshot and screenshots are excluded from the commit. Main checkout, production catalog, deployed service, and production feature flag are untouched.
+
 ## Controller date-boundary review
 
 - The restored URL hash for `unknown-date-390-light.png` contains `date_from=2099-01-01`. Before this fix, Chrome's actual compact-bar text and the formatter both returned `۱۲ دی ۱۴۷۷`; there was no date-conversion overflow or hash corruption. The single inline RTL text run visually joined the middle-dot separator to the small Persian day number. The compact bar now renders separately isolated, bordered segments. The default empty-date note is hidden; its checkbox retains the on-request wording.

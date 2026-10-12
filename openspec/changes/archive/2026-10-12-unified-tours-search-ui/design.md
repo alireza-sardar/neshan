@@ -52,8 +52,8 @@ The main checkout serves `telegram_web/` live. The backend v2 and Persian agency
 
 ## Migration Plan
 
-Owner reviews the isolated loopback preview and screenshots. A separate owner decision is needed for merge/deploy after the active change is complete. Rollback is discarding this worktree branch; main remains untouched.
+The owner approved the isolated loopback preview and screenshots on 2026-10-12. Archive this completed change with its delta synchronized into the canonical spec. The controller handles merge and deployment separately; this archive does not alter main, production configuration, the shared catalog, or running services. Before merge, rollback is discarding this worktree branch.
 
 ## Open Questions
 
-Many current Tahagasht offers explicitly have `date.kind: unknown` and no start date; the UI labels their timing as unknown rather than inventing an on-request state. Production rollout remains separately gated by `TELEGRAM_TOURS_V2_ENABLED` and requires catalog projection readiness and owner approval. Quote form dates still use native date inputs; the search date-range control is Jalali.
+Many current Tahagasht offers explicitly have `date.kind: unknown` and no start date; the UI labels their timing as unknown rather than inventing an on-request state. Production rollout remains separately gated by `TELEGRAM_TOURS_V2_ENABLED` and requires catalog projection readiness; the UI approval has been granted. Quote form dates still use native date inputs; the search date-range control is Jalali.

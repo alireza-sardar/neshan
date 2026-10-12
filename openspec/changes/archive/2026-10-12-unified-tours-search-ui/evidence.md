@@ -33,3 +33,7 @@
 - The isolated branch rebased cleanly onto `6f12af8`; only the 8790 worktree preview process restarted. Its ignored private catalog retained its 2026-10-12 16:26 UTC copy/rebuild timestamp and `offer-search-4` projection; the new backend filter did not require rebuilding it. The shared catalog, main-served frontend and deployed service were untouched.
 - Owned-CDP checks captured destination-open light/dark, destination-typing light, default light and mixed-agencies light at 390 px. The 16 popular destination rows retained «استانبول» and excluded Latin `Istanbul`; the typed city still showed parent «ترکیه». The picker capture used one owned tab, preserved two operator tabs, and took 5.308 s wall time, 0.132 s Python CPU and 34,928 kB VmHWM. The full preview capture took 11.067 s wall time, 0.360 s Python CPU and 41,544 kB VmHWM.
 - Focused Python UI/place-option tests passed 9/9; the Node UI check passed. The isolated baseline passed 412 tests with one skip. The full CDP run found no horizontal overflow at 320/390/1280 px in either theme and a 44 px minimum visible button height. Strict OpenSpec change and canonical-spec validation passed. These are preview/snapshot observations, not live deployed traffic.
+
+## Owner approval (2026-10-12)
+
+The owner approved the preview for deployment by the controller. This branch's OpenSpec change can now be archived and its delta synchronized. The final baseline and validation for this approval pass are in `verification.md`; no merge, production catalog rebuild, deployment, or service restart was performed.
