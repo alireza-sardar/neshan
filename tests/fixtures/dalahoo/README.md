@@ -8,6 +8,12 @@ headers, identity, booking response or user data is retained.
 
 Parser version 2 reprocesses captured safe HTML to retain every activity block
 under its owning day. Original source hash and capture timestamp are preserved.
+Parser version 3 adds bounded display lines to each block while retaining those
+historical flattened records for fidelity and review fingerprints. The safe
+`detail-33612.html` and `detail-33374.html` captures exercise both direct
+and nested icon-plus-equals markup. `itinerary-separators.html` is a synthetic,
+public-only parser fixture for an ordinary prose equals sign, an icon separator
+and a line break; it is not an observed tour or availability evidence.
 `cdp-semantics-initial.json` independently compares three native listings and nine
 persisted bundles. All checks except cultural venue wording passed there;
 `cdp-venue-final.json` records the passing targeted recheck after the venue-name fix.

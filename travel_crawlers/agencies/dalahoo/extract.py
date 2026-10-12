@@ -5,7 +5,7 @@ from urllib.parse import urlsplit, parse_qs
 from travel_crawlers.core.html import Document, Node
 from .scope import public_link
 
-VERSION = 'dalahoo-dom-2'
+VERSION = 'dalahoo-dom-3'
 MAX_TEXT = 16000
 
 def text(n):
@@ -13,6 +13,79 @@ def text(n):
 
 def children(n, tags=None):
     return [c for c in n.children if isinstance(c,Node) and (not tags or c.tag in tags)] if n else []
+
+def _clean_line(value):
+    return re.sub(r'\s+', ' ', value).strip()
+
+def _paragraph_lines(node):
+    """Split only the observed icon + decorative '=' boundary, not prose equals."""
+    def tokens(parent):
+        for child in parent.children:
+            if isinstance(child, str):
+                yield ('text', child)
+            elif child.tag == 'br':
+                yield ('break', '')
+            elif child.tag == 'i' and not text(child):
+                yield ('icon', '')
+            else:
+                yield from tokens(child)
+
+    parts = list(tokens(node))
+    separators = set()
+    for i, (kind, _) in enumerate(parts):
+        if kind != 'icon':
+            continue
+        j = i + 1
+        while j < len(parts) and parts[j][0] == 'text' and not parts[j][1].strip():
+            j += 1
+        if j < len(parts) and parts[j][0] == 'text' and re.match(r'^\s*=\s*\S', parts[j][1]):
+            separators.add(j)
+    lines, pending = [], ''
+    for i, (kind, value) in enumerate(parts):
+        if kind == 'break' or i in separators:
+            if line := _clean_line(pending):
+                lines.append(line)
+            pending = ''
+        if kind == 'text':
+            pending += re.sub(r'^\s*=\s*', '', value, count=1) if i in separators else value
+    if line := _clean_line(pending):
+        lines.append(line)
+    return lines
+
+def _dish_lines(node):
+    lines, pending = [], ''
+    def flush():
+        nonlocal pending
+        if line := _clean_line(pending):
+            lines.append(line)
+        pending = ''
+    for child in node.children:
+        if isinstance(child, str):
+            pending += child
+            continue
+        flush()
+        if child.tag == 'br':
+            continue
+        if 'comma' in child.attrs.get('class', '').split():
+            for item in child.children:
+                value = _clean_line(item if isinstance(item, str) else text(item))
+                if value:
+                    lines.append(value)
+        elif child.tag == 'p':
+            lines.extend(_paragraph_lines(child))
+        elif line := text(child):
+            lines.append(line)
+    flush()
+    if not lines and (line := text(node)):
+        lines = [line]
+    # The original part.text is capped at MAX_TEXT; cap additional display data too.
+    remaining, bounded = MAX_TEXT, []
+    for line in lines:
+        if remaining <= 0:
+            break
+        bounded.append(line[:remaining])
+        remaining -= len(bounded[-1])
+    return bounded
 
 def trip_id(url):
     p=urlsplit(url)
@@ -54,7 +127,8 @@ def detail(html, url):
             glance.append({'label':text(cells[1]),'value':text(cells[2])[:4000], 'selector':'.inaglance .right .row'})
     program=[]
     for i,n in enumerate(tour.all('.itinerary .eachday')[:60]):
-        parts=[{'text':text(c)[:MAX_TEXT],'selector':f'.itinerary .eachday[{i}] .dish[{j}]'} for j,c in enumerate(n.all('.dish')[:20])]
+        parts=[{'text':text(c)[:MAX_TEXT], 'display_lines':_dish_lines(c),
+                'selector':f'.itinerary .eachday[{i}] .dish[{j}]'} for j,c in enumerate(n.all('.dish')[:20])]
         program.append({'day':text(n.one('.circleon i')), 'date':text(n.one('.whichDay')),
                         'text':'\n'.join(p['text'] for p in parts),'parts':parts,'selector':f'.itinerary .eachday[{i}]'})
     group=tour.one('#tb_hotel')

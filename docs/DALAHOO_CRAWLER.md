@@ -34,8 +34,55 @@ invocations sequentially against an archive. Do not run concurrent writers again
 the same SQLite archive. `status` reports discovered, examined, due, normalized and
 decision-state counts separately. Fresh completed decisions reuse their captures;
 failed examinations require explicit bounded retry with `--url`/`--force-refresh`.
-After a normalizer change, `normalize --max-tours 0 --force-normalize` reprocesses
-captured facts without HTTP. Normalization cannot examine uncaptured candidates.
+After a normalizer-only change, `normalize --max-tours 0 --force-normalize`
+reprocesses captured facts without HTTP. Extraction changes that need DOM
+boundaries require fresh detail captures first; old parsed captures do not
+contain that structure. Normalization cannot examine uncaptured candidates.
+
+### Repairing icon-separated daily descriptions
+
+Extractor `dalahoo-dom-3` retains source-ordered display lines for each
+itinerary `.dish` and normalizer `dalahoo-normalizer-8` joins them with
+newlines for the generic Tours detail. The original flattened daily text,
+including source decorative `=`, remains in the raw source evidence and
+semantic-review fingerprint. An icon followed by `= اتوبوس` produces a
+separate `اتوبوس` display line; an ordinary equals sign in prose remains
+literal. The existing v2 detail CSS displays newline boundaries.
+
+Previously persisted parsed captures lack these boundaries. During an
+approved deployment, take a catalog/archive backup and refresh the evidenced
+current Dalahoo detail URLs, passing the same archive and catalog paths used
+by the service. Prefer one bounded invocation for the selected cohort so the
+three listings and sitemap inventory are not needlessly refreshed for every
+tour. Pass repeated `--url` arguments, set `--max-tours` to the selected
+URL count and choose a request/time budget covering discovery plus that count.
+This one-URL form shows the flags:
+
+```bash
+.venv/bin/python -m travel_crawlers dalahoo crawl \
+  --db /path/to/dalahoo/archive.sqlite3 \
+  --catalog /path/to/catalog.sqlite3 \
+  --url 'https://dalahoo.com/trip.cfm?id=PUBLIC_ID' \
+  --max-tours 1 --max-requests 180 --seconds 600 --force-refresh
+```
+
+The crawl command both recaptures and normalizes through the shared catalog
+write path; it incrementally replaces that product's v2 search projection.
+Check the command's saved/skipped/failure events and request, CPU and memory
+metrics, then inspect sampled persisted `itinerary_days` and source evidence.
+Resume only the remaining or failed URLs sequentially within the stated
+request/pacing budget. If a refreshed archive capture exists but catalog normalization was
+interrupted, run the matching bounded `normalize --url ... --force-normalize`
+invocation. Running `normalize --force-normalize` on an old `dalahoo-dom-2`
+capture alone preserves its old flattened description and does not repair it.
+
+No search-projection schema version change is required for itinerary-only text.
+If a separate import path bypassed incremental projection writes, or the
+projection version/check is stale, run
+`.venv/bin/python scripts/rebuild_tour_search.py --catalog /path/to/catalog.sqlite3`
+after catalog normalization and verify the v2 detail/search endpoints before
+enabling traffic. These are deployment instructions; this change did not
+write the shared catalog or restart the service.
 
 Library callers use `async with DalahooCrawler(...)` or await `aclose()`. The shared
 catalog CLI closes provider resources in a `finally` block. Raw observations,

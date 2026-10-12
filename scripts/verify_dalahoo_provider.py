@@ -17,7 +17,7 @@ from travel_crawlers.catalog import TourCatalog, canonical_json
 from travel_crawlers.core.browser import validate_cdp_url
 from travel_crawlers.core.serialization import utc
 from travel_crawlers.agencies.dalahoo.scope import browser_guard, public_link
-from travel_crawlers.agencies.dalahoo.normalize import plain
+from travel_crawlers.agencies.dalahoo.normalize import plain, program_description
 
 async def verify(args):
     lane=BrowserLane(Path.home()/'.local/state/neshan-cdp',args.cdp)
@@ -63,9 +63,13 @@ async def verify(args):
                             choices:Array.from(form?.querySelectorAll('#p_select option')||[]).filter(o=>['1','3'].includes(o.value)).map(o=>({value:o.value,text:tx(o),enabled:!o.disabled&&!o.parentElement.disabled}))};
                         }''')
                         data['booking_action']=public_link(data['booking_action'],page.url,booking=True)
+                        detail_source=next((source for source in b.sources if source.source_type=='detail_page'),None)
+                        archived_program=detail_source.raw_payload.get('program',[]) if detail_source else []
+                        expected_display=[program_description(day) for day in archived_program]
                         checks={'primary_title':plain(data['title'])==plain(b.product.title),
                                 'program_count':len(data['program'])==len(b.product.itinerary),
-                                'program_text':[plain(p) for p in data['program']]==[plain(p.description) for p in b.product.itinerary],
+                                'program_source_text':[plain(p) for p in data['program']]==[plain(p['text']) for p in archived_program],
+                                'program_display_text':expected_display==[p.description for p in b.product.itinerary],
                                 'hotel_count':len(data['hotels'])==len(b.hotels),
                                 'hotel_names': [plain(r[0]) for r in data['hotels']]==[plain(h.name) for h in b.hotels] if data['hotels'] else True}
                         if b.offers[0].origin:

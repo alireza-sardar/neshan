@@ -14,7 +14,7 @@ from travel_crawlers.domain import (
 from .narratives import review_for, ordered_stops, reviewed_stays, vehicle_only_nights
 
 AGENCY=AgencyIdentity(id='dalahoo',slug='dalahoo',name='Dalahoo / دالاهو',website_url='https://dalahoo.com/')
-VERSION='dalahoo-normalizer-7'
+VERSION='dalahoo-normalizer-8'
 DIGITS=str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩','01234567890123456789')
 
 def plain(value):
@@ -62,6 +62,12 @@ def route(data):
         return ['خانه تاریخی صدراعظم'],None,'onsite-sadr-program-v1'
     return [],None,None
 
+def program_description(day):
+    parts=day.get('parts') or []
+    if parts and all('display_lines' in part for part in parts):
+        return '\n'.join(line for part in parts for line in part['display_lines'])
+    return day['text']
+
 def normalize(raw, *, now=None):
     now=now or datetime.now(timezone.utc)
     d=raw.payload['detail'];listing=raw.payload.get('listing');at=raw.observed_at
@@ -103,7 +109,8 @@ def normalize(raw, *, now=None):
         # City is explicitly stated in this same venue's information section.
         if any('در تهران' in s['text'] for s in d['sections']): origin.city='تهران'
     itinerary=[ItineraryItem(sequence=i,day_number=int(p['day']) if p['day'].isdigit() and int(p['day'])>0 else None,
-                             date=date_spec(p['date']),description=p['text']) for i,p in enumerate(program)]
+                             date=date_spec(p['date']),description=program_description(p))
+               for i,p in enumerate(program)]
     texts='\n'.join(s['text'] for s in d['sections'])
     product=TourProduct(id=key,source_tour_id=raw.reference.source_key,title=d['title'],canonical_url=raw.reference.source_url,
         source_urls=[raw.reference.source_url],language='fa',description=texts,summary=d['primary'],duration=duration,

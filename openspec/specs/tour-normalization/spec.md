@@ -92,11 +92,15 @@ Category offers SHALL normalize explicitly captured price units with original-un
 - **THEN** zero remains a known amount and missing amounts remain unpriced
 
 ### Requirement: Published daily program fidelity
-Tour products SHALL retain published daily program entries as ordered itinerary records with field evidence, without representing those entries as hotels or inventing locations, dates or price associations.
+Tour products SHALL retain published daily program entries as ordered itinerary records with field evidence, without representing those entries as hotels or inventing locations, dates or price associations. When the source distinguishes fragments within a day, the normalized description SHALL preserve their order and readable line boundaries while retaining original source text in evidence.
 
 #### Scenario: Source itinerary day
 - **WHEN** a published program lists a day title and description
 - **THEN** the normalized product itinerary contains that entry in order, and its text is not a hotel choice
+
+#### Scenario: Structured source fragments
+- **WHEN** one published day distinguishes narrative, an icon-adjacent label and subsequent detail
+- **THEN** the normalized description keeps each meaningful fragment in source order on separate lines without inserting or dropping substantive words
 
 ### Requirement: Published accommodation combinations
 Source-published hotel combinations SHALL normalize into distinct accommodation options containing every evidenced hotel stay in source order. Detail traveler rates SHALL bind to the originating source combination rather than be joined solely by hotel name. Each hotel's individual city, stars, meals and provenance SHALL remain distinct; absent facts SHALL remain unknown. A complete explicitly published fixed package hotel group SHALL also bind its package-level traveler table to one fixed accommodation option; partial membership SHALL remain unbound.

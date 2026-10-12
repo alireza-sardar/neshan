@@ -5,6 +5,7 @@ import copy
 import hashlib
 import io
 import json
+import re
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -22,6 +23,7 @@ from travel_crawlers.catalog import TourCatalog
 from travel_crawlers.domain import RawTourObservation, TourReference, CrawlScope, CrawlBudget, TourFilters
 from travel_crawlers.service import TourQueryService
 from travel_crawlers.base import BaseTravelCrawler
+from travel_crawlers.search_v2 import UnifiedTours, DetailFilters
 
 FIXTURES=Path(__file__).parent/'fixtures/dalahoo'
 
@@ -112,10 +114,66 @@ class NormalizationTests(unittest.TestCase):
             actual=(detail if m['file'].startswith('detail') else listing)(html,m['source_url'])
             if isinstance(actual,dict):
                 actual.pop('source_sha256');expected.pop('source_sha256')
+                # Historical parsed fixtures predate the additive display boundaries.
+                self.assertEqual(actual['version'],'dalahoo-dom-3')
+                actual['version']=expected['version']
+                for day in actual['program']:
+                    for part in day['parts']:
+                        part.pop('display_lines')
             if isinstance(actual,list):
                 # Privacy fixture drops unrelated compare buttons; their label is not a tour fact.
                 for c in expected:c['text']=c['text'].replace('مقایسه ','')
             self.assertEqual(actual,expected,m['file'])
+
+    def test_daily_display_lines_preserve_source_fragments_and_review_text(self):
+        source=(FIXTURES/'detail-33612.html').read_text()
+        parsed=detail(source,'https://dalahoo.com/trip.cfm?id=33612')
+        first=parsed['program'][0]['parts'][0]
+        self.assertEqual(first['display_lines'],[
+            'برای آغاز سفری جذاب به‌ سوی تبریز حرکت می‌کنیم.',
+            'اتوبوس',
+            'حدود 8 ساعت در وسیله نقلیه',
+        ])
+        self.assertIn(' = اتوبوس',first['text'])
+        self.assertEqual(parsed['program'][0]['text'],record(33612)['payload']['program'][0]['text'])
+        self.assertEqual(parsed['program'][1]['parts'][1]['display_lines'],[
+            'صبحانه در رستوران توسط دالاهو',
+            'ناهار در رستوران توسط گردشگر',
+            'شام در رستوران توسط گردشگر',
+        ])
+        observation=raw(33612)
+        observation.payload['detail']=parsed
+        normalized=normalize(observation,now=datetime.fromisoformat(observation.observed_at))
+        self.assertTrue(normalized.product.currently_offered)
+        self.assertIn('حرکت می‌کنیم.\nاتوبوس\nحدود 8 ساعت',normalized.product.itinerary[0].description)
+        self.assertNotIn(' = ',normalized.product.itinerary[0].description)
+        self.assertIn(' = اتوبوس',normalized.sources[0].raw_payload['program'][0]['text'])
+        self.assertEqual(bundle(33612).product.itinerary[0].description,
+                         record(33612)['payload']['program'][0]['text'])
+
+    def test_nested_icon_and_all_retained_fixture_words(self):
+        nested=detail((FIXTURES/'detail-33374.html').read_text(),
+                      'https://dalahoo.com/trip.cfm?id=33374')
+        self.assertEqual(nested['program'][0]['parts'][0]['display_lines'],[
+            'برای آغاز تور ویتنام این سفر جذاب از تهران به سوی هوشی مین پرواز می‌کنیم.',
+            'پرواز',
+        ])
+        for file in FIXTURES.glob('detail-*.html'):
+            parsed=detail(file.read_text(),'https://dalahoo.com/trip.cfm?id='+file.stem.split('-')[1])
+            for day in parsed['program']:
+                for part in day['parts']:
+                    source=re.sub(r'\s+|=', '', part['text'])
+                    display=re.sub(r'\s+', '', ''.join(part['display_lines']))
+                    self.assertEqual(display,source,file.name)
+
+    def test_literal_equals_without_icon_is_not_stripped(self):
+        source=(FIXTURES/'itinerary-separators.html').read_text()
+        parsed=detail(source,'https://dalahoo.com/trip.cfm?id=1')
+        self.assertEqual(parsed['program'][0]['parts'][0]['display_lines'],[
+            '۱ + ۱ = ۲. توضیح',
+            'اقامت',
+            'پیاده‌روی',
+        ])
 
     def test_qualified_day_offer_has_exact_owned_facts(self):
         b=bundle()
@@ -233,6 +291,29 @@ class NormalizationTests(unittest.TestCase):
         with self.assertRaises(ValueError):listing('<h1>unknown</h1>','https://dalahoo.com/tourlist.cfm?type=2')
         with self.assertRaises(ValueError):detail('<h1>unknown</h1>','https://dalahoo.com/trip.cfm?id=1')
         self.assertEqual(listing('<p>در حال حاضر توری برای اجرا وجود ندارد.</p>','https://dalahoo.com/tourlist.cfm?type=2'),[])
+
+class ItineraryDetailTests(unittest.IsolatedAsyncioTestCase):
+    async def test_v2_detail_exposes_lines_without_changing_source_evidence(self):
+        observation=raw(33612)
+        observation.payload['detail']=detail((FIXTURES/'detail-33612.html').read_text(),observation.reference.source_url)
+        at='2026-10-12T12:00:00+00:00'
+        observation.observed_at=at
+        observation.payload['listing_at']=at
+        normalized=normalize(observation,now=datetime.fromisoformat(at))
+        self.assertTrue(normalized.product.currently_offered)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'catalog.sqlite3'
+            with TourCatalog(path) as catalog:
+                catalog.save_bundle(normalized)
+            result=await UnifiedTours(path,clock=lambda:datetime.fromisoformat(at).timestamp()).detail(
+                normalized.product.id,DetailFilters())
+        self.assertIsNotNone(result)
+        self.assertEqual(result['itinerary_days'][0]['description'].splitlines()[:3],[
+            'برای آغاز سفری جذاب به‌ سوی تبریز حرکت می‌کنیم.',
+            'اتوبوس',
+            'حدود 8 ساعت در وسیله نقلیه',
+        ])
+        self.assertIn(' = اتوبوس',normalized.sources[0].raw_payload['program'][0]['text'])
 
 class ProviderTests(unittest.IsolatedAsyncioTestCase):
     async def test_lazy_identity_help_and_shared_abc(self):
