@@ -14,6 +14,7 @@ The current Tours tab presents Tahagasht-only product cards and cannot explain o
 - Correct the preview's Jalali date presentation and input validation: isolate compact-summary date text in RTL, reject impossible dates from URL state or conversion helpers, verify ISO/Jalali round trips at calendar boundaries, and remove the duplicate empty-date helper.
 - Make destination and origin controls discoverable pickers: open counted popular choices on focus, retain source-backed destination autocomplete while typing, provide complete searchable lists, and expose keyboard, focus and selected-chip behavior before owner approval.
 - Refine the review picker to use one scrollable suggestion list, one focus ring and matching in-field affordances, then consume the committed Persian `/places` parent labels from a refreshed private catalog preview.
+- Verify the later committed v2 place-option cleanup in the same isolated preview: backend-hidden Latin-only and duplicate province choices must not reappear in the popular destination picker.
 
 ## Capabilities
 

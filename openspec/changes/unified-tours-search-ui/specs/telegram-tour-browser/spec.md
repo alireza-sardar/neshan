@@ -38,6 +38,10 @@ The preview SHALL provide destination autocomplete, origin and date controls, qu
 - **WHEN** the user types «استانبول» against the committed Persian `/places` response
 - **THEN** the suggestion identifies «ترکیه» as its parent rather than a Latin or duplicate destination label
 
+#### Scenario: Reviewed destination options
+- **WHEN** the committed v2 backend removes an unreviewed Latin-only place or a same-name province duplicate from its public facets
+- **THEN** the preview's popular destination picker uses those returned choices without restoring the removed option
+
 #### Scenario: Browse all and typed destination
 - **WHEN** a user opens «همه مقصدها…» or types in the destination field
 - **THEN** the full searchable list or the live `/places` autocomplete offers source-backed locations; an unmatched query explains that no result was found and suggests browsing the full list

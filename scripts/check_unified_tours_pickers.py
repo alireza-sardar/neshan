@@ -38,6 +38,8 @@ async def main():
                 assert await destination.get_attribute("aria-expanded") == "true"
                 assert await page.locator("#u-place-list .place-group-title").all_inner_texts() == ["خارجی", "داخلی"]
                 assert await page.locator("#u-place-list [role=option]").count() == 16
+                popular_names = await page.locator("#u-place-list [role=option] strong").all_inner_texts()
+                assert "استانبول" in popular_names and "Istanbul" not in popular_names, popular_names
                 geometry = await page.evaluate("""() => {
                   const panel = document.querySelector('#u-place-panel');
                   const list = document.querySelector('#u-place-list');

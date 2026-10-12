@@ -75,3 +75,9 @@
 - [x] 12.1 Rebase the isolated branch onto `d7d0df2`, refresh only the private catalog copy and projection, and confirm the real `/places` parent for «استانبول».
 - [x] 12.2 Replace the nested popular-group scrollers with one bounded list and sticky headings, landing on complete rows at short heights; give both picker fields one 2 px focus ring and matching in-field labelled icon buttons.
 - [x] 12.3 Re-shoot the three destination screenshots, verify scrolling/rows, themes and parent text through owned CDP, run focused/baseline tests and strict OpenSpec, then commit only the UI worktree branch while leaving the preview running and change active.
+
+## 13. Reviewed backend place options
+
+- [x] 13.1 Rebase onto `6f12af8`, restart only the 8790 preview on its unchanged private catalog, and verify no projection rebuild is required.
+- [x] 13.2 Add an owned-CDP assertion that the popular list retains «استانبول · شهر» but omits the Latin `Istanbul · استان` duplicate; re-shoot destination-open light/dark, destination-typing, default light and mixed-agency light.
+- [x] 13.3 Run relevant tests and strict OpenSpec validation, record measured scope, and commit only the isolated branch while leaving the preview and change active.
