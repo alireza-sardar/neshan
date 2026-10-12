@@ -19,11 +19,12 @@ from travel_crawlers.core import places
 from travel_crawlers.core.serialization import utc
 from travel_crawlers.domain import Model
 from travel_crawlers.normalization import text_key
-from travel_crawlers.search_projection import AGENCIES, AGENCY_NAMES, VERSION
+from travel_crawlers.search_projection import VERSION
+from travel_crawlers import registry
 
 
 class SearchFilters(Model):
-    agency_ids: list[Literal['tahagasht','dalahoo']] = Field(default_factory=list,max_length=100)
+    agency_ids: list[str] = Field(default_factory=list,max_length=500)
     query: str | None = Field(default=None,max_length=200)
     origin_city_id: str | None = Field(default=None,max_length=100)
     destination_ids: list[str] = Field(default_factory=list,max_length=100)
@@ -62,6 +63,17 @@ class SearchFilters(Model):
     @classmethod
     def bounded_values(cls,values):
         if any(not v or len(v)>100 for v in values):raise ValueError('Invalid filter value')
+        return sorted(set(values))
+
+    @field_validator('agency_ids')
+    @classmethod
+    def registered_agencies(cls, values):
+        if any(not value or len(value)>100 for value in values):
+            raise ValueError('Invalid agency id')
+        enabled = {spec.slug for spec in registry.tours_agencies()}
+        unknown = sorted(set(values)-enabled)
+        if unknown:
+            raise ValueError('Unknown or Tours-disabled agency id: '+', '.join(unknown))
         return sorted(set(values))
 
     @model_validator(mode='after')
@@ -124,7 +136,12 @@ class SearchBusy(OSError):
 
 def manifest(agency):
     from importlib import import_module
-    return import_module('travel_crawlers.agencies.'+agency+'.search_facts').FILTERS
+    spec=registry.tours_agency(agency)
+    if not spec.search_adapter:return {}
+    try:
+        return import_module(spec.search_adapter).FILTERS
+    except Exception:
+        return {}
 
 
 def placeholders(values):
@@ -230,18 +247,33 @@ class UnifiedTours:
 
     def _version(self,db,now):
         revision=db.execute("SELECT value FROM catalog_meta WHERE key='search_revision'").fetchone()
+        enabled=tuple(spec.slug for spec in registry.tours_agencies())
+        if not enabled:
+            transition=checkpoints=None
+        else:
+            scope='agency_id IN ('+placeholders(enabled)+')'
+            transition=db.execute(f'''SELECT MAX(t) FROM (SELECT checked t FROM offer_search WHERE {scope} AND checked<=?
+                UNION ALL SELECT checked+86400.000001 FROM offer_search WHERE {scope} AND checked+86400.000001<=?
+                UNION ALL SELECT valid_until FROM offer_search WHERE {scope} AND valid_until<=?
+                UNION ALL SELECT d.valid_until FROM offer_search_dates d JOIN offer_search o ON o.result_id=d.result_id
+                    WHERE o.{scope} AND d.valid_until<=?)''',
+                [*enabled,now,*enabled,now,*enabled,now,*enabled,now]).fetchone()[0]
+            checkpoints=db.execute('SELECT MAX(updated_at) FROM checkpoints WHERE agency_id IN ('+placeholders(enabled)+')',enabled).fetchone()[0]
         # Version changes only at actual freshness/offer transitions, not each second.
-        transition=db.execute('''SELECT MAX(t) FROM (SELECT checked t FROM offer_search WHERE checked<=?
-            UNION ALL SELECT checked+86400.000001 FROM offer_search WHERE checked+86400.000001<=?
-            UNION ALL SELECT valid_until FROM offer_search WHERE valid_until<=?
-            UNION ALL SELECT valid_until FROM offer_search_dates WHERE valid_until<=?)''',(now,now,now,now)).fetchone()[0]
-        checkpoints=db.execute("SELECT MAX(updated_at) FROM checkpoints WHERE agency_id IN ('tahagasht','dalahoo')").fetchone()[0]
-        return hashlib.sha256(f'{VERSION}:{revision[0] if revision else 0}:{transition}:{checkpoints}'.encode()).hexdigest()[:24]
+        # Existing catalogs keep their cursor identity when their projected
+        # agency set already equals the enabled registry. A registration toggle
+        # without a catalog write still changes the version and cached facets.
+        projected={row[0] for row in db.execute('SELECT DISTINCT agency_id FROM offer_search')}
+        marker='' if projected==set(enabled) else ':'+','.join(enabled)
+        return hashlib.sha256(f'{VERSION}:{revision[0] if revision else 0}:{transition}:{checkpoints}{marker}'.encode()).hexdigest()[:24]
 
     def _base(self,filters,now):
         where='o.qualified=1 AND o.checked<=? AND o.checked>=? AND (o.valid_until IS NULL OR o.valid_until>?)'
         where+=" AND NOT EXISTS(SELECT 1 FROM catalog_meta m WHERE m.key='search_incompatible_'||o.agency_id AND m.value='1')"
         args=[now,now-86400,now]
+        enabled=[spec.slug for spec in registry.tours_agencies()]
+        if not enabled:return where+' AND 0',args
+        where+=' AND o.agency_id IN ('+placeholders(enabled)+')';args+=enabled
         if filters.agency_ids:
             where+=' AND o.agency_id IN ('+placeholders(filters.agency_ids)+')';args+=filters.agency_ids
         return where,args
@@ -299,7 +331,10 @@ class UnifiedTours:
         universe.setdefault('duration_buckets',set()).update(('day_trip','1-3_nights','4-7_nights','8+_nights','flexible','unknown'))
         universe.setdefault('transport_modes',set()).update(('flight','train','bus','car','ferry','cruise','walking','other'))
         universe.setdefault('stars',set()).update(str(float(i)) for i in range(1,6))
-        for row in db.execute("SELECT facet,value FROM offer_search_values WHERE facet IN ('meal_plans','stars') GROUP BY facet,value"):
+        enabled=[spec.slug for spec in registry.tours_agencies()]
+        observed_scope='o.agency_id IN ('+placeholders(enabled)+')' if enabled else '0'
+        for row in db.execute("SELECT v.facet,v.value FROM offer_search_values v JOIN offer_search o ON o.result_id=v.result_id WHERE "+observed_scope+
+                              " AND v.facet IN ('meal_plans','stars') GROUP BY v.facet,v.value",enabled):
             universe.setdefault(row['facet'],set()).add(row['value'])
         groups={'origin_cities':'origin_city','destinations':'destination','trip_kinds':'trip_kind',
                 'duration_buckets':'duration','transport_modes':'transport','meal_plans':'meal_plan','stars':'stars'}
@@ -329,21 +364,28 @@ class UnifiedTours:
         warnings=[]
         active={p[0] for p in predicates(filters,now)}
         supported={'origin_city':'origin_city','destination':'destination','date':'dates','duration':'duration','nights':'duration','transport':'transport','meal_plan':'meal_plan','stars':'stars','price':'price','availability':'availability'}
-        for agency in filters.agency_ids or AGENCIES:
+        for agency in filters.agency_ids or [spec.slug for spec in registry.tours_agencies()]:
+            capabilities=manifest(agency)
+            if not capabilities:warnings.append(dict(agency_id=agency,code='unavailable',reason='search_adapter_unavailable'))
             row=db.execute('SELECT COUNT(*),MAX(checked) FROM offer_search WHERE agency_id=?',(agency,)).fetchone()
             if not row[0]:warnings.append(dict(agency_id=agency,code='unavailable'))
             elif row[1] is None or row[1]<now-86400:warnings.append(dict(agency_id=agency,code='stale'))
+            else:
+                base,args=self._base(SearchFilters(agency_ids=[agency]),now)
+                if not db.execute('SELECT 1 FROM offer_search o WHERE '+base+' LIMIT 1',args).fetchone():
+                    warnings.append(dict(agency_id=agency,code='empty'))
             failed=db.execute('SELECT 1 FROM search_agency_state WHERE agency_id=? AND status=\'failed\'',(agency,)).fetchone()
             if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='projection_refresh_failed'))
             failed=db.execute("SELECT 1 FROM checkpoints WHERE agency_id=? AND status='failed' AND updated_at>=? LIMIT 1",(agency,utc_from_timestamp(now-86400))).fetchone()
             if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
             for key in sorted(active):
-                if key in supported and manifest(agency).get(supported[key])=='unsupported':
+                if key in supported and capabilities.get(supported[key])=='unsupported':
                     warnings.append(dict(agency_id=agency,code='filter_unsupported',filter=key))
         return warnings
 
     def _public_result(self,row,ps,now,filters=None):
         value=json.loads(row['payload_json'])
+        value['agency']['name_fa']=registry.tours_agency(value['agency']['id']).name_fa
         matched=[name for i,(name,_,_) in enumerate(ps) if row['m'+str(i)]==1]
         unknown=[name for i,(name,_,_) in enumerate(ps) if row['m'+str(i)] is None]
         value['match']=dict(score=round(len(matched)/len(ps),6) if ps else 1.0,matched=matched,unknown=unknown,relaxed=bool(unknown))
@@ -388,7 +430,7 @@ class UnifiedTours:
                       'departure':'departure_sort IS NULL,departure_sort,result_id',
                       'duration':'nights IS NULL,nights,days IS NULL,days,result_id'}[filters.sort]
                 counts=db.execute(f'SELECT agency_id,COUNT(*) n FROM ({sql}) GROUP BY agency_id',args).fetchall()
-                agency_counts={a:0 for a in AGENCIES};agency_counts.update({r['agency_id']:r['n'] for r in counts});total=sum(agency_counts.values())
+                agency_counts={spec.slug:0 for spec in registry.tours_agencies()};agency_counts.update({r['agency_id']:r['n'] for r in counts});total=sum(agency_counts.values())
                 rows=db.execute(sql+' ORDER BY '+sort+' LIMIT ? OFFSET ?',args+[filters.limit,offset]).fetchall()
                 # Index/version binding makes an offset cursor stable; client cannot
                 # reuse it with changed filters. No bundles are loaded during paging.
@@ -410,11 +452,12 @@ class UnifiedTours:
                 if key in self.cache:return self.cache[key]
                 filters=SearchFilters();where,args=self._base(filters,now)
                 agencies=[]
-                for a in AGENCIES:
+                for spec in registry.tours_agencies():
+                    a=spec.slug
                     row=db.execute('SELECT COUNT(*),MAX(checked),COUNT(DISTINCT tour_id) FROM offer_search o WHERE '+where+' AND agency_id=?',args+[a]).fetchone()
                     refreshed=db.execute('SELECT MAX(checked) FROM offer_search WHERE agency_id=?',(a,)).fetchone()[0]
                     kinds=[r[0] for r in db.execute('SELECT DISTINCT trip_kind FROM offer_search o WHERE '+where+' AND agency_id=? ORDER BY trip_kind',args+[a])]
-                    agencies.append(dict(id=a,name_fa=AGENCY_NAMES[a],trip_kinds=kinds,
+                    agencies.append(dict(id=a,name_fa=spec.name_fa,trip_kinds=kinds,
                                          capabilities=manifest(a),current_count=row[0],current_tour_count=row[2],last_refreshed_at=utc_from_timestamp(refreshed),
                                          stale=refreshed is None or not 0<=now-refreshed<=86400))
                 result=dict(agencies=agencies,facets=self._facets(db,filters,now),generated_at=utc(),catalog_version=version,
@@ -491,7 +534,7 @@ class UnifiedTours:
                 product=public_data(bundle.product);product['origin_options']=public_data(effective_origins(bundle.product,owned))
                 if filters.origin_city_id:
                     from importlib import import_module
-                    adapter=import_module('travel_crawlers.agencies.'+bundle.agency.id+'.search_facts')
+                    adapter=import_module(registry.tours_agency(bundle.agency.id).search_adapter)
                     origins=effective_origins(bundle.product,owned)
                     origins=[l for l in origins if (p:=places.city(l) or adapter.origin_city(l)) is None or p['id']==filters.origin_city_id]
                     product['origin_options']=public_data(origins)
@@ -561,7 +604,7 @@ def quote_inputs(bundle,offer,value,descriptor):
     supported=bool(value['capabilities']['live_quote'] and descriptor.get('supported') and origins)
     if not supported:
         return dict(supported=False,origins=[],reason=descriptor.get('reason') or 'no_owned_online_origin')
-    return dict(supported=True,origins=origins,request_defaults=dict(agency_id='tahagasht',tour_id=bundle.product.id,
+    return dict(supported=True,origins=origins,request_defaults=dict(agency_id=bundle.agency.id,tour_id=bundle.product.id,
                 origin=origins[0] if len(origins)==1 else None,nationality='IR',requested_currency='IRR'),
                 required=['origin','start_date','end_date','party'],
                 constraints=dict(max_rooms=3,max_travelers=9,adults_per_room_min=1,adults_per_room_max=4,

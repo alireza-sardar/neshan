@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
 from aiohttp import ClientError, ClientSession, ClientTimeout, WSMsgType, web
+from pydantic import ValidationError
 
 from google_maps_ranking import rank_result
 from google_maps_search import search_browser, snapshot
@@ -999,6 +1000,11 @@ def create_app(
         except ProjectionRebuildNeeded:
             return response({'code': 'projection_rebuild_needed', 'rebuild_needed': True,
                              'message': 'نمایه جستجوی تورها باید به‌روز شود.'}, 503)
+        except ValidationError as exc:
+            if any('agency_ids' in error['loc'] for error in exc.errors()):
+                return response({'code': 'invalid_agency_ids',
+                                 'message': 'شناسه آژانس ناشناخته یا برای تورها غیرفعال است.'}, 422)
+            return response({'code': 'invalid_filters', 'message': 'فیلترها معتبر نیستند.'}, 400)
         except (ValueError, TypeError):
             return response({'code': 'invalid_filters', 'message': 'فیلترها معتبر نیستند.'}, 400)
         except (OSError, sqlite3.Error):

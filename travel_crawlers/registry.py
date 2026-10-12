@@ -17,6 +17,19 @@ def get_agency(slug: str) -> AgencySpec:
         raise ValueError(f"Unknown agency {slug!r}; available: {', '.join(sorted(AGENCIES))}") from None
 
 
+def tours_agencies() -> tuple[AgencySpec, ...]:
+    """Enabled Tours providers, resolved lazily without importing search adapters."""
+    specs = (spec for spec in AGENCIES.values() if spec.tours_enabled)
+    return tuple(sorted(specs, key=lambda spec: (spec.display_order, spec.slug)))
+
+
+def tours_agency(slug: str) -> AgencySpec:
+    spec = get_agency(slug)
+    if not spec.tours_enabled:
+        raise ValueError(f"Agency {slug!r} is not enabled for Tours")
+    return spec
+
+
 def create_crawler(slug, **options):
     """Instantiate an agency only if it implements the shared abstract contract."""
     from importlib import import_module

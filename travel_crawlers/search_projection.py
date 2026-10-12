@@ -7,10 +7,9 @@ from importlib import import_module
 import jdatetime
 from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
+from travel_crawlers import registry
 
 VERSION = 'offer-search-4'
-AGENCIES = ('tahagasht', 'dalahoo')
-AGENCY_NAMES = {'tahagasht': 'طاهاگشت', 'dalahoo': 'دالاهو'}
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -151,7 +150,10 @@ def safe_image(images):
 
 def offer_fact(bundle, offer):
     from travel_crawlers.service import offer_origins, offer_departures
-    adapter = import_module('travel_crawlers.agencies.' + bundle.agency.id + '.search_facts')
+    spec = registry.tours_agency(bundle.agency.id)
+    if not spec.search_adapter or not spec.name_fa:
+        raise ValueError('Tours registration needs search_adapter and name_fa')
+    adapter = import_module(spec.search_adapter)
     product = bundle.product
     departures = offer_departures(bundle,[offer])
     origins = offer_origins(offer,product)
@@ -199,7 +201,7 @@ def offer_fact(bundle, offer):
     status = offer.availability_status if offer.availability_status in ('available','limited','sold_out') else 'unknown'
     capabilities = bundle.product.extra_attributes.get('search_configurations')
     fact = dict(result_id=offer.id,tour_id=product.id,offer_id=offer.id,
-                agency=dict(id=bundle.agency.id,name_fa=AGENCY_NAMES[bundle.agency.id]),
+                agency=dict(id=bundle.agency.id,name_fa=spec.name_fa),
                 title=product.title,image=safe_image(product.images),
                 trip_kind=adapter.trip_kind(bundle,dur,departures,modes,stays),
                 route=dict(origin=dict(city=places.public(origin) if origin else None,meeting_point=meeting,
@@ -214,9 +216,9 @@ def offer_fact(bundle, offer):
                 meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,price=price,
                 availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None)),
                 freshness=dict(listing_checked_at=product.listing_checked_at),
-                capabilities=dict(live_quote=bundle.agency.id=='tahagasht' and any(
+                capabilities=dict(live_quote=bool(adapter.FILTERS.get('live_quote') and any(
                     c.get('tour-package-search')=='1' and c.get('origin-code') and c.get('dest-code')
-                    for c in (capabilities or []))),
+                    for c in (capabilities or [])))),
                 source_url=product.canonical_url or next(iter(product.current_listing_urls),None))
     boundaries = [d['valid_until'] for d in dates]
     until = max(boundaries) if boundaries and all(v is not None for v in boundaries) else None
@@ -251,8 +253,8 @@ def offer_fact(bundle, offer):
 
 
 def replace_product(db,bundle):
+    if bundle.agency.id not in {spec.slug for spec in registry.tours_agencies()}:return
     db.execute('DELETE FROM offer_search WHERE tour_id=?',(bundle.product.id,))
-    if bundle.agency.id not in AGENCIES:return
     for offer in bundle.offers:
         fact,values,dates,extra=offer_fact(bundle,offer)
         price=fact['price']['per_person_irr']
@@ -273,7 +275,7 @@ def rebuild(catalog):
     incompatible=not previous or previous[0]!=VERSION
     # One bundle retained at a time; each agency commits independently. A failed
     # agency keeps its previous projection and cannot roll back another agency.
-    for agency in AGENCIES:
+    for agency in (spec.slug for spec in registry.tours_agencies()):
         added=0
         try:
             with catalog.db:
@@ -283,7 +285,7 @@ def rebuild(catalog):
                 catalog.db.execute('INSERT OR REPLACE INTO search_agency_state VALUES(?,?)',(agency,'ready'))
                 catalog.db.execute('DELETE FROM catalog_meta WHERE key=?',('search_incompatible_'+agency,))
             count+=added
-        except (ValueError, TypeError):
+        except Exception:
             # No source values or parser error text are retained in the warning.
             with catalog.db:
                 catalog.db.execute('INSERT OR REPLACE INTO search_agency_state VALUES(?,?)',(agency,'failed'))

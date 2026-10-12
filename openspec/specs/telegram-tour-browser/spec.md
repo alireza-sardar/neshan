@@ -237,13 +237,13 @@ The tour detail UI SHALL expose supported source online quotation through an aut
 - **THEN** that time is omitted without raw invalid values, null/undefined text or empty separators, while other evidenced flight facts remain visible
 
 ### Requirement: Additive unified v2 search API
-Authenticated v2 meta and places GET routes and CSRF-protected search/detail POST routes SHALL expose only eligible Tahagasht and Dalahoo offers without crawl work or Maps quota. Agency SHALL be a multi-select filter. Meta SHALL carry agency counts/freshness/capabilities and offer facets; places SHALL match canonical names/aliases with current counts and optional empty places. Search SHALL return safe offer facts, matched/unknown score, contextual facets, normalized request echo, agency warnings, total and versioned cursors. Detail SHALL preserve existing facts and all current departures with offer-shaped choices and valid preselection. V2 agency name_fa SHALL use the same Persian display name in meta, search and detail. Existing v1 and quote contracts SHALL remain unchanged.
+Authenticated v2 meta and places GET routes and CSRF-protected search/detail POST routes SHALL expose only eligible offers from Tours-enabled registered agencies without crawl work or Maps quota. Agency SHALL be a multi-select filter. Meta SHALL carry agency counts/freshness/capabilities and offer facets; places SHALL match canonical names/aliases with current counts and optional empty places. Search SHALL return safe offer facts, matched/unknown score, contextual facets, normalized request echo, agency warnings, total and versioned cursors. Detail SHALL preserve existing facts and all current departures with offer-shaped choices and valid preselection. V2 agency name_fa SHALL use the same Persian display name in meta, search and detail. Agency IDs SHALL be validated against the enabled registry at request time, with unknown or disabled IDs rejected as a validation error. Registered enabled agencies with no projected rows SHALL appear in meta with zero counts and an unavailable warning; a failed agency SHALL NOT block healthy ones. Existing v1 and quote contracts SHALL remain unchanged.
 
 Contextual facets SHALL retain every useful reviewed option with zero counts where applicable and four availability choices. V2 places and place facets SHALL publish `name_fa` only when it is a reviewed Persian-script label without Latin fallback. For a same-country province and city with the same canonical Persian or English name and identical sets of currently eligible destination offers, they SHALL publish only the city; if the sets differ, both reviewed choices SHALL remain. Hidden place IDs SHALL remain valid exact filter identifiers. Detail SHALL supply safe offer-owned quote inputs and consolidate identical source presentations while retaining their offer IDs. Places SHALL handle unresolved parents. For a foreign place with an evidenced country_code, parent_name_fa SHALL be that country’s Persian registry name when available, otherwise null; an English region or city name SHALL NOT be used as its parent. Incompatible projections SHALL produce a typed rebuild-needed error. TELEGRAM_TOURS_V2_ENABLED SHALL default false and gate v2 with bootstrap feature metadata while preserving v1.
 
 #### Scenario: Multi-agency search
 - **WHEN** agency_ids is empty
-- **THEN** all eligible Tahagasht and Dalahoo offers can match while Hipersia remains excluded
+- **THEN** all eligible offers from Tours-enabled registered agencies can match while registered but disabled agencies remain excluded
 
 #### Scenario: Contextual facet
 - **WHEN** destination and transport filters are active
@@ -312,6 +312,18 @@ Contextual facets SHALL retain every useful reviewed option with zero counts whe
 #### Scenario: Distinct same-name province and city
 - **WHEN** a same-name province and city have different current eligible destination offer sets
 - **THEN** v2 places and destination facets retain both reviewed choices with their respective counts
+
+#### Scenario: Third registered agency
+- **WHEN** a third Tours-enabled agency with current projected offers is registered
+- **THEN** its Persian name, capabilities, counts and offer facts appear in meta, facets and agency-filtered search
+
+#### Scenario: Invalid or disabled agency filter
+- **WHEN** agency_ids contains an unknown or Tours-disabled slug
+- **THEN** the v2 request returns a clear 422 validation error
+
+#### Scenario: Registered agency without projection
+- **WHEN** a Tours-enabled agency has no projected offers or its refresh fails
+- **THEN** meta reports zero current offers and a typed agency warning while other agencies remain available
 
 ### Requirement: Unified offer search preview
 The isolated Tours preview SHALL display Tahagasht and Dalahoo offers in one search surface, with agency as a multi-select filter. It SHALL use v2-shaped meta, places, search and detail responses through a swappable mock/real adapter and SHALL preserve the existing Maps shell.

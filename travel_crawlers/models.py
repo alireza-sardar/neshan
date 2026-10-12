@@ -24,3 +24,11 @@ class AgencySpec:
     origin: str
     commands: Mapping[str, CommandSpec] = field(default_factory=dict)
     crawler_factory: str | None = None
+    name_fa: str | None = None
+    tours_enabled: bool = False
+    search_adapter: str | None = None
+    display_order: int = 1000
+
+    def __post_init__(self):
+        if self.tours_enabled and (not self.name_fa or not self.search_adapter):
+            raise ValueError('Tours-enabled agency needs name_fa and search_adapter')

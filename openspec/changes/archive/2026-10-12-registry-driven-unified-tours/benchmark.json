@@ -1,0 +1,156 @@
+{
+  "observed_at": "2026-10-12T17:27:58.900851+00:00",
+  "catalog": "var/travel-catalog/catalog.sqlite3",
+  "catalog_version": "7481953ef0dad02d41a12e60",
+  "transport": "in-process aiohttp HTTP/TestClient, fixture auth and isolated disposable state",
+  "samples": 120,
+  "search_http": {
+    "samples": 120,
+    "p50_ms": 21.628,
+    "p95_ms": 49.219,
+    "max_ms": 52.664
+  },
+  "meta_http": {
+    "samples": 120,
+    "p50_ms": 6.476,
+    "p95_ms": 8.68,
+    "max_ms": 12.383
+  },
+  "cold_search_http": {
+    "samples": 10,
+    "p50_ms": 198.947,
+    "p95_ms": 318.945,
+    "max_ms": 319.238
+  },
+  "cold_meta_ms": 171.15,
+  "elapsed_seconds": 6.253,
+  "process_cpu_seconds": 6.11,
+  "process_peak_rss": "101640 kB",
+  "process_rss": "101640 kB",
+  "bounds": {
+    "upstream_requests": 0,
+    "concurrent_db_workers": 1,
+    "pending_requests": 16,
+    "max_results": 50,
+    "cache_entries": 32,
+    "cache_serialized_bytes": 4194304,
+    "sqlite_cache_kib": 4096
+  },
+  "coverage": {
+    "tahagasht": {
+      "offers": 852,
+      "origin_city": 852,
+      "meeting_point": 0,
+      "comparable_irr": 294,
+      "stops": 978,
+      "resolved_stops": 903,
+      "availability_checked": 0,
+      "duration_counts": 425,
+      "tours": 205,
+      "trip_kinds": {
+        "package": 852
+      },
+      "unresolved_stops": [
+        [
+          "بالی",
+          28
+        ],
+        [
+          "هانگژو",
+          28
+        ],
+        [
+          "خلیج هالونگ (کروز)",
+          12
+        ],
+        [
+          "هوی‌آن",
+          4
+        ],
+        [
+          "ژانگجیاجی",
+          3
+        ]
+      ]
+    },
+    "dalahoo": {
+      "offers": 113,
+      "origin_city": 87,
+      "meeting_point": 113,
+      "comparable_irr": 111,
+      "stops": 659,
+      "resolved_stops": 393,
+      "availability_checked": 113,
+      "duration_counts": 113,
+      "tours": 109,
+      "trip_kinds": {
+        "day_trip": 67,
+        "group_tour": 45,
+        "other": 1
+      },
+      "unresolved_stops": [
+        [
+          "نیزارها",
+          6
+        ],
+        [
+          "سرو آباد",
+          4
+        ],
+        [
+          "اورامان",
+          4
+        ],
+        [
+          "مریوان",
+          4
+        ],
+        [
+          "روستای ارفع ده",
+          4
+        ],
+        [
+          "قلعه اسماعیلیه",
+          4
+        ],
+        [
+          "چشمه آبگرم مرتضی علی",
+          4
+        ],
+        [
+          "تپه های شن روان خیرآباد",
+          4
+        ],
+        [
+          "خور",
+          4
+        ],
+        [
+          "پالنگان",
+          3
+        ]
+      ]
+    }
+  },
+  "limitations": [
+    "Single-process local catalog benchmark; excludes Chrome and deployed service; not a concurrent load test.",
+    "Freshness is measured at capture time; unresolved geography is intentionally retained."
+  ],
+  "example_request": {
+    "agency_ids": [
+      "tahagasht"
+    ],
+    "origin_city_id": "place:thr",
+    "duration_buckets": [
+      "day_trip"
+    ],
+    "limit": 1,
+    "match_mode": "strict"
+  },
+  "example_response": {
+    "results": [],
+    "total": 0,
+    "next_cursor": null,
+    "catalog_version": "7481953ef0dad02d41a12e60"
+  }
+}
