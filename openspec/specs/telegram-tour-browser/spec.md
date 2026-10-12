@@ -27,7 +27,7 @@ Search, facets and direct detail access SHALL enforce current eligibility regard
 - **THEN** detail is unavailable
 
 ### Requirement: Exact location filters
-Origin/destination filters SHALL require normalized equality against supplied city/name/code/bilingual aliases rather than partial-name or inferred country matches. Each offer SHALL match its own identified origin when supplied; only an offer without an identified origin SHALL fall back to the product origin alternatives.
+Legacy v1 origin/destination filters SHALL require normalized equality against supplied city/name/code/bilingual aliases rather than partial-name or inferred country matches. Each offer SHALL match its own identified origin when supplied; only an offer without an identified origin SHALL fall back to the product origin alternatives.
 
 #### Scenario: Exact alias
 - **WHEN** a source location publishes Beijing and پکن aliases
@@ -61,7 +61,7 @@ Text, origin, duration, exact departure, hotel, stars, meal, transport and price
 - **THEN** origin facets use those effective alternatives and existing single-origin results retain their rates and dates
 
 ### Requirement: Comparable published prices
-Price filters SHALL use complete known single-currency adult per-person double-room components, displaying IRR in toman and never using mixed/incomplete currency amounts as a comparable single price.
+Legacy v1 price filters SHALL use complete known single-currency adult per-person double-room components, displaying IRR in toman and never using mixed/incomplete currency amounts as a comparable single price.
 
 #### Scenario: Mixed currency no price filter
 - **WHEN** an offer has EUR and unpriced flight components
@@ -87,7 +87,7 @@ Cards and details SHALL show every explicitly ordered destination stop with arro
 - **THEN** the UI does not present it as a confirmed ordered itinerary
 
 ### Requirement: Pagination and sort controls
-Tour browsing SHALL default to 20 cards per page with a server maximum of 50 and support title, newest, departure, price ascending/descending and stars sorts.
+Legacy v1 tour browsing SHALL default to 20 cards per page with a server maximum of 50 and support title, newest, departure, price ascending/descending and stars sorts.
 
 #### Scenario: Next page
 - **WHEN** a user requests the next offset
@@ -235,4 +235,27 @@ The tour detail UI SHALL expose supported source online quotation through an aut
 #### Scenario: Missing or invalid datetime
 - **WHEN** a live flight lacks a valid departure or arrival datetime
 - **THEN** that time is omitted without raw invalid values, null/undefined text or empty separators, while other evidenced flight facts remain visible
+
+### Requirement: Additive unified v2 search API
+Authenticated v2 meta and places GET routes and CSRF-protected search/detail POST routes SHALL expose only eligible Tahagasht and Dalahoo offers without crawl work or Maps quota. Agency SHALL be a multi-select filter. Meta SHALL carry agency counts/freshness/capabilities and offer facets; places SHALL match canonical names/aliases with current counts and optional empty places. Search SHALL return safe offer facts, matched/unknown score, contextual facets, normalized request echo, agency warnings, total and versioned cursors. Detail SHALL preserve existing facts and all current departures with offer-shaped choices and valid preselection. Existing v1 and quote contracts SHALL remain unchanged.
+
+#### Scenario: Multi-agency search
+- **WHEN** agency_ids is empty
+- **THEN** all eligible Tahagasht and Dalahoo offers can match while Hipersia remains excluded
+
+#### Scenario: Contextual facet
+- **WHEN** destination and transport filters are active
+- **THEN** each facet is counted under the other active filters rather than its own filter
+
+#### Scenario: Private or unauthenticated access
+- **WHEN** a caller lacks authentication or POST CSRF
+- **THEN** access is rejected and no raw source, cookie or private payload is exposed
+
+#### Scenario: Detail departure selection
+- **WHEN** a fixed-date product detail is opened with an offer choice
+- **THEN** all its current applicable departures remain selectable and the preselected offer belongs to this product
+
+#### Scenario: V1 compatibility
+- **WHEN** the existing v1 routes or quote endpoint are called
+- **THEN** their request and response meanings remain unchanged
 

@@ -35,9 +35,11 @@ class TahagashtCrawler(BaseTravelCrawler):
 
     @property
     def capabilities(self):
+        from .search_facts import FILTERS
         return CrawlerCapabilities(fixed_departures=True, date_windows=True, hotel_options=True,
                                    room_rates=True, traveler_rates=True, transport_details=True,
-                                   cancellation_rules=True, refresh_supported=True, dynamic_quotes=True, availability=True)
+                                   cancellation_rules=True, refresh_supported=True, dynamic_quotes=True, availability=True,
+                                   search_filters=FILTERS)
 
     async def quote(self, request):
         from .quotes import LiveQuotes

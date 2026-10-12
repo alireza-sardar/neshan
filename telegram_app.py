@@ -683,6 +683,8 @@ def create_app(
     from travel_crawlers.agencies.tahagasht.quotes import LiveQuotes
     quote_service = tour_quote_service or LiveQuotes()
     tours = MiniAppTours(catalog_db, quotes=quote_service)
+    from travel_crawlers.search_v2 import UnifiedTours, SearchFilters, DetailFilters, CatalogChanged
+    unified_tours = UnifiedTours(catalog_db, quotes=quote_service)
     app = web.Application(client_max_size=20 * 1024)
     state = {
         "jobs": jobs,
@@ -968,6 +970,31 @@ def create_app(
                 503,
             )
 
+    async def tour_catalog_v2(request):
+        auth(request, write=request.method == 'POST')
+        try:
+            endpoint = request.match_info.get('endpoint')
+            if request.method == 'GET':
+                if endpoint == 'meta':
+                    return response(await unified_tours.meta())
+                flag = request.query.get('include_empty', '0')
+                if flag not in {'0', '1'}:
+                    raise ValueError('Invalid include_empty')
+                return response(await unified_tours.places(request.query.get('q', ''),
+                    int(request.query.get('limit', '10')), flag == '1'))
+            body = await request.json()
+            tour_id = request.match_info.get('tour_id')
+            if tour_id:
+                data = await unified_tours.detail(tour_id, DetailFilters.model_validate(body))
+                return response(data, 200) if data else response({'message': 'تور فعالی پیدا نشد.'}, 404)
+            return response(await unified_tours.search(SearchFilters.model_validate(body)))
+        except CatalogChanged:
+            return response({'code': 'catalog_changed', 'message': 'فهرست تغییر کرده است؛ جستجو را تازه کنید.'}, 409)
+        except (ValueError, TypeError):
+            return response({'code': 'invalid_filters', 'message': 'فیلترها معتبر نیستند.'}, 400)
+        except (OSError, sqlite3.Error):
+            return response({'code': 'catalog_unavailable', 'message': 'فهرست تورها موقتاً در دسترس نیست.'}, 503)
+
     async def tour_quote(request):
         auth(request, write=True)
         from travel_crawlers.domain import QuoteRequest
@@ -1016,6 +1043,9 @@ def create_app(
     app.router.add_get("/api/jobs/{id}/download", download)
     app.router.add_get("/api/health", health)
     app.router.add_get("/api/tours/meta", tour_catalog)
+    app.router.add_get('/api/tours/v2/{endpoint:meta|places}', tour_catalog_v2)
+    app.router.add_post('/api/tours/v2/search', tour_catalog_v2)
+    app.router.add_post('/api/tours/v2/{tour_id}', tour_catalog_v2)
     app.router.add_post("/api/tours/search", tour_catalog)
     app.router.add_post("/api/tours/{id}/quote", tour_quote)
     app.router.add_post("/api/tours/{id}", tour_catalog)

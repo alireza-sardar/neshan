@@ -88,6 +88,8 @@ CREATE TABLE IF NOT EXISTS quotes(id TEXT PRIMARY KEY,agency_id TEXT,request_fin
 CREATE VIRTUAL TABLE IF NOT EXISTS catalog_search USING fts5(tour_id UNINDEXED,search_text);
 """
 SCHEMA += OFFER_RATE_CONTEXT_SQL
+from travel_crawlers.search_projection import SCHEMA as SEARCH_SCHEMA
+SCHEMA += SEARCH_SCHEMA
 
 
 class TourCatalog:
@@ -102,6 +104,9 @@ class TourCatalog:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.executescript(SCHEMA)
             self.db.execute("INSERT OR IGNORE INTO catalog_meta VALUES('schema_version','1.0')")
+            if not self.db.execute('SELECT 1 FROM products LIMIT 1').fetchone():
+                from travel_crawlers.search_projection import VERSION
+                self.db.execute("INSERT OR IGNORE INTO catalog_meta VALUES('search_projection_version',?)", (VERSION,))
             self.db.commit()
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
@@ -179,6 +184,8 @@ class TourCatalog:
                 product.id, sha, product.observed_at or utc(), gzip.compress(payload.encode())))
             # Search can find original Farsi/English text and untouched provider attributes.
             self.db.execute("INSERT INTO catalog_search VALUES(?,?)", (product.id, payload))
+            from travel_crawlers.search_projection import replace_product
+            replace_product(self.db, bundle)
         return sha
 
     def get_tour(self, tour_id):

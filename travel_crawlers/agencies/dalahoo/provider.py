@@ -39,8 +39,9 @@ class DalahooCrawler(BaseTravelCrawler):
 
     @property
     def capabilities(self):
+        from .search_facts import FILTERS
         return CrawlerCapabilities(fixed_departures=True,traveler_rates=True,room_rates=True,
-            transport_details=True,availability=True,refresh_supported=True)
+            transport_details=True,availability=True,refresh_supported=True,search_filters=FILTERS)
 
     def _store(self):
         if self.store is None:self.store=Store(self.path)

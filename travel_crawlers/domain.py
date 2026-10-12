@@ -52,6 +52,7 @@ class AgencyIdentity(Model):
 
 
 class CrawlerCapabilities(Model):
+    search_filters: dict[str, str | bool] = Field(default_factory=dict)
     fixed_departures: bool = False
     date_windows: bool = False
     dynamic_quotes: bool = False
