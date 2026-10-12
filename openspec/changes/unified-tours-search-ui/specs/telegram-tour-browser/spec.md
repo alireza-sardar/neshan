@@ -22,6 +22,14 @@ The preview SHALL provide destination autocomplete, origin and date controls, qu
 - **WHEN** the preview is reopened from its filter-state URL hash
 - **THEN** the controls and search restore those filters without including private data
 
+#### Scenario: Night-range examples
+- **WHEN** the advanced filter sheet opens with empty minimum and maximum nights
+- **THEN** the fields retain their distinct labels and show Persian-digit examples of ۱ and ۱۲ respectively, without applying either value as a filter
+
+#### Scenario: Conversational preview heading
+- **WHEN** the unified Tours preview opens
+- **THEN** its hero heading reads «سفر بعدی از همین‌جا شروع می‌شه!»
+
 ### Requirement: Explainable offer cards and details
 Offer cards SHALL identify agency, trip kind, ordered route or meeting point, date kind, duration, transport, price kind/basis, availability, match/unknown reasons and freshness. Details SHALL preserve applicable offer choices, itinerary, hotels and services when supplied, and SHALL expose live quotation only for supported offers.
 

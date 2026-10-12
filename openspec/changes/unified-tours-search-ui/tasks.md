@@ -30,3 +30,8 @@
 - [x] 5.3 Switch normal UI to real v2, preserve unknown Dalahoo location and Tahagasht price facts, and conditionally connect the existing Tahagasht quote workflow.
 - [x] 5.4 Replace detail select with radio cards, facet checkbox squares with pill toggles, dock the dev panel, and clear the calendar footer.
 - [x] 5.5 Run focused/baseline tests, strict OpenSpec validation, real-data CDP captures in an owned tab, record measurements/gaps, and commit the isolated branch. Keep this change active.
+
+## 6. Preview copy refinement
+
+- [x] 6.1 Update the hero and distinct minimum/maximum night placeholders in the isolated worktree.
+- [x] 6.2 Verify the rendered copy and unchanged empty filter values, run focused checks and strict OpenSpec validation, and commit on the preview branch while leaving the change active.

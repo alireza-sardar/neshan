@@ -14,3 +14,9 @@
 3. Several current Tahagasht results have `date.kind: null`, `date.start: null` and no dated `dates[]`. The UI reports unknown timing; these should only become `on_request` when the source evidence supports that status.
 4. One real Istanbul detail exposed four current offers with the same unknown date, quote-required price and no distinguishing singular hotel. The UI numbers them, but a source-backed offer label or differentiating normalized facts would make the picker meaningful.
 5. Quote configuration lives in the existing v1 detail and is absent from v2 detail. The UI makes one additional authenticated request only for offers with `capabilities.live_quote: true`.
+
+## Preview copy refinement (2026-10-12)
+
+- The rendered heading is «سفر بعدی از همین‌جا شروع می‌شه!». In the advanced sheet, empty minimum and maximum night inputs show «مثلاً ۱» and «مثلاً ۱۲» respectively; both actual values remained empty, so examples do not apply filters.
+- Focused UI tests: 3 passed. JavaScript syntax, `git diff --check`, strict change validation and all 27 canonical spec validations passed. The previously run full baseline was 388 tests with one skip; it was not repeated for this copy-only edit.
+- The operator Chrome check used owned tabs, closed only those tabs and preserved pre-existing tabs. Light-mode 390 px captures: `var/health/unified-tours-ui/copy-hero-390-light.png` and `copy-night-range-390-light.png`.

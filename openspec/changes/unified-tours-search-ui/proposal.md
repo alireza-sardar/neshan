@@ -7,6 +7,7 @@ The current Tours tab presents Tahagasht-only product cards and cannot explain o
 - Build an isolated multi-agency Tours frontend with destination autocomplete, agency and trip-kind filters, advanced facets, explainable offer cards, details, pagination and honest unknown/error states.
 - Connect the preview to the committed offer-level v2 endpoints, retaining sanitized mocks only for tests and failure-state fixtures.
 - Add an isolated loopback preview runner using the existing backend and a disposable local session, with the real catalog opened read-only by the tour services. Preserve the Maps shell and existing production auth/quote routes; do not deploy, merge or alter the served main checkout.
+- Refine preview microcopy: use the requested conversational hero line and distinct numeric examples for minimum and maximum nights.
 
 ## Capabilities
 

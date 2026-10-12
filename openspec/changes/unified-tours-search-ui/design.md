@@ -26,6 +26,7 @@ The main checkout serves `telegram_web/` live. The backend v2 and Persian agency
 - If a concurrent backend worker rebuilds the shared catalog to an incompatible projection version, take a SQLite backup from the original database opened read-only into ignored worktree health data, rebuild only that disposable copy with the committed v2 projection, and serve the copy read-only. Report its snapshot time and size. Never change the shared catalog or import the worker's uncommitted backend files.
 - Preserve the backend's normalized `applied` filters, opaque `next_cursor`, `catalog_version`, code-based warning/409 responses, `preselected_offer_id`, `matching_offer_ids`, and `matches_filters`. Display order and price sort come from the backend; the UI must never resort incomparable amounts locally. Detail quote configuration comes from the existing v1 Tahagasht detail endpoint only when the selected v2 offer advertises `live_quote`; quote submission uses the unchanged authenticated v1 quote route.
 - Replace short detail `select` controls with full-width radio cards. Advanced filters use buttons with `aria-pressed` and a selected SVG check. Dock the collapsed dev trigger outside the card column and reserve footer clearance in the calendar.
+- Use «سفر بعدی از همین‌جا شروع می‌شه!» as the preview hero. Keep numeric night inputs and labels unchanged; give the minimum and maximum fields separate Persian-digit placeholders, «مثلاً ۱» and «مثلاً ۱۲». Placeholder copy is illustrative and never submitted as a value.
 
 ## Risks / Trade-offs
 

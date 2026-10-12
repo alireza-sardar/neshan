@@ -81,8 +81,8 @@
     }
     root.append(facetGroup('حداقل ستارهٔ هتل','stars_min',facetValues('stars'),x=>s.stars_min!=null&&Number(s.stars_min)===Number(x.id),(id,checked)=>{s.stars_min=checked?Number(id):null;renderActive();}));
     const range=el('fieldset',null,'facet-group');range.append(el('legend','قیمت و مدت'));const grid=el('div',null,'facet-grid');
-    for(const [label,id,value] of [['کمترین قیمت هر نفر (تومان)','u-min-price',s.price_min_irr],['بیشترین قیمت هر نفر (تومان)','u-max-price',s.price_max_irr],['حداقل شب','u-min-night',s.nights_min],['حداکثر شب','u-max-night',s.nights_max]]){
-      const item=createLabeledInput(label,id,'text','مثلاً ۵۰۰۰۰۰۰');item.querySelector('input').value=value==null?'':id.includes('price')?C.decimalText(value,true):C.digit(value);grid.append(item);
+    for(const [label,id,value,placeholder] of [['کمترین قیمت هر نفر (تومان)','u-min-price',s.price_min_irr,'مثلاً ۵۰۰۰۰۰۰'],['بیشترین قیمت هر نفر (تومان)','u-max-price',s.price_max_irr,'مثلاً ۵۰۰۰۰۰۰'],['حداقل شب','u-min-night',s.nights_min,'مثلاً ۱'],['حداکثر شب','u-max-night',s.nights_max,'مثلاً ۱۲']]){
+      const item=createLabeledInput(label,id,'text',placeholder);item.querySelector('input').value=value==null?'':id.includes('price')?C.decimalText(value,true):C.digit(value);grid.append(item);
     }
     range.append(grid,el('p','قیمت‌ها بر پایهٔ نرخ منتشرشدهٔ هر نفر هستند؛ هزینه‌های اضافی ممکن است جدا باشند.','facet-note'));root.append(range);
     const strict=el('label',null,'toggle-line strict-toggle'),box=el('input');box.type='checkbox';box.id='u-strict';box.checked=s.match_mode==='strict';strict.append(box,el('span','فقط نتایج کاملاً منطبق'));root.append(strict);
