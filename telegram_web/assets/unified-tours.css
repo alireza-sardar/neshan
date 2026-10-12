@@ -45,3 +45,7 @@
 .place-suggestions [role=listbox]{flex:1 1 auto;overflow-y:auto;min-height:0}
 .place-group{overflow:visible}
 .place-group-title{position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+.calendar-day:disabled{opacity:.35;cursor:not-allowed}
+.quote-date-label{font-size:14px}
+.unified-quote-form .quote-date-open{font-size:16px;text-align:right}
+.quote-date-note{margin:-8px 0 0}
