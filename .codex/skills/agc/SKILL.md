@@ -20,6 +20,8 @@ Read [AGENTS.md](../../../AGENTS.md), the [OpenSpec workflow](../../../docs/OPEN
 
 Identify the agency slug, source origin, requested product scope and collection limits. Ask for missing source/scope information only when it affects the implementation; continue independent repository investigation while awaiting it. Preserve unrelated edits and existing agency implementations.
 
+For a proposed provider, use the [agency source quality gate](../../../docs/AGENCY_SOURCE_QUALITY.md) before registration. Audit representative active listing/detail/schedule/price/booking templates, count supported and unsupported records, and restrict or decline scope when source-owned route, travel timing, transport, applicable accommodation, coherent price or current-offer evidence is missing. A useful archive is not automatically a suitable Tours provider.
+
 Before editing implementation, create a named OpenSpec change or update the matching active change. Follow installed `status`/`instructions` dependencies to write proposal, full relevant deltas, design and numbered tasks. Capture initial investigation plans, then update artifacts with observed findings before dependent implementation. Read-only investigation may precede the change. Follow the guide's preservation-delta procedure for work that changes no contract.
 
 ## Observe the actual agency website
@@ -27,6 +29,8 @@ Before editing implementation, create a named OpenSpec change or update the matc
 Always use Playwright attached to the existing operator Chrome with the known project profile through its configured loopback CDP port, default `http://127.0.0.1:9339`, for new agency implementation and debugging. Reuse [CDP validation](../../../travel_crawlers/core/browser.py) and the shared `BrowserLane` in [neshan_transport.py](../../../neshan_transport.py). Respect existing pacing and operator work; create only the minimum owned pages in the attached session.
 
 Inspect representative relevant rendered states and DOM, listing/detail relationships, filters, pagination or expansion, and network traffic/internal APIs used by the site. Establish the source's request/response semantics, currencies, dates, source identifiers, termination conditions, errors and any session dependencies. Inspect static HTML/scripts where useful, but compare interpretations with actual observed website behavior. Use bounded read-only request probes to establish whether the observed HTTP/API path works for recurring collection; one successful sample does not prove complete site coverage.
+
+Read visible prose, headings, lists, daily programs and footnotes as source evidence, even when no table or JSON labels the facts. Map authored section and offer ownership, original wording, order, alternatives, included/optional costs and conflicts. Convert explicit claims into source-scoped deterministic parsing and fixtures; leave unsupported values unknown. Do not use a routine LLM call as a substitute for a tested recurring parser.
 
 Record dated, scoped, sanitized evidence and failures/limits in the change's verification record, with captures under the agency's private archive or diagnostic paths. Whitelist public semantic facts and use [shared sanitization](../../../travel_crawlers/core/serialization.py); omit credentials, cookies, authorization headers, private browser identity and opaque session/tracking identifiers from retained evidence and fixtures. Keep published package facts and date/party-specific inventory observations distinct.
 
@@ -59,6 +63,8 @@ Keep shared `crawl`, validation, events and normalization checkpoint orchestrati
 Override `refresh`, `coverage` or `quote` only as supported by observed source behavior; keep unsupported live refresh/quotation explicit. Scope collection to the agency and keep its raw archive separate from provider checkpoints and the normalized catalog, using [agency data paths](../../../travel_crawlers/core/paths.py). Version changed normalization semantics so unchanged captures can be reprocessed correctly.
 
 Preserve exact source locations/aliases, every evidenced itinerary stay in order, alternative origins, original calendar/date precision, decimal money and currencies, zero versus unknown, and field evidence. Do not infer missing years, stops, rates or inventory from titles or a bounded empty search. Current offers require fresh positive evidence under the applicable availability contract.
+
+For current publication, document and test an agency-specific positive classifier, freshness interval and negative overrides. A live listing must connect to an enabled source booking path and future fixed or verified flexible timing, or another independently observed current signal; a page update or generic contact link is insufficient. Exclude explicit sold-out/cancelled/disabled and all-past choices, keep failed/unknown checks noncurrent, and retain their archived evidence with reasons. A published offer does not confirm inventory.
 
 ## Verify and finish
 

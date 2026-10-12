@@ -10,7 +10,7 @@ The [adoption proposal](changes/archive/2026-10-11-baseline-existing-neshan-syst
 
 Source and verification links below are starting points, not a claim that every scenario has an automated test. Browser audits, deployment behavior and OpenSpec process rules also need source/manual review. Live source observations remain dated evidence.
 
-The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-architecture-and-investigation) require shared ABC compliance, known-profile Playwright/CDP observation for implementation/debugging and efficient collection with explicit CPU/memory management. Their [policy change and verification](changes/archive/2026-10-11-establish-agency-crawler-rules/verification.md) record the documentation scope and limits.
+The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-architecture-and-investigation) require shared ABC compliance, known-profile Playwright/CDP observation for implementation/debugging and efficient collection with explicit CPU/memory management. The [source quality gate](../docs/AGENCY_SOURCE_QUALITY.md) adds qualification, current-offer evidence and prose extraction criteria. Their [policy change and verification](changes/archive/2026-10-11-establish-agency-crawler-rules/verification.md) record the earlier documentation scope and limits.
 
 ## Capability inventory
 
@@ -28,12 +28,12 @@ The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-archi
 | [google-ranking](specs/google-ranking/spec.md) | Explain product-derived sorting of source candidates without implying Google verification or private analytics. | 6 / 8 |
 | [google-api](specs/google-api/spec.md) | Provide bounded Google Maps CLI and loopback HTTP search, geographic catalogs and browser readiness. | 6 / 8 |
 | [crawler-audits](specs/crawler-audits/spec.md) | Produce reproducible sanitized evidence for protocol behavior, state integrity and bounded acceptance. | 5 / 8 |
-| [agency-framework](specs/agency-framework/spec.md) | Register agency-specific collectors behind shared discovery, normalization and command contracts. | 5 / 10 |
+| [agency-framework](specs/agency-framework/spec.md) | Qualify sources and register collectors behind shared discovery, narrative extraction and command contracts. | 8 / 21 |
 | [tahagasht-archive](specs/tahagasht-archive/spec.md) | Retain a resumable scoped archive of public Tahagasht pages, category cards, articles and source evidence. | 5 / 7 |
 | [hipersia-archive](specs/hipersia-archive/spec.md) | Retain the retired Hipersia implementation and historical evidence without active registration or collection. | 6 / 31 |
 | [tahagasht-search-observations](specs/tahagasht-search-observations/spec.md) | Preserve explicitly performed dated flight/hotel searches independently of published tour package offers. | 4 / 4 |
 | [tour-normalization](specs/tour-normalization/spec.md) | Represent tours as validated source-based products, choices, departures, transport, prices and evidence. | 8 / 13 |
-| [tour-current-availability](specs/tour-current-availability/spec.md) | Admit only tours supported by fresh positive main-list evidence while excluding sold-out and expired offers. | 8 / 17 |
+| [tour-current-availability](specs/tour-current-availability/spec.md) | Admit only tours supported by fresh positive source evidence while excluding sold-out and expired offers. | 9 / 22 |
 | [tour-catalog](specs/tour-catalog/spec.md) | Store validated immutable tour history and serve interoperable source/evidence interfaces separately from raw agency archives. | 6 / 8 |
 | [tour-query-pricing](specs/tour-query-pricing/spec.md) | Filter coherent offer choices and calculate only supported published costs for an exact traveler party. | 6 / 10 |
 | [telegram-auth](specs/telegram-auth/spec.md) | Authenticate Telegram users and protect private job/tour access and mutations. | 5 / 8 |
@@ -127,7 +127,7 @@ Verification / supporting evidence: [tests/test_search.py](../tests/test_search.
 
 ### agency-framework
 
-Implementation / policy: [travel_crawlers/base.py](../travel_crawlers/base.py), [travel_crawlers/models.py](../travel_crawlers/models.py), [travel_crawlers/registry.py](../travel_crawlers/registry.py), [travel_crawlers/cli.py](../travel_crawlers/cli.py), [travel_crawlers/core/paths.py](../travel_crawlers/core/paths.py).
+Implementation / policy: [travel_crawlers/base.py](../travel_crawlers/base.py), [travel_crawlers/models.py](../travel_crawlers/models.py), [travel_crawlers/registry.py](../travel_crawlers/registry.py), [travel_crawlers/cli.py](../travel_crawlers/cli.py), [travel_crawlers/core/paths.py](../travel_crawlers/core/paths.py), [agency source quality gate](../docs/AGENCY_SOURCE_QUALITY.md).
 
 Verification / supporting evidence: [tests/test_travel_crawlers.py](../tests/test_travel_crawlers.py), [tests/test_travel_catalog.py](../tests/test_travel_catalog.py).
 

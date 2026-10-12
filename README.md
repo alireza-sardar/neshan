@@ -123,6 +123,11 @@ evidence and resume state remain in the same database.
 
 ### Add another agency
 
+First apply the [agency source quality and current-tour gate](docs/AGENCY_SOURCE_QUALITY.md).
+An attractive listing or descriptive itinerary is insufficient if current dates,
+source-owned route/price facts or a working booking path cannot be evidenced.
+Evaluate prose, section lists and daily programs as well as tables and APIs.
+
 Use the project Codex skill family: [$agc](.codex/skills/agc/SKILL.md) provides shared rules and existing-provider workflows; [$agc-init](.codex/skills/agc-init/SKILL.md) develops a new agency crawler. Both maintained copies are tracked with the repository.
 
 The [permanent owner rules](AGENTS.md#mandatory-agency-crawler-architecture-and-investigation)
