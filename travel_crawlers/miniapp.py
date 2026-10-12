@@ -27,7 +27,10 @@ from travel_crawlers.normalization import text_key
 from travel_crawlers.service import (
     TourQueryService,
     departure_expired,
+    effective_origins,
+    offer_departures,
     offer_expired,
+    offer_origins,
 )
 
 
@@ -36,6 +39,11 @@ def exact_location_matches(location, query):
         return False
     values = [location.name, location.city, location.code, *location.aliases, *location.names_by_language.values()]
     return text_key(query) in {text_key(value) for value in values if value}
+
+
+def origin_label(location):
+    return next((v for v in [location.name, location.city, location.code,
+                            *location.aliases, *location.names_by_language.values()] if v and text_key(v)), None)
 
 
 class BrowseFilters(TourFilters):
@@ -202,7 +210,10 @@ class MiniAppTours:
         metadata = {"agency": "طاهاگشت", "record_count": len(current),
                     "listed_count": len(current),
                     "observed_at": max((b.product.listing_checked_at or "" for b in current), default=None),
-                    "origins": sorted({l.name or l.city for b in current for l in b.product.origin_options if l.name or l.city}),
+                    "origins": sorted({origin_label(l) for b in current
+                                       for o in b.offers if o.availability_status not in {"sold_out", "expired"}
+                                       and not offer_expired(o, b) and "excluded_by_source_page" not in o.quality_flags
+                                       for l in offer_origins(o, b.product) if origin_label(l)}),
                     "destinations": sorted({l.name or l.city for b in current for l in b.product.destination_stops if l.name or l.city}),
                     "nights": sorted({v.duration.nights for b in current for v in [b.product, *b.variants] if v.duration.nights is not None}),
                     "meal_plans": sorted({s.meal_plan for b in current for a in b.accommodation_options for s in a.stay_items if s.meal_plan}),
@@ -235,12 +246,10 @@ class MiniAppTours:
                 continue
             if filters.query and not all(token in bundle.search_text for token in text_key(filters.query).split()):
                 continue
-            if filters.origin and not any(exact_location_matches(l, filters.origin) for l in p.origin_options):
-                continue
             if filters.destination and not any(exact_location_matches(l, filters.destination) for l in p.destination_stops):
                 continue
             offers = [o for o in bundle.offers if o.availability_status not in {"sold_out", "expired"}
-                      and service._offer_matches(o, bundle, filters)]
+                      and service._offer_matches(o, bundle, filters, origin_matcher=exact_location_matches)]
             if filters.hotel_name:
                 hotel_ids = {h.id for h in bundle.hotels if text_key(filters.hotel_name) in text_key(h.name)}
                 choices = {a.id for a in bundle.accommodation_options if any(s.hotel_id in hotel_ids for s in a.stay_items)}
@@ -273,10 +282,8 @@ class MiniAppTours:
                 hotels = bundle.hotels
             url, url_kind = source_link(bundle)
             dates = future_dates(bundle, offers, filters.include_expired)
-            departure_ids = {key for offer in offers for key in offer.departure_ids}
             departure_labels = sorted({spec.original_text.strip()
-                for departure in bundle.departures if not departure_expired(departure)
-                and (not departure_ids or departure.id in departure_ids)
+                for departure in offer_departures(bundle, offers) if not departure_expired(departure)
                 for spec in [departure.start, *departure.start_window] if spec and spec.original_text and spec.original_text.strip()})
             advertised_prices = []
             for offer in offers:
@@ -288,7 +295,7 @@ class MiniAppTours:
                     advertised_prices.append({"components": {code: format(value, "f") for code, value in amounts.items()},
                                               "price_kind": offer.price_kind})
             rows.append((bundle, offers, {"id": p.id, "title": p.title.strip() or p.summary or "", "url": url, "url_kind": url_kind,
-                         "origins": [l.name or l.city for l in p.origin_options if l.name or l.city],
+                         "origins": list(dict.fromkeys(origin_label(l) for l in effective_origins(p, offers, filters.origin, exact_location_matches) if origin_label(l))),
                          "destinations": [l.name or l.city for l in p.destination_stops if l.name or l.city],
                          "route_order_known": p.route_order_known,
                          "return_destination": public_data(p.return_destination),
@@ -328,17 +335,29 @@ class MiniAppTours:
         bundle = next((b for b in self.records if b.product.id == tour_id), None)
         if bundle is None or not current_bundle(bundle):
             return None
-        # Show all saved choices; retain exact IDs of those satisfying active filters.
+        # Other filter alternatives remain inspectable within the requested origin.
         match = next((r for r in self._matches(filters) if r[0].product.id == tour_id), None)
         url, url_kind = source_link(bundle)
+        offers = [o for o in bundle.offers if o.availability_status not in {"sold_out", "expired"}
+                  and not offer_expired(o, bundle) and "excluded_by_source_page" not in o.quality_flags
+                  and (not filters.origin or any(exact_location_matches(l, filters.origin) for l in offer_origins(o, bundle.product)))]
+        if filters.origin and not offers:
+            return None
+        product = public_data(bundle.product)
+        product["origin_options"] = public_data(effective_origins(bundle.product, offers, filters.origin, exact_location_matches))
+        variant_ids = {o.variant_id for o in offers}
+        accommodation_ids = {o.accommodation_option_id for o in offers}
+        transport_ids = {o.transport_option_id for o in offers}
+        accommodations = [a for a in bundle.accommodation_options if not filters.origin or a.id in accommodation_ids]
+        hotel_ids = {s.hotel_id for a in accommodations for s in a.stay_items}
+        departures = offer_departures(bundle, offers) if filters.origin else bundle.departures
         return {"source_link": {"url": url, "kind": url_kind},
-                "product": public_data(bundle.product), "variants": public_data(bundle.variants),
-                "departures": public_data([d for d in bundle.departures if not departure_expired(d)]),
-                "hotels": public_data(bundle.hotels),
-                "accommodation_options": public_data(bundle.accommodation_options),
-                "transport_options": public_data(bundle.transport_options),
-                "offers": public_data([o for o in bundle.offers if o.availability_status not in {"sold_out", "expired"}
-                                       and not offer_expired(o, bundle) and "excluded_by_source_page" not in o.quality_flags]),
+                "product": product, "variants": public_data([v for v in bundle.variants if not filters.origin or v.id in variant_ids]),
+                "departures": public_data([d for d in departures if not departure_expired(d)]),
+                "hotels": public_data([h for h in bundle.hotels if not filters.origin or h.id in hotel_ids]),
+                "accommodation_options": public_data(accommodations),
+                "transport_options": public_data([t for t in bundle.transport_options if not filters.origin or t.id in transport_ids]),
+                "offers": public_data(offers),
                 "matching_offer_ids": [o.id for o in match[1]] if match else [],
                 "live_quote": self.quotes.describe(tour_id) if self.quotes else {"supported":False,"reason":"live_quote_service_unavailable"},
                 "requires_confirmation": True}

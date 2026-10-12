@@ -21,6 +21,36 @@ def location_matches(location, query):
     return text_key(query) in text_key(text)
 
 
+def offer_origins(offer, product):
+    """Owned origin identities take precedence; never infer them from a flight."""
+    origin = offer.origin
+    if origin and any(text_key(v) for v in [origin.name, origin.city, origin.code,
+                                          *origin.aliases, *origin.names_by_language.values()] if v):
+        return [origin]
+    return product.origin_options
+
+
+def effective_origins(product, offers, query=None, matcher=location_matches):
+    origins, seen = [], set()
+    for offer in offers:
+        for origin in offer_origins(offer, product):
+            if query and not matcher(origin, query):
+                continue
+            key = tuple(text_key(value or '') for value in [origin.name, origin.city, origin.code,
+                         *sorted(origin.aliases), *sorted(origin.names_by_language.values())])
+            if key not in seen:
+                seen.add(key)
+                origins.append(origin)
+    return origins
+
+
+def offer_departures(bundle, offers):
+    """Only explicitly associated schedules can describe selected offers."""
+    specified = {key for offer in offers if offer.departure_scope == 'specified' for key in offer.departure_ids}
+    all_dates = any(offer.departure_scope == 'all' for offer in offers)
+    return [d for d in bundle.departures if all_dates or d.id in specified]
+
+
 def departure_expired(departure, today=None):
     today = today or datetime.now(timezone.utc).date()
     if departure.start and departure.start.iso_date:
@@ -161,10 +191,12 @@ class TourQueryService:
         filters = constraints or TourFilters(include_expired=True, include_excluded=True)
         return [o for o in bundle.offers if self._offer_matches(o, bundle, filters)]
 
-    def _offer_matches(self, offer, bundle, filters):
+    def _offer_matches(self, offer, bundle, filters, *, origin_matcher=location_matches):
         if not filters.include_excluded and "excluded_by_source_page" in offer.quality_flags:
             return False
         if not filters.include_expired and offer_expired(offer, bundle):
+            return False
+        if filters.origin and not any(origin_matcher(l, filters.origin) for l in offer_origins(offer, bundle.product)):
             return False
         if filters.start_date:
             applicable = [d for d in bundle.departures if d.id in offer.departure_ids]
@@ -213,18 +245,17 @@ class TourQueryService:
                 continue
             if filters.query and not all(token in text_key(row["bundle_json"]) for token in text_key(filters.query).split()):
                 continue
-            if filters.origin and not any(location_matches(l, filters.origin) for l in product.origin_options):
-                continue
             if filters.destination and not any(location_matches(l, filters.destination) for l in product.destination_stops):
                 continue
             offers = [o for o in bundle.offers if self._offer_matches(o, bundle, filters)]
             if not offers:
                 continue
             results.append({"tour_id": product.id, "agency_id": product.agency_id, "title": product.title,
-                            "url": product.canonical_url, "origins": [l.model_dump(mode="json") for l in product.origin_options],
+                            "url": product.canonical_url, "origins": [l.model_dump(mode="json") for l in effective_origins(product, offers, filters.origin)],
                             "destinations": [l.model_dump(mode="json") for l in product.destination_stops],
                             "duration": product.duration.model_dump(mode="json"),
-                            "departure_options": [d.model_dump(mode="json") for d in bundle.departures],
+                            "departure_options": [d.model_dump(mode="json") for d in offer_departures(bundle, offers)
+                                                  if filters.include_expired or not departure_expired(d)],
                             "matching_offer_ids": [o.id for o in offers], "offer_count": len(offers),
                             "listing_visibility": product.listing_visibility, "quality_flags": product.quality_flags,
                             "observed_at": product.observed_at, "requires_confirmation": any(o.requires_confirmation for o in offers)})

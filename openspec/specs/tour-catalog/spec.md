@@ -30,7 +30,7 @@ The catalog SHALL publish JSON Schema/tool request contracts and export bundles 
 - **THEN** unknown values and extra source attributes survive
 
 ### Requirement: CLI and local agent interface
-Catalog interfaces SHALL support import, search, get, offers, evidence, source, compare, quote, schema, export, verify and report through documented CLI/local HTTP routes.
+Catalog interfaces SHALL support import, search, get, offers, evidence, source, compare, quote, schema, export, verify and report through documented CLI/local HTTP routes. Search and offer access SHALL apply origin constraints to each offer’s identified origin, falling back to product origins only for offers without an identified origin, using the existing location matching semantics. Search results SHALL expose effective origins and departures associated with the matching offers, without borrowing a different origin’s offers or schedules.
 
 #### Scenario: Local tooling
 - **WHEN** GET /v1/tools and POST /v1/search are requested
@@ -39,6 +39,14 @@ Catalog interfaces SHALL support import, search, get, offers, evidence, source, 
 #### Scenario: Invalid request
 - **WHEN** a malformed comparison or quotation request is posted
 - **THEN** a validation error is returned
+
+#### Scenario: Owned catalog origin
+- **WHEN** a product lists origins A and B and an offer identifies B
+- **THEN** search and constrained offer access for A exclude that offer even if its other constraints match
+
+#### Scenario: Catalog origin fallback
+- **WHEN** an offer does not identify an origin
+- **THEN** its product origin alternatives remain available for matching and the returned schedule retains only applicable offer departures
 
 ### Requirement: Quote request identity
 Quote results SHALL retain the original exact request and its fingerprint, including an explicit unsupported status when no provider quotation exists. Tahagasht SHALL distinguish supported evidenced online configurations from unsupported static advertisements and unobserved flows.
