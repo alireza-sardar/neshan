@@ -30,6 +30,14 @@ The preview SHALL provide destination autocomplete, origin and date controls, qu
 - **WHEN** a user focuses either empty location field
 - **THEN** a counted suggestion panel opens immediately; destination choices are grouped «خارجی» and «داخلی» with popular country/city choices before provinces, while origin shows popular cities first
 
+#### Scenario: Compact picker presentation
+- **WHEN** the destination or origin suggestion panel opens
+- **THEN** one scrollable list with sticky destination group headings presents complete touch-sized rows, the field shows one focus ring, and its labelled icon button sits within the same field treatment
+
+#### Scenario: Persian destination parent
+- **WHEN** the user types «استانبول» against the committed Persian `/places` response
+- **THEN** the suggestion identifies «ترکیه» as its parent rather than a Latin or duplicate destination label
+
 #### Scenario: Browse all and typed destination
 - **WHEN** a user opens «همه مقصدها…» or types in the destination field
 - **THEN** the full searchable list or the live `/places` autocomplete offers source-backed locations; an unmatched query explains that no result was found and suggests browsing the full list

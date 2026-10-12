@@ -69,3 +69,9 @@
 - [x] 11.2 Implement accessible destination and origin pickers, immediate popular panels, typed search/no-result feedback, removable chips and the full searchable sheet.
 - [x] 11.3 Exercise keyboard, outside-tap, counts, grouping, exact IDs and restored state in focused tests and CDP; capture the three requested screenshots in both required themes.
 - [x] 11.4 Run the project baseline and strict OpenSpec validation, record scope, commit only the UI worktree branch, and leave the preview running with this change active.
+
+## 12. Controller picker review
+
+- [ ] 12.1 Rebase the isolated branch onto `d7d0df2`, refresh only the private catalog copy and projection, and confirm the real `/places` parent for «استانبول».
+- [ ] 12.2 Replace the nested popular-group scrollers with one bounded list and sticky headings; give both picker fields one 2 px focus ring and matching in-field labelled icon buttons.
+- [ ] 12.3 Re-shoot the three destination screenshots, verify scrolling/rows, themes and parent text through owned CDP, run focused/baseline tests and strict OpenSpec, then commit only the UI worktree branch while leaving the preview running and change active.
