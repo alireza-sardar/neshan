@@ -5,14 +5,14 @@
   <meta name="theme-color" content="#f6f8fb"><title>نقشه خوان · جست‌وجوی مکان</title>
   <script src="https://telegram.org/js/telegram-web-app.js?64"></script>
   <link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/tours.css">
-  <script src="/assets/app.js" defer></script><script src="/assets/tours.js" defer></script>
+  <script src="/assets/app.js" defer></script><script src="/assets/tours-gate.js" defer></script>
 </head>
 <body>
 <main>
   <header class="brand"><div class="brandmark" aria-hidden="true">⌖</div><div class="brand-title"><b>نقشه خوان</b></div><span class="source">Google Maps</span></header>
   <nav class="app-tabs" role="tablist" aria-label="بخش‌های برنامه">
     <button id="map-tab" type="button" role="tab" aria-selected="true" aria-controls="map-view">⌖ جست‌وجوی مکان</button>
-    <button id="tours-tab" type="button" role="tab" aria-selected="false" aria-controls="tours-view" tabindex="-1" disabled>✦ تورهای طاهاگشت</button>
+    <button id="tours-tab" type="button" role="tab" aria-selected="false" aria-controls="tours-view" tabindex="-1" disabled>✦ تورهای سفر</button>
   </nav>
   <div id="map-view" role="tabpanel" aria-labelledby="map-tab">
   <section class="intro"><span class="eyebrow">جست‌وجوی مکان هوشمند</span><h1>کجا را می‌خواهید پیدا کنید؟</h1><p>شهر را انتخاب کنید، عبارت دلخواهتان را بنویسید و نتایج را یک‌جا ببینید.</p></section>
@@ -52,6 +52,7 @@
     <div id="empty" class="empty" hidden><span aria-hidden="true">⌕</span><h3>مکانی با این عبارت پیدا نشد</h3><p>یک نام دقیق‌تر یا عبارت دیگری را در نوبت بعدی امتحان کنید.</p></div>
   </section>
   </div>
+  <template id="legacy-tours-template">
   <section id="tours-view" role="tabpanel" aria-labelledby="tours-tab" hidden>
     <div class="intro tour-intro"><span class="eyebrow">سفر بعدی شما</span><h1>تور دلخواهتان را پیدا کنید</h1><p>مقصد، زمان و شرایط سفرتان را انتخاب کنید؛ پیشنهادهای فعلی طاهاگشت را یک‌جا ببینید.</p></div>
     <div id="tour-guest" class="notice" hidden>برای دیدن تورها، برنامه را از داخل تلگرام باز کنید. <a href="https://t.me/Naghshehbot" target="_blank" rel="noopener">باز کردن ربات ↗</a></div>
@@ -88,6 +89,37 @@
     <button id="tour-more" class="secondary more" type="button" hidden>نمایش تورهای بیشتر</button>
   </section>
   <dialog id="tour-dialog" aria-labelledby="tour-detail-title"><div class="tour-dialog-header"><h2 id="tour-detail-title">جزئیات تور</h2><button id="tour-close" type="button" class="secondary" aria-label="بستن جزئیات">✕</button></div><div id="tour-detail"></div></dialog>
+  </template>
+  <template id="unified-tours-template">
+  <section id="tours-view" role="tabpanel" aria-labelledby="tours-tab" hidden>
+    <div class="unified-heading"><span class="eyebrow">پیشنهادهای سفر</span><h1>سفر بعدی از همین‌جا شروع می‌شه!</h1><p>تورهای آژانس‌های مختلف را با یک جست‌وجو ببینید.</p><span id="preview-label" class="preview-label" hidden>پیش‌نمایش با دادهٔ نمونهٔ واقعی · بدون رزرو</span></div>
+    <form id="unified-form" class="unified-search" autocomplete="off">
+      <div class="unified-search-fields">
+        <div class="place-field" id="u-destination-field"><label for="u-destination">مقصد</label><div class="picker-control"><span id="u-destination-chip" class="picker-chip" hidden><span id="u-destination-chip-name"></span><button id="u-destination-clear" type="button" aria-label="حذف مقصد انتخاب‌شده">×</button></span><input id="u-destination" type="search" placeholder="انتخاب یا جست‌وجوی مقصد" maxlength="100" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="u-place-list"><button id="u-destination-toggle" class="picker-toggle" type="button" aria-label="نمایش مقصدهای پیشنهادی"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5m-2.5-15v5m-2.5-2.5h5"/></svg></button></div><div id="u-place-panel" class="place-suggestions" hidden><div id="u-place-list" role="listbox" aria-label="مقصدهای پیشنهادی"></div><button id="u-place-more" type="button" class="place-more">همه مقصدها…</button></div></div>
+        <div class="place-field" id="u-origin-field"><label for="u-origin">شهر مبدأ</label><div class="picker-control"><span id="u-origin-chip" class="picker-chip" hidden><span id="u-origin-chip-name"></span><button id="u-origin-clear" type="button" aria-label="حذف شهر مبدأ انتخاب‌شده">×</button></span><input id="u-origin" type="search" placeholder="همهٔ مبدأها" maxlength="100" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="u-origin-list"><button id="u-origin-toggle" class="picker-toggle" type="button" aria-label="نمایش شهرهای مبدأ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="u-origin-panel" class="place-suggestions" hidden><div id="u-origin-list" role="listbox" aria-label="شهرهای مبدأ"></div><button id="u-origin-more" type="button" class="place-more">همهٔ مبدأها…</button></div></div>
+        <div class="date-field"><span id="u-date-label">تاریخ سفر</span><button id="u-date-open" class="date-open" type="button" aria-labelledby="u-date-label">انتخاب بازهٔ سفر</button><input id="u-date-from" type="hidden"><input id="u-date-to" type="hidden"></div>
+      </div>
+      <p id="u-date-note" class="field-note" hidden></p>
+      <label class="toggle-line"><input id="u-on-request" type="checkbox" checked> تاریخ دلخواه هم نشان بده</label>
+      <button class="primary unified-submit" type="submit">جستجو</button>
+    </form>
+    <div id="u-compact-bar" class="compact-bar" hidden><span id="u-compact-text"></span><button id="u-edit-search" type="button" class="secondary">ویرایش جستجو</button></div>
+    <section class="quick-filters" aria-label="فیلترهای سریع"><div class="section-label">نوع سفر</div><div id="u-kind-chips" class="chip-row"></div><div class="section-label">آژانس‌ها</div><div id="u-agency-chips" class="chip-row"></div></section>
+    <div class="filter-actions"><button id="u-advanced-open" class="secondary" type="button">فیلترهای بیشتر <span id="u-filter-badge" class="mini-count">۰</span></button><div id="u-active" class="active-chips" aria-label="فیلترهای فعال"></div><button id="u-clear-all" class="text-button" type="button" hidden>پاک کردن همه</button></div>
+    <div id="u-warning" class="unified-warning" role="status" hidden></div><div id="u-error" class="unified-error" role="alert" hidden></div>
+    <div class="unified-result-bar"><div><h2>پیشنهادهای سفر</h2><p id="u-count" aria-live="polite">در حال آماده‌سازی…</p></div><label>مرتب‌سازی<select id="u-sort"><option value="best">بهترین تطابق</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option><option value="departure">نزدیک‌ترین تاریخ</option><option value="duration">کوتاه‌ترین</option></select></label></div>
+    <p class="best-explain">بهترین تطابق: فیلترهای شناخته‌شده، قیمت قابل مقایسه و تازگی نتیجه در اولویت‌اند.</p>
+    <div id="u-skeleton" class="unified-skeleton" role="status" hidden><div></div><div></div></div>
+    <div id="u-results" class="unified-results"></div>
+    <div id="u-empty" class="unified-empty" hidden><h3>پیشنهادی پیدا نشد</h3><p id="u-empty-reason"></p><button id="u-remove-limiting" type="button" class="secondary">حذف این فیلتر</button></div>
+    <div id="u-sentinel" aria-hidden="true"></div><button id="u-more" type="button" class="secondary unified-more" hidden>بیشتر</button>
+  </section>
+  <dialog id="u-filters" class="unified-sheet" aria-labelledby="u-filters-title"><div class="sheet-head"><h2 id="u-filters-title">فیلترهای بیشتر</h2><button class="sheet-close secondary" type="button" data-close="u-filters" aria-label="بستن فیلترها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="u-facet-fields" class="sheet-body"></div><div class="sheet-footer"><button id="u-show-results" type="button" class="primary">نمایش نتایج</button><button id="u-reset-advanced" type="button" class="secondary">پاک کردن</button></div></dialog>
+  <dialog id="u-agencies" class="unified-sheet" aria-labelledby="u-agencies-title"><div class="sheet-head"><h2 id="u-agencies-title">آژانس‌ها</h2><button class="sheet-close secondary" type="button" data-close="u-agencies" aria-label="بستن آژانس‌ها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="sheet-body"><label>جست‌وجوی آژانس<input id="u-agency-find" type="search" placeholder="نام آژانس"></label><div id="u-agency-list" class="agency-list"></div></div><div class="sheet-footer"><button id="u-agency-done" type="button" class="primary">اعمال</button></div></dialog>
+  <dialog id="u-places" class="unified-sheet" aria-labelledby="u-places-title"><div class="sheet-head"><h2 id="u-places-title">همه مقصدها</h2><button class="sheet-close secondary" type="button" data-close="u-places" aria-label="بستن فهرست مکان‌ها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="sheet-body"><label for="u-places-search">جست‌وجوی مکان</label><input id="u-places-search" type="search" placeholder="نام شهر، کشور یا استان" autocomplete="off"><div id="u-places-list" class="place-sheet-list"></div></div><div class="sheet-footer"><button id="u-places-clear" type="button" class="secondary">همهٔ مقصدها</button><button id="u-places-done" type="button" class="primary">بستن</button></div></dialog>
+  <dialog id="u-calendar" class="unified-sheet" aria-labelledby="u-calendar-title"><div class="sheet-head"><h2 id="u-calendar-title">تاریخ سفر</h2><button class="sheet-close secondary" type="button" data-close="u-calendar" aria-label="بستن تقویم"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="sheet-body"><div class="calendar-quick"><button type="button" data-range="week">این هفته</button><button type="button" data-range="weekend">آخر هفته</button><button type="button" data-range="next-month">ماه بعد</button></div><div class="calendar-nav"><button id="u-cal-prev" type="button" aria-label="ماه قبل">→</button><strong id="u-cal-month"></strong><button id="u-cal-next" type="button" aria-label="ماه بعد">←</button></div><div id="u-cal-grid" class="calendar-grid" role="group" aria-label="روزهای ماه"></div><p id="u-cal-selection" aria-live="polite"></p></div><div class="sheet-footer"><button id="u-cal-apply" type="button" class="primary">اعمال تاریخ</button><button id="u-cal-clear" type="button" class="secondary">پاک کردن</button></div></dialog>
+  <dialog id="tour-dialog" aria-labelledby="tour-detail-title"><div class="tour-dialog-header"><h2 id="tour-detail-title">جزئیات تور</h2><button id="tour-close" type="button" class="secondary" aria-label="بستن جزئیات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="tour-detail"></div></dialog>
+  </template>
   <footer><div>داده ها از اطلاعات عمومی گوگل مپ گردآوری می‌شوند.</div><div>توسعه داده شود توسط: علیرضا</div></footer>
 </main>
 </body></html>

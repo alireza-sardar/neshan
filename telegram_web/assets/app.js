@@ -292,14 +292,15 @@ $('sort').addEventListener('change',async()=>{activeSort=$('sort').value;visible
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&jobId){refreshJob().then(connectStream).catch(()=>{});}});
 async function boot(){
   tg?.ready?.();tg?.expand?.();
+  let toursV2Enabled=false;
   try{meta=await api('/api/meta');updateQuota(meta);$('bot-link').href=`https://t.me/${meta.bot_username}`;
     if(tg?.initData)await api('/api/session',{method:'POST',body:JSON.stringify({init_data:tg.initData})});
-    try{const me=await api('/api/me');csrf=me.csrf;nextAt=me.next_at;updateQuota(me);clockOffset=me.server_time-Date.now()/1000;authenticated=true;
+    try{const me=await api('/api/me');csrf=me.csrf;nextAt=me.next_at;updateQuota(me);clockOffset=me.server_time-Date.now()/1000;authenticated=true;toursV2Enabled=me.features?.tours_v2_enabled===true;
       loadSavedSearches().catch(()=>{});
       if(me.last_job_id){jobId=me.last_job_id;await refreshJob();if(current){$('query').value=current.query;const selected=document.querySelector(`input[name="city"][value="${current.city}"]`);if(selected)selected.checked=true;}connectStream();}
     }catch(e){if(tg?.initData)alertMessage(e.message);}
   }catch(e){alertMessage(e.message);}
   $('guest').hidden=authenticated;countdown();
-  document.dispatchEvent(new CustomEvent('miniapp-ready', {detail:{authenticated,toursEnabled:Boolean(meta?.tours_enabled)}}));
+  document.dispatchEvent(new CustomEvent('miniapp-ready', {detail:{authenticated,toursEnabled:Boolean(meta?.tours_enabled),toursV2Enabled,csrf}}));
 }
 setInterval(countdown,1000);boot();
