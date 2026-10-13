@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from travel_crawlers.registry import get_agency
 
 
 def main():
@@ -26,11 +28,24 @@ def main():
             if busy:
                 print(json.dumps({"status": "deferred", "reason": "active_maps_search"}))
                 return
-        subprocess.run([sys.executable, "-m", "travel_crawlers.agencies.tahagasht.tours",
-                        "--refresh", "--no-follow-items", "--workers", "3", "--delay", "0.8"], cwd=ROOT, check=True)
-        # Failed categories lose positive evidence on import; their archives remain.
-        subprocess.run([sys.executable, "-m", "travel_crawlers.catalog_cli", "import", "tahagasht"], cwd=ROOT, check=True)
-        print(json.dumps({"status": "refreshed"}))
+        results = {}
+        tahagasht = subprocess.run([sys.executable, "-m", "travel_crawlers.agencies.tahagasht.tours",
+                                    "--refresh", "--no-follow-items", "--workers", "3", "--delay", "0.8"], cwd=ROOT)
+        if tahagasht.returncode == 0:
+            # Failed categories lose positive evidence on import; their archives remain.
+            imported = subprocess.run([sys.executable, "-m", "travel_crawlers.catalog_cli", "import", "tahagasht"], cwd=ROOT)
+            results["tahagasht"] = "refreshed" if imported.returncode == 0 else "import_failed"
+        else:
+            results["tahagasht"] = "source_failed"
+        if get_agency("arand").tours_enabled:
+            arand = subprocess.run([sys.executable, "-m", "travel_crawlers.agencies.arand.cli", "crawl",
+                                    "--max-tours", "150", "--max-requests", "180", "--seconds", "360",
+                                    "--delay", "0.8"], cwd=ROOT)
+            results["arand"] = "refreshed" if arand.returncode == 0 else "source_failed"
+        complete = all(status == "refreshed" for status in results.values())
+        print(json.dumps({"status": "refreshed" if complete else "partial_failure", "agencies": results}), flush=True)
+        if not complete:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":
