@@ -6,7 +6,7 @@ from travel_crawlers.core.html import Document, Node
 
 from .scope import link, tour_id
 
-VERSION = 'arand-dom-2'
+VERSION = 'arand-dom-3'
 MAX_TEXT = 16000
 
 
@@ -86,6 +86,65 @@ def _stays(root):
     return rows
 
 
+def _price_groups(root):
+    """Retain each authored accommodation/rate table as one bounded group.
+
+    Only public text is captured. Third-party hotel links can contain tracking
+    parameters, so the anchor labels are retained without their hrefs.
+    """
+    groups = []
+    primary = root.one('#tb_hotel')
+    if primary:
+        first = primary.one('.tb_first')
+        rates = []
+        for i, node in enumerate(children(first, {'div'})[:12]):
+            cells = children(node, {'div'})
+            if len(cells) >= 2:
+                rates.append(dict(label=text(cells[0])[:120], value=text(cells[1])[:240],
+                                  selector=f'#tb_hotel .tb_first > div[{i}]'))
+        stays = []
+        table = primary.one('.tb_second table')
+        for i, row in enumerate(table.all('tr')[:30] if table else []):
+            cells = children(row, {'td'})
+            if len(cells) == 3 and text(cells[0]) != 'نام اقامتگاه':
+                stays.append(dict(name=text(cells[0])[:200], city=text(cells[1])[:120],
+                                  nights=text(cells[2])[:40],
+                                  selector=f'#tb_hotel .tb_second tr[{i}]'))
+        note = text(primary)
+        airfare = re.search(r'قیمت\s+بلیط\s+هواپیما.{0,100}?(?:می[\s\u200c]*باشد|است)', note)
+        groups.append(dict(kind='primary', label=(text(primary.one('.table_txt span')) or
+                            text(primary.one('.table_txt')))[:200], rates=rates, stays=stays,
+                           airfare_note=airfare[0][:200] if airfare else None,
+                           selector='#tb_hotel'))
+    for table_no, table in enumerate(root.all('.tourtable table')[:8]):
+        rows = table.all('tr')[:12]
+        if not rows:
+            continue
+        header = [text(c)[:120] for c in children(rows[0], {'td', 'th'})]
+        if len(header) < 4 or 'نوع تور' not in header[0] or 'هتل' not in header[1]:
+            continue
+        for row_no, row in enumerate(rows[1:], 1):
+            cells = children(row, {'td'})
+            if len(cells) != len(header):
+                continue
+            names = [text(a)[:200] for a in cells[1].all('a')[:20] if text(a)]
+            # Unlinked names may be plain table text; retain the entire cell as
+            # one name only when no ordered anchors are present.
+            if not names and text(cells[1]):
+                names = [text(cells[1])[:200]]
+            groups.append(dict(kind='alternative', label=text(cells[0])[:120],
+                rates=[dict(label=header[i], value=text(cells[i])[:240],
+                            selector=f'.tourtable table[{table_no}] tr[{row_no}] td[{i}]')
+                       for i in range(2, len(header))],
+                stays=[dict(name=name, city=None, nights=None,
+                            selector=f'.tourtable table[{table_no}] tr[{row_no}] td[1]')
+                       for name in names], airfare_note=None,
+                selector=f'.tourtable table[{table_no}] tr[{row_no}]'))
+            if len(groups) > 12:
+                raise ValueError('price_group_limit')
+    return groups
+
+
 def detail(html, url):
     root = Document(html).root
     article = root.one('article.tour')
@@ -117,7 +176,8 @@ def detail(html, url):
     return dict(version=VERSION, source_id=identity, source_url=url,
         title=text(article.one('#top_trip h1'))[:300], page_title=text(root.one('title'))[:300],
         subtitle=text(article.one('#top_trip .sub_h'))[:600], top_status=text(article.one('#top_trip .fee_date'))[:1000],
-        glance=_glance(article), program=_program(article), stay_rows=_stays(article), sections=sections,
+        glance=_glance(article), program=_program(article), stay_rows=_stays(article),
+        price_groups=_price_groups(article), sections=sections,
         booking=dict(action=action, enabled=enabled, choices=options,
             per_person=text(form.one('#cspan_show'))[:300] if form else ''),
         source_sha256=hashlib.sha256(html.encode()).hexdigest())
