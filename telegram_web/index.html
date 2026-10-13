@@ -3,18 +3,22 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f8fb"><title>نقشه خوان · جست‌وجوی مکان</title>
-  <script src="https://telegram.org/js/telegram-web-app.js?64"></script>
+  <script src="/assets/boot-shell.js" defer></script>
+  <script src="https://telegram.org/js/telegram-web-app.js?64" defer></script>
   <link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/tours.css">
   <script src="/assets/app.js" defer></script><script src="/assets/tours-gate.js" defer></script>
 </head>
-<body>
+<body data-boot-status="pending" data-boot-map="pending" data-boot-tours="pending">
 <main>
   <header class="brand"><div class="brandmark" aria-hidden="true">⌖</div><div class="brand-title"><b>نقشه خوان</b></div><span class="source">Google Maps</span></header>
   <nav class="app-tabs" role="tablist" aria-label="بخش‌های برنامه">
     <button id="map-tab" type="button" role="tab" aria-selected="true" aria-controls="map-view">⌖ جست‌وجوی مکان</button>
-    <button id="tours-tab" type="button" role="tab" aria-selected="false" aria-controls="tours-view" tabindex="-1" disabled>✦ تورهای سفر</button>
+    <button id="tours-tab" type="button" role="tab" aria-selected="false" aria-controls="boot-tours-view" tabindex="-1" aria-busy="true" aria-disabled="true"><span class="boot-spinner" aria-hidden="true"></span><span>تورهای سفر</span></button>
   </nav>
+  <section id="boot-status" class="boot-status" aria-live="polite" aria-atomic="true"><p id="boot-stage">اتصال…</p><p id="boot-slow" hidden>اتصال کند است؛ هنوز در حال تلاش…</p><p id="boot-error" hidden></p><button id="boot-retry" type="button" class="secondary" hidden>تلاش دوباره</button></section>
+  <section id="boot-tours-view" class="boot-placeholder" role="tabpanel" aria-labelledby="tours-tab" hidden><p id="boot-tours-note" role="status" aria-live="polite">در حال آماده‌سازی تورها…</p><div class="boot-search-skeleton boot-skeleton" aria-hidden="true"><i></i><i></i><i></i></div><div class="boot-card-skeletons boot-skeleton" aria-hidden="true"><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div></div></section>
   <div id="map-view" role="tabpanel" aria-labelledby="map-tab">
+  <section id="boot-map-view" class="boot-placeholder"><p id="boot-map-note" role="status">در حال بارگذاری…</p><div class="boot-search-skeleton boot-skeleton" aria-hidden="true"><i></i><i></i><i></i></div></section>
   <section class="intro"><span class="eyebrow">جست‌وجوی مکان هوشمند</span><h1>کجا را می‌خواهید پیدا کنید؟</h1><p>شهر را انتخاب کنید، عبارت دلخواهتان را بنویسید و نتایج را یک‌جا ببینید.</p></section>
   <section class="search-panel" aria-label="فرم جست‌وجو">
     <form id="search-form">

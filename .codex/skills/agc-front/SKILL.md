@@ -23,6 +23,41 @@ kind/basis/original currency; availability status/checked time; `capabilities`; 
 `image.generic`. Retain source associations, date/rate meaning, unknowns and provenance. A card does not certify
 inventory.
 
+## Use the current endpoints and boot contract
+
+Check the route registrations in [telegram_app.py](../../../telegram_app.py) and the response shapes in the
+[search contract](../../../docs/UNIFIED_TOURS_SEARCH.md); do not guess a `/detail` route or a new v2 quote endpoint.
+
+| Endpoint | Consumer contract |
+| --- | --- |
+| `GET /api/meta` | Public shell configuration, including `tours_enabled`; no private tour data. |
+| `POST /api/session` | Existing signed Telegram `init_data` login when supplied by the SDK. Preserve session validation; never fabricate live credentials. |
+| `GET /api/me` | Authenticated bootstrap, CSRF and `features.tours_v2_enabled`. V2 requires authenticated + Tours enabled + this flag true; false/absent and guests use the existing v1 path. |
+| `GET /api/tours/v2/meta` | `agencies[]`, names/capabilities/counts/freshness, aggregate facets and warnings. |
+| `GET /api/tours/v2/places?q=…&limit=…` | **Object** `{items, catalog_version}`, not a bare array. Items include `id`, `kind`, reviewed `name_fa`, Persian/null `parent_name_fa` and `count`; `include_empty=1` is explicit. |
+| `POST /api/tours/v2/search` | Filter body, offer-level `results`, `total`, `next_cursor`, `agency_counts`, `facets`, `applied`, `warnings`, `catalog_version`. IRR price bounds stay decimal strings; cursor is opaque and request/version-bound. |
+| `POST /api/tours/v2/{tour_id}` | Detail plus current `offers[]` and offer-owned `quote_inputs`; body may include `offer_id` and the active filter context. Consolidated choices retain their offer IDs. |
+| `POST /api/tours/{id}/quote` | Existing capability-gated instant quote. Use selected-offer defaults, a complete allowed source origin, ISO dates and party/room allocation; returned live hotel/flight IDs own subsequent selections. |
+
+Tour GETs require the session; protected POSTs also require same-origin and `X-CSRF-Token`. Preserve v1
+`GET /api/tours/meta`, `POST /api/tours/search`, `POST /api/tours/{id}` and quote compatibility. Do not fetch v1
+detail merely to build a v2 quote form: the v2 detail supplies its inputs. Do not submit published `offer_id`,
+`variant_id`, `residency` or published hotel IDs to the quote endpoint. A detail read never books or quotes.
+
+Handle 409 `catalog_changed` by refreshing the search, 503 `projection_rebuild_needed` with the updating/retry
+state, and 503 `tours_v2_disabled` as a rollout/configuration condition. Distinguish other `catalog_unavailable`
+errors; never rebuild the index or crawl on a UI request. Inspect the running feature value rather than assuming
+the flag's default describes the deployment.
+
+The shared [boot shell](../../../telegram_web/assets/boot-shell.js), [app boot](../../../telegram_web/assets/app.js)
+and [gate](../../../telegram_web/assets/tours-gate.js) own startup. Preserve the deferred SDK, first-paint Map/Tours
+feedback, tappable `aria-busy` Tours placeholder, connection/login/Tours stages, 12-second slow message and
+30-second stopped/error retry. Native tab disabling must not prevent a loading-panel tap; `aria-disabled` describes
+readiness. Authenticated ready dispatch precedes background Maps restoration. V2 assets download concurrently
+with ordered execution and prefetched meta; metadata makes the tab usable while first results retain their own
+skeleton. Keep retry attempt guards, filter hashes and guest/v1 fallback. Local `miniapp:*` performance marks are
+diagnostics only, never telemetry. A new agency must not add work to this boot path.
+
 ## Adapt the agency without inventing facts
 
 - Inspect [Tahagasht facts](../../../travel_crawlers/agencies/tahagasht/search_facts.py) and [Dalahoo facts](../../../travel_crawlers/agencies/dalahoo/search_facts.py) as examples. Implement source-owned `search_facts.py` functions used
@@ -38,8 +73,9 @@ inventory.
   availability with `exact`/`partial`/`unsupported` evidence levels, plus boolean `live_quote`. Unsupported
   capability does not erase an evidenced individual value. Give the agency a reviewed Persian `name_fa`. Quote
   support requires an observed source configuration and an implemented backend, with offer-owned `quote_inputs`
-  or `supported:false`. The current `search_v2.quote_inputs` path is Tahagasht-specific: extend it generically
-  and specify that behavior before advertising another live-quote provider.
+  or `supported:false`. The reader's quote descriptor routing and the existing quote service currently support
+  Tahagasht only; the common `quote_inputs` helper also exposes that service's implemented constraints. Inspect
+  both routing and provider constraints, then specify a generic extension before advertising another live-quote provider.
 - Use shared date/duration/price rules in `search_projection.py`: do not infer days from nights, convert foreign
   currency to IRR, select the cheapest unexplained rate, call a partial base a payable total, or attach an
   unowned hotel to a price. Mark evidenced placeholders/shared graphics with `image.generic`. Change shared
@@ -67,13 +103,28 @@ inventory.
   together. Backfill offline with [rebuild_tour_search.py](../../../scripts/rebuild_tour_search.py); never on a request. Incompatible projections yield 503
   `projection_rebuild_needed`. Check the stored version before HTTP/benchmark checks; report a mismatch rather
   than altering a shared catalog during a read-only audit. One agency's failed rebuild must not erase another's eligible rows. Verify
-  `/meta`, `/places`, `/search`, `/detail`, warnings, zero-count facets, versioned cursors and v1 compatibility.
-- The UI treats agency as a filter chip, using `name_fa` and capabilities. On branch `unified-tours-ui` (and
-  after merge), inspect `telegram_web/assets/unified-tours.js`, `unified-tours-core.js`,
-  `unified-tours-adapter.js`, `unified-tours.css`, `tours-gate.js` and `TELEGRAM_TOURS_V2_ENABLED` (default
-  off). Beyond eight agencies the picker is searchable. Verify facets, honest cards and ✓/؟ match badges,
-  distinguishable or consolidated detail offers, and quote controls only when supported. Any needed UI change
-  must be generic, with its own OpenSpec change.
+  the exact meta/places/search/detail routes above, warnings, zero-count facets, versioned cursors and v1 compatibility.
+- The UI treats agency as a filter chip, using **meta `name_fa` only** and capabilities. Inspect
+  `telegram_web/assets/unified-tours.js`, `unified-tours-core.js`, `unified-tours-adapter.js`,
+  `unified-tours.css` and `tours-gate.js` in the current checkout. Runtime assets must contain zero agency
+  slugs/names/branches; demo agency data belongs in preview/test fixtures. Hide card images only when
+  `image.generic` is true; no image leaves no empty box, and real images remain bounded lazy thumbnails.
+- Verify the focus/tap destination picker (popular foreign/domestic facets, counts, searchable full list and
+  `/places` type-ahead), consistent origin picker, removable selected chips and keyboard/ARIA behavior.
+  Beyond eight agencies use the searchable agency checklist. Zero-count facet pills remain visible and
+  disabled, with `aria-pressed` on available toggles. Preserve URL-hash filter state and detail-close scroll.
+- Keep meeting points separate from route nodes; never render empty arrows or a stop identical to the meeting
+  point. Display unknown dates as «تاریخ نامشخص» with «؟ تاریخ», not on-request dates. Unknown transport/filtered
+  availability use compact unknown chips. A zero-night one-day trip reads «یک‌روزه», never «۰ شب». Group cards
+  only within agency + tour when their displayed origin/price/hotel facts agree; date variants remain selectable,
+  while genuinely different offers stay separate. Detail radio cards for fewer than eight choices retain full
+  price-kind labels; consolidate identical choices with an explanatory note and preserve backend offer IDs.
+- Quote controls appear only when the selected offer has both `capabilities.live_quote` and
+  `quote_inputs.supported`. The label is «استعلام آنی». Use one Jalali outbound/return range, ISO request values,
+  offer-owned date/night bounds and Persian displayed digits accepting Persian/Arabic/Latin input. Keep the
+  payload unchanged and live choice IDs separate from published IDs. Quote expiry is a readable Jalali/Tehran
+  timestamp. The Maps source badge is hidden on unified Tours and retained on Map. Any needed UI change must
+  be generic and specified before implementation.
 
 ## Evidence and deploy handoff
 
@@ -85,12 +136,23 @@ not treat unsupported capability as zero known offer facts. Run focused tests, t
 
 Use the existing operator Chrome/CDP lane to capture the unified UI in an **owned tab** at 390 px, light and
 dark; preserve operator tabs and session. Record actual scope/screenshots or keep required live checks pending.
+For an authorized deployed check, read the current public URL from `var/telegram/public-url.json`; do not reuse
+an old tunnel address or report a private preview as a live check.
+The main checkout's `telegram_web/` is served live: make UI edits in a new worktree/branch from current main,
+preview on a separate loopback port with a private catalog copy, and keep generated databases/captures out of
+commits. The existing [preview runner](../../../scripts/serve_unified_tours_preview.py) uses a disposable local
+session; never add a production auth bypass. For startup changes, use [boot checks](../../../scripts/check_boot_loading_ui.py)
+and [loopback boot preview](../../../scripts/serve_boot_loading_preview.py), including loading, slow/error retry,
+light/dark and flag-off/guest. Separate throttled browser first-paint/tab-ready/results timings from API compute
+benchmarks. Synthetic SDK/Maps workloads are diagnostic fixtures, never live user observations. Request a live
+quote only within the work order and source guardrails; never submit a booking.
 Benchmark with [benchmark_tour_search.py](../../../scripts/benchmark_tour_search.py): search p95 < 500 ms, meta < 200 ms on a representative current catalog. Record
 workload, catalog version, CPU, peak RSS, requests, concurrency and limitations. This local benchmark does not
 crawl. Never mark skipped or stale-projection checks passed.
 
-Strictly validate OpenSpec, archive completed deltas and validate canonical specs. Hand the controller a
-reviewable plan: merge the unified UI branch if separate, deploy matching reader/writer code, offline rebuild,
+Strictly validate OpenSpec, archive completed deltas and validate canonical specs. When the work order requires
+preview approval before archive/merge, keep its change active until that approval. Hand the controller a
+reviewable plan: merge the reviewed branch if separate, deploy matching reader/writer code, offline rebuild when projection facts require it,
 configure `TELEGRAM_TOURS_V2_ENABLED` in the service environment, run the guarded
 [Telegram deploy script](../../../scripts/deploy_telegram_tours.py), smoke
 meta/search/detail/UI/v1/quote/warnings, and roll back flag/code/projection compatibly. Stop before deploy or

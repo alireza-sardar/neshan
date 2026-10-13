@@ -8,6 +8,7 @@ let socket = null, pollTimer = null, visible = 20, pending = false, meta = null;
 let lastRevision = '', activeSort = 'reputation';
 let searchCount = 0, searchLimit = 5, savedMode = false, stopping = false;
 let savedLoadedRevision = '', savedLoading = false;
+let restoringMaps = false;
 
 function updateQuota(data) {
   if (Number.isInteger(data?.search_count)) searchCount = data.search_count;
@@ -50,10 +51,10 @@ async function api(path, options = {}) {
 }
 function countdown() {
   const remaining = Math.max(0, Math.ceil(nextAt - (Date.now() / 1000 + clockOffset)));
-  const busy = pending || current && !terminal.has(current.status);
+  const busy = restoringMaps || pending || current && !terminal.has(current.status);
   const exhausted = searchCount >= searchLimit;
   $('submit').disabled = !authenticated || Boolean(busy) || remaining > 0 || exhausted;
-  $('submit').firstElementChild.textContent = busy ? 'در حال یافتن مکان‌ها' : exhausted ? 'سقف جست‌وجو تکمیل شد' : remaining > 0 ? 'منتظر نوبت بعدی' : 'جست‌وجوی مکان';
+  $('submit').firstElementChild.textContent = restoringMaps ? 'در حال بازیابی جست‌وجوی قبلی…' : busy ? 'در حال یافتن مکان‌ها' : exhausted ? 'سقف جست‌وجو تکمیل شد' : remaining > 0 ? 'منتظر نوبت بعدی' : 'جست‌وجوی مکان';
   const quota = authenticated ? `${number(Math.max(0, searchLimit - searchCount))} از ${number(searchLimit)} جست‌وجو باقی مانده` : `حداکثر ${number(searchLimit)} جست‌وجو برای هر کاربر`;
   $('quota').textContent = exhausted ? '۵ نوبت جست‌وجوی شما استفاده شده است.\nنتایج ثبت‌شده همچنان در دسترس هستند.' : quota + '\n' + (remaining ? `نوبت بعدی تا ${number(Math.floor(remaining / 60))}:${String(remaining % 60).padStart(2, '0').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])} دیگر` : 'هر ۱۰ دقیقه یک نوبت');
   for (const b of document.querySelectorAll('#saved-search-options button')) b.disabled = !authenticated || Boolean(busy);
@@ -84,9 +85,9 @@ function connectStream() {
     socket.onerror = () => socket?.close();
   } catch { startPolling(); }
 }
-async function refreshJob() {
+async function refreshJob(options = {}) {
   if (!jobId) return;
-  updateView(await api(`/api/${savedMode ? 'saved-searches' : 'jobs'}/${encodeURIComponent(jobId)}?ranking=${activeSort}`), true);
+  updateView(await api(`/api/${savedMode ? 'saved-searches' : 'jobs'}/${encodeURIComponent(jobId)}?ranking=${activeSort}`, options), true);
 }
 function updateView(view, sorted = false) {
   if (view.id !== jobId) return;
@@ -236,7 +237,7 @@ function renderCards() {
   if(filter&&!places.length)$('cards').append(elem('p','در نتایج موجود موردی با این فیلتر پیدا نشد.','quiet'));
 }
 $('search-form').addEventListener('submit',async event=>{
-  event.preventDefault();if(!authenticated||pending)return;
+  event.preventDefault();if(!authenticated||pending||restoringMaps)return;
   alertMessage('');pending=true;countdown();
   try{
     const data=await api('/api/search',{method:'POST',body:JSON.stringify({city:document.querySelector('input[name=city]:checked').value,query:$('query').value.trim()})});
@@ -291,16 +292,26 @@ $('sort').addEventListener('change',async()=>{activeSort=$('sort').value;visible
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&jobId){refreshJob().then(connectStream).catch(()=>{});}});
 async function boot(){
-  tg?.ready?.();tg?.expand?.();
-  let toursV2Enabled=false;
-  try{meta=await api('/api/meta');updateQuota(meta);$('bot-link').href=`https://t.me/${meta.bot_username}`;
-    if(tg?.initData)await api('/api/session',{method:'POST',body:JSON.stringify({init_data:tg.initData})});
-    try{const me=await api('/api/me');csrf=me.csrf;nextAt=me.next_at;updateQuota(me);clockOffset=me.server_time-Date.now()/1000;authenticated=true;toursV2Enabled=me.features?.tours_v2_enabled===true;
-      loadSavedSearches().catch(()=>{});
-      if(me.last_job_id){jobId=me.last_job_id;await refreshJob();if(current){$('query').value=current.query;const selected=document.querySelector(`input[name="city"][value="${current.city}"]`);if(selected)selected.checked=true;}connectStream();}
-    }catch(e){if(tg?.initData)alertMessage(e.message);}
-  }catch(e){alertMessage(e.message);}
-  $('guest').hidden=authenticated;countdown();
-  document.dispatchEvent(new CustomEvent('miniapp-ready', {detail:{authenticated,toursEnabled:Boolean(meta?.tours_enabled),toursV2Enabled,csrf}}));
+  const shell=window.MiniAppBoot,attempt=shell?.state;if(attempt&&attempt.status!=='pending')return;
+  const currentAttempt=()=>!shell||shell.current(attempt.id),options={signal:attempt?.signal};
+  authenticated=false;csrf='';alertMessage('');tg?.ready?.();tg?.expand?.();shell?.theme();
+  let me=null,toursV2Enabled=false;
+  try{
+    shell?.mark('meta-start');meta=await api('/api/meta',options);if(!currentAttempt())return;shell?.mark('meta-end');updateQuota(meta);$('bot-link').href=`https://t.me/${meta.bot_username}`;
+    shell?.stage('login',attempt.id);
+    if(tg?.initData){shell?.mark('session-start');await api('/api/session',{...options,method:'POST',body:JSON.stringify({init_data:tg.initData})});if(!currentAttempt())return;shell?.mark('session-end');}
+    shell?.mark('me-start');try{me=await api('/api/me',options);}catch(e){if(e.status!==401||tg?.initData)throw e;}if(!currentAttempt())return;shell?.mark('me-end');
+    if(me){csrf=me.csrf;nextAt=me.next_at;updateQuota(me);clockOffset=me.server_time-Date.now()/1000;authenticated=true;toursV2Enabled=me.features?.tours_v2_enabled===true;}restoringMaps=Boolean(me?.last_job_id);
+    $('guest').hidden=authenticated;countdown();shell?.mapReady(attempt.id);shell?.stage('tours',attempt.id);shell?.mark('auth-ready');
+    document.dispatchEvent(new CustomEvent('miniapp-ready', {detail:{authenticated,toursEnabled:Boolean(meta?.tours_enabled),toursV2Enabled,csrf,bootAttempt:attempt?.id}}));
+    if(me){loadSavedSearches().catch(()=>{});if(me.last_job_id)restoreMaps(me.last_job_id,attempt);}
+  }catch(e){if(!currentAttempt())return;alertMessage(e.message);shell?.fail(e.message,attempt.id);}
 }
+async function restoreMaps(id,attempt){
+  jobId=id;window.MiniAppBoot?.mark('maps-restore-start');
+  try{await refreshJob({signal:attempt?.signal});if(attempt?.signal.aborted||jobId!==id)return;if(current?.id===id){$('query').value=current.query;const selected=document.querySelector(`input[name="city"][value="${current.city}"]`);if(selected)selected.checked=true;}connectStream();window.MiniAppBoot?.mark('maps-restore-end');}
+  catch(e){if(!attempt?.signal.aborted)alertMessage('بازیابی جست‌وجوی قبلی انجام نشد. '+e.message);}
+  finally{if(!attempt||window.MiniAppBoot?.state.id===attempt.id){restoringMaps=false;countdown();}}
+}
+window.MiniAppBoot?.registerRetry(boot);tg?.onEvent?.('themeChanged',()=>window.MiniAppBoot?.theme());
 setInterval(countdown,1000);boot();

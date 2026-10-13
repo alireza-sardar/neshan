@@ -17,10 +17,11 @@
     car:'M5 6h14l2 5v8h-2v-2H5v2H3v-8l2-5zm2 2l-1 3h12l-1-3H7zm0 5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm10 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
     train:'M6 2h12a2 2 0 0 1 2 2v13l-3 3h-2l2-3H7l2 3H7l-3-3V4a2 2 0 0 1 2-2zm1 3v6h10V5H7zm1 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
     other:'M3 18h18v2H3zm2-3l5-5 4 3 5-7 2 1-6 9-5-3-4 4z'};
-  let s=C.fromHash(location.hash),meta=null,facets=null,loaded=false,loading=false,nextCursor=null,serial=0;
+  let s=C.fromHash(window.MiniAppBoot?.toursHash||location.hash),meta=null,facets=null,loaded=false,loading=false,nextCursor=null,serial=0;
   let searchAbort=null,placeTimer=null,placeQueryVersion=0,placeCountries={},selectedDestination=null,placeSheetKind='destination',activeTab=false,priorScroll=0,detailOpen=false,warningDismissed=false;
   let lastResponse=null,lastCount=0,displayRows=[],calYear=null,calMonth=null,calFrom=null,calTo=null,catalogVersion=null;
   let calendarMode='search',quoteCalendarBounds=null,quoteCalendarApply=null;
+  let initializing=null,firstResultsMarked=false;
   function contrast(a,b){const channel=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;};const light=v=>{const m=/^#([a-f0-9]{6})$/i.exec(v||'');if(!m)return null;const n=parseInt(m[1],16);return .2126*channel(n>>16)+.7152*channel((n>>8)&255)+.0722*channel(n&255);};const x=light(a),y=light(b);return x==null||y==null?0:(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
   function applyTheme(){const root=document.documentElement,requested=A.preview&&window.__unifiedPreviewTheme,insideTelegram=!!(tg?.initData||(tg?.platform&&tg.platform!=='unknown'));const explicit=insideTelegram&&['light','dark'].includes(tg?.colorScheme)?tg.colorScheme:null;root.dataset.uiTheme=requested||explicit||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const p=insideTelegram?tg.themeParams||{}:{};
     for(const name of ['--bg','--surface','--text','--accent'])root.style.removeProperty(name);
@@ -144,6 +145,7 @@
     try{const response=await A.search({...s,cursor});if(id!==serial)return;if(append&&catalogVersion&&response.catalog_version!==catalogVersion){const e=new Error('نتایج به‌روز شد. جست‌وجو را تازه کنید.');e.status=409;throw e;}catalogVersion=response.catalog_version;lastResponse=response;lastCount=response.total;facets=response.facets||facets;nextCursor=response.next_cursor;
       $('u-count').textContent=C.num(response.total)+' پیشنهاد از '+C.num(meta?.agencies.length||0)+' آژانس';showWarning(response.warnings);
       displayRows.push(...response.results);const fragment=document.createDocumentFragment();for(const group of C.groupOffers(displayRows))fragment.append(card(group.result,group.offers));$('u-results').replaceChildren(fragment);
+      if(!firstResultsMarked){window.MiniAppBoot?.mark('first-results');firstResultsMarked=true;}
       if(!response.total)showEmpty();$('u-more').hidden=!nextCursor;renderQuick();renderActive();if($('u-filters').open)renderAdvanced();
     }catch(e){if(id!==serial)return;if(e.code==='projection_rebuild_needed'){$('u-results').replaceChildren();displayRows=[];lastResponse=null;$('u-count').textContent='در حال به‌روزرسانی نتایج';}errorMessage(friendlyError(e),e.status===409);nextCursor=null;$('u-more').hidden=true;}
     finally{clearTimeout(timer);$('u-skeleton').hidden=true;$('u-more').disabled=false;loading=false;}
@@ -303,8 +305,11 @@
     renderPlaceSheet();$('u-places').showModal();$('u-places-search').focus();
   }
   function onBack(){if(detailOpen){closeDetail();return;}for(const id of ['u-places','u-calendar','u-filters','u-agencies'])if($(id).open){closeSheet(id);return;}showTab(false);history.replaceState(null,'',location.pathname+location.search+'#map');}
-  async function init(){if(loaded)return;loaded=true;
-    try{const [response,countries]=await Promise.all([A.meta(),fetch('/assets/unified-tours-place-countries.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);meta=response;placeCountries=countries;facets=meta.facets;renderSelections();await load(false);}catch(e){errorMessage(friendlyError(e),false,()=>{loaded=false;init();});}
+  async function init(bootAttempt=window.MiniAppBoot?.state.id){if(loaded){window.MiniAppBoot?.toursReady(bootAttempt);return;}if(initializing===bootAttempt)return;initializing=bootAttempt;
+    const active=()=>!window.MiniAppBoot||window.MiniAppBoot.current(bootAttempt);
+    const countries=window.UnifiedToursBootstrap?.countries||fetch('/assets/unified-tours-place-countries.json').then(r=>r.ok?r.json():{});
+    countries.then(value=>{if(!window.MiniAppBoot||window.MiniAppBoot.state.id===bootAttempt){placeCountries=value;for(const kind of ['destination','origin'])if(!picker(kind).panel.hidden&&!picker(kind).input.value.trim())renderPopular(kind);}}).catch(()=>{});
+    try{const response=await A.meta();if(!active())return;meta=response;facets=meta.facets;loaded=true;renderSelections();window.MiniAppBoot?.mark('tours-meta-end');window.MiniAppBoot?.toursReady(bootAttempt);load(false);}catch(e){if(!active())return;loaded=false;errorMessage(friendlyError(e),false,()=>init());window.MiniAppBoot?.fail(friendlyError(e),bootAttempt);}finally{if(initializing===bootAttempt)initializing=null;}
   }
   $('map-tab').addEventListener('click',()=>{showTab(false);history.replaceState(null,'',location.pathname+location.search+'#map');});
   $('tours-tab').addEventListener('click',()=>{showTab(true);updateHash();});
@@ -362,6 +367,6 @@
   window.addEventListener('scroll',()=>{if(scrollQueued)return;scrollQueued=true;requestAnimationFrame(()=>{updateCompactVisibility();scrollQueued=false;});},{passive:true});
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(entries[0].isIntersecting&&nextCursor&&!loading&&activeTab)load(true);},{rootMargin:'200px'}).observe($('u-sentinel'));
   if(A.preview){$('preview-label').hidden=false;$('tours-tab').disabled=false;init().then(()=>{showTab(true);updateHash();});}
-  else document.addEventListener('miniapp-ready',e=>{A.setCsrf(e.detail.csrf);$('tours-tab').disabled=!e.detail.toursEnabled;if(e.detail.authenticated&&e.detail.toursEnabled)init();if(location.hash.startsWith('#tours')&&e.detail.toursEnabled)showTab(true);});
+  else document.addEventListener('miniapp-ready',e=>{if(!e.detail.gateReady)return;A.setCsrf(e.detail.csrf);$('tours-tab').disabled=false;if(e.detail.authenticated&&e.detail.toursEnabled)init(e.detail.bootAttempt);if(location.hash.startsWith('#tours')&&e.detail.toursEnabled)showTab(true);});
   if(A.preview){const choices=[['','پیش‌فرض'],['empty','بدون نتیجه'],['warning','اختلال آژانس'],['stale','دادهٔ قدیمی'],['network_error','خطای شبکه'],['catalog_changed','تغییر فهرست'],['projection_rebuild_needed','به‌روزرسانی فهرست']];const panel=el('div',null,'preview-dev'),toggle=el('button','حالت‌های نمونه','preview-dev-toggle'),label=el('label','حالت پیش‌نمایش'),select=el('select');toggle.type='button';toggle.setAttribute('aria-expanded','false');toggle.addEventListener('click',()=>{label.hidden=!label.hidden;toggle.setAttribute('aria-expanded',String(!label.hidden));});label.hidden=true;for(const [id,name] of choices)select.append(option(id,name));select.value=new URLSearchParams(location.search).get('demo')||'';select.addEventListener('change',()=>{const url=new URL(location.href);select.value?url.searchParams.set('demo',select.value):url.searchParams.delete('demo');location.href=url.href;});label.append(select);panel.append(toggle,label);document.body.append(panel);}
 })();
