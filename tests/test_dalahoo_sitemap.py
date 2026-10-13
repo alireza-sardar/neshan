@@ -1,9 +1,12 @@
 """Graph completeness, bounded failures and candidate/availability separation."""
 import gzip
 import hashlib
+import contextlib
+import io
 import json
 import tempfile
 import unittest
+from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from unittest.mock import patch
 from travel_crawlers.agencies.dalahoo.sitemap import Inventory,parse_xml,robot_roots
@@ -11,7 +14,9 @@ from travel_crawlers.agencies.dalahoo.store import Store
 from travel_crawlers.agencies.dalahoo.scope import sitemap_link
 from travel_crawlers.agencies.dalahoo.http import SourceError,decode_body,Client
 from travel_crawlers.agencies.dalahoo.provider import DalahooCrawler
+from travel_crawlers.agencies.dalahoo import cli
 from travel_crawlers.agencies.dalahoo.normalize import normalize
+from travel_crawlers.agencies.dalahoo.extract import listing
 from travel_crawlers.domain import CrawlScope,CrawlBudget
 from travel_crawlers.catalog import TourCatalog
 from tests.test_dalahoo_provider import raw,FIXTURES
@@ -59,6 +64,88 @@ class ParserTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'robots_sitemap_scope'):robot_roots('Sitemap: https://outside.test/a.xml',BASE)
 
 class GraphTests(unittest.IsolatedAsyncioTestCase):
+    async def test_cached_detail_still_refreshes_catalog_listing_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            async with DalahooCrawler(db=Path(tmp)/'archive.sqlite3',listed_only=True) as crawler:
+                card=next(r for r in listing((FIXTURES/'listing-3.html').read_text(),BASE+'tourlist.cfm?type=3')
+                          if r['id']=='33417')
+                card['listing_urls']=[BASE+'tourlist.cfm?type=3']
+                now=datetime.now(timezone.utc)
+                times=[(now-timedelta(minutes=2)).isoformat(),(now-timedelta(minutes=1)).isoformat()]
+                async def refresh(_scope,_budget):
+                    crawler.archive_only=False
+                    crawler.discovery_complete=True
+                    crawler.discovery_count=1
+                    crawler._store().commit_listings({'33417':card},times.pop(0))
+                async def get(url):
+                    return (FIXTURES/'detail-33417.html').read_text(),url
+                with patch.object(crawler,'refresh',refresh),patch.object(crawler.client,'get',get), \
+                     TourCatalog(Path(tmp)/'catalog.sqlite3') as catalog:
+                    first=[e async for e in crawler.crawl(catalog,CrawlScope(archive_only=False),CrawlBudget())]
+                    first_at=catalog.get_tour('dalahoo:33417').product.listing_checked_at
+                    second=[e async for e in crawler.crawl(catalog,CrawlScope(archive_only=False),CrawlBudget())]
+                    second_at=catalog.get_tour('dalahoo:33417').product.listing_checked_at
+                self.assertEqual(first[-1].saved,1)
+                self.assertEqual(second[-1].saved,1)
+                self.assertGreater(second_at,first_at)
+                self.assertEqual(crawler.detail_reused,1)
+
+    async def test_scheduled_scope_uses_only_primary_listings_and_detail_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            async with DalahooCrawler(db=Path(tmp)/'archive.sqlite3',listed_only=True) as crawler:
+                calls=[]
+                async def get(url):
+                    calls.append(url)
+                    if 'tourlist.cfm' in url:return (FIXTURES/('listing-'+url.split('type=')[-1]+'.html')).read_text(),url
+                    if url.endswith('robots.txt'):return 'User-agent: *\nAllow: /',url
+                    if url.endswith('sitemap.xml'):return xml('urlset',[BASE+'trip.cfm?id=31359']),url
+                    return (FIXTURES/('detail-'+url.split('id=')[-1]+'.html')).read_text(),url
+                with patch.object(crawler.client,'get',get):
+                    await crawler.refresh(CrawlScope(archive_only=False),CrawlBudget())
+                    refs=[r async for r in crawler.discover_tours(CrawlScope(archive_only=False))]
+                    ids={r.source_key for r in refs}
+                    self.assertIn('33417',ids)
+                    self.assertNotIn('31359',ids)
+                    self.assertEqual(len(ids),crawler.discovery_count)
+                    ref=next(r for r in refs if r.source_key=='33417')
+                    first=await crawler.collect_tour(ref)
+                    second=await crawler.collect_tour(ref)
+                    self.assertEqual(first.payload,second.payload)
+                    self.assertEqual(crawler.detail_reused,1)
+                    self.assertNotIn(BASE+'trip.cfm?id=31359',calls)
+
+    async def test_listed_scope_reports_candidate_cap_instead_of_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            async def get(_client,url):
+                if 'tourlist.cfm' in url:return (FIXTURES/('listing-'+url.split('type=')[-1]+'.html')).read_text(),url
+                if url.endswith('robots.txt'):return 'User-agent: *\nAllow: /',url
+                if url.endswith('sitemap.xml'):return xml('urlset',[BASE+'trip.cfm?id=31359']),url
+                return (FIXTURES/('detail-'+url.split('id=')[-1]+'.html')).read_text(),url
+            # cli.main uses asyncio.run, so invoke its async run directly here.
+            from argparse import Namespace
+            args=Namespace(command='crawl',db=Path(tmp)/'archive.sqlite3',catalog=Path(tmp)/'catalog.sqlite3',
+                           max_requests=20,seconds=30,force_refresh=False,listed_only=True,url=[],
+                           max_tours=1,delay=.8,force_normalize=False)
+            with patch.object(Client,'get',get),contextlib.redirect_stdout(io.StringIO()) as output:
+                result=await cli.run(args)
+            self.assertEqual(result,2)
+            self.assertIn('"budget_exhausted":true',output.getvalue())
+
+    async def test_listed_scope_reports_request_budget_exhaustion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            async def get(client,url):
+                client.requests+=1
+                if client.requests>3:raise SourceError('operation_budget_exhausted')
+                return (FIXTURES/('listing-'+url.split('type=')[-1]+'.html')).read_text(),url
+            from argparse import Namespace
+            args=Namespace(command='crawl',db=Path(tmp)/'archive.sqlite3',catalog=Path(tmp)/'catalog.sqlite3',
+                           max_requests=3,seconds=30,force_refresh=False,listed_only=True,url=[],
+                           max_tours=180,delay=.8,force_normalize=False)
+            with patch.object(Client,'get',get),contextlib.redirect_stdout(io.StringIO()) as output:
+                result=await cli.run(args)
+            self.assertEqual(result,2)
+            self.assertIn('"resource_budget_exhausted":true',output.getvalue())
+
     async def test_default_fallback_nested_overlap_cycle_and_cache(self):
         with tempfile.TemporaryDirectory() as tmp:
             store=Store(Path(tmp)/'a.sqlite3');inventory=Inventory(store)

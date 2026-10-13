@@ -45,7 +45,7 @@ Bot deployment SHALL keep its token in the external protected environment file a
 - **THEN** they reference the protected environment file without embedding its contents
 
 ### Requirement: Scheduled current tour refresh
-Tour refresh SHALL run on the configured six-hour user timer, defer while Maps jobs are active, and refresh each enabled agency with a bounded source-specific command. One agency's failure SHALL be reported without preventing another agency's refresh; stale offers SHALL age out under the catalog's eligibility rule.
+Tour refresh SHALL run on the configured six-hour user timer, defer while Maps jobs are active, and refresh each enabled agency with a bounded source-specific command. The Dalahoo step SHALL refresh every primary-listed candidate within its configured budget, reuse valid detail and sitemap captures, and SHALL report incomplete listed-candidate coverage or exhausted budgets as failure. One agency's failure SHALL be reported without preventing another agency's refresh; stale offers SHALL age out under the catalog's eligibility rule.
 
 #### Scenario: Maps job active
 - **WHEN** the timer fires during an active Maps search
@@ -56,8 +56,16 @@ Tour refresh SHALL run on the configured six-hour user timer, defer while Maps j
 - **THEN** raw archives remain and public stale listings age out after 24 hours
 
 #### Scenario: One agency fails
-- **WHEN** Arand refresh fails but Tahagasht refresh succeeds, or vice versa
+- **WHEN** Arand, Dalahoo or Tahagasht refresh fails while another enabled agency succeeds
 - **THEN** the successful agency persists its new facts, the failed agency is reported, and the timer reports a partial failure
+
+#### Scenario: Dalahoo listed cohort refresh
+- **WHEN** Dalahoo is enabled and its primary listings return within the configured work budget
+- **THEN** the timer checks each listed candidate's owned detail evidence and updates its normalized current-offer facts without collecting historical sitemap-only trip details
+
+#### Scenario: Dalahoo bounded refresh is incomplete
+- **WHEN** the listed cohort exceeds the candidate, request or time budget, or a candidate fails
+- **THEN** the Dalahoo step reports failure and does not claim complete current-offer coverage
 
 ### Requirement: Operator browser preservation
 Deployment tools SHALL preserve an already running operator Chrome unless managing the explicitly selected browser service is intended.

@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 class DalahooCrawler(BaseTravelCrawler):
     normalizer_version=VERSION
 
-    def __init__(self, *, db=None, max_requests=180, seconds=600, force_refresh=False, archive_db=None, cdp_url=None, qualify=False):
+    def __init__(self, *, db=None, max_requests=180, seconds=600, force_refresh=False, archive_db=None, cdp_url=None, qualify=False, listed_only=False):
         if db and archive_db: raise ValueError('Specify db or archive_db, not both')
         self.path=Path(db or archive_db) if (db or archive_db) else agency_data_dir('dalahoo')/'archive.sqlite3'
         self.store=None
@@ -31,6 +31,7 @@ class DalahooCrawler(BaseTravelCrawler):
         self.detail_reused=0
         self.frontier_truncated=False
         self.qualify=qualify
+        self.listed_only=listed_only
         self.prefetched=None
         self.qualification_limit=0
 
@@ -92,7 +93,7 @@ class DalahooCrawler(BaseTravelCrawler):
                 else:
                     self.prefetched=result
                     yield reference
-        for i,row in enumerate(self._store().rows(ids,scope.archive_only)):
+        for i,row in enumerate(self._store().rows(ids,scope.archive_only,self.listed_only)):
             if not scope.archive_only and self.client.exhausted():break
             if i>=10000:
                 self.frontier_truncated=True
@@ -148,7 +149,7 @@ class DalahooCrawler(BaseTravelCrawler):
         Qualification(self._store(),self.normalizer_version).persisted(id.removeprefix('dalahoo:'))
 
     def coverage(self):
-        return {'scope':'Primary types 1/2/3 plus scoped sitemap trip candidates; current only individually qualified fixed departures',
+        return {'scope':'Primary-listed candidates only' if self.listed_only else 'Primary types 1/2/3 plus scoped sitemap trip candidates; current only individually qualified fixed departures',
             'listing_candidates':self.discovery_count,'listing_refresh_complete':self.discovery_complete,
             'candidate_frontier_truncated':self.frontier_truncated,
             'sitemap':Inventory(self.store).summary() if self.store else {'status':'not_checked'},
