@@ -76,3 +76,54 @@ steps are in `docs/DALAHOO_CRAWLER.md`. The incremental catalog save updates
 the v2 projection; no projection schema version bump is needed for itinerary
 text. Neither a shared-catalog recapture/rebuild nor a service restart/deploy
 was performed.
+
+## Approved bounded recapture — 2026-10-13
+
+The owner approved recapturing the 25 then-current Dalahoo tours whose
+persisted itinerary descriptions contained the decorative ` = ` artifact.
+Before the run, a read-only catalog query found exactly 25 affected eligible
+tours, 109 eligible Dalahoo tours overall and 113 current v2 offers. Online
+SQLite backups of the catalog and Dalahoo archive, the exact public URL cohort,
+and before/after evidence are retained privately under
+`var/verification/dalahoo-itinerary-20261013T033840Z/`.
+
+One HTTP-only `dalahoo crawl` invocation used the production archive and
+catalog, 25 repeated `--url` arguments, `--max-tours 25`, `--force-refresh`,
+`--max-requests 40`, `--seconds 300` and `--delay 0.8`. It refreshed the three
+primary listings and seven sitemap maps, then collected only the 25 selected
+detail URLs. Its events reported 25 discovered, 25 saved, 0 skipped and 0
+failed; exit status was 0. Actual resource figures from that fresh process:
+36 HTTP requests, 3,232,292 decoded bytes, 122.839 s elapsed, 7.875 s process
+CPU, and `/proc/self/status` `VmHWM` 92,136 kB. Active HTTP concurrency
+peaked at one request, with connection pool limit two and 4 MiB response cap.
+These CPU/memory figures exclude the already running Telegram service.
+
+Three day-one checks of public source text in the catalog:
+
+| Tour | Before | After |
+| --- | --- | --- |
+| `33374` | `می‌کنیم. = پرواز` | `می‌کنیم.\nپرواز` |
+| `33612` | `می‌کنیم. = اتوبوس حدود 8 ساعت` | `می‌کنیم.\nاتوبوس\nحدود 8 ساعت` |
+| `33675` | `می‌کنیم. = اتوبوس حدود 8 ساعت` | `می‌کنیم.\nاتوبوس\nحدود 8 ساعت` |
+
+All 25 selected catalog bundles are persisted and none retains ` = ` in
+itinerary descriptions. Among currently eligible Dalahoo tours the affected
+count is now zero. The v2 detail backend for `33675` returns the same ordered
+newline fragments. Another 187 stored historical or noncurrent Dalahoo tours
+still have the old artifact; they were outside this approved current-offer
+cohort and are not published as current.
+
+Current Dalahoo v2 offers fell from 113 to 112 (eligible tours 109 to 108).
+The removed offer belongs to `33390`: its refreshed page has no enabled
+matching registration and reports nonpositive capacity, so the positive-source
+classifier correctly excluded it. Primary listing candidates also changed
+from 139 to 137; the two omitted listing IDs were not the removed current
+offer. Read-only `UnifiedTours.meta()` returned دالاهو with 112 current offers,
+`stale: false`, no Dalahoo warnings and search agency state `ready`.
+
+An anonymous HTTP `GET http://127.0.0.1:8787/api/tours/v2/meta` returned 401
+because that route requires a Telegram Mini App session. No session cookie or
+credential was read for this check, so authenticated local-service HTTP health
+remains unverified. The shared catalog and archive passed SQLite
+`PRAGMA quick_check` (`ok`) and `foreign_key_check` (zero violations). No
+operator Chrome tab or deployed service was touched or restarted.
