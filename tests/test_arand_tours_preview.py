@@ -11,7 +11,9 @@ from tests.test_arand_provider import NOW, observation
 from travel_crawlers import registry
 from travel_crawlers.agencies.arand import normalize as normalizer
 from travel_crawlers.agencies.arand import search_facts
+from travel_crawlers.agencies.arand.extract import _price_groups
 from travel_crawlers.catalog import TourCatalog
+from travel_crawlers.core.html import Document
 from travel_crawlers.miniapp import BrowseFilters, MiniAppTours
 from travel_crawlers.search_projection import offer_fact, price_fact
 from travel_crawlers.search_v2 import DetailFilters, SearchFilters, UnifiedTours
@@ -28,6 +30,27 @@ def reviewed_offer(city='تهران'):
         path.write_text(json.dumps(review, ensure_ascii=False))
         with patch.object(normalizer, 'REVIEW_PATH', path):
             return normalizer.normalize(raw, now=NOW)
+
+
+def reviewed_foreign_groups():
+    raw=observation()
+    page=raw.payload['detail']
+    page['top_status']='موجود 8 روزه از 1 آبان 1405 از 205,000,000 تومان + 1295 دلار + 45 دلار ویزا'
+    page['glance'].append({'label':'مدت','value':'8 روزه از 1 آبان (7 روز و 6 شب)'})
+    page['glance'][2]['value']='هواپیما'
+    page['glance'][3]['value']='از 205,000,000 تومان + 1295 دلار'
+    page['booking']['per_person']='از 205,000,000 تومان + 1295 دلار'
+    page['program']=[{**page['program'][0],'day':str(day),'date':f'1405/08/{day:02d}'} for day in range(1,9)]
+    fixture=Path(__file__).parent/'fixtures'/'arand'/'foreign-hotel-groups.html'
+    page['price_groups']=_price_groups(Document(fixture.read_text()).root)
+    raw.payload['listing']['categories']=[1]
+    digest=hashlib.sha256('\n'.join(x['text'] for x in page['program']).encode()).hexdigest()
+    review={digest:{'stops':[{'day':1,'name':'نایروبی'}],'return':'تهران',
+        'stays':[{'name':'هتل (نایروبی)','type':'hotel','city':'نایروبی','nights':6}],
+        'origin_city':'تهران','onsite':False}}
+    with tempfile.TemporaryDirectory() as temp:
+        path=Path(temp)/'review.json';path.write_text(json.dumps(review,ensure_ascii=False))
+        with patch.object(normalizer,'REVIEW_PATH',path):return normalizer.normalize(raw,now=NOW)
 
 
 class ArandToursPreview(unittest.IsolatedAsyncioTestCase):
@@ -132,6 +155,31 @@ class ArandToursPreview(unittest.IsolatedAsyncioTestCase):
         strict = await self.reader.search(SearchFilters(agency_ids=['arand'], price_max_irr='500000000',
                                                         match_mode='strict'))
         self.assertEqual(strict['total'], 0)
+
+    async def test_foreign_groups_are_distinct_offer_owned_search_and_detail_facts(self):
+        bundle=reviewed_foreign_groups()
+        self.assertTrue(bundle.product.currently_offered)
+        self.catalog.save_bundle(bundle)
+        results=await self.reader.search(SearchFilters(agency_ids=['arand']))
+        self.assertEqual(results['total'],2)
+        by_label={r['offer_label']:r for r in results['results']}
+        self.assertEqual(set(by_label),{'سفر گروهی کنیا 5 ستاره','ECO'})
+        self.assertEqual(by_label['ECO']['price']['original'],{'amount':'1295','currency':'USD'})
+        self.assertEqual(by_label['سفر گروهی کنیا 5 ستاره']['price']['original'],{'amount':'1550','currency':'USD'})
+        self.assertTrue(all(r['price']['per_person_irr'] is None for r in by_label.values()))
+        self.assertEqual([h['name_fa'] for h in by_label['ECO']['hotels']],
+                         ['kije place','rhino tourist camp','sweet lake resort'])
+        self.assertEqual(by_label['ECO']['price']['additional_costs'][0]['type'],'flight')
+        self.assertEqual(by_label['ECO']['price']['additional_costs'][0]['amount'],'2050000000')
+        detail=await self.reader.detail(bundle.product.id,DetailFilters(offer_id=by_label['ECO']['offer_id']))
+        self.assertEqual(len(detail['offers']),2)
+        self.assertEqual(len(detail['accommodation_options']),2)
+        self.assertEqual(len(detail['published_offers']),2)
+        eco=next(o for o in detail['published_offers'] if o['id']==by_label['ECO']['offer_id'])
+        self.assertEqual([l['components'][0]['amount_decimal'] for l in eco['price_lines']],
+                         ['1295','1790','1250','1100'])
+        self.assertNotEqual(eco['accommodation_option_id'],next(o for o in detail['published_offers']
+                            if o['id']!=eco['id'])['accommodation_option_id'])
 
 
 if __name__ == '__main__':
