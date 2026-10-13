@@ -11,5 +11,5 @@
 ## 3. Verification and deployment
 
 - [x] 3.1 Run focused tests, the isolated baseline suite, benchmark, and strict OpenSpec validation.
-- [ ] 3.2 Install the verified catalog and production enablement, run the guarded service deployment, and check local/public health without touching the operator browser.
-- [ ] 3.3 Record actual evidence and rollback path, archive the validated change, validate canonical specs, and commit by explicit path.
+- [x] 3.2 Install the verified catalog and production enablement, run the guarded service deployment, and check local/public health without touching the operator browser.
+- [x] 3.3 Record actual deployment evidence and rollback path, and validate the complete change strictly.
