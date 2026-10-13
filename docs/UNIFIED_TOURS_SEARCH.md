@@ -1,6 +1,6 @@
 # Unified Tours backend v2
 
-The backend searches saved offers from all **Tours-enabled registered agencies** together. Tahagasht and Dalahoo are enabled in the running app; the Arand preview requires `ARAND_TOURS_PREVIEW=1` in its isolated process and private catalog. Hipersia is excluded. Agency is a filter. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Existing v1 and `/api/tours/{id}/quote` are unchanged. Rollout is opt-in; frontend integration consumes the feature flag described below.
+The backend searches saved offers from all **Tours-enabled registered agencies** together. Tahagasht and Dalahoo are enabled by default; Arand is enabled by `ARAND_TOURS_ENABLED=1` in the production app and refresh service, or `ARAND_TOURS_PREVIEW=1` in an isolated preview. Hipersia is excluded. Agency is a filter. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Existing v1 and `/api/tours/{id}/quote` are unchanged. Rollout is opt-in; frontend integration consumes the feature flag described below.
 
 ## Prepare the catalog
 
