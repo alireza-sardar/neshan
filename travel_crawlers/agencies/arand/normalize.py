@@ -76,7 +76,9 @@ def duration_for(glance, primary, program_days=0):
         if match and '.' not in match[1]:
             days = int(match[1]); nights = 0 if days == 1 else None
         elif match and match[1] == '0.5':
-            days, nights = None, 0
+            # A half-day execution occupies one calendar day and no overnight;
+            # retain the fractional published label for detail fidelity.
+            days, nights = 1, 0
         else:
             days, nights = None, None
     total = re.search(r'(?<!\d)(\d+)\s*روزه', plain(primary))
@@ -113,7 +115,7 @@ def mixed_money(value, primary, offerid, sid):
             amount_decimal=str(int(amount.replace(',', ''))*factor), currency_code=code,
             original_amount_text=f'{amount} {currency}', original_unit=currency,
             canonical_unit_factor=str(factor), charge_basis='per_person', mandatory=True,
-            included_in_displayed_total=True, amount_status='known', source_ids=[sid]))
+            included_in_displayed_total=False, amount_status='known', source_ids=[sid]))
     visa = re.search(rf'\+\s*(\d[\d,]*)\s*(دلار|یورو)\s*ویزا', plain(primary))
     if visa:
         currency = visa[2]
@@ -221,14 +223,16 @@ def normalize(raw, *, now=None):
     fare_known=bool(money and not plain(price_text).startswith('از ') and '+' not in price_text and
         plain(price_text) in {plain(person_text),''})
     fare_qualified = fare_known or bool(components and plain(price_text)==plain(person_text))
+    package_parts=[component for component in components if component.component_type=='quoted_package_part']
+    extra_parts=[component for component in components if component.component_type!='quoted_package_part']
     lines=[PriceLine(id=offerid+':line', offer_id=offerid, original_label='قیمت هر نفر',
         traveler_category='unspecified', charge_basis='per_person',
-        components=components or [money], source_ids=[sid])] if components or money else []
+        components=package_parts or [money], source_ids=[sid])] if components or money else []
     offer=Offer(id=offerid, tour_id=key, source_offer_id=identity, origin=origin, departure_scope='specified',
         departure_ids=[depid], accommodation_option_id=accommodation_id, transport_option_id=transport_id,
         price_kind='exact' if fare_known else 'from' if components else 'indicative' if price_text else 'unknown',
         price_completeness='complete' if fare_known else 'partial' if price_text else 'unknown',
-        price_lines=lines, advertised_price_text=price_text or None, availability_status=status,
+        price_lines=lines, price_components=extra_parts, advertised_price_text=price_text or None, availability_status=status,
         availability_checked_at=at, price_observed_at=at,
         booking_url=raw.reference.source_url if data['booking']['enabled'] else None,
         booking_method='source_registration' if data['booking']['enabled'] else None,

@@ -37,6 +37,11 @@ def observation(*, page=None, card=None):
 
 
 class ArandProviderTest(unittest.TestCase):
+    def test_half_day_keeps_original_label_and_one_calendar_day(self):
+        duration = normalizer.duration_for({}, 'موجود 0.5 روزه از 21 مهر 1405')
+        self.assertEqual((duration.days, duration.nights), (1, 0))
+        self.assertIn('0.5 روزه', duration.original_text)
+
     def test_listing_and_narrative_are_source_owned(self):
         card = listing((FIXTURES / 'listing-dom.html').read_text(),
             'https://arandtour.com/tourlist.cfm?type=3', 3)[0]
@@ -116,6 +121,8 @@ class ArandProviderTest(unittest.TestCase):
             'arand:9999:offer', 'source:1')
         self.assertEqual([(part.currency_code, part.amount_decimal) for part in parts],
                          [('IRR', '400000000'), ('USD', '490'), ('USD', '45')])
+        self.assertFalse(parts[0].included_in_displayed_total)
+        self.assertFalse(parts[1].included_in_displayed_total)
         self.assertFalse(parts[-1].included_in_displayed_total)
         self.assertEqual(normalizer.mixed_money('از 40,000,000 تومان + نرخ پرواز', '',
                                                 'arand:9999:offer', 'source:1'), [])
@@ -151,6 +158,8 @@ class ArandProviderTest(unittest.TestCase):
                 self.assertEqual(bundle.offers[0].price_completeness, 'partial')
                 self.assertEqual({component.currency_code for component in bundle.offers[0].price_lines[0].components},
                                  {'IRR', 'USD'})
+                self.assertTrue(all(not component.included_in_displayed_total
+                                    for component in bundle.offers[0].price_lines[0].components))
                 reviews[digest]['stays'][0]['nights'] = 3
                 path.write_text(json.dumps(reviews, ensure_ascii=False))
                 conflicted = normalizer.normalize(obs, now=NOW)
