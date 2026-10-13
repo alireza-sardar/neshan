@@ -15,7 +15,7 @@ from travel_crawlers.domain import (AgencyIdentity, AccommodationOption, DateSpe
 
 AGENCY = AgencyIdentity(id='arand', slug='arand', name='Arand Tour / آرند تور',
     website_url='https://arandtour.com/', names_by_language={'fa':'آرند تور'})
-VERSION = 'arand-normalizer-3'
+VERSION = 'arand-normalizer-5'
 DIGITS = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
 MONTHS = {x:i for i,x in enumerate('فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند'.split(), 1)}
 REVIEW_PATH = Path(__file__).with_name('route_reviews.json')
@@ -76,7 +76,9 @@ def duration_for(glance, primary, program_days=0):
         if match and '.' not in match[1]:
             days = int(match[1]); nights = 0 if days == 1 else None
         elif match and match[1] == '0.5':
-            days, nights = None, 0
+            # A half-day execution occupies one calendar day and no overnight;
+            # retain the fractional published label for detail fidelity.
+            days, nights = 1, 0
         else:
             days, nights = None, None
     total = re.search(r'(?<!\d)(\d+)\s*روزه', plain(primary))
@@ -113,7 +115,7 @@ def mixed_money(value, primary, offerid, sid):
             amount_decimal=str(int(amount.replace(',', ''))*factor), currency_code=code,
             original_amount_text=f'{amount} {currency}', original_unit=currency,
             canonical_unit_factor=str(factor), charge_basis='per_person', mandatory=True,
-            included_in_displayed_total=True, amount_status='known', source_ids=[sid]))
+            included_in_displayed_total=False, amount_status='known', source_ids=[sid]))
     visa = re.search(rf'\+\s*(\d[\d,]*)\s*(دلار|یورو)\s*ویزا', plain(primary))
     if visa:
         currency = visa[2]
@@ -124,6 +126,85 @@ def mixed_money(value, primary, offerid, sid):
             canonical_unit_factor='1', charge_basis='per_person', mandatory=True,
             included_in_displayed_total=False, amount_status='known', source_ids=[sid]))
     return components
+
+
+def table_rate(label, value, offerid, index, sid):
+    """Parse one room category without turning airfare into its room rate."""
+    name, source = plain(label), plain(value)
+    amount = re.search(r'(?<!\d)(\d[\d,]*)\s*(دلار|یورو|تومان|ریال|\$|€)', source)
+    unavailable = 'امکان ثبت نام نیست' in source
+    if not amount and not unavailable:
+        return None
+    double = bool(re.search(r'(?:اتاق\s*(?:2|دو)\s*تخته|دو\s*تخته)', name))
+    single = bool(re.search(r'(?:اتاق\s*(?:1|یک)\s*تخته|سینگل)', name))
+    extra = 'تخت اضافه' in name
+    child = 'کودک' in name
+    if not any((double,single,extra,child)):
+        return None
+    person = 'child' if child else 'adult'
+    age_min = age_max = None
+    age_min_inclusive = age_max_inclusive = None
+    if child:
+        under = re.search(r'زیر\s*(\d+)', name)
+        span = re.search(r'(\d+)\s*[~\-–]\s*(\d+)\s*سال', name)
+        if under:
+            age_max, age_max_inclusive = float(under[1]), False
+        elif span:
+            age_min, age_max = float(span[1]), float(span[2])
+            age_min_inclusive = age_max_inclusive = True
+    if amount:
+        unit = amount[2]
+        factor = 10 if unit == 'تومان' else 1
+        code = 'IRR' if unit in {'تومان','ریال'} else 'USD' if unit in {'دلار','$'} else 'EUR'
+        component = MoneyComponent(id=f'{offerid}:rate:{index}',component_type='package',
+            amount_decimal=str(int(amount[1].replace(',',''))*factor),currency_code=code,
+            original_amount_text=amount[0],original_unit=unit,canonical_unit_factor=str(factor),
+            charge_basis='per_person',mandatory=True,included_in_displayed_total=False,
+            amount_status='known',source_ids=[sid])
+    else:
+        component = MoneyComponent(id=f'{offerid}:rate:{index}',component_type='package',
+            original_amount_text=value,charge_basis='per_person',mandatory=False,
+            included_in_displayed_total=False,amount_status='unavailable',source_ids=[sid])
+    return PriceLine(id=f'{offerid}:line:{index}',offer_id=offerid,traveler_category=person,
+        age_min=age_min,age_max=age_max,age_min_inclusive=age_min_inclusive,
+        age_max_inclusive=age_max_inclusive,
+        bed_requirement='extra_bed' if extra else 'without_bed' if 'بدون تخت' in name else
+            'with_bed' if 'با تخت' in name else 'unknown',
+        room_occupancy=2 if double else 1 if single else None,
+        charge_basis='per_person',components=[component],original_label=label,source_ids=[sid])
+
+
+def source_extra_costs(primary, groups, offerid, sid, sections=()):
+    extra=[]
+    note=next((g.get('airfare_note') for g in groups if g.get('airfare_note')),None)
+    if note:
+        match=re.search(r'(?<!\d)(\d[\d,]*)\s*(تومان|ریال)',plain(note))
+        if match:
+            factor=10 if match[2]=='تومان' else 1
+            extra.append(MoneyComponent(id=offerid+':airfare',component_type='flight',
+                amount_decimal=str(int(match[1].replace(',',''))*factor),currency_code='IRR',
+                original_amount_text=match[0],original_unit=match[2],canonical_unit_factor=str(factor),
+                charge_basis='unknown',mandatory=True,included_in_displayed_total=False,
+                amount_status='known',conditions='برآورد تقریبی بلیط پرواز' if 'حدود' in note else
+                    'قیمت بلیط پرواز اعلام شده در صفحه',source_ids=[sid]))
+    visa=re.search(r'(\d[\d,]*)\s*(دلار|یورو)\s*ویزا',plain(primary))
+    visa_section=False
+    if not visa:
+        for section in sections:
+            section_text=plain(section.get('text'))
+            visa=re.search(r'مبلغ\s*(\d[\d,]*)\s*(دلار|یورو)\s*ویزای?.{0,60}?به\s+عهده\s+مسافر',section_text)
+            if visa:
+                visa_section=True
+                break
+    if visa:
+        extra.append(MoneyComponent(id=offerid+':visa',component_type='visa',
+            amount_decimal=str(int(visa[1].replace(',',''))),
+            currency_code='USD' if visa[2]=='دلار' else 'EUR',
+            original_amount_text=visa[0],original_unit=visa[2],canonical_unit_factor='1',
+            charge_basis='per_person',mandatory=True,included_in_displayed_total=False,
+            amount_status='known',conditions='هزینه جداگانه ویزا به عهده مسافر' if visa_section else
+                'هزینه جداگانه ویزا',source_ids=[sid]))
+    return extra
 
 
 def normalize(raw, *, now=None):
@@ -199,42 +280,94 @@ def normalize(raw, *, now=None):
             segments=[TransportSegment(id=transport_id+':0', sequence=0, mode=mode, origin=origin,
                 departure_datetime=stamp, vehicle_type=mode_text, original_text=mode_text)], **common)]
         ev(transport_id, 'segments', mode_text, '#glance_tour')
-    hotels=[]; accommodation=[]; accommodation_id=None
-    if review:
-        stays=[]
-        for i, stay in enumerate(review.get('stays', [])):
-            hid=key+f':stay:{i}'
-            hotels.append(Hotel(id=hid, name=stay['name'], property_type=stay.get('type','other'),
-                star_rating=stay.get('stars'), star_rating_source='source_stay_category' if stay.get('stars') is not None else None,
-                location=Location(name=stay.get('city')) if stay.get('city') else None, **common))
-            stays.append(StayItem(hotel_id=hid, nights=stay.get('nights')))
-            ev(hid, 'name', stay, stay.get('selector','#glance_tour'), status='derived', derivation='reviewed_program_hash')
-        if stays:
-            accommodation_id=key+':accommodation'
-            accommodation=[AccommodationOption(id=accommodation_id, tour_id=key, selection_mode='category', stay_items=stays, **common)]
-    offerid=key+':offer'
-    price_text=glance.get('قیمت') or data['booking'].get('per_person') or ''
-    person_text=data['booking'].get('per_person') or price_text
+    hotels=[]; accommodation=[]; offers=[]; group_failures=[]
     foreign = bool(listing and 1 in listing.get('categories', []))
-    money=base_money(person_text, offerid, sid)
-    components=mixed_money(person_text, primary, offerid, sid) if foreign else []
-    fare_known=bool(money and not plain(price_text).startswith('از ') and '+' not in price_text and
-        plain(price_text) in {plain(person_text),''})
-    fare_qualified = fare_known or bool(components and plain(price_text)==plain(person_text))
-    lines=[PriceLine(id=offerid+':line', offer_id=offerid, original_label='قیمت هر نفر',
-        traveler_category='unspecified', charge_basis='per_person',
-        components=components or [money], source_ids=[sid])] if components or money else []
-    offer=Offer(id=offerid, tour_id=key, source_offer_id=identity, origin=origin, departure_scope='specified',
-        departure_ids=[depid], accommodation_option_id=accommodation_id, transport_option_id=transport_id,
-        price_kind='exact' if fare_known else 'from' if components else 'indicative' if price_text else 'unknown',
-        price_completeness='complete' if fare_known else 'partial' if price_text else 'unknown',
-        price_lines=lines, advertised_price_text=price_text or None, availability_status=status,
-        availability_checked_at=at, price_observed_at=at,
-        booking_url=raw.reference.source_url if data['booking']['enabled'] else None,
-        booking_method='source_registration' if data['booking']['enabled'] else None,
-        extra_attributes={'booking_evidence':data['booking']}, **common)
-    ev(offerid, 'price_lines', {'price':price_text,'person':person_text,'top_status':primary}, '#glance_tour,#information_form #cspan_show',
-       status='derived' if components or money else 'unavailable')
+    groups = data.get('price_groups') or []
+    price_text=glance.get('قیمت') or data['booking'].get('per_person') or ''
+    if foreign and groups:
+        for index, group in enumerate(groups):
+            group_id=group.get('kind') or str(index)
+            offerid=f'{key}:offer:{group_id}:{index}'
+            lines=[line for i,rate in enumerate(group.get('rates', [])[:12])
+                   if (line:=table_rate(rate.get('label',''),rate.get('value',''),offerid,i,sid))]
+            base=[line for line in lines if line.traveler_category=='adult' and line.room_occupancy==2
+                  and any(component.amount_status=='known' for component in line.components)]
+            named=[stay for stay in group.get('stays', [])[:20] if plain(stay.get('name'))]
+            if len(base)!=1 or not named:
+                group_failures.append(dict(index=index,reason='missing_double_rate_or_named_stay',
+                                           selector=group.get('selector')))
+                continue
+            stays=[]
+            for stay_index,stay in enumerate(named):
+                hid=f'{key}:hotel:{index}:{stay_index}'
+                city=plain(stay.get('city')) or None
+                nights=plain(stay.get('nights'))
+                nights=int(nights) if nights.isdigit() else None
+                hotels.append(Hotel(id=hid,name=plain(stay['name']),property_type='hotel',
+                    location=Location(name=city,city=city) if city else None,**common))
+                stays.append(StayItem(hotel_id=hid,nights=nights))
+                ev(hid,'name',stay,stay.get('selector',group.get('selector','')))
+            accommodation_id=f'{key}:accommodation:{index}'
+            accommodation.append(AccommodationOption(id=accommodation_id,tour_id=key,
+                selection_mode='category',stay_items=stays,**common))
+            label=plain(group.get('label')) or data['title']
+            extra=source_extra_costs(primary,groups,offerid,sid,data.get('sections') or [])
+            offer=Offer(id=offerid,tour_id=key,source_offer_id=f'{identity}:{group_id}:{index}',
+                origin=origin,departure_scope='specified',departure_ids=[depid],
+                accommodation_option_id=accommodation_id,transport_option_id=transport_id,
+                price_kind='from',price_completeness='partial',price_lines=lines,
+                price_components=extra,advertised_price_text=base[0].components[0].original_amount_text,
+                availability_status=status,availability_checked_at=at,price_observed_at=at,
+                booking_url=raw.reference.source_url if data['booking']['enabled'] else None,
+                booking_method='source_registration' if data['booking']['enabled'] else None,
+                extra_attributes={'booking_evidence':data['booking'],'display_label':label},**common)
+            offers.append(offer)
+            ev(offerid,'price_lines',group.get('rates'),group.get('selector',''),
+               status='derived',derivation='owned_room_rate_table')
+            for component in extra:
+                selector=('#tb_hotel' if component.component_type=='flight' else
+                    '.some' if 'به عهده مسافر' in (component.conditions or '') else '#top_trip .fee_date')
+                ev(offerid,'price_components',component.original_amount_text,selector,
+                   status='derived',derivation='separately_stated_travel_cost')
+        fare_qualified=bool(offers)
+    else:
+        accommodation_id=None
+        if review:
+            stays=[]
+            for i, stay in enumerate(review.get('stays', [])):
+                hid=key+f':stay:{i}'
+                hotels.append(Hotel(id=hid, name=stay['name'], property_type=stay.get('type','other'),
+                    star_rating=stay.get('stars'), star_rating_source='source_stay_category' if stay.get('stars') is not None else None,
+                    location=Location(name=stay.get('city')) if stay.get('city') else None, **common))
+                stays.append(StayItem(hotel_id=hid, nights=stay.get('nights')))
+                ev(hid, 'name', stay, stay.get('selector','#glance_tour'), status='derived', derivation='reviewed_program_hash')
+            if stays:
+                accommodation_id=key+':accommodation'
+                accommodation=[AccommodationOption(id=accommodation_id, tour_id=key, selection_mode='category', stay_items=stays, **common)]
+        offerid=key+':offer'
+        person_text=data['booking'].get('per_person') or price_text
+        money=base_money(person_text, offerid, sid)
+        components=mixed_money(person_text, primary, offerid, sid) if foreign else []
+        fare_known=bool(money and not plain(price_text).startswith('از ') and '+' not in price_text and
+            plain(price_text) in {plain(person_text),''})
+        fare_qualified = fare_known or bool(components and plain(price_text)==plain(person_text))
+        package_parts=[component for component in components if component.component_type=='quoted_package_part']
+        extra_parts=[component for component in components if component.component_type!='quoted_package_part']
+        lines=[PriceLine(id=offerid+':line', offer_id=offerid, original_label='قیمت هر نفر',
+            traveler_category='unspecified', charge_basis='per_person',
+            components=package_parts or [money], source_ids=[sid])] if components or money else []
+        offer=Offer(id=offerid, tour_id=key, source_offer_id=identity, origin=origin, departure_scope='specified',
+            departure_ids=[depid], accommodation_option_id=accommodation_id, transport_option_id=transport_id,
+            price_kind='exact' if fare_known else 'from' if components else 'indicative' if price_text else 'unknown',
+            price_completeness='complete' if fare_known else 'partial' if price_text else 'unknown',
+            price_lines=lines, price_components=extra_parts, advertised_price_text=price_text or None, availability_status=status,
+            availability_checked_at=at, price_observed_at=at,
+            booking_url=raw.reference.source_url if data['booking']['enabled'] else None,
+            booking_method='source_registration' if data['booking']['enabled'] else None,
+            extra_attributes={'booking_evidence':data['booking']}, **common)
+        offers=[offer]
+        ev(offerid, 'price_lines', {'price':price_text,'person':person_text,'top_status':primary}, '#glance_tour,#information_form #cspan_show',
+           status='derived' if components or money else 'unavailable')
     reasons=[];checked=raw.payload.get('listing_at')
     if listing and checked and listing.get('id')==identity:
         lsid=key+':listing:'+content_hash(listing)[:16]
@@ -257,15 +390,19 @@ def normalize(raw, *, now=None):
     if not data['program'] or not any(x['text'] for x in data['program']):reasons.append('missing_route_program')
     if mode=='unknown' and not no_transport:reasons.append('unknown_included_mode')
     if duration.nights and not accommodation:reasons.append('unqualified_accommodation')
-    if accommodation and duration.nights is not None and sum(x.nights or 0 for x in accommodation[0].stay_items) != duration.nights:
+    if any(option.stay_items and all(stay.nights is not None for stay in option.stay_items)
+           and duration.nights is not None and sum(stay.nights for stay in option.stay_items) != duration.nights
+           for option in accommodation):
         reasons.append('accommodation_night_conflict')
+    if foreign and not groups:reasons.append('uncaptured_price_groups')
     if not fare_qualified:reasons.append('incomplete_or_unqualified_price')
     if listing and not set(listing.get('categories',[])) & {1,2,3}:reasons.append('unsupported_listing_template')
     product.currently_offered=not reasons
     product.extra_attributes['qualification']=reasons
-    offer.extra_attributes['qualification']=reasons
+    product.extra_attributes['price_group_failures']=group_failures
+    for offer in offers:offer.extra_attributes['qualification']=reasons
     return NormalizedTourBundle(agency=AGENCY, product=product, departures=[departure], hotels=hotels,
-        accommodation_options=accommodation, transport_options=transport, offers=[offer], sources=sources, evidence=evidence)
+        accommodation_options=accommodation, transport_options=transport, offers=offers, sources=sources, evidence=evidence)
 
 
 MAX_DESCRIPTION=32000
