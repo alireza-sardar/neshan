@@ -27,6 +27,17 @@ async function main(){
   assert.equal(core.money({kind:'indicative',original:{amount:'1750',currency:'USD'}}),'۱٬۷۵۰ دلار');
   assert.equal(core.money({kind:'exact',original:{amount:'90071992547409930',currency:'IRR'}}),'۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳ تومان');
   assert.equal(core.money({kind:'exact',original:{amount:'123',currency:'IRR'}}),'۱۲٫۳ تومان');
+  const mixed={kind:'from',original:null,components:[{amount:'2050000000',currency:'IRR'},{amount:'1295',currency:'USD'}],additional_costs:[{type:'visa',amount:'45',currency:'USD',status:'known'}]};
+  assert.deepEqual(core.priceParts(mixed),['۲۰۵٬۰۰۰٬۰۰۰ تومان','۱٬۲۹۵ دلار']);
+  assert.equal(core.money(mixed),'\u2067۲۰۵٬۰۰۰٬۰۰۰ تومان\u2069 + \u2067۱٬۲۹۵ دلار\u2069');
+  assert.equal(core.priceLabel(mixed),'از');
+  assert.equal(core.extraCostText(mixed),'هزینهٔ جدا: ۴۵ دلار ویزا');
+  assert.deepEqual(core.detailChoiceFacts({date:{kind:'unknown'},price:mixed}).amount,core.money(mixed));
+  assert.equal(core.money({kind:'from',original:null,components:[{amount:'bad',currency:'IRR'}]}),'نیاز به استعلام');
+  assert.equal(core.money({kind:'from',original:null,components:{amount:'123',currency:'IRR'}}),'نیاز به استعلام');
+  assert.equal(core.priceLabel({kind:'from',original:null,components:[]}), 'نیاز به استعلام');
+  assert.equal(core.extraCostText({additional_costs:[{type:'visa',amount:null,currency:'USD',status:'unknown'}]}),'');
+  assert.equal(core.extraCostText({additional_costs:{amount:'45',currency:'USD',status:'known'}}),'');
   assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51.435818+00:00'),'دوشنبه ۲۰ مهر ۱۴۰۵، ساعت ۱۸:۱۲ به وقت تهران');
   assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51'),null);
   assert.equal(core.quoteExpiryLabel('invalid'),null);

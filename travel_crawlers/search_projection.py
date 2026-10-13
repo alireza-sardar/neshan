@@ -9,7 +9,7 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-4'
+VERSION = 'offer-search-5'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -122,10 +122,14 @@ def price_fact(offer, adapter):
     comparable = totals.get('IRR') if set(totals)=={'IRR'} and not (mandatory_currencies-{'IRR'}) else None
     original = dict(amount=format(next(iter(totals.values())),'f'),currency=next(iter(totals))) if len(totals)==1 else None
     kind = offer.price_kind if offer.price_kind in ('exact','from','indicative','quote_required') else 'quote_required'
+    extras = [p for p in offer.price_components if p.mandatory is not False and
+              not p.included_in_displayed_total]
+    extras.extend(p for p in (line.components if line else []) if p.mandatory is not False and
+                  not p.included_in_displayed_total and
+                  (p.amount_status != 'known' or p.component_type in ('flight','airfare')))
     gaps = [dict(type=p.component_type, amount=p.amount_decimal, currency=p.currency_code,
                  status=p.amount_status, basis=p.charge_basis, conditions=p.conditions)
-            for p in allparts if p.mandatory is not False and not p.included_in_displayed_total and
-            (p.amount_status != 'known' or p.component_type in ('flight','airfare'))]
+            for p in extras]
     if kind == 'exact' and (gaps or offer.price_completeness == 'partial'):
         kind = 'indicative'
     return dict(kind=kind, per_person_irr=format(comparable,'f') if comparable is not None else None,

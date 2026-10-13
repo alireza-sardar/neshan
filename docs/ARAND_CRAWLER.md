@@ -1,6 +1,6 @@
 # Arand Tour crawler
 
-The `arand` provider is registered in the shared crawler registry and emits validated `NormalizedTourBundle`s through `BaseTravelCrawler`. It is **disabled for unified Tours** until the separate `$agc-front` integration qualifies its search adapter and rollout. The recurring collector uses public anonymous HTTP; its archive and catalog checkpoints are separate.
+The `arand` provider is registered in the shared crawler registry and emits validated `NormalizedTourBundle`s through `BaseTravelCrawler`. It remains **disabled in the running unified Tours app**. The isolated `$agc-front` preview branch has a source-owned search adapter and enables Arand only when `ARAND_TOURS_PREVIEW=1` is set before process startup. The recurring collector uses public anonymous HTTP; its archive and catalog checkpoints are separate.
 
 ## Source and bounded qualification (13 October 2026 UTC)
 
@@ -52,4 +52,6 @@ The full listed-detail pass made 121 HTTP requests, read 6,623,767 response byte
 
 ## Integration handoff
 
-Run `$agc-front` before enabling Arand in the unified Tours app. Add an agency-owned v2 search adapter with a capability manifest, origin and place coverage audit, exact/partial price handling, strict/relaxed filter tests, projection rebuild on a private catalog, UI screenshots and latency/RSS measurements. The seven foreign `from` prices must never become comparable IRR price filters merely because one component is in IRR. The registration form is not a live quote API; `live_quote=false`. This crawler does not change the Telegram UI or deployed services.
+The Arand adapter and preview evidence are in the `preview-arand-unified-tours` OpenSpec change. Use a private catalog and `ARAND_TOURS_PREVIEW=1` for the preview runner; never set that flag on the running service as part of this review. Its seven foreign `from` prices retain original IRR and foreign-currency components and never become comparable IRR price filters merely because one component is in IRR. Known visa charges stay outside the per-person base. The registration form is not a live quote API; `live_quote=false`. Source-labelled destination provinces/countries are filter facts distinct from ordered itinerary stops; ambiguous `خراسان` remains unresolved. A public rollout requires separate approval, current source recapture, a matching `offer-search-5` offline rebuild and guarded deployment.
+
+From `.worktrees/arand-unified-preview`, the already prepared private snapshot can be served locally with `ARAND_TOURS_PREVIEW=1 ../../.venv/bin/python scripts/serve_unified_tours_preview.py --catalog var/arand-preview/catalog.sqlite3 --archive ../../var/tahagasht/tahagasht.sqlite3 --port 8791`. Open `http://127.0.0.1:8791/#tours`. The generated preview databases under `var/arand-preview/` are local evidence, not committed catalog data; rebuild them from the source archive before treating this branch as a new snapshot.
