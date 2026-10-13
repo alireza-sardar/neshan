@@ -32,7 +32,7 @@ The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-archi
 | [tahagasht-archive](specs/tahagasht-archive/spec.md) | Retain a resumable scoped archive of public Tahagasht pages, category cards, articles and source evidence. | 5 / 7 |
 | [hipersia-archive](specs/hipersia-archive/spec.md) | Retain the retired Hipersia implementation and historical evidence without active registration or collection. | 6 / 31 |
 | [dalahoo-archive](specs/dalahoo-archive/spec.md) | Collect bounded Dalahoo public departures, preserve source ownership and publish only individually qualified offers. | 6 / 25 |
-| [arand-tour-crawler](specs/arand-tour-crawler/spec.md) | Discover Arand's tour candidates and publish only fresh, source-qualified normalized executions under bounded collection. | 3 / 10 |
+| [arand-tour-crawler](specs/arand-tour-crawler/spec.md) | Discover Arand's tour candidates and publish only fresh, source-qualified normalized executions under bounded collection. | 4 / 21 |
 | [tahagasht-search-observations](specs/tahagasht-search-observations/spec.md) | Preserve explicitly performed dated flight/hotel searches independently of published tour package offers. | 4 / 4 |
 | [tour-normalization](specs/tour-normalization/spec.md) | Represent tours as validated source-based products, choices, departures, transport, prices and evidence. | 8 / 13 |
 | [tour-current-availability](specs/tour-current-availability/spec.md) | Admit only tours supported by fresh positive source evidence while excluding sold-out and expired offers. | 9 / 22 |
@@ -41,7 +41,7 @@ The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-archi
 | [telegram-auth](specs/telegram-auth/spec.md) | Authenticate Telegram users and protect private job/tour access and mutations. | 5 / 8 |
 | [telegram-search-jobs](specs/telegram-search-jobs/spec.md) | Run bounded serialized city searches with durable per-user quota, cancellation and partial-result recovery. | 7 / 12 |
 | [telegram-results](specs/telegram-results/spec.md) | Present private live/cached Maps results in the Persian interface and allow quota-free saved-result exploration. | 7 / 9 |
-| [telegram-tour-browser](specs/telegram-tour-browser/spec.md) | Browse current tour offers with exact routes and filters; show the agency-neutral unified v2 UI only when enabled, preserving the Tahagasht v1 default. | 26 / 106 |
+| [telegram-tour-browser](specs/telegram-tour-browser/spec.md) | Browse current tour offers with exact routes and filters; show the agency-neutral unified v2 UI only when enabled, preserving the Tahagasht v1 default. | 31 / 123 |
 | [deployment-operations](specs/deployment-operations/spec.md) | Operate the local Telegram service, bot/tunnel integration and scheduled catalog refresh with explicit deployment limits. | 7 / 9 |
 | [openspec-workflow](specs/openspec-workflow/spec.md) | Require reviewable OpenSpec artifacts for every future project change and keep canonical behavior synchronized with verified work. | 7 / 17 |
 

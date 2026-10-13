@@ -14,6 +14,7 @@ async function main(){
   assert.equal(toursMode({authenticated:false,toursEnabled:true,toursV2Enabled:true}),'v1');
   assert.equal(toursMode({authenticated:true,toursEnabled:true,toursV2Enabled:true}),'v2');
   assert.equal(core.latin('۱۲٬٣٤۵'),'12345');
+  assert.equal(core.rateLabel('کودک 2~۴ سال'),'کودک \u2066۲~۴\u2069 سال');
   assert.equal(core.persianInputDigits('2 ٣،۴'),'۲ ۳،۴');
   assert.equal(core.asciiDigits('۲ ٣،۴'),'2 3،4');
   const quoteBounds=core.quoteDateBounds({departure_after:'today_utc',departure_within_days:365,nights_min:1,nights_max:30},'2026-10-12');
@@ -38,6 +39,25 @@ async function main(){
   assert.equal(core.priceLabel({kind:'from',original:null,components:[]}), 'نیاز به استعلام');
   assert.equal(core.extraCostText({additional_costs:[{type:'visa',amount:null,currency:'USD',status:'unknown'}]}),'');
   assert.equal(core.extraCostText({additional_costs:{amount:'45',currency:'USD',status:'known'}}),'');
+  const hotelChoice={offer_id:'agency:x:eco',price:{kind:'from',original:{amount:'1295',currency:'USD'},
+    additional_costs:[{type:'flight',amount:'2050000000',currency:'IRR',status:'known',conditions:'برآورد تقریبی بلیط پرواز'},
+      {type:'visa',amount:'45',currency:'USD',status:'known'}]}};
+  assert.equal(core.money(hotelChoice.price),'۱٬۲۹۵ دلار');
+  assert.equal(core.extraCostText(hotelChoice.price),'هزینهٔ جدا: ۲۰۵٬۰۰۰٬۰۰۰ تومان پرواز (تقریبی) + ۴۵ دلار ویزا');
+  const ownedDetail={published_offers:[
+    {id:'agency:x:five',accommodation_option_id:'stay:five',price_lines:[{original_label:'اتاق 2 تخته (هر نفر)',components:[{amount_status:'known',amount_decimal:'1550',currency_code:'USD'}]}]},
+    {id:'agency:x:eco',accommodation_option_id:'stay:eco',price_lines:[{original_label:'اتاق دو تخته هر نفر',components:[{amount_status:'known',amount_decimal:'1295',currency_code:'USD'}]}]}],
+    accommodation_options:[{id:'stay:five',stay_items:[{hotel_id:'hotel:king',nights:2}]},{id:'stay:eco',stay_items:[{hotel_id:'hotel:kije',nights:null}]}],
+    hotels:[{id:'hotel:king',name:'هتل Kingfisher'},{id:'hotel:kije',name:'kije place'}]};
+  const five=core.selectedOfferFacts(ownedDetail,{offer_id:'agency:x:five'}),eco=core.selectedOfferFacts(ownedDetail,hotelChoice);
+  assert.deepEqual(five.stays.map(x=>[x.hotel.name,x.nights]),[['هتل Kingfisher',2]]);
+  assert.deepEqual(eco.stays.map(x=>[x.hotel.name,x.nights]),[['kije place',null]]);
+  assert.deepEqual(five.roomRates,[{label:'اتاق 2 تخته (هر نفر)',amounts:['۱٬۵۵۰ دلار']}]);
+  assert.deepEqual(eco.roomRates,[{label:'اتاق دو تخته هر نفر',amounts:['۱٬۲۹۵ دلار']}]);
+  const unavailable=core.selectedOfferFacts({published_offers:[{id:'offer:one',price_lines:[
+    {original_label:'کودک ۲~۴ سال (بدون تخت)',components:[{amount_status:'unavailable',original_amount_text:'امکان ثبت نام نیست'}]}]}]},
+    {offer_id:'offer:one'});
+  assert.deepEqual(unavailable.roomRates,[{label:'کودک ۲~۴ سال (بدون تخت)',amounts:['امکان ثبت نام نیست']}]);
   assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51.435818+00:00'),'دوشنبه ۲۰ مهر ۱۴۰۵، ساعت ۱۸:۱۲ به وقت تهران');
   assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51'),null);
   assert.equal(core.quoteExpiryLabel('invalid'),null);
