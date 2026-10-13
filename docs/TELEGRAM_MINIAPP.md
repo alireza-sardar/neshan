@@ -13,8 +13,10 @@ Google API and its unrestricted options are not exposed by the tunnel.
    and result cards. Closing the app does not cancel the job. Reopening restores
    its results and countdown.
 
-The public URL is in `var/telegram/public-url.json`. It is a temporary HTTPS
-Quick Tunnel. The bot automatically updates its menu after a tunnel URL change.
+The current public URL is in `var/telegram/public-url.json`. The tunnel provider
+is selected by `MINIAPP_TUNNEL_PROVIDER`: `cloudflare-quick` is the default
+temporary hostname; `tailscale-funnel` uses this node's stable `*.ts.net` HTTPS
+hostname. The bot automatically updates its menu after a URL change.
 The machine, network, user services and graphical Chrome session must remain
 available. Services are enabled in the user's systemd instance; they are not a
 cloud deployment or an uptime guarantee.
@@ -291,8 +293,10 @@ but cannot crawl or read results. There is no production authentication bypass.
 ## Deployment and operations
 
 Dependencies are the project's existing `aiohttp` and `playwright` packages.
-The deployment also uses `/usr/bin/google-chrome`, user systemd and
-`~/.local/bin/cloudflared`. Static assets ship with the Python package.
+The deployment also uses `/usr/bin/google-chrome`, user systemd and the selected
+tunnel binary: `~/.local/bin/cloudflared` by default or `tailscale` on PATH
+(`TAILSCALE_BIN` can set its absolute path). Static assets ship with the Python
+package.
 
 ```bash
 .venv/bin/python -m pip install -e .
@@ -315,10 +319,63 @@ systemctl --user stop neshan-telegram-tunnel neshan-telegram neshan-telegram-chr
 ```
 
 The last stop command closes the Chrome instance managed by this deployment.
-Restarting the tunnel may produce a different hostname. It is automatically
-published to `public-url.json` and then to the Telegram menu. Existing pinned
-URLs and old inline buttons can become stale; use the current bot menu or send
-`/start` again. A fixed domain/named tunnel is the next step for durable hosting.
+Cloudflare Quick Tunnel is selected when `MINIAPP_TUNNEL_PROVIDER` is unset or
+set to `cloudflare-quick`. Restarting it may produce a different hostname. The
+supervisor publishes `{"url":"https://…trycloudflare.com","temporary":true}`
+and the bot updates its menu. Existing pinned URLs and old inline buttons can
+become stale; use the current bot menu or send `/start` again.
+
+### Tailscale Funnel provider
+
+See Tailscale's [Funnel requirements and limits](https://tailscale.com/docs/features/tailscale-funnel),
+[CLI command reference](https://tailscale.com/docs/reference/tailscale-cli/funnel)
+and [Linux operator permission guide](https://tailscale.com/docs/reference/troubleshooting/linux/linux-operator-permission).
+
+One-time owner setup, outside this repository's deployment script:
+
+1. Install Tailscale on the host and sign in with `tailscale up`.
+2. In the Tailscale admin console, enable MagicDNS, HTTPS certificates and
+   Funnel for the tailnet/node. The CLI may offer an enablement link on first
+   use; the owner approves that request.
+3. Grant the local account permission to operate Tailscale with
+   `sudo tailscale set --operator=$USER` (run as the account that owns the user
+   service). Do not place Tailscale auth keys in the Mini App environment file.
+
+The controller then adds these lines to the protected `bot.env` used by the
+existing tunnel unit and restarts **only** `neshan-telegram-tunnel`:
+
+```dotenv
+MINIAPP_TUNNEL_PROVIDER=tailscale-funnel
+TAILSCALE_BIN=/usr/bin/tailscale
+```
+
+`TAILSCALE_BIN` is optional when `tailscale` is on the unit's PATH.
+`MINIAPP_PORT=8787` remains the local Mini App target. The supervisor reads the
+node DNS name from `tailscale status --json`, runs `tailscale funnel 8787` in
+the foreground, and publishes `{"url":"https://<node>.ts.net","temporary":false}`
+only after the CLI reports serving that hostname. It removes the record when
+the child exits and retries without switching to Cloudflare. The bot's normal
+menu update publishes the new URL; check it with a fresh `/start` reply and the
+provider-neutral public smoke checks after the controller's restart.
+
+Funnel exposes the Mini App to the public internet over HTTPS. The Mini App's
+WebSocket route uses the same reverse proxy path; verify its public upgrade
+during the controller's smoke check. Funnel's **public** listening
+port can only be 443, 8443 or 10000; the default HTTPS URL uses 443. It proxies
+to local port 8787, which remains bound to loopback. This is the same restricted
+Mini App surface exposed by the current tunnel; unrestricted Maps APIs and CDP
+remain on loopback. Funnel depends on the host, network, Tailscale daemon,
+tailnet permissions and user service. A stable hostname is not an uptime
+guarantee.
+
+For the existing user unit, the suggested description is
+`Description=Naghsheh Mini App HTTPS tunnel` in place of `temporary HTTPS tunnel`.
+The controller updates that installed unit and runs `systemctl --user daemon-reload`;
+this repository change does not edit `~/.config/systemd/user/*` or `bot.env`.
+
+To roll back, set `MINIAPP_TUNNEL_PROVIDER=cloudflare-quick` in the protected
+environment file and restart only `neshan-telegram-tunnel`. The next Quick
+Tunnel URL will be published with `temporary:true`, then picked up by the bot.
 
 Bot polling preserves an existing webhook rather than deleting it. If health
 reports `existing_webhook`, resolve which integration should own the bot before
