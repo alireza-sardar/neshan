@@ -585,4 +585,5 @@ execution limit. **نتایج آماده** offers the saved Tehran travel-agency
 the query input; browsing/filtering/ranking it spends no quota. Stopped accepted
 searches still count toward the five-turn limit. JSON download is disabled in this demo. Other cities are explicitly under construction.
 It runs through the attached Chrome on this machine and can be exposed through
-a temporary HTTPS tunnel. See [deployment and limits](docs/TELEGRAM_MINIAPP.md).
+the configured HTTPS tunnel (temporary Cloudflare Quick Tunnel or Tailscale
+Funnel). See [deployment and limits](docs/TELEGRAM_MINIAPP.md).
