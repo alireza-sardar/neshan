@@ -13,7 +13,7 @@ Ready dispatch follows `/api/me` immediately. Maps restore is independent and ke
 - `.venv/bin/python -m unittest discover -s tests -v` (same interpreter/cwd): **438 tests, OK (1 skipped), 43.966 seconds**. `test_tahagasht.DOMTests.test_actual_browser_parser` was skipped because `TAHAGASHT_TEST_CDP` was not set; this baseline source-parser check is separate from the completed loopback UI CDP checks.
 - Skill creator `quick_validate.py .codex/skills/agc-front`: passed with `.venv/bin/python` and `PYTHONPATH=/usr/lib/python3/dist-packages` for already-installed system PyYAML; no project dependency installed. All **34** local Markdown skill links resolve. Full preservation delta matches canonical text.
 - `openspec validate improve-miniapp-boot-readiness --type change --strict --no-interactive`: passed.
-- `openspec validate --specs --strict --no-interactive`: **27 passed, 0 failed**. Canonical specs remain unsynchronized until approved archive.
+- `openspec validate --specs --strict --no-interactive`: **27 passed, 0 failed**, including after the approved archive synchronized the deltas.
 - `git diff --check`: passed.
 
 ## CDP scope and captures
@@ -61,4 +61,4 @@ Preview remains at `http://127.0.0.1:8793/#tours`. Server PID at handoff: `38990
 
 The worktree has no separate `.venv`; use `/home/sapo/Desktop/Finabce/other_projects/neshan/.venv/bin/python` for that command. The baseline snapshot/private SQLite/captures are ignored and uncommitted. The diagnostic server binds loopback and uses the existing disposable preview session; synthetic cases live only in this standalone preview runner, never production routes. Opening `/` clears the diagnostic case cookie.
 
-Controller approval is pending. Per the work order this OpenSpec change stays **active**; archive/sync, merge, live deployment and service restart are outside this handoff. Real Telegram/filtered-network user latency has not been measured.
+The controller approved implementation commit `6cb4c25` after reviewing captures and the timeline. On 2026-10-13, `openspec archive improve-miniapp-boot-readiness --yes` completed the normal validated archive and synchronized the deltas. Strict canonical validation then passed all 27 specs. Merge, deployment and service restart remain with the controller. Real Telegram/filtered-network user latency has not been measured.
