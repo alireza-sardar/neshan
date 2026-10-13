@@ -12,7 +12,7 @@
     return data;
   }
   const adapter={preview,setCsrf(value){csrf=value||'';},
-    async meta(){if(!preview)return cachedMeta=await request('/meta');const data=await fixture();if(new URLSearchParams(location.search).get('demo')!=='stale')return data.meta;
+    async meta(){if(!preview){const pending=root.UnifiedToursBootstrap?.meta;if(pending){root.UnifiedToursBootstrap.meta=null;return cachedMeta=await pending;}return cachedMeta=await request('/meta');}const data=await fixture();if(new URLSearchParams(location.search).get('demo')!=='stale')return data.meta;
       return {...data.meta,agencies:data.meta.agencies.map(a=>a.id===data.states.stale_agency.id?{...a,stale:true}:a)};},
     async places(q,{signal}={}){if(preview){const data=await fixture();if(signal?.aborted)throw new DOMException('Aborted','AbortError');return data.places.filter(x=>x.name_fa.includes(q)||!q).slice(0,12);}try{const data=await request('/places?q='+encodeURIComponent(q)+'&limit=12',null,signal);return data.items||[];}catch(error){if(error.status<500||!cachedMeta)throw error;const key=q.trim().toLocaleLowerCase('fa-IR');return (cachedMeta.facets.destinations||[]).filter(x=>x.name_fa?.toLocaleLowerCase('fa-IR').includes(key)).slice(0,12).map(x=>({id:x.id,kind:x.kind,name_fa:x.name_fa,parent_name_fa:null,count:x.count}));}},
     async search(body){if(preview){const data=await fixture();const mode=new URLSearchParams(location.search).get('demo')||'';if(mode==='network_error')throw Error(data.states.network_error.message);return core.mockSearch(data,body,mode);}return request('/search',body);},
