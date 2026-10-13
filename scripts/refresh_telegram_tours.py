@@ -42,6 +42,11 @@ def main():
                                     "--max-tours", "150", "--max-requests", "180", "--seconds", "360",
                                     "--delay", "0.8"], cwd=ROOT)
             results["arand"] = "refreshed" if arand.returncode == 0 else "source_failed"
+        if get_agency("dalahoo").tours_enabled:
+            dalahoo = subprocess.run([sys.executable, "-m", "travel_crawlers.agencies.dalahoo.cli", "crawl",
+                                      "--listed-only", "--max-tours", "180", "--max-requests", "200",
+                                      "--seconds", "1200", "--delay", "0.8"], cwd=ROOT)
+            results["dalahoo"] = "refreshed" if dalahoo.returncode == 0 else "source_failed"
         complete = all(status == "refreshed" for status in results.values())
         print(json.dumps({"status": "refreshed" if complete else "partial_failure", "agencies": results}), flush=True)
         if not complete:

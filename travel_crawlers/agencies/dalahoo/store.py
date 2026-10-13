@@ -55,11 +55,14 @@ class Store:
         with self.db:
             self.db.execute("UPDATE units SET status='failed',error=? WHERE id=?",(kind,id))
 
-    def rows(self,ids=(),archive_only=True):
+    def rows(self,ids=(),archive_only=True,listed_only=False):
         query='SELECT id,url FROM units'
         params=()
         if ids:
             query+=' WHERE id IN ('+','.join('?' for _ in ids)+')';params=tuple(ids)
+            if listed_only:query+=' AND listing_at IS NOT NULL'
+        elif listed_only:
+            query+=' WHERE listing_at IS NOT NULL'
         elif not archive_only:
             query+=""" WHERE listing_at IS NOT NULL OR EXISTS (SELECT 1 FROM sitemap_trips s
                 WHERE s.run_id=(SELECT max(id) FROM sitemap_runs) AND s.trip_id=units.id)"""

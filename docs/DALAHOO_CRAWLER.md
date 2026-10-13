@@ -4,8 +4,8 @@ Implemented `DalahooCrawler` inherits `BaseTravelCrawler` and registers `dalahoo
 `crawl`, `normalize`, `status`, `discover`, `qualify`. It uses anonymous pooled HTTP and deterministic
 source parsing. Imports, identity and help do not connect to HTTP, Chrome or SQLite.
 No live quotation, passenger submission, seat inventory or final foreign total is
-implemented. The Telegram Mini App's agency selector remains Tahagasht-only.
-This change does not publish Dalahoo in the deployed app or restart services.
+implemented. Dalahoo participates in the agency-neutral unified Tours v2 search;
+published offers still require agency confirmation.
 
 ## Commands and ownership
 
@@ -17,6 +17,8 @@ This change does not publish Dalahoo in the deployed app or restart services.
 .venv/bin/python -m travel_crawlers dalahoo discover --max-requests 30 --seconds 120
 # Examine the entire discovered cohort in bounded, resumable invocations:
 .venv/bin/python -m travel_crawlers dalahoo qualify --max-tours 0 --max-requests 500 --seconds 1200
+# Routine six-hour current-offer refresh, covering only the three primary listings:
+.venv/bin/python -m travel_crawlers dalahoo crawl --listed-only --max-tours 180 --max-requests 200 --seconds 1200 --delay 0.8
 # Shared catalog import accepts the same separate raw archive:
 .venv/bin/python -m travel_crawlers catalog import dalahoo --archive-db /path/to/archive.sqlite3
 ```
@@ -34,6 +36,31 @@ invocations sequentially against an archive. Do not run concurrent writers again
 the same SQLite archive. `status` reports discovered, examined, due, normalized and
 decision-state counts separately. Fresh completed decisions reuse their captures;
 failed examinations require explicit bounded retry with `--url`/`--force-refresh`.
+
+### Scheduled primary-listed refresh
+
+`scripts/refresh_telegram_tours.py` invokes the `--listed-only` crawl when the
+registry marks Dalahoo Tours-enabled. The six-hour user timer retains its Maps-job
+deferral and runs the agencies independently. The scope still refreshes the three
+primary listings and checks the cached sitemap inventory, but fetches or reuses
+details only for the fresh primary-listed IDs; historical sitemap-only details
+remain for separate bounded `qualify` work. The normal 24-hour detail cache is
+reused until it expires. Do not pass `--force-refresh` on the routine timer path.
+Each processed candidate carries the newly checked listing time into the catalog,
+even when its detail capture is still valid. A nonzero command outcome means a
+candidate failed or the listed, request or time budget was exhausted; the timer
+reports Dalahoo `source_failed` without undoing other agencies' completed refreshes.
+
+The configured bounds are **180 listed candidates, 200 HTTP requests, 1,200 seconds
+and at least 0.8 seconds between starts per run**. The observed 2026-10-13 archive
+had 137 listed IDs before refresh and 120 after the source's next listing check.
+A full 180-detail run plus three listings, robots and seven
+maps would admit at most 191 requests. Four six-hour runs cap admission at **800
+requests and 4,800 seconds per day**; actual traffic is lower while detail and
+sitemap caches are valid. If the listed cohort grows beyond 180, the run must
+report incomplete coverage and the budget must be reviewed, not silently treated
+as success. The CLI and catalog use their normal archive/catalog defaults unless
+explicit paths are supplied; this refresh does not restart the Telegram service.
 After a normalizer-only change, `normalize --max-tours 0 --force-normalize`
 reprocesses captured facts without HTTP. Extraction changes that need DOM
 boundaries require fresh detail captures first; old parsed captures do not
