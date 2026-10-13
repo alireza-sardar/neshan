@@ -1,0 +1,1025 @@
+{
+  "09fd78a03c6d79d7d78c2ff551a0baaa29a37a9f81c298fe96bc315f7ae209bc": {
+    "stops": [
+      {
+        "day": 2,
+        "name": "روستای نیارق"
+      },
+      {
+        "day": 2,
+        "name": "دریاچه سوها"
+      },
+      {
+        "day": 2,
+        "name": "آبشار لوشکی"
+      },
+      {
+        "day": 2,
+        "name": "لمیر",
+        "selector": ".itinerary .eachday[1] .dish"
+      },
+      {
+        "day": 3,
+        "name": "ساحل دریای خزر"
+      },
+      {
+        "day": 3,
+        "name": "تاش"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "کلبه روستایی (لمیر)",
+        "type": "rural_cabin",
+        "city": "لمیر",
+        "nights": 1,
+        "selector": ".itinerary .eachday[1] .dish"
+      }
+    ],
+    "origin_city": "تهران",
+    "onsite": false,
+    "note": "Day 1 explicitly leaves Tehran; overnight bus is separate from the one cabin night."
+  },
+  "a3b3891cf21d60cdab5da70730b35cde7da128ecbacd856ff37910814e0d602f": {
+    "stops": [
+      {
+        "day": 2,
+        "name": "روستای خور"
+      },
+      {
+        "day": 2,
+        "name": "روستای گرمه"
+      },
+      {
+        "day": 2,
+        "name": "خوربیابانک"
+      },
+      {
+        "day": 2,
+        "name": "روستای مصر"
+      },
+      {
+        "day": 2,
+        "name": "خور"
+      },
+      {
+        "day": 3,
+        "name": "دریاچه نمک خور"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "اقامتگاه بوم گردی (ناصریه خور بیابانک)",
+        "type": "eco_lodge",
+        "city": "خور بیابانک",
+        "nights": 1,
+        "selector": ".itinerary .eachday[1] .dish"
+      }
+    ],
+    "origin_city": null,
+    "onsite": false,
+    "note": "Day 1 travel is toward کویر مصر; visits begin in خور on day 2. Exact lodging name is unresolved beyond the source category/locality label."
+  },
+  "6b795822ddbced3e316dfee2321c721f93490afeb1e91784b52660e1fed8f709": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "شیرگاه"
+      },
+      {
+        "day": 1,
+        "name": "جنگل و دریاچه برنجستانک"
+      },
+      {
+        "day": 1,
+        "name": "جنگل‌های هیرکانی"
+      }
+    ],
+    "return": "تهران",
+    "stays": [],
+    "origin_city": "تهران",
+    "onsite": false,
+    "note": ""
+  },
+  "222c6465c01c5aac16b9888c6299113f3b495e36c4be384b074f85f253e64f0b": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "کلاردشت"
+      },
+      {
+        "day": 1,
+        "name": "مرداب دریوک"
+      },
+      {
+        "day": 1,
+        "name": "کلاردشت"
+      }
+    ],
+    "return": "تهران",
+    "stays": [],
+    "origin_city": "تهران",
+    "onsite": false,
+    "note": ""
+  },
+  "c287a9bf98e955a23a334d8dd9f4d5ac1cea96aa0c28fc84955eef411887696b": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "سنگچال"
+      },
+      {
+        "day": 1,
+        "name": "فیلبند"
+      }
+    ],
+    "return": "تهران",
+    "stays": [],
+    "origin_city": null,
+    "onsite": false,
+    "note": ""
+  },
+  "031eeb5427055edc664dc19190ea57f408527643d73a2c08b862e5bf9b8eb287": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "روستای لهاش"
+      },
+      {
+        "day": 1,
+        "name": "جنگل الیمستان"
+      },
+      {
+        "day": 1,
+        "name": "دشت اول"
+      }
+    ],
+    "return": "تهران",
+    "stays": [],
+    "origin_city": null,
+    "onsite": false,
+    "note": ""
+  },
+  "11ae2f2fd72122c19c3a5a5eca58c0d8f9f1eecba969d187f9deec93fe188fac": {
+    "stops": [
+      {
+        "day": 2,
+        "name": "طبس"
+      },
+      {
+        "day": 2,
+        "name": "روستای خرو"
+      },
+      {
+        "day": 2,
+        "name": "تنگه مرتضی‌علی"
+      },
+      {
+        "day": 2,
+        "name": "آب‌بند طاق شاه عباسی"
+      },
+      {
+        "day": 2,
+        "name": "طبس"
+      },
+      {
+        "day": 2,
+        "name": "روستای اصفهک"
+      },
+      {
+        "day": 3,
+        "name": "کال جنی"
+      },
+      {
+        "day": 3,
+        "name": "روستای ازمیغان"
+      },
+      {
+        "day": 3,
+        "name": "باغ گلشن"
+      },
+      {
+        "day": 3,
+        "name": "طبس"
+      },
+      {
+        "day": 4,
+        "name": "کویر حلوان"
+      },
+      {
+        "day": 4,
+        "name": "خور و بیابانک"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "اقامتگاه بوم گردی (نخل و نرگس)",
+        "type": "eco_lodge",
+        "city": "طبس",
+        "nights": 2,
+        "selector": ".itinerary .eachday[1] .dish"
+      }
+    ],
+    "origin_city": null,
+    "onsite": false,
+    "note": ""
+  },
+  "6720852520ce7c4dc94cf8fcb17c6678e1404d9fa1fb062ccd71c7f0f983cbad": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "پل سفید"
+      },
+      {
+        "day": 1,
+        "name": "روستای سنگده"
+      },
+      {
+        "day": 1,
+        "name": "جنگل راش",
+        "selector": "#top_trip h1"
+      }
+    ],
+    "return": "تهران",
+    "stays": [],
+    "origin_city": null,
+    "onsite": false,
+    "note": ""
+  },
+  "91b423d0e31ecf5d54edae38a01db2cd6de856cd5224d83e29d56c08bf361853": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "روستای سوها"
+      },
+      {
+        "day": 2,
+        "name": "دریاچه سوها"
+      },
+      {
+        "day": 2,
+        "name": "منطقه اسپیناس"
+      },
+      {
+        "day": 2,
+        "name": "آبشار لاتون"
+      },
+      {
+        "day": 2,
+        "name": "روستای کوته کومه"
+      },
+      {
+        "day": 3,
+        "name": "تالش"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "خانه محلی (کوته کومه)",
+        "type": "local_house",
+        "city": "کوته کومه",
+        "nights": 1,
+        "selector": ".itinerary .eachday[1] .dish"
+      }
+    ],
+    "origin_city": "تهران",
+    "onsite": false,
+    "note": ""
+  },
+  "e5675b4d308aeefe5da027e042cc8ac39d117d7b7676dd5061090caa0eab4c84": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "برج آزادی"
+      }
+    ],
+    "return": null,
+    "stays": [],
+    "origin_city": null,
+    "onsite": true,
+    "note": "On-site Tehran city walk; listing/title date conflict is separately quarantined."
+  },
+  "266567681df6c5435aeb6837097664884a9058d0955f6f853d642aa1cde93d43": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "چشمه توچال",
+        "selector": "#top_trip .sub_h"
+      }
+    ],
+    "return": null,
+    "stays": [],
+    "origin_city": null,
+    "onsite": true,
+    "note": "The free 21 Mehr evening session is time-sensitive; the prose does not name an exact return endpoint."
+  },
+  "b18787c990414ccb9c67c9f6ce049e8f30eb82a9a47cdb5ca427722927669f12": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "کرمانشاه"
+      },
+      {
+        "day": 2,
+        "name": "روستای پالنگان"
+      },
+      {
+        "day": 2,
+        "name": "آبشار شیخ عمر"
+      },
+      {
+        "day": 2,
+        "name": "مریوان"
+      },
+      {
+        "day": 2,
+        "name": "دریاچه زریوار"
+      },
+      {
+        "day": 3,
+        "name": "گردنه ژالانه"
+      },
+      {
+        "day": 3,
+        "name": "گردنه تته"
+      },
+      {
+        "day": 3,
+        "name": "منطقه ژیوار"
+      },
+      {
+        "day": 3,
+        "name": "اورامان تخت"
+      },
+      {
+        "day": 3,
+        "name": "مقبره پیر شالیار"
+      },
+      {
+        "day": 3,
+        "name": "روستای سلین"
+      },
+      {
+        "day": 3,
+        "name": "مریوان"
+      },
+      {
+        "day": 4,
+        "name": "روستای نگل"
+      },
+      {
+        "day": 4,
+        "name": "سنندج"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "اقامتگاه بوم گردی (نشینگه بنار)",
+        "type": "eco_lodge",
+        "city": "مریوان",
+        "nights": 2,
+        "selector": ".itinerary .eachday[1] .dish"
+      }
+    ],
+    "origin_city": null,
+    "onsite": false,
+    "note": ""
+  },
+  "2c32ceee320722b7bee0fde7eb444a3843922a92dae675736107c2151b9d9934": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "خلخال"
+      },
+      {
+        "day": 2,
+        "name": "روستای اندبیل"
+      },
+      {
+        "day": 2,
+        "name": "روستای هَرخوانی"
+      },
+      {
+        "day": 2,
+        "name": "روستای خِلیان"
+      },
+      {
+        "day": 2,
+        "name": "روستای خِلیان ناو"
+      },
+      {
+        "day": 3,
+        "name": "اسالم"
+      },
+      {
+        "day": 3,
+        "name": "روستای لاکه تاشون"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "کلبه روستایی (ناو)",
+        "type": "rural_cabin",
+        "city": "ناو",
+        "nights": 1,
+        "selector": ".itinerary .eachday[1] .dish"
+      }
+    ],
+    "origin_city": null,
+    "onsite": false,
+    "note": ""
+  },
+  "85855b6621233cfe3eeef8cc546c775e794d7aba042109cff1441d1ce2789c0e": {
+    "stops": [
+      {
+        "day": 2,
+        "name": "یزد"
+      },
+      {
+        "day": 2,
+        "name": "محله فهادان"
+      },
+      {
+        "day": 2,
+        "name": "خانه لاری‌ها"
+      },
+      {
+        "day": 2,
+        "name": "زندان اسکندر"
+      },
+      {
+        "day": 2,
+        "name": "مسجد جامع یزد"
+      },
+      {
+        "day": 2,
+        "name": "بقعه دوازده امام"
+      },
+      {
+        "day": 2,
+        "name": "اکوکمپ کویری سندباد"
+      },
+      {
+        "day": 3,
+        "name": "باغ دولت‌آباد"
+      },
+      {
+        "day": 3,
+        "name": "آتشکده زرتشتیان"
+      },
+      {
+        "day": 3,
+        "name": "میدان امیرچخماق"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "هتل 3 ستاره (یزد)",
+        "type": "hotel",
+        "city": "یزد",
+        "nights": 1,
+        "stars": 3,
+        "selector": ".itinerary .eachday[1] .dish"
+      }
+    ],
+    "origin_city": null,
+    "onsite": false,
+    "note": "Hotel category is evidenced; an individual hotel name is not."
+  },
+  "a35b68824ea6f205fc25afba907e6bc9dd09ca74886cc9ec83ea5602fe2edba2": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "روستای شهرستانک"
+      },
+      {
+        "day": 1,
+        "name": "کاخ ناصری"
+      }
+    ],
+    "return": "تهران",
+    "stays": [],
+    "origin_city": null,
+    "onsite": false,
+    "note": ""
+  },
+"72977d1d136c0edc9856d3443f248f8e125ae3c41fab552da5fa97e9ce9b2abb": {
+    "stops": [
+      {
+        "day": 2,
+        "name": "پکن"
+      },
+      {
+        "day": 3,
+        "name": "میدان تیان‌آن‌من"
+      },
+      {
+        "day": 3,
+        "name": "شهر ممنوعه"
+      },
+      {
+        "day": 3,
+        "name": "کاخ تابستانی"
+      },
+      {
+        "day": 3,
+        "name": "خیابان وانگ‌فوجینگ"
+      },
+      {
+        "day": 4,
+        "name": "دیوار بزرگ چین"
+      },
+      {
+        "day": 4,
+        "name": "مجموعه المپیک پکن"
+      },
+      {
+        "day": 5,
+        "name": "شی‌آن"
+      },
+      {
+        "day": 5,
+        "name": "پاگودای غاز وحشی بزرگ"
+      },
+      {
+        "day": 5,
+        "name": "برج ناقوس"
+      },
+      {
+        "day": 5,
+        "name": "برج طبل"
+      },
+      {
+        "day": 5,
+        "name": "خیابان هویی"
+      },
+      {
+        "day": 6,
+        "name": "ارتش سفالین"
+      },
+      {
+        "day": 6,
+        "name": "شهر تاریخی داتانگ"
+      },
+      {
+        "day": 7,
+        "name": "ژانگ‌جیاجی"
+      },
+      {
+        "day": 8,
+        "name": "پارک ملی ژانگ‌جیاجی"
+      },
+      {
+        "day": 8,
+        "name": "یوانجیاجی"
+      },
+      {
+        "day": 8,
+        "name": "گلدن ویپ استریم"
+      },
+      {
+        "day": 9,
+        "name": "پل شیشه‌ای ژانگ‌جیاجی"
+      },
+      {
+        "day": 9,
+        "name": "گرند کنیون ژانگ‌جیاجی"
+      },
+      {
+        "day": 10,
+        "name": "غار هوانگ‌لونگ"
+      },
+      {
+        "day": 10,
+        "name": "کوه تیان‌من"
+      },
+      {
+        "day": 11,
+        "name": "شانگهای"
+      },
+      {
+        "day": 12,
+        "name": "برج مروارید شرقی"
+      },
+      {
+        "day": 12,
+        "name": "موزه تاریخ شانگهای"
+      },
+      {
+        "day": 12,
+        "name": "کارخانه ابریشم"
+      },
+      {
+        "day": 13,
+        "name": "باغ یو"
+      },
+      {
+        "day": 13,
+        "name": "بازار سنتی یوآن"
+      },
+      {
+        "day": 13,
+        "name": "خیابان نانجینگ"
+      }
+    ],
+    "return": "ایران",
+    "stays": [
+      {
+        "name": "هتل 5 ستاره (پکن)",
+        "type": "hotel",
+        "city": "پکن",
+        "nights": 3,
+        "stars": 5,
+        "selector": ".itinerary .eachday[1] .dish"
+      },
+      {
+        "name": "هتل 5 ستاره (شیان)",
+        "type": "hotel",
+        "city": "شیان",
+        "nights": 2,
+        "stars": 5,
+        "selector": ".itinerary .eachday[4] .dish"
+      },
+      {
+        "name": "هتل 5 ستاره (ژانگ جیاجی)",
+        "type": "hotel",
+        "city": "ژانگ جیاجی",
+        "nights": 4,
+        "stars": 5,
+        "selector": ".itinerary .eachday[6] .dish"
+      },
+      {
+        "name": "هتل 5 ستاره (شانگهای)",
+        "type": "hotel",
+        "city": "شانگهای",
+        "nights": 3,
+        "stars": 5,
+        "selector": ".itinerary .eachday[10] .dish"
+      }
+    ],
+    "origin_city": "تهران",
+    "onsite": false,
+    "note": "Twelve hotel-night rows conflict with the glance label of eleven nights; retain the program but quarantine this execution."
+  },
+  "34abdc8fcf5877ba1e9be59ca46cce6a888a8cd24296972015e1f4560ee48651": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "مسقط"
+      },
+      {
+        "day": 2,
+        "name": "مسجد جامع سلطان قابوس"
+      },
+      {
+        "day": 2,
+        "name": "سالن اپرای سلطنتی مسقط"
+      },
+      {
+        "day": 2,
+        "name": "ساحل قروم"
+      },
+      {
+        "day": 2,
+        "name": "بازار سنتی مطرح"
+      },
+      {
+        "day": 2,
+        "name": "کورنیش مطرح"
+      },
+      {
+        "day": 2,
+        "name": "کاخ العالم"
+      },
+      {
+        "day": 2,
+        "name": "ساحل سنتورینی عمان"
+      },
+      {
+        "day": 3,
+        "name": "وادی شاپ"
+      },
+      {
+        "day": 3,
+        "name": "سینک هول"
+      },
+      {
+        "day": 3,
+        "name": "مسقط"
+      },
+      {
+        "day": 4,
+        "name": "جزایر دیمانیات"
+      },
+      {
+        "day": 4,
+        "name": "شهرک الموج"
+      },
+      {
+        "day": 4,
+        "name": "ساحل الموج"
+      },
+      {
+        "day": 4,
+        "name": "مسقط"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "Best Western Premier Muscat",
+        "type": "hotel",
+        "city": "مسقط",
+        "nights": 4,
+        "stars": 4,
+        "selector": ".itinerary .eachday[0] .dish"
+      }
+    ],
+    "origin_city": "تهران",
+    "onsite": false,
+    "note": "All four overnight rows name the same hotel; room category is unspecified."
+  },
+  "29d2465e838dcc2ef33c8716948ad8e55a41e485266266d1f15a07daf1c822eb": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "نایروبی"
+      },
+      {
+        "day": 2,
+        "name": "مرکز نگهداری زرافه‌ها"
+      },
+      {
+        "day": 2,
+        "name": "کارگاه صنایع دستی کازوری"
+      },
+      {
+        "day": 2,
+        "name": "مرکز خرید گالریا"
+      },
+      {
+        "day": 2,
+        "name": "ماسایی مارکت"
+      },
+      {
+        "day": 3,
+        "name": "دره ریفت"
+      },
+      {
+        "day": 3,
+        "name": "ماسایی مارا"
+      },
+      {
+        "day": 3,
+        "name": "قبیله ماسایی"
+      },
+      {
+        "day": 4,
+        "name": "پارک ملی ماسایی مارا"
+      },
+      {
+        "day": 4,
+        "name": "رودخانه مارا"
+      },
+      {
+        "day": 4,
+        "name": "مرز کنیا و تانزانیا"
+      },
+      {
+        "day": 5,
+        "name": "نایواشا"
+      },
+      {
+        "day": 6,
+        "name": "دریاچه نایواشا"
+      },
+      {
+        "day": 6,
+        "name": "پارک خصوصی حیات‌وحش"
+      },
+      {
+        "day": 7,
+        "name": "نایروبی"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "هتل (نایروبی)",
+        "type": "hotel",
+        "city": "نایروبی",
+        "nights": 2,
+        "selector": ".itinerary .eachday[0] .dish"
+      },
+      {
+        "name": "هتل (ماسایی مارا)",
+        "type": "hotel",
+        "city": "ماسایی مارا",
+        "nights": 2,
+        "selector": ".itinerary .eachday[2] .dish"
+      },
+      {
+        "name": "هتل (نایواشا)",
+        "type": "hotel",
+        "city": "نایواشا",
+        "nights": 2,
+        "selector": ".itinerary .eachday[4] .dish"
+      }
+    ],
+    "origin_city": "تهران",
+    "onsite": false,
+    "note": "Istanbul is flight transit, not an itinerary stop. Hell's Gate and Crescent Island are optional and excluded from required stops."
+  },
+  "1d701b1fcc621a8adef7adc18d38981b0dd740cfb1c0758675f36f01b237ddb7": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "نایروبی"
+      },
+      {
+        "day": 2,
+        "name": "مرکز نگهداری زرافه‌ها"
+      },
+      {
+        "day": 2,
+        "name": "کارگاه صنایع دستی کازوری"
+      },
+      {
+        "day": 2,
+        "name": "مرکز خرید گالریا"
+      },
+      {
+        "day": 2,
+        "name": "ماسایی مارکت"
+      },
+      {
+        "day": 3,
+        "name": "دره ریفت"
+      },
+      {
+        "day": 3,
+        "name": "ماسایی مارا"
+      },
+      {
+        "day": 3,
+        "name": "قبیله ماسایی"
+      },
+      {
+        "day": 4,
+        "name": "پارک ملی ماسایی مارا"
+      },
+      {
+        "day": 4,
+        "name": "رودخانه مارا"
+      },
+      {
+        "day": 4,
+        "name": "مرز کنیا و تانزانیا"
+      },
+      {
+        "day": 5,
+        "name": "نایواشا"
+      },
+      {
+        "day": 6,
+        "name": "دریاچه نایواشا"
+      },
+      {
+        "day": 6,
+        "name": "پارک خصوصی حیات‌وحش"
+      },
+      {
+        "day": 7,
+        "name": "نایروبی"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "هتل 5 ستاره (نایروبی)",
+        "type": "hotel",
+        "city": "نایروبی",
+        "nights": 2,
+        "stars": 5,
+        "selector": ".itinerary .eachday[0] .dish"
+      },
+      {
+        "name": "هتل 5 ستاره (ماسایی مارا)",
+        "type": "hotel",
+        "city": "ماسایی مارا",
+        "nights": 2,
+        "stars": 5,
+        "selector": ".itinerary .eachday[2] .dish"
+      },
+      {
+        "name": "هتل 5 ستاره (نایواشا)",
+        "type": "hotel",
+        "city": "نایواشا",
+        "nights": 2,
+        "stars": 5,
+        "selector": ".itinerary .eachday[4] .dish"
+      }
+    ],
+    "origin_city": "تهران",
+    "onsite": false,
+    "note": "Istanbul is flight transit, not an itinerary stop. Named individual hotels are not evidenced."
+  },
+  "344916548cdd129055108bce6f54cd2d728a38679414d9099179705e20818204": {
+    "stops": [
+      {
+        "day": 1,
+        "name": "نایروبی"
+      },
+      {
+        "day": 2,
+        "name": "مرکز نگهداری زرافه‌ها"
+      },
+      {
+        "day": 2,
+        "name": "کارگاه صنایع دستی کازوری"
+      },
+      {
+        "day": 2,
+        "name": "مرکز خرید گالریا"
+      },
+      {
+        "day": 2,
+        "name": "ماسایی مارکت"
+      },
+      {
+        "day": 3,
+        "name": "دره ریفت"
+      },
+      {
+        "day": 3,
+        "name": "ماسایی مارا"
+      },
+      {
+        "day": 3,
+        "name": "قبیله ماسایی"
+      },
+      {
+        "day": 4,
+        "name": "پارک ملی ماسایی مارا"
+      },
+      {
+        "day": 4,
+        "name": "رودخانه مارا"
+      },
+      {
+        "day": 4,
+        "name": "مرز کنیا و تانزانیا"
+      },
+      {
+        "day": 5,
+        "name": "نایواشا"
+      },
+      {
+        "day": 6,
+        "name": "دریاچه نایواشا"
+      },
+      {
+        "day": 6,
+        "name": "پارک خصوصی حیات‌وحش"
+      },
+      {
+        "day": 7,
+        "name": "نایروبی"
+      }
+    ],
+    "return": "تهران",
+    "stays": [
+      {
+        "name": "هتل (نایروبی)",
+        "type": "hotel",
+        "city": "نایروبی",
+        "nights": 2,
+        "selector": ".itinerary .eachday[0] .dish"
+      },
+      {
+        "name": "هتل (ماسایی مارا)",
+        "type": "hotel",
+        "city": "ماسایی مارا",
+        "nights": 2,
+        "selector": ".itinerary .eachday[2] .dish"
+      },
+      {
+        "name": "هتل (نایواشا)",
+        "type": "hotel",
+        "city": "نایواشا",
+        "nights": 2,
+        "selector": ".itinerary .eachday[4] .dish"
+      }
+    ],
+    "origin_city": "تهران",
+    "onsite": false,
+    "note": "Same ECO route with a distinct timed execution; Istanbul is flight transit, not an itinerary stop."
+  }
+}
