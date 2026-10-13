@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from travel_crawlers.agencies.arand import normalize as normalizer
-from travel_crawlers.agencies.arand.extract import _program, detail, listing
+from travel_crawlers.agencies.arand.extract import _price_groups, _program, detail, listing
 from travel_crawlers.agencies.arand.http import Client
 from travel_crawlers.agencies.arand.scope import link, tour_id
 from travel_crawlers.agencies.arand.sitemap import Inventory, url_family, parse_xml
@@ -127,15 +127,28 @@ class ArandProviderTest(unittest.TestCase):
         self.assertEqual(normalizer.mixed_money('از 40,000,000 تومان + نرخ پرواز', '',
                                                 'arand:9999:offer', 'source:1'), [])
 
+    def test_source_price_groups_keep_table_ownership_and_discard_link_targets(self):
+        groups = _price_groups(Document((FIXTURES / 'foreign-hotel-groups.html').read_text()).root)
+        self.assertEqual([g['label'] for g in groups], ['سفر گروهی کنیا 5 ستاره', 'ECO'])
+        self.assertEqual([s['name'] for s in groups[0]['stays']],
+                         ['هتل Kingfisher', 'هتل endeem mara resort', 'هتل blooming suites naivasha'])
+        self.assertEqual([s['nights'] for s in groups[0]['stays']], ['2', '2', '2'])
+        self.assertEqual([s['name'] for s in groups[1]['stays']],
+                         ['kije place', 'rhino tourist camp', 'sweet lake resort'])
+        self.assertTrue(all(s['city'] is None and s['nights'] is None for s in groups[1]['stays']))
+        self.assertIn('205,000,000 تومان', groups[0]['airfare_note'])
+        self.assertNotIn('example.test', json.dumps(groups, ensure_ascii=False))
+
     def test_foreign_reviewed_offer_is_from_price_with_grouped_stays(self):
         obs = observation()
         page = obs.payload['detail']
-        page['top_status'] = 'موجود 8 روزه از 1 آبان 1405 از 40,000,000 تومان + 490 دلار'
+        page['top_status'] = 'موجود 8 روزه از 1 آبان 1405 از 205,000,000 تومان + 1295 دلار + 45 دلار ویزا'
         page['glance'].append({'label': 'مدت', 'value': '8 روزه از 1 آبان (7 روز و 6 شب)'})
         page['glance'].append({'label': 'اقامت', 'value': '6 شب هتل'})
         page['glance'][2]['value'] = 'هواپیما'
-        page['glance'][3]['value'] = 'از 40,000,000 تومان + 490 دلار'
-        page['booking']['per_person'] = 'از 40,000,000 تومان + 490 دلار'
+        page['glance'][3]['value'] = 'از 205,000,000 تومان + 1295 دلار'
+        page['booking']['per_person'] = 'از 205,000,000 تومان + 1295 دلار'
+        page['price_groups'] = _price_groups(Document((FIXTURES / 'foreign-hotel-groups.html').read_text()).root)
         page['program'] = [{**page['program'][0], 'day': str(day),
                             'date': f'1405/08/{day:02d}'} for day in range(1, 9)]
         card = {**obs.payload['listing'], 'categories': [1]}
@@ -154,17 +167,53 @@ class ArandProviderTest(unittest.TestCase):
                 self.assertEqual(bundle.product.duration.days, 8)
                 self.assertEqual(bundle.product.duration.nights, 6)
                 self.assertEqual([stay.nights for stay in bundle.accommodation_options[0].stay_items], [2, 2, 2])
-                self.assertEqual(bundle.offers[0].price_kind, 'from')
-                self.assertEqual(bundle.offers[0].price_completeness, 'partial')
-                self.assertEqual({component.currency_code for component in bundle.offers[0].price_lines[0].components},
-                                 {'IRR', 'USD'})
-                self.assertTrue(all(not component.included_in_displayed_total
-                                    for component in bundle.offers[0].price_lines[0].components))
-                reviews[digest]['stays'][0]['nights'] = 3
-                path.write_text(json.dumps(reviews, ensure_ascii=False))
+                self.assertEqual(len(bundle.offers), 2)
+                self.assertEqual([h.name for h in bundle.hotels[:3]],
+                    ['هتل Kingfisher', 'هتل endeem mara resort', 'هتل blooming suites naivasha'])
+                self.assertEqual([h.name for h in bundle.hotels[3:]],
+                    ['kije place', 'rhino tourist camp', 'sweet lake resort'])
+                self.assertTrue(all(s.nights is None for s in bundle.accommodation_options[1].stay_items))
+                self.assertEqual([o.price_lines[0].components[0].amount_decimal for o in bundle.offers],
+                                 ['1550', '1295'])
+                self.assertEqual([line.components[0].amount_decimal for line in bundle.offers[0].price_lines],
+                                 ['1550', '2050', '1500', '1350'])
+                self.assertEqual(bundle.offers[0].price_lines[-1].traveler_category, 'child')
+                self.assertEqual([(part.component_type, part.amount_decimal, part.currency_code)
+                                  for part in bundle.offers[0].price_components],
+                                 [('flight', '2050000000', 'IRR'), ('visa', '45', 'USD')])
+                self.assertEqual(bundle.offers[0].extra_attributes['display_label'], 'سفر گروهی کنیا 5 ستاره')
+                self.assertEqual(bundle.offers[1].extra_attributes['display_label'], 'ECO')
+                self.assertTrue(all(o.price_kind == 'from' and o.price_completeness == 'partial'
+                                    for o in bundle.offers))
+                page['price_groups'][0]['stays'][0]['nights'] = '3'
                 conflicted = normalizer.normalize(obs, now=NOW)
-                self.assertIn('accommodation_night_conflict',
-                              conflicted.product.extra_attributes['qualification'])
+                self.assertIn('accommodation_night_conflict', conflicted.product.extra_attributes['qualification'])
+
+    def test_unpriced_child_choice_and_missing_foreign_table_do_not_invent_rates(self):
+        groups=_price_groups(Document((FIXTURES/'oman-hotel-groups.html').read_text()).root)
+        self.assertEqual(len(groups),1)
+        self.assertEqual(groups[0]['stays'][0]['name'],'هتل Best Western Premier Muscat')
+        line=normalizer.table_rate(groups[0]['rates'][3]['label'],groups[0]['rates'][3]['value'],
+                                    'arand:x:offer:primary:0',3,'source:1')
+        self.assertEqual(line.traveler_category,'child')
+        self.assertEqual(line.bed_requirement,'without_bed')
+        self.assertEqual(line.components[0].amount_status,'unavailable')
+        self.assertIsNone(line.components[0].amount_decimal)
+        self.assertEqual(line.components[0].original_amount_text,'امکان ثبت نام نیست')
+        obs=observation();obs.payload['listing']['categories']=[1]
+        with patch.object(normalizer,'REVIEW_PATH',Path('/nonexistent/arand-review.json')):
+            bundle=normalizer.normalize(obs,now=NOW)
+        self.assertIn('uncaptured_price_groups',bundle.product.extra_attributes['qualification'])
+        self.assertFalse(bundle.product.currently_offered)
+
+    def test_foreign_visa_in_source_prose_is_kept_when_header_omits_it(self):
+        costs=normalizer.source_extra_costs('موجود از 220,000,000 تومان + 1,295 دلار',
+            [{'airfare_note':'قیمت بلیط هواپیما برای این سفر حدود 220,000,000 تومان می‌باشد.'}],
+            'arand:9208:offer:primary:0','source:1',
+            [{'selector':'.some[0]','text':'حداقل 300 دلار همراه داشته باشید. مبلغ 45 دلار ویزای کنیا به عهده مسافر می باشد.'}])
+        self.assertEqual([(x.component_type,x.amount_decimal,x.currency_code) for x in costs],
+                         [('flight','2200000000','IRR'),('visa','45','USD')])
+        self.assertIn('به عهده مسافر',costs[1].conditions)
 
     def test_booking_disabled_and_conflicting_date_are_noncurrent(self):
         page = detail((FIXTURES / 'detail-dom.html').read_text(), URL)

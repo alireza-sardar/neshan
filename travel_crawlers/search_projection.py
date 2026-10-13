@@ -9,7 +9,7 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-5'
+VERSION = 'offer-search-6'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -207,6 +207,7 @@ def offer_fact(bundle, offer):
     fact = dict(result_id=offer.id,tour_id=product.id,offer_id=offer.id,
                 agency=dict(id=bundle.agency.id,name_fa=spec.name_fa),
                 title=product.title,image=safe_image(product.images),
+                offer_label=offer.extra_attributes.get('display_label'),
                 trip_kind=adapter.trip_kind(bundle,dur,departures,modes,stays),
                 route=dict(origin=dict(city=places.public(origin) if origin else None,meeting_point=meeting,
                            resolution_evidence=adapter.origin_evidence(origins[0]) if len(origins)==1 and hasattr(adapter,'origin_evidence') else None),

@@ -457,7 +457,7 @@ The preview SHALL keep search controls reachable without obscuring results, show
 - **THEN** the date field has no duplicate «تاریخ دلخواه» helper below it, while the on-request checkbox remains labelled
 
 ### Requirement: Concise truthful offer presentation
-The preview SHALL render only evidenced route nodes, compact unknown facts, meaningful duration and availability labels, and one card for otherwise identical same-tour offers differing only by date. It SHALL retain all offers in the detail picker and shall not merge across agencies or merge offers with different origin, price or hotel. When an offer's partial base has no single-currency `price.original` but has sourced `price.components`, cards and details SHALL display those components in their original currencies without summing unlike currencies or calling them a payable total. Known mandatory `additional_costs` SHALL be labelled separately, and missing or malformed amounts SHALL never render as `undefined`, `null` or an invented zero.
+The preview SHALL render only evidenced route nodes, compact unknown facts, meaningful duration and availability labels, and one card for otherwise identical same-tour offers differing only by date. It SHALL retain all offers in the detail picker, SHALL show only the selected offer's owned accommodation and room-rate group in the detail body, and shall not merge across agencies or merge offers with different origin, price or hotel. When an offer's partial base has no single-currency `price.original` but has sourced `price.components`, cards and details SHALL display those components in their original currencies without summing unlike currencies or calling them a payable total. Known mandatory `additional_costs` SHALL be labelled separately, and missing or malformed amounts SHALL never render as `undefined`, `null` or an invented zero.
 
 #### Scenario: Unknown origin with meeting point
 - **WHEN** an offer has no origin city and its only stop equals its meeting point
@@ -482,6 +482,18 @@ The preview SHALL render only evidenced route nodes, compact unknown facts, mean
 #### Scenario: No usable price amount
 - **WHEN** a quote-required or malformed price has no displayable original amount or components
 - **THEN** the UI requests inquiry and omits empty separators and fabricated numbers
+
+#### Scenario: Selected accommodation group
+- **WHEN** a detail has two accommodation offers with different hotel and room-rate groups
+- **THEN** changing the selected offer updates the displayed named hotels, evidenced cities/nights and room-category prices without showing the other group's hotels or assigning its prices
+
+#### Scenario: Separate cost meaning
+- **WHEN** a selected offer excludes airfare or a visa charge from its published room rate
+- **THEN** the detail labels those amounts separately with their source currency and approximate or exact status, without showing a fabricated payable total
+
+#### Scenario: Unavailable room category
+- **WHEN** a selected offer has a source-owned room category explicitly unavailable for registration
+- **THEN** the detail shows that category with its unavailable text instead of hiding it or displaying a zero price
 
 ### Requirement: Authenticated real-v2 preview integration
 The isolated preview SHALL use the committed v2 meta, places, search and detail HTTP responses for normal viewing, with sanitized mocks reserved for tests and failure demonstrations. It SHALL preserve opaque cursors and respond to catalog-version 409 by restarting search. Its local runner SHALL use only loopback, a disposable synthetic session, and read-only catalog access without changing production authentication.
