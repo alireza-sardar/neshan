@@ -5,6 +5,7 @@
   const currencies = {IRR:'تومان',USD:'دلار آمریکا',EUR:'یورو'};
   let canUse = null, featureEnabled = null, active = false, initialized = false, tourMeta = null;
   let applied = {}, loaded = 0, requestSerial = 0, controller = null, detailSerial = 0;
+  let bootAttempt=null,initializing=false,firstResultsMarked=false;
   const fields = {'tour-query':'query','tour-origin':'origin','tour-destination':'destination','tour-nights':'nights',
     'tour-stars':'hotel_stars_min','tour-meal':'meal_plan','tour-transport':'transport_mode','tour-hotel':'hotel_name',
     'tour-date':'start_date','tour-currency':'currency','tour-price-min':'price_min','tour-price-max':'price_max'};
@@ -121,18 +122,22 @@
     for(const value of (values||[]).filter(known)) { const option=elem('option',label?label(value):value); option.value=value; select.append(option); }
   }
   async function initialize() {
-    if(canUse!==true||initialized)return;
+    if(canUse!==true||initialized||initializing)return;
+    initializing=true;const attempt=bootAttempt;
     setBusy(true);
     try {
-      tourMeta=await api('/api/tours/meta');
+      window.MiniAppBoot?.mark('tours-meta-start');tourMeta=await api('/api/tours/meta',{signal:window.MiniAppBoot?.state.signal});
+      if(window.MiniAppBoot&&!window.MiniAppBoot.current(attempt))return;
       options('tour-origin',tourMeta.origins); options('tour-destination',tourMeta.destinations);
       options('tour-nights',tourMeta.nights,n=>number(n)+' شب');
       options('tour-meal',tourMeta.meal_plans,m=>join([m,meals[m]]));
       options('tour-transport',tourMeta.transport_modes,m=>modes[m]||m);
       $('tour-freshness').textContent=`${number(tourMeta.record_count)} تور در فهرست فعلی سایت${dateText(tourMeta.observed_at)?' · آخرین بررسی فهرست: '+dateText(tourMeta.observed_at):''}`;
       initialized=true;
-      await load(false);
-    } catch(e) { error(e.message); setBusy(false); }
+      window.MiniAppBoot?.mark('tours-meta-end');window.MiniAppBoot?.toursReady(attempt);
+      if(active)await load(false);else setBusy(false);
+    } catch(e) { if(!window.MiniAppBoot||window.MiniAppBoot.current(attempt)){error(e.message);setBusy(false);window.MiniAppBoot?.fail(e.message,attempt);} }
+    finally{initializing=false;}
   }
   function showTab(tours) {
     if(featureEnabled===false)tours=false;
@@ -203,6 +208,7 @@
       applied={...filters};
       if(!more) { loaded=0; $('tour-cards').replaceChildren(); }
       for(const tour of data.results)$('tour-cards').append(tourCard(tour));
+      if(!firstResultsMarked){window.MiniAppBoot?.mark('first-results');firstResultsMarked=true;}
       loaded+=data.results.length;
       $('tour-count').textContent=number(data.total);
       $('tour-empty').hidden=data.total!==0;
@@ -538,14 +544,15 @@
   $('tour-sort').addEventListener('change',()=>load(false));$('tour-more').addEventListener('click',()=>load(true));
   $('tour-reset').addEventListener('click',()=>{$('tour-form').reset();$('tour-sort').value='title';load(false);});
   document.addEventListener('miniapp-ready',event=>{
+    if(!event.detail.gateReady)return;bootAttempt=event.detail.bootAttempt;
     featureEnabled=event.detail.toursEnabled;
-    $('tours-tab').disabled=!event.detail.toursEnabled;
+    $('tours-tab').disabled=false;
     if(!event.detail.toursEnabled) { showTab(false); return; }
     canUse=event.detail.authenticated;
     for(const control of document.querySelectorAll('#tour-form input,#tour-form select,#tour-form button,#tour-sort'))control.disabled=!canUse;
     $('tour-guest').hidden=canUse;
     if(!canUse)$('tour-freshness').textContent='برای دریافت فهرست، از داخل تلگرام وارد شوید.';
-    if(active&&canUse)initialize();
+    if(canUse){if(initialized)window.MiniAppBoot?.toursReady(bootAttempt);else initialize();}else window.MiniAppBoot?.toursReady(bootAttempt);
   });
   for(const control of document.querySelectorAll('#tour-form input,#tour-form select,#tour-form button,#tour-sort'))control.disabled=true;
   showTab(location.hash==='#tours');

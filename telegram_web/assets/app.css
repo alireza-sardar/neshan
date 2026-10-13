@@ -26,3 +26,23 @@ footer>div+div{margin-top:4px}
 .saved-search-option:disabled {opacity:.5;cursor:wait}
 .stop-search {margin-top:14px;border-color:#e2bfb7;color:#8c392d;min-height:44px}
 .bidi-run{direction:ltr;unicode-bidi:isolate}main ul,main ol,dialog ul,dialog ol,main li,dialog li{direction:rtl;text-align:start}
+
+/* Boot feedback is available before the Telegram SDK or Tours assets execute. */
+:root[data-ui-theme=light]{--bg:#f6f8fb;--surface:#fff;--text:#192640;--muted:#6a778e;--line:#e4eaf2;--accent:#3366ee;--soft:#edf2ff;--green:#25886c;color-scheme:light}
+:root[data-ui-theme=dark]{--bg:#111923;--surface:#192432;--text:#edf3fc;--muted:#a2b1c4;--line:#2c3a4b;--accent:#88aaff;--soft:#223754;--green:#72d6b6;color-scheme:dark}
+#tours-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.boot-spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:boot-spin 900ms linear infinite;flex:none}
+@keyframes boot-spin{to{transform:rotate(360deg)}}
+body:not([data-boot-status=pending]) .boot-spinner{display:none}
+.boot-status{margin:-12px 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--text);font-size:14px}
+.boot-status p{margin:0}.boot-status button{margin-top:10px;min-height:44px;font-size:14px}
+.boot-placeholder{font-size:14px;color:var(--muted)}
+.boot-search-skeleton,.boot-card-skeletons>div{display:grid;gap:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:18px;margin:14px 0}
+.boot-skeleton i{display:block;height:22px;border-radius:8px;background:var(--soft)}
+.boot-search-skeleton i{height:44px}.boot-search-skeleton i:last-child{width:65%}
+.boot-card-skeletons>div i:first-child{width:45%;height:16px}.boot-card-skeletons>div i:last-child{width:70%}
+body[data-boot-map=pending] #map-view>:not(#boot-map-view){display:none!important}
+body[data-boot-map=ready] #boot-map-view{display:none}
+body:not([data-boot-tours=ready]) #tours-view{display:none!important}
+body[data-boot-tours=unavailable] #boot-tours-view .boot-skeleton{display:none}
+@media(prefers-reduced-motion:reduce){.boot-spinner{animation:none;border:0;border-radius:0;display:inline-grid;place-items:center}.boot-spinner::after{content:'…'}}
