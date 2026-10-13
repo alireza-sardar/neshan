@@ -69,6 +69,13 @@ diagnostics only, never telemetry. A new agency must not add work to this boot p
   product origins only when offer ownership is absent; never combine alternatives into a route. Preserve actual
   itinerary order, repeated visits and explicit returns. Connecting flights do not create destination stops.
   Unknown or ambiguous facts remain null or explicit `unknown`, never defaults chosen to pass or fail a filter.
+- Treat each source-labelled rate/stay alternative as its own distinguishable offer when it has different
+  members or prices. Carry its label, complete owned `accommodation_option` stays, room/traveler rates and
+  original basis through the bundle and projection. Keep separately stated airfare, visa and other charges as
+  priced or estimated additional components, with their exclusions and currencies; never present a partial
+  base price as a payable total. An unavailable traveler category has no numeric rate. Do not assign a group
+  star label to every hotel or fill unstated member city/nights. The [Arand correction](../../../openspec/changes/archive/2026-10-13-preserve-arand-hotel-rate-options/verification.md)
+  demonstrates these boundaries without defining another source's extraction selectors.
 - Set `FILTERS` for origin_city, destination, dates, duration, price, stars, meal_plan, transport and
   availability with `exact`/`partial`/`unsupported` evidence levels, plus boolean `live_quote`. Unsupported
   capability does not erase an evidenced individual value. Give the agency a reviewed Persian `name_fa`. Quote
@@ -99,6 +106,11 @@ diagnostics only, never telemetry. A new agency must not add work to this boot p
 
 - Register the provider in [the shared registry](../../../travel_crawlers/registry.py) with its agency-owned `search_facts.py`; inspect `offer_fact`, `replace_product` and agency-isolated `rebuild` for the existing generic path. The reader derives accepted IDs, meta, warnings and facets from enabled registrations; the benchmark derives its cases and coverage from them. Do not add another slug/name list or frontend branch. If a source needs a new shared semantic, specify a generic contract change separately.
 - A registered agency with zero projected rows remains in meta with a typed unavailable warning; a disabled agency's indexed rows stay stored but disappear from v2. Verify both states and that an invalid/disabled `agency_ids` value returns 422.
+- Trace a representative multi-option tour from the source-owned bundle through projection, search and detail,
+  then select **each** offer in the generic UI. Each choice must show only its own hotels and room/traveler
+  prices, keep mixed-currency extras separate, omit unavailable amounts and unknown hotel facts, and retain
+  readable RTL labels and digits. Compare offer counts and identities at each layer; do not merge alternatives
+  just because tour/date match. Include single-option and no-hotel cases. A product count is not an offer count.
 - Increment `search_projection.VERSION` when facts or place resolution change, landing writer and reader
   together. Backfill offline with [rebuild_tour_search.py](../../../scripts/rebuild_tour_search.py); never on a request. Incompatible projections yield 503
   `projection_rebuild_needed`. Check the stored version before HTTP/benchmark checks; report a mismatch rather
@@ -151,9 +163,16 @@ workload, catalog version, CPU, peak RSS, requests, concurrency and limitations.
 crawl. Never mark skipped or stale-projection checks passed.
 
 Strictly validate OpenSpec, archive completed deltas and validate canonical specs. When the work order requires
-preview approval before archive/merge, keep its change active until that approval. Hand the controller a
-reviewable plan: merge the reviewed branch if separate, deploy matching reader/writer code, offline rebuild when projection facts require it,
-configure `TELEGRAM_TOURS_V2_ENABLED` in the service environment, run the guarded
-[Telegram deploy script](../../../scripts/deploy_telegram_tours.py), smoke
-meta/search/detail/UI/v1/quote/warnings, and roll back flag/code/projection compatibly. Stop before deploy or
-service restart until controller approval; report pending checks.
+preview approval before archive/merge, keep its change active until that approval. A preview-only direction
+remains preview-only until the owner changes it; never report a private preview as deployed. For production,
+measure a fresh eligible cohort rather than assuming preview counts persist. Stage a private copy of the catalog
+and a rollback copy of the live catalog; run any selective recapture and normalization, then rebuild the offer
+projection with the same agency enablement as the target service. Verify the matching projection reader/version,
+source-owned offers and unaffected agencies before replacement. Configure `TELEGRAM_TOURS_V2_ENABLED` and the
+agency enablement consistently in the service and recurring refresh path, so new offers remain current. Use the
+guarded [Telegram deploy script](../../../scripts/deploy_telegram_tours.py) when authorized; defer restart while
+active Maps jobs require it. Afterward check the public shell, authenticated or isolated v2 meta/search/detail,
+v1 and capability-gated quote, plus rollback readiness. An unauthenticated v2 401 is expected, not evidence of
+v2 search health. The [Arand staged rollout](../../../openspec/changes/archive/2026-10-13-deploy-arand-unified-tours/verification.md)
+is a dated example. Execute deployment when the current work order or prior owner approval authorizes it;
+otherwise hand off the concrete plan and report pending checks.
