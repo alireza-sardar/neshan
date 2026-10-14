@@ -7,7 +7,49 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
 
 function clock(){let now=0,id=0;const timers=new Map();return {schedule(fn,delay){timers.set(++id,{fn,at:now+delay});return id;},cancel(id){timers.delete(id);},tick(ms){now+=ms;for(const [id,t] of [...timers])if(t.at<=now){timers.delete(id);t.fn();}}};}
 
+// Execute the actual pre-SDK shell, including select() on first render, not a copy of its guard.
+function shell(hash,source=fs.readFileSync(path.join(root,'telegram_web/assets/boot-shell.js'),'utf8')){
+  const time=clock(),nodes=new Map(),writes=[],events=new Map();
+  const node=id=>{if(!nodes.has(id))nodes.set(id,{hidden:false,attrs:{},handlers:new Map(),setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];},addEventListener(k,f){this.handlers.set(k,f);},focus(){}});return nodes.get(id);};
+  const location={hash,pathname:'/miniapp',search:'?keep=1'};
+  const window={addEventListener(k,f){events.set(k,f);}};
+  const env={window,document:{body:{dataset:{}},documentElement:{dataset:{}},getElementById:node,querySelector:node},location,
+    history:{replaceState(_state,_title,url){writes.push(url);location.hash=url.includes('#')?url.slice(url.indexOf('#')):'';}},
+    performance:{now:()=>0,mark(){}},matchMedia:()=>({matches:false,addEventListener(){}}),
+    setTimeout:time.schedule,clearTimeout:time.cancel,AbortController};
+  vm.runInNewContext(source,env);
+  return {node,time,writes,location,events,boot:window.MiniAppBoot,
+    tap(tab){node(tab+'-tab').handlers.get('click')({preventDefault(){},stopImmediatePropagation(){}});}};
+}
+
+function assertLaunchPreserved(hash,source){
+  const ui=shell(hash,source),retained=()=>{assert.equal(ui.location.hash,hash);assert.deepEqual(ui.writes,[]);};
+  retained(); // Initial select('map') is the incident trigger.
+  assert.equal(ui.boot.toursHash,'#tours'); // Launch data never becomes shareable Tours state.
+  ui.tap('tours');assert.equal(ui.node('boot-tours-view').hidden,false);retained();
+  ui.tap('map');assert.equal(ui.node('map-view').hidden,false);retained();
+  ui.node('.app-tabs').handlers.get('keydown')({key:'ArrowLeft',preventDefault(){},stopImmediatePropagation(){}});retained();
+  ui.events.get('hashchange')();retained();
+  ui.boot.stage('login');ui.boot.mapReady();ui.boot.stage('tours');retained();
+  ui.time.tick(12000);assert.equal(ui.boot.state.slow,true);retained();
+  ui.time.tick(18000);assert.equal(ui.boot.state.status,'error');retained();
+  let retried=0;ui.boot.registerRetry(()=>retried++);ui.node('boot-retry').handlers.get('click')();
+  assert.equal(retried,1);assert.equal(ui.boot.state.id,2);retained();
+  ui.boot.toursReady();retained();
+}
+
 async function main(){
+  for(const hash of [
+    '#tgWebAppData=user%3Dsynthetic%26hash%3Dnot-a-live-signature&tgWebAppVersion=8.0&tgWebAppPlatform=web',
+    '#tgWebAppVersion=8.0&tgWebAppData=auth_date%3D0%26user%3Dsynthetic',
+    '#tgWebAppThemeParams=%7B%7D&tgWebAppPlatform=web'
+  ])assertLaunchPreserved(hash);
+  const actualShell=fs.readFileSync(path.join(root,'telegram_web/assets/boot-shell.js'),'utf8');
+  const beforeHotfix=actualShell.replace('if(!/tgWebApp/.test(location.hash))history.replaceState','history.replaceState');
+  assert.notEqual(beforeHotfix,actualShell);
+  assert.throws(()=>assertLaunchPreserved('#tgWebAppData=synthetic',beforeHotfix),assert.AssertionError);
+  const normalShell=shell('#map');normalShell.tap('tours');assert.equal(normalShell.location.hash,'#tours');normalShell.tap('map');assert.equal(normalShell.location.hash,'#map');
+  const sharedShell=shell('#tours?state=shared-filter');sharedShell.tap('map');sharedShell.tap('tours');assert.equal(sharedShell.location.hash,'#tours?state=shared-filter');
   assert.equal(createState.tabHash('#tours?state=shared-filter','tours'),'#tours?state=shared-filter');
   assert.equal(createState.tabHash('#map','tours'),'#tours');
   assert.equal(createState.tabHash('#map','tours','#tours?state=shared-filter'),'#tours?state=shared-filter');
@@ -44,6 +86,6 @@ async function main(){
   assert.match(html,/<script src="https:\/\/telegram.org\/js\/telegram-web-app.js\?64" defer>/);
   assert.ok(html.indexOf('/assets/boot-shell.js')<html.indexOf('telegram.org/js/telegram-web-app.js'));
   assert.ok(html.indexOf('telegram.org/js/telegram-web-app.js')<html.indexOf('/assets/app.js'));
-  console.log('boot loading, retry, ordered parallel assets, auth-before-restore and metadata reuse checks passed');
+  console.log('pre-SDK launch-hash preservation (rejects pre-hotfix code), boot loading, retry, ordered parallel assets, auth-before-restore and metadata reuse checks passed');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
