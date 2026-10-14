@@ -56,7 +56,11 @@ feedback, tappable `aria-busy` Tours placeholder, connection/login/Tours stages,
 readiness. Authenticated ready dispatch precedes background Maps restoration. V2 assets download concurrently
 with ordered execution and prefetched meta; metadata makes the tab usable while first results retain their own
 skeleton. Keep retry attempt guards, filter hashes and guest/v1 fallback. Local `miniapp:*` performance marks are
-diagnostics only, never telemetry. A new agency must not add work to this boot path.
+diagnostics only, never telemetry. The shell runs before the deferred Telegram SDK: preserve the opaque
+`tgWebApp*` launch hash without any history/hash rewrite until the SDK has read its parameters, including
+pending tab taps and retry. Never log or serialize launch parameters into shareable filter state. Later
+controller hash writers must remain gated behind SDK execution and the shell ready event.
+A new agency must not add work to this boot path.
 
 ## Adapt the agency without inventing facts
 
@@ -150,6 +154,14 @@ Use the existing operator Chrome/CDP lane to capture the unified UI in an **owne
 dark; preserve operator tabs and session. Record actual scope/screenshots or keep required live checks pending.
 For an authorized deployed check, read the current public URL from `var/telegram/public-url.json`; do not reuse
 an old tunnel address or report a private preview as a live check.
+For authorized deploy verification with v2 enabled, also run
+`.venv/bin/python scripts/check_telegram_launch_hash_ui.py`. It reads that public URL, reuses the existing
+authorized deployment signer internally and opens a fresh **owned context** on operator CDP, without
+pre-seeding a session. Require real SDK initData, successful session login, explicitly hidden guest state,
+unified Tours and current cards. It blocks unrelated Maps endpoints and closes only its own context;
+output is sanitized status/count evidence under `var/health/telegram-launch-hash/`. Never print signed
+hashes, initData, cookies, raw navigation errors or traces. If the lane is busy or this check fails,
+report pending/failure; a cookie-authenticated check or preview SDK shim cannot replace it.
 The main checkout's `telegram_web/` is served live: make UI edits in a new worktree/branch from current main,
 preview on a separate loopback port with a private catalog copy, and keep generated databases/captures out of
 commits. The existing [preview runner](../../../scripts/serve_unified_tours_preview.py) uses a disposable local
