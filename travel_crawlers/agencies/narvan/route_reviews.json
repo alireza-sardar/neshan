@@ -1,0 +1,397 @@
+{
+  "kalardasht-to-motel-ghoo": {
+    "program_sha256": "cb801d5e6309bad45f7182d16eb73f6dafda3c1568371e3ea693519e77b7ba70",
+    "stops": [
+      {
+        "day": 1,
+        "name": "کلاردشت",
+        "evidence": "به سمت کلاردشت حرکت می‌کنیم"
+      },
+      {
+        "day": 1,
+        "name": "مرداب دریوک",
+        "evidence": "به مرداب دریوک می‌رسیم"
+      },
+      {
+        "day": 1,
+        "name": "محل کمپ",
+        "evidence": "به محل کمپ برسیم"
+      },
+      {
+        "day": 2,
+        "name": "ساحل",
+        "evidence": "به سمت ساحل حرکت می‌کنیم"
+      }
+    ]
+  },
+  "shiraz-tour": {
+    "program_sha256": "e7d492b0eb23d07cefee91a500d8728c9a4b72d3a05c1f00515cde248ba2959c",
+    "stops": [
+      {
+        "day": 1,
+        "name": "شیراز",
+        "evidence": "راهی شیراز می‌شویم"
+      },
+      {
+        "day": 2,
+        "name": "مرودشت",
+        "evidence": "منطقه مرودشت آغاز می‌کنیم"
+      },
+      {
+        "day": 2,
+        "name": "تخت‌جمشید",
+        "evidence": "در تخت‌جمشید"
+      },
+      {
+        "day": 2,
+        "name": "نقش رستم",
+        "evidence": "نقش رستم"
+      },
+      {
+        "day": 2,
+        "name": "نقش رجب",
+        "evidence": "نقش رجب"
+      },
+      {
+        "day": 3,
+        "name": "شیراز",
+        "evidence": "گشت در شیراز"
+      },
+      {
+        "day": 3,
+        "name": "حافظیه",
+        "evidence": "حافظیه"
+      },
+      {
+        "day": 3,
+        "name": "سعدیه",
+        "evidence": "سعدیه"
+      },
+      {
+        "day": 3,
+        "name": "ارگ کریمخانی",
+        "evidence": "ارگ کریمخانی"
+      },
+      {
+        "day": 3,
+        "name": "مسجد نصیرالملک",
+        "evidence": "مسجد نصیرالملک"
+      },
+      {
+        "day": 3,
+        "name": "باغ ارم",
+        "evidence": "باغ ارم"
+      },
+      {
+        "day": 3,
+        "name": "نارنجستان قوام",
+        "evidence": "نارنجستان قوام"
+      }
+    ]
+  },
+  "hesar-naseri-cycling": {
+    "program_sha256": "296bd23df324ac871c09c74fafbc64c18753e34a148df5143b7818d92436d105",
+    "stops": [
+      {
+        "day": 1,
+        "name": "حصار ناصری",
+        "evidence": "مسیر تاریخی حصار ناصری"
+      }
+    ]
+  },
+  "kurdistan-tour": {
+    "program_sha256": "ea66842aa97833cebc5a781544da668c1fc4f45725ce836211ae2cf5b1774ced",
+    "stops": [
+      {
+        "day": 1,
+        "name": "سنندج",
+        "evidence": "به سمت سنندج"
+      },
+      {
+        "day": 2,
+        "name": "بام سنندج",
+        "evidence": "از بام سنندج"
+      },
+      {
+        "day": 2,
+        "name": "آبیدر",
+        "evidence": "آبیدر و پل معلق"
+      },
+      {
+        "day": 2,
+        "name": "پل معلق",
+        "evidence": "پل معلق، نخستین مقصدهای"
+      },
+      {
+        "day": 2,
+        "name": "مریوان",
+        "evidence": "راهی مریوان"
+      },
+      {
+        "day": 2,
+        "name": "دریاچه زریوار",
+        "evidence": "کنار دریاچه زریوار"
+      },
+      {
+        "day": 2,
+        "name": "اورامان تخت",
+        "evidence": "به سمت اورامان تخت"
+      },
+      {
+        "day": 2,
+        "name": "مقبره پیر شالیار",
+        "evidence": "مقبره پیر شالیار"
+      },
+      {
+        "day": 3,
+        "name": "روستای هجیج",
+        "evidence": "به سمت روستای هجیج"
+      },
+      {
+        "day": 3,
+        "name": "چشمه بل",
+        "evidence": "از چشمه بل بازدید"
+      },
+      {
+        "day": 3,
+        "name": "دریاچه سد داریان",
+        "evidence": "راهی دریاچه سد داریان"
+      },
+      {
+        "day": 3,
+        "name": "سلین",
+        "evidence": "به سلین بازمی‌گردیم"
+      },
+      {
+        "day": 3,
+        "name": "روستای ژیوار",
+        "evidence": "به سمت روستای ژیوار"
+      },
+      {
+        "day": 4,
+        "name": "روستای نگل",
+        "evidence": "روستای تاریخی نگل"
+      },
+      {
+        "day": 4,
+        "name": "سنندج",
+        "evidence": "به سنندج بازمی‌گردیم"
+      }
+    ]
+  },
+  "khalkhal-asalem-tour": {
+    "program_sha256": "1bb3aa12f96d7bce9b3836059de63ef988535f53ad03a81f085365b656d47822",
+    "stops": [
+      {
+        "day": 1,
+        "name": "خلخال",
+        "evidence": "به سمت خلخال"
+      },
+      {
+        "day": 2,
+        "name": "منطقه اندبیل",
+        "evidence": "به منطقه اندبیل"
+      },
+      {
+        "day": 2,
+        "name": "روستای ناو",
+        "evidence": "به روستای ناو برسیم"
+      },
+      {
+        "day": 2,
+        "name": "آبشار دریابن",
+        "evidence": "به سمت آبشار دریابن"
+      },
+      {
+        "day": 3,
+        "name": "روستای لاکه‌تاشون",
+        "evidence": "به روستای لاکه‌تاشون"
+      }
+    ]
+  },
+  "khalkhal-asalem-trekking-autumn": {
+    "program_sha256": "1bb3aa12f96d7bce9b3836059de63ef988535f53ad03a81f085365b656d47822",
+    "stops": [
+      {
+        "day": 1,
+        "name": "خلخال",
+        "evidence": "به سمت خلخال"
+      },
+      {
+        "day": 2,
+        "name": "منطقه اندبیل",
+        "evidence": "به منطقه اندبیل"
+      },
+      {
+        "day": 2,
+        "name": "روستای ناو",
+        "evidence": "به روستای ناو برسیم"
+      },
+      {
+        "day": 2,
+        "name": "آبشار دریابن",
+        "evidence": "به سمت آبشار دریابن"
+      },
+      {
+        "day": 3,
+        "name": "روستای لاکه‌تاشون",
+        "evidence": "به روستای لاکه‌تاشون"
+      }
+    ]
+  },
+  "national-botanical-garden-of-iran-tour": {
+    "program_sha256": "88927005cc2547d9fb27157541e8dc1ee9f324d965b27bab0807965015683e12",
+    "stops": [
+      {
+        "day": 1,
+        "name": "باغ گیاه‌شناسی ملی ایران",
+        "evidence": "راهی باغ گیاه‌شناسی ملی ایران"
+      },
+      {
+        "day": 1,
+        "name": "رویشگاه هیرکانی",
+        "evidence": "به رویشگاه هیرکانی می‌رسیم"
+      }
+    ]
+  },
+  "alimestan-tour": {
+    "program_sha256": "8378c47c4248b383837bab30250cadeeccc61bb295345a4fc3bc7bbd8ebe19bf",
+    "stops": [
+      {
+        "day": 1,
+        "name": "جنگل الیمستان",
+        "evidence": "به سمت جنگل الیمستان"
+      }
+    ]
+  },
+  "sooha-lawton-trekking": {
+    "program_sha256": "09503f536d08c66f044c5452618fa18d6348998640d220710d36b5908af0f9fd",
+    "stops": [
+      {
+        "day": 1,
+        "name": "اردبیل",
+        "evidence": "به سمت اردبیل"
+      },
+      {
+        "day": 2,
+        "name": "دریاچه سوها",
+        "evidence": "به سمت دریاچه زیبای سوها"
+      },
+      {
+        "day": 2,
+        "name": "کوهپایه قله اسپیناس",
+        "evidence": "به کوهپایه قله اسپیناس"
+      },
+      {
+        "day": 2,
+        "name": "کلبه عمو شهروز",
+        "evidence": "کلبه با صفا عمو شهروز"
+      },
+      {
+        "day": 2,
+        "name": "ییلاق گردکان بولاغی",
+        "evidence": "ییلاق گردکان بولاغی"
+      },
+      {
+        "day": 3,
+        "name": "آبشار لاتون",
+        "evidence": "به سمت آبشار لاتون"
+      },
+      {
+        "day": 3,
+        "name": "روستای کوته کومه",
+        "evidence": "به سمت روستای کوته کومه"
+      },
+      {
+        "day": 3,
+        "name": "لوندویل",
+        "evidence": "به سمت لوندویل"
+      }
+    ]
+  },
+  "pejeben-espers-trekking": {
+    "program_sha256": "130ac612c1a01dd164f8d6ef097f3470c3769ffce0cd40c785aae193e51909f6",
+    "stops": [
+      {
+        "day": 1,
+        "name": "سوادکوه",
+        "evidence": "به سمت سوادکوه"
+      },
+      {
+        "day": 1,
+        "name": "پجبن",
+        "evidence": "به پجبن"
+      },
+      {
+        "day": 1,
+        "name": "ییلاق اسپرس",
+        "evidence": "به ییلاق اسپرس"
+      },
+      {
+        "day": 2,
+        "name": "آبشار کتو",
+        "evidence": "از آبشار کتو دیدن"
+      }
+    ]
+  },
+  "kewbori-climbing": {
+    "program_sha256": "e21899a0fb8abea440301821d47e871fa25bee70f36e505bd53637472f45fd85",
+    "stops": [
+      {
+        "day": 1,
+        "name": "همدان",
+        "evidence": "به مقصد همدان"
+      },
+      {
+        "day": 1,
+        "name": "قله کوبری",
+        "evidence": "به‌سمت قله کوبری"
+      }
+    ]
+  },
+  "jandaq-anarak-trekking": {
+    "program_sha256": "2777207fd08a32bcf9c6ac1ae979cf7c15dd80fdcef832aa49498fb6e8b75287",
+    "stops": [
+      {
+        "day": 1,
+        "name": "کویر مرکزی",
+        "evidence": "راهی کویر مرکزی"
+      },
+      {
+        "day": 3,
+        "name": "انارک",
+        "evidence": "به‌سمت انارک"
+      },
+      {
+        "day": 3,
+        "name": "گود دوباغ",
+        "evidence": "به گود دوباغ"
+      },
+      {
+        "day": 3,
+        "name": "کاروانسرای مشجری",
+        "evidence": "کاروانسرای مشجری"
+      }
+    ]
+  },
+  "zendaneh-ardeh-trekking": {
+    "program_sha256": "3753245f7abb967aba16f8afd871031ede8ea70edbf5c5f84656d969156a45b8",
+    "stops": [
+      {
+        "day": 1,
+        "name": "ارتفاعات تالش",
+        "evidence": "راهی ارتفاعات تالش"
+      },
+      {
+        "day": 2,
+        "name": "ییلاق زندانه",
+        "evidence": "از ییلاق زندانه"
+      },
+      {
+        "day": 2,
+        "name": "ارده",
+        "evidence": "به ارده می‌رساند"
+      }
+    ]
+  }
+}

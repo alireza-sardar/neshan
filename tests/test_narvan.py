@@ -1,0 +1,326 @@
+"""Source-shaped Narvan fixtures; no network or operator browser required."""
+import copy
+import hashlib
+import tempfile
+import time
+import unittest
+from datetime import datetime,timezone
+from pathlib import Path
+from unittest.mock import patch
+
+from travel_crawlers.agencies.narvan.extract import category_listing,detail,listing
+from travel_crawlers.agencies.narvan.http import Client,SourceError
+from travel_crawlers.agencies.narvan.normalize import listing_dates,normalize
+from travel_crawlers.agencies.narvan.normalize import reviewed_route
+from travel_crawlers.agencies.narvan import normalize as normalize_module
+from travel_crawlers.agencies.narvan.scope import category_url,public_url,sitemap_url,tour_url
+from travel_crawlers.agencies.narvan.provider import NarvanCrawler
+from travel_crawlers.agencies.narvan.sitemap import parse_xml
+from travel_crawlers.agencies.narvan.store import Store
+from travel_crawlers.base import BaseTravelCrawler
+from travel_crawlers.domain import CrawlScope,NormalizedTourBundle,RawTourObservation,TourReference
+from travel_crawlers.registry import create_crawler,get_agency,tours_agencies
+
+FIX=Path(__file__).parent/'fixtures'/'narvan'
+DOMESTIC='https://narvanecotour.com/domestic-tours/'
+DETAIL='https://narvanecotour.com/kalardasht-to-motel-ghoo/'
+
+
+class NarvanTests(unittest.TestCase):
+    def observation(self):
+        row=listing((FIX/'domestic-listing.html').read_text(),DOMESTIC,'domestic')[0]
+        data=detail((FIX/'domestic-detail.html').read_text(),DETAIL,'domestic')
+        at='2026-10-14T12:00:00+00:00'
+        ref=TourReference(id='narvan:'+row['id'],agency_id='narvan',source_url=DETAIL,
+            source_kind='detail_page',source_key=row['id'])
+        return RawTourObservation(reference=ref,observed_at=at,payload={
+            'detail':data,'listing':row,'listing_at':at,'listing_url':DOMESTIC,'sitemap':[]})
+
+    def test_listing_deduplicates_rendering_but_keeps_status(self):
+        rows=listing((FIX/'domestic-listing.html').read_text(),DOMESTIC,'domestic')
+        self.assertEqual(len(rows),2)
+        self.assertEqual(rows[0]['rendered_count'],2)
+        self.assertEqual(rows[0]['id'],'post-64014')
+        self.assertEqual(rows[1]['stock'],'outofstock')
+        self.assertTrue(rows[1]['sold_out'])
+
+    def test_international_same_url_keeps_distinct_dates(self):
+        rows=listing((FIX/'international-listing.html').read_text(),
+            'https://narvanecotour.com/international/','international')
+        self.assertEqual(len(rows),1)
+        self.assertEqual(len(rows[0]['display_variants']),2)
+
+    def test_category_cards_keep_identity_and_bounded_same_category_pages(self):
+        rows,links=category_listing((FIX/'mountaineering-category.html').read_text(),
+            'https://narvanecotour.com/mountaineering/')
+        self.assertEqual([r['id'] for r in rows],['post-50645','post-60147'])
+        self.assertEqual(rows[0]['stock'],'instock')
+        self.assertIsNone(rows[0]['date_text'])
+        self.assertEqual(links,['https://narvanecotour.com/mountaineering/page/2/'])
+        self.assertIsNone(tour_url('https://narvanecotour.com/mountaineering/'))
+        self.assertIsNone(category_url('https://narvanecotour.com/mountaineering/page/33/'))
+        overflow=(FIX/'mountaineering-category.html').read_text().replace(
+            '/mountaineering/page/2/','/mountaineering/page/33/')
+        with self.assertRaisesRegex(ValueError,'narvan_category_page_limit'):
+            category_listing(overflow,'https://narvanecotour.com/mountaineering/')
+
+    def test_listing_memberships_preserved_without_borrowed_date(self):
+        rows,_=category_listing((FIX/'mountaineering-category.html').read_text(),
+            'https://narvanecotour.com/mountaineering/')
+        records={}
+        NarvanCrawler._merge_listing(records,rows[0],'https://narvanecotour.com/mountaineering/')
+        duplicate=copy.deepcopy(rows[0]);duplicate['date_text']='۱۸ شهریور ۱۴۰۵'
+        NarvanCrawler._merge_listing(records,duplicate,DOMESTIC)
+        found=records[rows[0]['url']]
+        self.assertEqual(len(found['memberships']),2)
+        self.assertEqual(found['date_text'],'۱۸ شهریور ۱۴۰۵')
+        # A contradictory date is retained as ambiguity, never arbitrarily picked.
+        duplicate['date_text']='۲۰ مهر ۱۴۰۵'
+        NarvanCrawler._merge_listing(records,duplicate,'https://narvanecotour.com/explore/')
+        self.assertTrue(found['date_conflict'])
+        self.assertIsNone(found['date_text'])
+
+    def test_direct_sitemap_locs_exclude_nested_images(self):
+        xml='''<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+          xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url>
+          <loc>https://narvanecotour.com/shiraz-tour/</loc><image:image>
+          <image:loc>https://narvanecotour.com/wp-content/uploads/photo.webp</image:loc>
+          </image:image></url></urlset>'''
+        self.assertEqual(parse_xml(xml),('urlset',['https://narvanecotour.com/shiraz-tour/']))
+        with self.assertRaises(ValueError):parse_xml('<!DOCTYPE x><urlset/>')
+
+    def test_scope_blocks_external_and_query_urls(self):
+        self.assertIsNone(tour_url('https://other.example/tour/'))
+        self.assertFalse(public_url(DETAIL+'?add-to-cart=64014'))
+        self.assertIsNone(tour_url('https://narvanecotour.com/wp-admin/'))
+        self.assertIsNone(tour_url('https://narvanecotour.com/japan-mug/'))
+        self.assertIsNone(tour_url('https://narvanecotour.com/shop/'))
+        self.assertFalse(sitemap_url('https://narvanecotour.com/private.xml'))
+        self.assertTrue(sitemap_url('https://narvanecotour.com/product_cat-sitemap.xml'))
+
+    def test_jalali_ranges_and_cross_month(self):
+        start,end=listing_dates('۲۸ مهر تا ۱ آبان ۱۴۰۵')
+        self.assertEqual((start.iso_date,end.iso_date),('2026-10-20','2026-10-23'))
+        start,end=listing_dates('۷ تا ۸ آبان ۱۴۰۵')
+        self.assertEqual((start.iso_date,end.iso_date),('2026-10-29','2026-10-30'))
+
+    def test_detail_owns_price_booking_and_program(self):
+        data=self.observation().payload['detail']
+        self.assertEqual(data['source_id'],'64014')
+        self.assertTrue(data['cart_enabled'])
+        self.assertEqual(data['product_meta']['product:price:amount'],'60000000')
+        self.assertEqual(len(data['program']),2)
+        self.assertIn('مرداب دریوک',data['program'][0]['text'])
+
+    def test_normalized_bundle_withholds_unknown_traveler_basis(self):
+        bundle=normalize(self.observation(),now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        NormalizedTourBundle.model_validate(bundle.model_dump(mode='json'))
+        self.assertFalse(bundle.product.currently_offered)
+        self.assertEqual(bundle.departures[0].start.iso_date,'2026-10-29')
+        self.assertEqual(bundle.product.origin_options[0].address,'میدان آرژانتین')
+        self.assertEqual(bundle.product.duration.nights,1)
+        self.assertEqual(bundle.offers[0].price_lines[0].components[0].amount_decimal,'60000000')
+        self.assertEqual(bundle.offers[0].price_lines[0].charge_basis,'unknown')
+        self.assertIn('unknown_charge_basis',bundle.product.extra_attributes['qualification'])
+
+    def test_undated_category_stock_cannot_supply_a_future_departure(self):
+        raw=self.observation()
+        raw.payload['listing']['date_text']=None
+        raw.payload['listing']['memberships']=[dict(listing_url='https://narvanecotour.com/trekking-tours/',
+            selector='li.product[0]',date_text=None,stock='instock',sold_out=False)]
+        raw.payload['listing_url']='https://narvanecotour.com/trekking-tours/'
+        bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertFalse(bundle.product.currently_offered)
+        self.assertIsNone(bundle.departures[0].start)
+        self.assertIn('no_future_fixed_departure',bundle.product.extra_attributes['qualification'])
+        self.assertEqual(bundle.product.current_listing_urls,['https://narvanecotour.com/trekking-tours/'])
+
+    def test_sold_out_override_and_cart_mismatch(self):
+        raw=self.observation()
+        bad=copy.deepcopy(raw)
+        bad.payload['listing']['sold_out']=True
+        result=normalize(bad,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertIn('listing_sold_out',result.product.extra_attributes['qualification'])
+        bad=copy.deepcopy(raw)
+        bad.payload['detail']['cart_enabled']=False
+        result=normalize(bad,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertIn('no_enabled_same_product_booking',result.product.extra_attributes['qualification'])
+
+    def test_explicit_per_person_basis_and_review_can_qualify(self):
+        raw=self.observation()
+        raw.payload['detail']['quantity_label']='تعداد نفرات'
+        program=raw.payload['detail']['program']
+        digest=hashlib.sha256('\n'.join(day['text'] for day in program).encode()).hexdigest()
+        review={'program_sha256':digest,'stops':[
+            {'day':1,'name':'کلاردشت','evidence':'به سمت کلاردشت'},
+            {'day':1,'name':'مرداب دریوک','evidence':'به مرداب دریوک'},
+            {'day':1,'name':'محل کمپ','evidence':'به محل کمپ'},
+            {'day':2,'name':'ساحل','evidence':'به سمت ساحل'}]}
+        with patch.dict(normalize_module.REVIEWS,{'kalardasht-to-motel-ghoo':review}):
+            result=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertTrue(result.product.currently_offered)
+        self.assertEqual(result.offers[0].price_lines[0].charge_basis,'per_person')
+        self.assertEqual([s.name for s in result.product.destination_stops],
+            ['کلاردشت','مرداب دریوک','محل کمپ','ساحل'])
+
+    def test_named_hotel_is_owned_by_its_service_group(self):
+        raw=self.observation()
+        raw.payload['detail']['services']=[{'values':['دو شب اقامت هتل',
+            'دو شب هتل هورامان (اتاق‌های ۳ و ۴ نفره)'],'selector':'.jet-listing-grid__item[2]'}]
+        raw.payload['detail']['facts'].append('دو شب هتل هورامان')
+        bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertEqual(bundle.hotels[0].name,'هتل هورامان')
+        self.assertEqual(bundle.accommodation_options[0].stay_items[0].nights,2)
+        self.assertIsNone(bundle.hotels[0].location)
+        raw.payload['detail']['services'][0]['values'][1]='دو شب هتل سه ستاره'
+        bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertEqual(bundle.hotels,[])
+
+    def test_reviewed_route_invalidates_on_narrative_change(self):
+        raw=self.observation()
+        program=raw.payload['detail']['program']
+        digest=hashlib.sha256('\n'.join(day['text'] for day in program).encode()).hexdigest()
+        review={'program_sha256':digest,'stops':[{'day':1,'name':'مرداب دریوک',
+            'evidence':'مرداب دریوک'}]}
+        with patch.dict(normalize_module.REVIEWS,{'kalardasht-to-motel-ghoo':review}):
+            route,issue=reviewed_route(DETAIL,program)
+            self.assertIsNone(issue)
+            self.assertEqual(route[0]['name'],'مرداب دریوک')
+            program[0]['text']+=' تغییر برنامه'
+            route,issue=reviewed_route(DETAIL,program)
+            self.assertIsNone(route)
+            self.assertEqual(issue,'program_changed')
+
+    def test_international_partial_rates_keep_airfare_and_visa_separate(self):
+        seed='https://narvanecotour.com/international/'
+        row=listing((FIX/'international-listing.html').read_text(),seed,'international')[0]
+        url=row['url']
+        data=detail((FIX/'international-detail.html').read_text(),url,'international')
+        at='2026-10-14T12:00:00+00:00'
+        ref=TourReference(id='narvan:'+row['id'],agency_id='narvan',source_url=url,
+            source_kind='detail_page',source_key=row['id'])
+        raw=RawTourObservation(reference=ref,observed_at=at,payload={
+            'detail':data,'listing':row,'listing_at':at,'listing_url':seed,'sitemap':[]})
+        bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        offer=bundle.offers[0]
+        self.assertEqual([line.components[0].amount_decimal for line in offer.price_lines],['3850','4650'])
+        self.assertEqual([(part.component_type,part.currency_code,part.amount_decimal)
+            for part in offer.price_components],[('flight','IRR','2900000000'),('visa','USD','100')])
+        self.assertEqual(offer.price_completeness,'partial')
+        self.assertEqual(bundle.product.duration.nights,10)
+        self.assertFalse(bundle.product.currently_offered)
+
+    def test_archive_units_are_incremental_and_separate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/'source.sqlite3')
+            row=self.observation().payload['listing']
+            store.commit_listings({row['url']:row},'2026-10-14T12:00:00+00:00')
+            store.save(row['id'],self.observation().payload['detail'],'2026-10-14T12:00:00+00:00')
+            self.assertEqual(Store.raw(store.get(row['id']))['source_id'],'64014')
+            self.assertEqual(store.summary()['details'],1)
+            store.close()
+
+    def test_sitemap_identity_migrates_when_source_lists_product(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/'source.sqlite3')
+            row=self.observation().payload['listing']
+            store.add_url(row['url'],'domestic')
+            old=store.db.execute('SELECT id FROM units WHERE url=?',(row['url'],)).fetchone()['id']
+            store.save(old,{'version':'narvan-dom-3','source_id':'64014'},'2026-10-14T12:00:00+00:00')
+            store.commit_listings({row['url']:row},'2026-10-14T12:00:00+00:00')
+            self.assertIsNone(store.get(old))
+            self.assertEqual(Store.raw(store.get('post-64014'))['source_id'],'64014')
+            self.assertEqual(store.db.execute('SELECT id FROM captures').fetchone()['id'],'post-64014')
+            store.close()
+
+    def test_discovered_redirect_alias_is_archived_and_not_repeated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/'source.sqlite3')
+            old='https://narvanecotour.com/opert-lamasieh-tour-2/'
+            target='https://narvanecotour.com/opert-lamasieh-tour/'
+            store.add_url(old,'domestic');store.add_url(target,'domestic')
+            identity=store.db.execute('SELECT id FROM units WHERE url=?',(old,)).fetchone()['id']
+            store.record_alias(identity,old,target,'2026-10-14T12:00:00+00:00')
+            self.assertEqual([r['url'] for r in store.rows()],[target])
+            self.assertEqual(len(list(store.rows(include_aliases=True))),2)
+            self.assertEqual(store.summary()['redirect_aliases'],1)
+            store.close()
+
+    def test_registry_is_lazy_and_tours_disabled(self):
+        spec=get_agency('narvan')
+        self.assertFalse(spec.tours_enabled)
+        self.assertNotIn(spec,tours_agencies())
+        crawler=create_crawler('narvan',db=Path(tempfile.gettempdir())/'unused-narvan-test.sqlite3')
+        self.assertIsInstance(crawler,BaseTravelCrawler)
+        self.assertIsNone(crawler.store)
+        self.assertIsNone(crawler.client.session)
+
+
+class TransportTests(unittest.IsolatedAsyncioTestCase):
+    async def test_sold_out_detail_cache_is_reused_with_fresh_listing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            crawler=NarvanCrawler(db=Path(tmp)/'archive.sqlite3')
+            try:
+                row=listing((FIX/'domestic-listing.html').read_text(),DOMESTIC,'domestic')[1]
+                row['listing_url']=DOMESTIC
+                store=crawler._store()
+                store.commit_listings({row['url']:row},'2026-10-14T12:00:00+00:00')
+                store.save(row['id'],{'version':'narvan-dom-3','url':row['url']},
+                    '2020-01-01T00:00:00+00:00')
+                ref=TourReference(id='narvan:'+row['id'],agency_id='narvan',source_url=row['url'],
+                    source_kind='detail_page',source_key=row['id'])
+                result=await crawler.collect_tour(ref)
+                self.assertEqual(result.payload['detail']['url'],row['url'])
+                self.assertEqual(crawler.client.requests,0)
+            finally:await crawler.aclose()
+
+    async def test_budget_and_external_redirect_are_checked_before_follow(self):
+        class Content:
+            async def iter_chunked(self,_size):
+                yield b'<html></html>'
+        class Response:
+            def __init__(self,status=200,location=None):
+                self.status=status;self.headers={'Location':location} if location else {}
+                self.content_type='text/html';self.charset='utf-8';self.content=Content()
+            async def __aenter__(self):return self
+            async def __aexit__(self,*args):pass
+        class Session:
+            def __init__(self,response):self.response=response;self.calls=0
+            def get(self,*args,**kwargs):self.calls+=1;return self.response
+            async def close(self):pass
+        client=Client(max_requests=1,seconds=10)
+        client.session=Session(Response())
+        await client.get(DOMESTIC)
+        with self.assertRaisesRegex(SourceError,'operation_budget_exhausted'):
+            await client.get(DOMESTIC)
+        self.assertEqual(client.session.calls,1)
+        self.assertTrue(client.exhausted())
+        client=Client(max_requests=2,seconds=10)
+        client.session=Session(Response(302,'https://other.example/private'))
+        with self.assertRaisesRegex(SourceError,'out_of_scope_redirect'):
+            await client.get(DOMESTIC)
+        self.assertEqual(client.session.calls,1)
+
+    async def test_request_cutoff_keeps_cached_unit_for_offline_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'archive.sqlite3'
+            crawler=NarvanCrawler(db=path,max_requests=1)
+            try:
+                store=crawler._store()
+                store.add_url(DETAIL,'domestic')
+                store.add_url('https://narvanecotour.com/shiraz-tour/','domestic')
+                row=store.db.execute('SELECT id FROM units WHERE url=?',(DETAIL,)).fetchone()
+                store.save(row['id'],{'version':'narvan-dom-3'},'2026-10-14T12:00:00+00:00')
+                crawler.client.requests=1;crawler.client.started=time.monotonic()
+                online=[r async for r in crawler.discover_tours(CrawlScope(archive_only=False))]
+                self.assertEqual(online,[])
+                self.assertTrue(crawler.coverage()['request_budget_exhausted'])
+            finally:await crawler.aclose()
+            crawler=NarvanCrawler(db=path,max_requests=1)
+            try:
+                archived=[r async for r in crawler.discover_tours(CrawlScope(archive_only=True))]
+                self.assertEqual([r.source_url for r in archived],[DETAIL])
+            finally:await crawler.aclose()
+
+
+if __name__=='__main__':unittest.main()
