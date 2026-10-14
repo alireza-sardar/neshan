@@ -1,12 +1,14 @@
 """Narvan card/product DOM digestion with source-group ownership."""
 import hashlib
+import json
 import re
+from urllib.parse import urlsplit
 
 from travel_crawlers.core.html import Document, Node
 
 from .scope import canonical, category_url, tour_url
 
-VERSION='narvan-dom-3'
+VERSION='narvan-dom-4'
 
 
 def text(node):
@@ -118,6 +120,73 @@ def _program(root):
     return days
 
 
+def _calendar(root):
+    calendars=[]
+    event_count=0
+    month_keys='january february march april may june july august september october november december'.split()
+    for ordinal,widget in enumerate(root.all('.ee-calendar')):
+        if ordinal>=4:raise ValueError('narvan_calendar_widget_limit')
+        owner=widget.closest('.elementor-widget-ee-calendar')
+        settings_raw=owner.attrs.get('data-settings','') if owner else ''
+        if len(settings_raw)>10000:raise ValueError('narvan_calendar_settings_limit')
+        try:settings=json.loads(settings_raw) if settings_raw else {}
+        except (TypeError,ValueError):settings={}
+        labels={str(i):str(settings.get('month_'+key,''))[:40]
+            for i,key in enumerate(month_keys,1) if settings.get('month_'+key)}
+        source_events=widget.all('.ee-calendar-event')
+        event_count+=len(source_events)
+        if event_count>45:raise ValueError('narvan_calendar_day_limit')
+        if source_events:
+            events=[dict(start=event.attrs.get('data-start','')[:10],
+                end=event.attrs.get('data-end','')[:10],label=text(event)[:50])
+                for event in source_events]
+            calendars.append(dict(month_labels=labels,events=events,
+                selector=f'.ee-calendar[{ordinal}]'))
+            continue
+        month=text(widget.one('.ee-calendar__controls__month'))[:60]
+        marked=widget.all('.ee-calendar__day--event')
+        event_count+=len(marked)
+        if event_count>45:raise ValueError('narvan_calendar_day_limit')
+        days=[]
+        for cell in marked:
+            if 'ee-calendar__day--adjacent' in _class(cell):continue
+            key=next((part.removeprefix('calendar-day-') for part in _class(cell)
+                if re.fullmatch(r'calendar-day-\d{4}-\d{2}-\d{2}',part)),None)
+            days.append(dict(day=text(cell.one('.day-contents'))[:3],css_key=key))
+        if days:calendars.append(dict(month=month,days=days,selector=f'.ee-calendar[{ordinal}]'))
+    return calendars
+
+
+def _map_places(root):
+    places=[]
+    for icon in root.all('svg.e-fas-map-marked-alt'):
+        group=icon.closest('.e-con')
+        place=text(group.one('.elementor-widget-icon-box .elementor-icon-box-description')) if group else ''
+        if place and place not in places:places.append(place[:100])
+        if len(places)>4:raise ValueError('narvan_map_place_limit')
+    return places
+
+
+def _inquiry_action(root):
+    actions=[]
+    for anchor in root.all('a.elementor-button'):
+        if text(anchor.one('.elementor-button-text'))!='شروع سفر':continue
+        parts=urlsplit(anchor.attrs.get('href',''))
+        if parts.scheme=='https' and parts.hostname in {'t.me','telegram.me'} and parts.path.startswith('/'):
+            actions.append(dict(kind='telegram_inquiry',label='شروع سفر',selector='a.elementor-button'))
+    return actions[0] if len(actions)==1 else None
+
+
+def _hotel_headings(root):
+    headings=[]
+    for node in root.all('h2,h3,h4,h5'):
+        value=text(node)
+        if re.search(r'(?:هتل|کروز)\s*[0-9۰-۹]\s*ستاره\s+\S',value):
+            headings.append(value[:220])
+        if len(headings)>12:raise ValueError('narvan_hotel_heading_limit')
+    return headings
+
+
 def detail(html,url,family):
     doc=Document(html).root
     root=doc.one('[data-elementor-type="product"]') if family=='domestic' else doc
@@ -155,7 +224,9 @@ def detail(html,url,family):
         image_url=None
     return dict(version=VERSION,url=canonical(url),family=family,source_id=source_id,title=title[:300],
         page_title=text(doc.one('title'))[:300],top=top,facts=facts,services=services,
-        program=days,stock='outofstock' if 'outofstock' in _class(root) else 'instock' if 'instock' in _class(root) else 'unknown',
+        program=days,calendar=_calendar(root),map_places=_map_places(root),
+        inquiry_action=_inquiry_action(root),hotel_headings=_hotel_headings(root),
+        stock='outofstock' if 'outofstock' in _class(root) else 'instock' if 'instock' in _class(root) else 'unknown',
         purchasable='purchasable' in _class(root),cart_enabled=cart,
         quantity_label=quantity.attrs.get('aria-label') if quantity else None,
         product_meta={k:v for k,v in meta.items() if k in {'product:price:amount','product:price:currency','product:availability','product:retailer_item_id'}},

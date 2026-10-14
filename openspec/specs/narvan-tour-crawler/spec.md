@@ -31,7 +31,7 @@ The Narvan crawler SHALL discover and deduplicate tour candidates from the sourc
 - **THEN** coverage is partial and the previous archive is preserved without certifying an empty current listing
 
 ### Requirement: Narvan source-owned normalization
-The provider SHALL emit validated `NormalizedTourBundle`s through `BaseTravelCrawler` and preserve exact evidenced origin/meeting point, ordered itinerary visits, fixed dates, transport, applicable accommodation categories and price amount, currency, basis and exclusions. Absent facts SHALL remain unknown; international airfare and visa estimates SHALL not be combined with a base rate.
+The provider SHALL emit validated `NormalizedTourBundle`s through `BaseTravelCrawler` and preserve exact evidenced origin/meeting point, ordered itinerary visits, fixed dates, transport, applicable accommodation categories and price amount, currency, basis and exclusions. Absent facts SHALL remain unknown; international airfare and visa estimates SHALL not be combined with a base rate. The provider SHALL retain the calendar event dates and the same widget's authored month-name mapping, geographic icon and contextual detail-page contact action as distinct page-owned evidence. A calendar SHALL corroborate or conflict with the same tour's authored schedule; its numeric month key and rendered `passed` styling SHALL not by themselves override the month label defined by that widget. A geographic icon SHALL NOT automatically become the departure origin.
 
 #### Scenario: Domestic overnight tour
 - **WHEN** a detail page states its Tehran meeting point, dated outward/return journey, two hotel nights, bus transport and a toman price
@@ -45,8 +45,24 @@ The provider SHALL emit validated `NormalizedTourBundle`s through `BaseTravelCra
 - **WHEN** a page promises a three-star hotel but names no property
 - **THEN** the accommodation category is preserved without inventing a hotel name
 
+#### Scenario: Visible calendar versus CSS date key
+- **WHEN** a calendar event has `data-start=1405-09-24` and its own widget maps month 09 to `مهر`, which renders day 24 under `مهر 1405`
+- **THEN** 24 Mehr is retained as calendar evidence, the numeric-month relabel is recorded, and month 09 is not treated as Azar
+
+#### Scenario: Calendar corroborates a Vietnam departure
+- **WHEN** a Vietnam listing states 1–11 Azar 1405 and its own calendar visibly marks those same days
+- **THEN** the fixed date is retained with calendar corroboration and no departure is inferred from unrelated page calendars
+
+#### Scenario: Map icon and itinerary ownership
+- **WHEN** a cycling tour's map icon says Tehran and its reviewed program describes a loop within Tehran
+- **THEN** Tehran can be retained as evidenced city-level route context while an exact meeting point remains unknown; a map icon naming Fars on another tour does not become that tour's departure origin
+
+#### Scenario: Reviewed Vietnam itinerary and stays
+- **WHEN** the Vietnam page's unchanged daily program names actual visits and named hotels or cruise in authored day/stay blocks
+- **THEN** the normalized tour preserves those visits and repeated stay segments in travel order with each evidenced accommodation identity, while unspecified nights and the outbound city remain unknown
+
 ### Requirement: Narvan current offer classification
-Only a freshly listed domestic WooCommerce product with a year-qualified future departure, same-product in-stock state, an enabled same-product booking control, a coherent price and charge basis, and no explicit sold-out or cancellation signal SHALL be marked currently offered. A `purchasable` CSS class without a working same-product control SHALL NOT suffice. International editorial listings without equivalent verified product status or tour-specific booking SHALL remain noncurrent. A current published offer SHALL not claim confirmed seats, per-person basis or final price when these are not explicitly evidenced.
+Only a freshly listed domestic WooCommerce product with a year-qualified future departure, same-product in-stock state, an enabled same-product booking control, a coherent price and charge basis, and no explicit sold-out or cancellation signal SHALL be marked currently offered. A `purchasable` CSS class without a working same-product control SHALL NOT suffice. International editorial listings without equivalent verified product status or tour-specific booking SHALL remain noncurrent. A current published offer SHALL not claim confirmed seats, per-person basis or final price when these are not explicitly evidenced. A contextual tour-page contact action SHALL be recorded separately from a product cart and generic footer contact; it SHALL NOT alone prove stock, traveler price basis or exact origin.
 
 #### Scenario: Sold-out future domestic tour
 - **WHEN** a future card says `تکمیل ظرفیت` or its matching product is out of stock
@@ -67,6 +83,10 @@ Only a freshly listed domestic WooCommerce product with a year-qualified future 
 #### Scenario: Generic Telegram inquiry
 - **WHEN** an international editorial tour has a future date and a generic Telegram contact action but no verified current product state
 - **THEN** that contact link alone does not make the tour current
+
+#### Scenario: Contextual inquiry without complete offer evidence
+- **WHEN** the Vietnam detail has a `شروع سفر` action but lacks an explicit outbound origin and final traveler price basis
+- **THEN** the action is preserved as a tour-page inquiry signal while the offer remains noncurrent with the distinct unresolved reasons
 
 ### Requirement: Bounded Narvan collection
 The crawler SHALL use pooled paced direct HTTP for evidenced public HTML/XML, bound requests, elapsed time, response bytes and queued detail work, persist completed units incrementally and resume after budget interruption. It SHALL report actual resource observations and unsupported live quote capability.

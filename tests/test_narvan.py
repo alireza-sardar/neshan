@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from travel_crawlers.agencies.narvan.extract import category_listing,detail,listing
 from travel_crawlers.agencies.narvan.http import Client,SourceError
-from travel_crawlers.agencies.narvan.normalize import listing_dates,normalize
+from travel_crawlers.agencies.narvan.normalize import calendar_dates,listing_dates,normalize
 from travel_crawlers.agencies.narvan.normalize import reviewed_route
 from travel_crawlers.agencies.narvan import normalize as normalize_module
 from travel_crawlers.agencies.narvan.scope import category_url,public_url,sitemap_url,tour_url
@@ -111,6 +111,122 @@ class NarvanTests(unittest.TestCase):
         self.assertEqual(data['product_meta']['product:price:amount'],'60000000')
         self.assertEqual(len(data['program']),2)
         self.assertIn('مرداب دریوک',data['program'][0]['text'])
+
+    def test_page_owned_calendar_map_and_contact_are_distinct(self):
+        url='https://narvanecotour.com/hesar-naseri-cycling/'
+        data=detail((FIX/'cycling-owned-signals.html').read_text(),url,'domestic')
+        self.assertEqual(data['map_places'],['تهران'])
+        self.assertEqual(data['calendar'][0]['month_labels']['9'],'مهر')
+        self.assertEqual(data['calendar'][0]['events'][0]['start'],'1405-09-24')
+        self.assertEqual(data['inquiry_action']['kind'],'telegram_inquiry')
+        self.assertNotIn('example-public-contact',str(data['inquiry_action']))
+        start,end,status,mismatches=calendar_dates(data['calendar'])
+        self.assertEqual((start.iso_date,end.iso_date,status,mismatches),
+            ('2026-10-16','2026-10-16','valid',1))
+        vietnam=detail((FIX/'vietnam-owned-signals.html').read_text(),
+            'https://narvanecotour.com/international/vietnam-tour/','international')
+        self.assertEqual(vietnam['map_places'],[])
+        self.assertEqual(vietnam['calendar'][0]['events'][0]['end'],'1405-09-11')
+        self.assertEqual(vietnam['hotel_headings'],['هتل 5 ستاره Bel Marina Hoi An Resort'])
+        start,end,status,mismatches=calendar_dates(vietnam['calendar'])
+        self.assertEqual((start.iso_date,end.iso_date,status,mismatches),
+            ('2026-11-22','2026-12-02','valid',0))
+        rendered=calendar_dates([{'month':'مهر 1405','days':
+            [{'day':'24','css_key':'1405-09-24'}]}])
+        self.assertEqual((rendered[0].iso_date,rendered[2],rendered[3]),
+            ('2026-10-16','valid',1))
+
+    def test_reviewed_cycling_city_and_mode_do_not_transfer_to_other_map_place(self):
+        url='https://narvanecotour.com/hesar-naseri-cycling/'
+        data=detail((FIX/'cycling-owned-signals.html').read_text(),url,'domestic')
+        digest=hashlib.sha256('\n'.join(day['text'] for day in data['program']).encode()).hexdigest()
+        review={'program_sha256':digest,'stops':[{'day':1,'name':'حصار ناصری',
+            'evidence':'مسیر تاریخی حصار ناصری'}],
+            'origin_city':'تهران','origin_map_place':'تهران',
+            'origin_evidence':'مسیر امروز یک حلقه شهری حدود ۱۹ کیلومتری است',
+            'return_city':'تهران','return_evidence':'حلقه حصار ناصری را کامل می‌کنیم',
+            'transport_evidence':'دوچرخه‌ها را آماده می‌کنیم','transport_mode':'other'}
+        at='2026-10-14T12:00:00+00:00'
+        row={'id':'post-64329','family':'domestic','date_text':'۲۴ مهر ۱۴۰۵',
+            'stock':'instock','sold_out':False,'selector':'.e-loop-item.product[0]'}
+        ref=TourReference(id='narvan:post-64329',agency_id='narvan',source_url=url,
+            source_kind='detail_page',source_key='post-64329')
+        raw=RawTourObservation(reference=ref,observed_at=at,payload={
+            'detail':data,'listing':row,'listing_at':at,
+            'listing_url':'https://narvanecotour.com/domestic-tours/','sitemap':[]})
+        with patch.dict(normalize_module.REVIEWS,{'hesar-naseri-cycling':review}):
+            bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+            self.assertEqual(bundle.product.origin_options[0].city,'تهران')
+            self.assertIsNone(bundle.product.origin_options[0].address)
+            self.assertEqual(bundle.product.return_destination.city,'تهران')
+            self.assertEqual(bundle.transport_options[0].segments[0].mode,'other')
+            self.assertEqual(bundle.product.extra_attributes['calendar_key_mismatches'],1)
+            self.assertFalse(bundle.product.currently_offered)
+            self.assertIn('inquiry_only_no_verified_booking',bundle.product.extra_attributes['qualification'])
+            altered=copy.deepcopy(raw)
+            altered.payload['detail']['map_places']=['فارس']
+            other=normalize(altered,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+            self.assertEqual(other.product.origin_options,[])
+            self.assertIn('unknown_exact_origin',other.product.extra_attributes['qualification'])
+
+    def test_calendar_conflict_and_inquiry_do_not_publish_vietnam(self):
+        url='https://narvanecotour.com/international/vietnam-tour/'
+        data=detail((FIX/'vietnam-owned-signals.html').read_text(),url,'international')
+        at='2026-10-14T12:00:00+00:00'
+        row={'id':'url:narvanecotour.com/international/vietnam-tour/',
+            'family':'international','date_text':'1 تا 11 آذر 1405','stock':'unknown',
+            'sold_out':False,'selector':'article.elementor-element-f764766[0]'}
+        ref=TourReference(id='narvan:'+row['id'],agency_id='narvan',source_url=url,
+            source_kind='detail_page',source_key=row['id'])
+        raw=RawTourObservation(reference=ref,observed_at=at,payload={
+            'detail':data,'listing':row,'listing_at':at,
+            'listing_url':'https://narvanecotour.com/international/','sitemap':[]})
+        bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertEqual(bundle.departures[0].start.iso_date,'2026-11-22')
+        self.assertFalse(bundle.product.extra_attributes['calendar_date_conflict'])
+        self.assertIn('inquiry_only_no_verified_booking',bundle.product.extra_attributes['qualification'])
+        self.assertFalse(bundle.product.currently_offered)
+        altered=copy.deepcopy(raw)
+        altered.payload['detail']['calendar'][0]['events'][0]['end']='1405-09-12'
+        conflict=normalize(altered,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertTrue(conflict.product.extra_attributes['calendar_date_conflict'])
+        self.assertIn('calendar_date_conflict',conflict.product.extra_attributes['qualification'])
+
+    def test_reviewed_stay_segments_keep_repeated_hotel_and_unknown_nights(self):
+        url='https://narvanecotour.com/international/vietnam-tour/'
+        data=detail((FIX/'vietnam-owned-signals.html').read_text(),url,'international')
+        data['hotel_headings']=['هتل 5 ستاره Alpha Hoi An','هتل 5 ستاره Beta Hanoi']
+        data['program']=[{'heading':f'روز {i}','text':body,'selector':f'.jet-listing-grid__item[{i}]'}
+            for i,body in enumerate(('شب در Alpha Hoi An','شب در Beta Hanoi',
+                'بازگشت و شب در Alpha Hoi An'),1)]
+        digest=hashlib.sha256('\n'.join(day['text'] for day in data['program']).encode()).hexdigest()
+        hotels=[{'name':name,'city':city,'kind':'hotel','heading':f'هتل 5 ستاره {name}'}
+            for name,city in (('Alpha Hoi An','هوی‌آن'),('Beta Hanoi','هانوی'))]
+        review={'program_sha256':digest,'stops':[], 'hotels':hotels,'stays':[
+            {'hotel':'Alpha Hoi An','days':[1],'evidence':'Alpha Hoi An'},
+            {'hotel':'Beta Hanoi','days':[2],'evidence':'Beta Hanoi'},
+            {'hotel':'Alpha Hoi An','days':[3],'evidence':'Alpha Hoi An'}]}
+        at='2026-10-14T12:00:00+00:00'
+        source_key='url:narvanecotour.com/international/vietnam-tour/'
+        ref=TourReference(id='narvan:'+source_key,agency_id='narvan',source_url=url,
+            source_kind='detail_page',source_key=source_key)
+        row={'id':source_key,'family':'international','date_text':'1 تا 11 آذر 1405',
+            'stock':'unknown','sold_out':False,'selector':'article.elementor-element-f764766[0]'}
+        raw=RawTourObservation(reference=ref,observed_at=at,payload={'detail':data,
+            'listing':row,'listing_at':at,'listing_url':'https://narvanecotour.com/international/',
+            'sitemap':[]})
+        with patch.dict(normalize_module.REVIEWS,{'vietnam-tour':review}):
+            bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+            NormalizedTourBundle.model_validate(bundle.model_dump(mode='json'))
+            self.assertEqual([h.name for h in bundle.hotels],['Alpha Hoi An','Beta Hanoi'])
+            stays=bundle.accommodation_options[0].stay_items
+            self.assertEqual([x.hotel_id for x in stays],
+                [bundle.hotels[0].id,bundle.hotels[1].id,bundle.hotels[0].id])
+            self.assertTrue(all(x.nights is None for x in stays))
+            self.assertEqual(bundle.product.extra_attributes['stay_review_status'],'reviewed')
+            raw.payload['detail']['hotel_headings'][1]='هتل نامشخص'
+            changed=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+            self.assertIn('needs_stay_review',changed.product.extra_attributes['qualification'])
 
     def test_normalized_bundle_withholds_unknown_traveler_basis(self):
         bundle=normalize(self.observation(),now=datetime(2026,10,14,13,tzinfo=timezone.utc))
@@ -265,7 +381,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 row['listing_url']=DOMESTIC
                 store=crawler._store()
                 store.commit_listings({row['url']:row},'2026-10-14T12:00:00+00:00')
-                store.save(row['id'],{'version':'narvan-dom-3','url':row['url']},
+                store.save(row['id'],{'version':'narvan-dom-4','url':row['url']},
                     '2020-01-01T00:00:00+00:00')
                 ref=TourReference(id='narvan:'+row['id'],agency_id='narvan',source_url=row['url'],
                     source_kind='detail_page',source_key=row['id'])

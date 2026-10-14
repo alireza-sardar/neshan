@@ -91,12 +91,63 @@
   },
   "hesar-naseri-cycling": {
     "program_sha256": "296bd23df324ac871c09c74fafbc64c18753e34a148df5143b7818d92436d105",
+    "origin_city": "تهران",
+    "origin_map_place": "تهران",
+    "origin_evidence": "مسیر امروز یک حلقه شهری حدود ۱۹ کیلومتری است",
+    "transport_mode": "other",
+    "transport_evidence": "دوچرخه‌ها را آماده می‌کنیم",
+    "return_city": "تهران",
+    "return_evidence": "حلقه حصار ناصری را کامل می‌کنیم",
     "stops": [
       {
         "day": 1,
         "name": "حصار ناصری",
         "evidence": "مسیر تاریخی حصار ناصری"
       }
+    ]
+  },
+  "vietnam-tour": {
+    "program_sha256": "05fb12c80c961fa1775019a37db9f2d86a78ce9bb14c7397ab153d6f5dc8d20f",
+    "return_city": "تهران",
+    "return_evidence": "به سمت تهران پرواز خواهیم کرد",
+    "hotels": [
+      {"name": "Bel Marina Hoi An Resort", "city": "هوی‌آن", "kind": "hotel", "heading": "هتل 5 ستاره Bel Marina Hoi An Resort"},
+      {"name": "Dolce by Wyndham Hanoi Golden Lake", "city": "هانوی", "kind": "hotel", "heading": "هتل 5 ستاره Dolce by Wyndham Hanoi Golden Lake"},
+      {"name": "Hotel de la Coupole Sapa – MGallery Collection", "city": "ساپا", "kind": "hotel", "heading": "هتل 5 ستاره Hotel de la Coupole Sapa – MGallery Collection"},
+      {"name": "Catherine Cruises Ha Long Bay", "city": "هالونگ‌بی", "kind": "cruise", "heading": "کروز 5 ستاره Catherine Cruises Ha Long Bay"}
+    ],
+    "stays": [
+      {"hotel": "Bel Marina Hoi An Resort", "days": [2, 3, 4], "evidence": "Bel Marina Hoi An Resort"},
+      {"hotel": "Dolce by Wyndham Hanoi Golden Lake", "days": [5, 6], "evidence": "Dolce by Wyndham Hanoi Golden Lake"},
+      {"hotel": "Hotel de la Coupole Sapa – MGallery Collection", "days": [7, 8], "evidence": "Hotel de la Coupole Sapa - MGallery Collection"},
+      {"hotel": "Dolce by Wyndham Hanoi Golden Lake", "days": [9], "evidence": "Dolce by Wyndham Hanoi Golden Lake"},
+      {"hotel": "Catherine Cruises Ha Long Bay", "days": [10], "evidence": "Catherine Cruises Ha Long Bay"}
+    ],
+    "stops": [
+      {"day": 2, "name": "هوشی‌مین", "evidence": "به هوشی‌مین می‌رسیم"},
+      {"day": 2, "name": "تونل‌های کوچی", "evidence": "بازدید از تونل‌های کوچی"},
+      {"day": 2, "name": "هوی‌آن", "evidence": "به سمت هوی‌آن حرکت می‌کنیم"},
+      {"day": 3, "name": "دهکده نارگیل", "evidence": "راهی دهکده نارگیل می‌شویم"},
+      {"day": 3, "name": "هوی‌آن", "evidence": "به هوی‌آن برمی‌گردیم"},
+      {"day": 3, "name": "پل ژاپنی", "evidence": "از پل ژاپنی"},
+      {"day": 4, "name": "بانا هیلز", "evidence": "راهی بانا هیلز می‌شویم"},
+      {"day": 4, "name": "پل طلایی", "evidence": "از پل طلایی"},
+      {"day": 4, "name": "دهکده فرانسوی", "evidence": "دهکده فرانسوی"},
+      {"day": 4, "name": "هوی‌آن", "evidence": "به هوی‌آن برمی‌گردیم"},
+      {"day": 5, "name": "هانوی", "evidence": "به هانوی پرواز می‌کنیم"},
+      {"day": 6, "name": "نین‌بین", "evidence": "راهی نین‌بین می‌شویم"},
+      {"day": 6, "name": "تام‌کوک", "evidence": "در تام‌کوک"},
+      {"day": 6, "name": "هانوی", "evidence": "به هانوی برمی‌گردیم"},
+      {"day": 7, "name": "ساپا", "evidence": "راهی ساپا می‌شویم"},
+      {"day": 8, "name": "دره موئنگ هوا", "evidence": "از دره موئنگ هوا"},
+      {"day": 8, "name": "لائو چای", "evidence": "لائو چای"},
+      {"day": 8, "name": "تاوان", "evidence": "تاوان"},
+      {"day": 9, "name": "ساپا", "evidence": "در ساپا می‌گذرانیم"},
+      {"day": 9, "name": "هانوی", "evidence": "از ساپا به هانوی"},
+      {"day": 10, "name": "هانوی", "evidence": "به هانوی می‌رسیم"},
+      {"day": 10, "name": "هالونگ‌بی", "evidence": "راهی هالونگ‌بی می‌شویم"},
+      {"day": 11, "name": "هالونگ‌بی", "evidence": "چشم‌انداز آرام هالونگ‌بی"},
+      {"day": 11, "name": "هانوی", "evidence": "بعد از بازگشت به هانوی"}
     ]
   },
   "kurdistan-tour": {
