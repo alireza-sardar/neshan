@@ -33,6 +33,7 @@ The [permanent agency crawler rules](../AGENTS.md#mandatory-agency-crawler-archi
 | [hipersia-archive](specs/hipersia-archive/spec.md) | Retain the retired Hipersia implementation and historical evidence without active registration or collection. | 6 / 31 |
 | [dalahoo-archive](specs/dalahoo-archive/spec.md) | Collect bounded Dalahoo public departures, preserve source ownership and publish only individually qualified offers. | 6 / 25 |
 | [arand-tour-crawler](specs/arand-tour-crawler/spec.md) | Discover Arand's tour candidates and publish only fresh, source-qualified normalized executions under bounded collection. | 4 / 21 |
+| [narvan-tour-crawler](specs/narvan-tour-crawler/spec.md) | Archive and normalize bounded Narvan tour candidates while withholding offers without evidenced booking and traveler price basis. | 4 / 16 |
 | [tahagasht-search-observations](specs/tahagasht-search-observations/spec.md) | Preserve explicitly performed dated flight/hotel searches independently of published tour package offers. | 4 / 4 |
 | [tour-normalization](specs/tour-normalization/spec.md) | Represent tours as validated source-based products, choices, departures, transport, prices and evidence. | 8 / 13 |
 | [tour-current-availability](specs/tour-current-availability/spec.md) | Admit only tours supported by fresh positive source evidence while excluding sold-out and expired offers. | 9 / 22 |
@@ -150,6 +151,12 @@ Verification / supporting evidence: [provider regressions](../tests/test_dalahoo
 Implementation / policy: [provider](../travel_crawlers/agencies/arand/provider.py), [source parser](../travel_crawlers/agencies/arand/extract.py), [normalizer](../travel_crawlers/agencies/arand/normalize.py), [reviewed routes](../travel_crawlers/agencies/arand/route_reviews.json), [source qualification report](../docs/ARAND_CRAWLER.md).
 
 Verification / supporting evidence: [source-shaped regressions](../tests/test_arand_provider.py), [archived change evidence](changes/archive/2026-10-13-onboard-arand-tour/verification.md).
+
+### narvan-tour-crawler
+
+Implementation / policy: [provider](../travel_crawlers/agencies/narvan/provider.py), [HTML templates](../travel_crawlers/agencies/narvan/extract.py), [normalization](../travel_crawlers/agencies/narvan/normalize.py), [reviewed routes](../travel_crawlers/agencies/narvan/route_reviews.json), [source qualification](../docs/NARVAN_CRAWLER.md).
+
+Verification / supporting evidence: [source-shaped regressions](../tests/test_narvan.py), [source fixtures](../tests/fixtures/narvan/), [change evidence](changes/archive/2026-10-14-onboard-narvan-ecotour/verification.md).
 
 ### hipersia-archive
 
