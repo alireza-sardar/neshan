@@ -3,8 +3,9 @@ import hashlib
 import json
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime,timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from travel_crawlers.agencies.dalahoo.narratives import fingerprint, review_for, reviews
 from travel_crawlers.agencies.dalahoo.normalize import normalize
@@ -173,10 +174,12 @@ class NarrativeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp,TourCatalog(Path(tmp)/'catalog.sqlite3') as c:
             for id in [33675,33612,33374,33375]:c.save_bundle(bundle(id))
             service=TourQueryService(c)
-            self.assertEqual(service.search_tours(TourFilters(agency_id='dalahoo'))['total'],4)
-            rows=service.search_tours(TourFilters(agency_id='dalahoo',destination='فارالیا'))['results']
-            self.assertEqual([r['tour_id'] for r in rows],['dalahoo:33375'])
-            self.assertEqual(service.search_tours(TourFilters(agency_id='dalahoo',destination='سلین'))['total'],0)
+            with patch('travel_crawlers.service.datetime',wraps=datetime) as clock:
+                clock.now.return_value=datetime(2026,10,12,12,tzinfo=timezone.utc)
+                self.assertEqual(service.search_tours(TourFilters(agency_id='dalahoo'))['total'],4)
+                rows=service.search_tours(TourFilters(agency_id='dalahoo',destination='فارالیا'))['results']
+                self.assertEqual([r['tour_id'] for r in rows],['dalahoo:33375'])
+                self.assertEqual(service.search_tours(TourFilters(agency_id='dalahoo',destination='سلین'))['total'],0)
             saved=c.get_tour('dalahoo:33675')
             self.assertEqual(saved.offers[0].accommodation_option_id,saved.accommodation_options[0].id)
             self.assertTrue(c.get_evidence(saved.hotels[0].id,'name'))
