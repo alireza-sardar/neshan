@@ -1,0 +1,162 @@
+"""Narvan card/product DOM digestion with source-group ownership."""
+import hashlib
+import re
+
+from travel_crawlers.core.html import Document, Node
+
+from .scope import canonical, category_url, tour_url
+
+VERSION='narvan-dom-3'
+
+
+def text(node):
+    return node.text(skip=('script','style','noscript')) if node else ''
+
+
+def _class(node):
+    return str(node.attrs.get('class','')).split() if node else []
+
+
+def _post_id(node):
+    return next((part[5:] for part in _class(node) if re.fullmatch(r'post-\d+',part)),None)
+
+
+def _date_fragment(value):
+    hit=re.search(r'(?<!\d)(?:[۰-۹\d]{1,2}\s*(?:تا\s*[۰-۹\d]{1,2}\s*)?(?:فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)(?:\s*تا\s*[۰-۹\d]{1,2}\s*(?:فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند))?\s*[۰-۹\d]{4})',value)
+    return hit[0] if hit else None
+
+
+def listing(html,url,family):
+    root=Document(html).root
+    selector='.e-loop-item.product' if family=='domestic' else 'article.elementor-element-f764766'
+    nodes=root.all(selector)
+    records={}
+    for ordinal,node in enumerate(nodes):
+        anchor=node.one('h2 a') if family=='domestic' else node.one('a[href]')
+        target=tour_url(anchor.attrs.get('href','')) if anchor else None
+        if not target or (family=='international') != ('/international/' in target):
+            raise ValueError('narvan_listing_card_identity_drift')
+        title=text(node.one('h2')) if family=='domestic' else text(node.one('h3'))
+        if not title:
+            raise ValueError('narvan_listing_title_drift')
+        identity='post-'+_post_id(node) if family=='domestic' else 'url:'+target.split('://',1)[1]
+        if identity=='post-None':
+            raise ValueError('narvan_listing_post_id_drift')
+        body=text(node)
+        row=records.get(target)
+        if row:
+            if row['id']!=identity:
+                raise ValueError('narvan_duplicate_card_conflict')
+            row['rendered_count']+=1
+            variant={'title':title[:250],'date_text':_date_fragment(body),'card_text':body[:1200],
+                'selector':f'{selector}[{ordinal}]'}
+            if variant['date_text'] not in [v['date_text'] for v in row['display_variants']]:
+                row['display_variants'].append(variant)
+            continue
+        variant={'title':title[:250],'date_text':_date_fragment(body),'card_text':body[:1200],
+            'selector':f'{selector}[{ordinal}]'}
+        records[target]=dict(id=identity,url=target,family=family,title=title[:250],
+            date_text=_date_fragment(body),card_text=body[:1200],
+            stock='outofstock' if 'outofstock' in _class(node) else 'instock' if 'instock' in _class(node) else 'unknown',
+            sold_out='تکمیل ظرفیت' in body,selector=f'{selector}[{ordinal}]',rendered_count=1,
+            display_variants=[variant])
+        if len(records)>300:
+            raise ValueError('narvan_listing_candidate_limit')
+    if not nodes or not records:
+        raise ValueError('narvan_listing_markup_drift')
+    return list(records.values())
+
+
+def category_listing(html,url):
+    """Parse the observed WooCommerce category grid and its own pagination."""
+    if not category_url(url):raise ValueError('narvan_category_scope')
+    root=Document(html).root
+    nodes=root.all('li.product')
+    if not nodes:raise ValueError('narvan_category_card_markup_drift')
+    records={}
+    for ordinal,node in enumerate(nodes):
+        anchor=node.one('a.woocommerce-loop-product__link') or node.one('a[href]')
+        target=tour_url(anchor.attrs.get('href','')) if anchor else None
+        identity=_post_id(node)
+        title=text(node.one('h2.woocommerce-loop-product__title')) or text(node.one('h2'))
+        if not target or not identity or not title:
+            raise ValueError('narvan_category_card_identity_drift')
+        if target in records and records[target]['id']!='post-'+identity:
+            raise ValueError('narvan_category_duplicate_identity_conflict')
+        body=text(node)
+        records[target]=dict(id='post-'+identity,url=target,family='domestic',title=title[:250],
+            date_text=_date_fragment(body),card_text=body[:1200],
+            stock='outofstock' if 'outofstock' in _class(node) else 'instock' if 'instock' in _class(node) else 'unknown',
+            sold_out='تکمیل ظرفیت' in body,selector=f'li.product[{ordinal}]',rendered_count=1,
+            display_variants=[{'title':title[:250],'date_text':_date_fragment(body),
+                'card_text':body[:1200],'selector':f'li.product[{ordinal}]'}])
+        if len(records)>100:raise ValueError('narvan_category_card_limit')
+    links=set()
+    slug=url.split('/')[3]
+    for node in root.all('a.page-numbers'):
+        raw=canonical(node.attrs.get('href',''))
+        if raw and re.fullmatch(rf'https://narvanecotour\.com/{re.escape(slug)}/page/[1-9][0-9]*/',raw):
+            page=category_url(raw)
+            if not page:raise ValueError('narvan_category_page_limit')
+            links.add(page)
+    return list(records.values()),sorted(links)
+
+
+def _program(root):
+    days=[]
+    for ordinal,item in enumerate(root.all('.jet-listing-grid__item')):
+        heading=item.one('h3.jet-listing-dynamic-field__content')
+        if not heading:
+            continue
+        parts=[text(node)[:12000] for node in item.all('.jet-listing-dynamic-field__content') if node is not heading and text(node)]
+        if not parts:
+            continue
+        days.append(dict(heading=text(heading)[:250],parts=parts[:8],
+            text='\n'.join(parts)[:16000],selector=f'.jet-listing-grid__item[{ordinal}]'))
+        if len(days)>45:
+            raise ValueError('narvan_program_day_limit')
+    return days
+
+
+def detail(html,url,family):
+    doc=Document(html).root
+    root=doc.one('[data-elementor-type="product"]') if family=='domestic' else doc
+    if not root:
+        raise ValueError('narvan_detail_product_markup_drift')
+    title=text(root.one('h1'))
+    if not title:
+        raise ValueError('narvan_detail_heading_drift')
+    source_id=_post_id(root) if family=='domestic' else None
+    if family=='domestic' and not source_id:
+        raise ValueError('narvan_detail_post_id_drift')
+    meta={n.attrs.get('property'):n.attrs.get('content') for n in doc.all('meta[property]')
+        if n.attrs.get('property','').startswith('product:')}
+    form=root.one('form.cart') if family=='domestic' else None
+    button=form.one('button.single_add_to_cart_button') if form else None
+    quantity=form.one('input[name="quantity"]') if form else None
+    action=canonical(form.attrs.get('action',''),url) if form else None
+    cart=bool(form and button and action==canonical(url) and button.attrs.get('name')=='add-to-cart'
+        and button.attrs.get('value')==source_id and 'disabled' not in button.attrs)
+    top=[text(n)[:350] for n in root.all('.elementor-image-box-content') if text(n)][:18]
+    facts=[text(n)[:500] for n in root.all('.elementor-icon-box-content') if text(n)][:30]
+    services=[]
+    for ordinal,item in enumerate(root.all('.jet-listing-grid__item')):
+        if item.one('h3.jet-listing-dynamic-field__content'):
+            continue
+        values=[text(n)[:600] for n in item.all('.jet-listing-dynamic-field__content') if text(n)]
+        if values:
+            services.append(dict(values=values[:8],selector=f'.jet-listing-grid__item[{ordinal}]'))
+        if len(services)>60:
+            raise ValueError('narvan_service_limit')
+    days=_program(root)
+    image=root.one('img[src]')
+    image_url=canonical(image.attrs.get('src',''),url) if image else None
+    if image_url and '/wp-content/uploads/' not in image_url:
+        image_url=None
+    return dict(version=VERSION,url=canonical(url),family=family,source_id=source_id,title=title[:300],
+        page_title=text(doc.one('title'))[:300],top=top,facts=facts,services=services,
+        program=days,stock='outofstock' if 'outofstock' in _class(root) else 'instock' if 'instock' in _class(root) else 'unknown',
+        purchasable='purchasable' in _class(root),cart_enabled=cart,
+        quantity_label=quantity.attrs.get('aria-label') if quantity else None,
+        product_meta={k:v for k,v in meta.items() if k in {'product:price:amount','product:price:currency','product:availability','product:retailer_item_id'}},
+        image_url=image_url,source_sha256=hashlib.sha256(html.encode()).hexdigest())
