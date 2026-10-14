@@ -283,9 +283,14 @@ class NormalizationTests(unittest.TestCase):
             rows=catalog.db.execute("SELECT hotel_name,price_line_id FROM offer_rate_context WHERE tour_id='dalahoo:33375'").fetchall()
             self.assertEqual(len(rows),30)
             self.assertTrue(catalog.get_evidence(saved.hotels[0].id,'name'))
-            result=TourQueryService(catalog).search_tours(TourFilters(agency_id='dalahoo',destination='شیرگاه',transport_mode='bus'))
-            self.assertEqual([r['tour_id'] for r in result['results']],['dalahoo:33417'])
-            self.assertEqual(TourQueryService(catalog).search_tours(TourFilters(agency_id='dalahoo'))['total'],3)
+            service=TourQueryService(catalog)
+            with patch('travel_crawlers.service.datetime',wraps=datetime) as clock:
+                clock.now.return_value=datetime(2026,10,12,12,tzinfo=timezone.utc)
+                result=service.search_tours(TourFilters(agency_id='dalahoo',destination='شیرگاه',transport_mode='bus'))
+                self.assertEqual([r['tour_id'] for r in result['results']],['dalahoo:33417'])
+                self.assertEqual(service.search_tours(TourFilters(agency_id='dalahoo'))['total'],3)
+                clock.now.return_value=datetime(2026,10,14,12,tzinfo=timezone.utc)
+                self.assertEqual(service.search_tours(TourFilters(agency_id='dalahoo'))['total'],2)
 
     def test_schema_drift_and_identity_fail_closed(self):
         with self.assertRaises(ValueError):listing('<h1>unknown</h1>','https://dalahoo.com/tourlist.cfm?type=2')
