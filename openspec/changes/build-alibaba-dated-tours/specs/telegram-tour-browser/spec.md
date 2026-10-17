@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Concise truthful offer presentation
-The preview SHALL render only evidenced route nodes, compact unknown facts, meaningful duration and availability labels, and one card for otherwise identical same-tour offers differing only by date. It SHALL retain all offers in the detail picker, SHALL show only the selected offer's owned accommodation and room-rate group in the detail body, and shall not merge across agencies or merge offers with different origin, price or hotel. When an offer's partial base has no single-currency `price.original` but has sourced `price.components`, cards and details SHALL display those components in their original currencies without summing unlike currencies or calling them a payable total. Mixed components SHALL use one deterministic display order—IRR/toman, then USD, then EUR, then any future currency code—on cards, choices, summaries and other formatted price labels. Known mandatory `additional_costs` SHALL be labelled separately, and missing or malformed amounts SHALL never render as `undefined`, `null`, an invented zero or a trailing separator. Distinct choices SHALL show a source-owned rate, room, hotel, board or basis label when that fact distinguishes them; truly identical choices MAY collapse, and no difference SHALL be invented. A registration-channel card SHALL show its capacity-confirmation message once. A compact route SHALL collapse only consecutive identical display names, while the expanded route and data SHALL retain all source-owned stops. The agency count beside search results SHALL count only agencies with positive result counts under the current filters. Matched filter badges SHALL use readable Persian labels for generic match keys, including a text search, rather than exposing internal key names.
+The preview SHALL render only evidenced route nodes, compact unknown facts, meaningful duration and availability labels, and one card for a grouped route + hotel + stay product whose offers differ by date, room or owned rate. It SHALL retain all offers in the detail picker, SHALL show only the selected offer's owned accommodation and room-rate group in the detail body, and shall not merge across agencies or merge products with different origin, hotel or stay duration. When an offer's partial base has no single-currency `price.original` but has sourced `price.components`, cards and details SHALL display those components in their original currencies without summing unlike currencies or calling them a payable total. Mixed components SHALL use one deterministic display order—IRR/toman, then USD, then EUR, then any future currency code—on cards, choices, summaries and other formatted price labels. Known mandatory `additional_costs` SHALL be labelled separately, and missing or malformed amounts SHALL never render as `undefined`, `null`, an invented zero or a separator glyph without adjacent content. Distinct choices SHALL show a source-owned rate, room, hotel, board or basis label when that fact distinguishes them; truly identical choices MAY collapse, and no difference SHALL be invented. A registration-channel card SHALL show its capacity-confirmation message once. A compact route SHALL collapse only consecutive identical display names, while the expanded route and data SHALL retain all source-owned stops. The agency count beside search results SHALL count only agencies with positive result counts under the current filters. Matched filter badges SHALL use readable Persian labels for generic match keys, including a text search, rather than exposing internal key names.
 
 #### Scenario: Unknown origin with meeting point
 - **WHEN** an offer has no origin city and its only stop equals its meeting point
@@ -10,6 +10,10 @@ The preview SHALL render only evidenced route nodes, compact unknown facts, mean
 #### Scenario: Same-tour departures
 - **WHEN** same-agency offers of one tour differ only by date
 - **THEN** one card shows the count of other dates while detail preserves their choice
+
+#### Scenario: Grouped hotel package
+- **WHEN** a hotel package product owns several date or room-rate offers for the same route, hotel and stay
+- **THEN** search shows one card and detail presents the source-distinct choices without merging their prices, dates or room facts
 
 #### Scenario: Repeated equivalent search rows
 - **WHEN** one agency and tour produce repeated rows with the same displayed facts and date
@@ -30,6 +34,10 @@ The preview SHALL render only evidenced route nodes, compact unknown facts, mean
 #### Scenario: No usable price amount
 - **WHEN** a quote-required or malformed price has no displayable original amount or components
 - **THEN** the UI requests inquiry and omits empty separators and fabricated numbers
+
+#### Scenario: Wrapped price summary
+- **WHEN** a detail price amount wraps below its kind label
+- **THEN** spacing separates the label and amount without rendering a literal middle-dot at the end of either line
 
 #### Scenario: Selected accommodation group
 - **WHEN** a detail has two accommodation offers with different hotel and room-rate groups

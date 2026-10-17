@@ -21,3 +21,10 @@
 - [x] 4.1 Make shared mixed-currency formatting deterministic, remove empty summary separators and expose source-owned distinguishing rate labels.
 - [x] 4.2 Implement the gated reviewed-route rolling refresh plan with exact window, request, time and pacing bounds.
 - [x] 4.3 Add projection/UI/scheduler regressions, refresh the private catalog, repeat the parked preview captures and record verification.
+
+## 5. Pre-publication volume and CPU corrections
+
+- [x] 5.1 Measure distinct route/date/hotel and route/hotel/stay counts; retain all raw rows while emitting grouped bundles with owned detail options.
+- [x] 5.2 Project one truthful search representative per grouped package and remove the literal detail price separator.
+- [x] 5.3 Profile the fixed offline cohort, reduce measured normalization/catalog CPU, and record comparable before/after results.
+- [x] 5.4 Rebuild the private preview, record default and Istanbul top-20 agency counts, refresh parked light/dark captures, and rerun focused/baseline/strict checks.

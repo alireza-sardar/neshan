@@ -30,9 +30,21 @@ The provider SHALL emit validated NormalizedTourBundles preserving exact origins
 - **WHEN** two hotel-result rows share a dated route search
 - **THEN** each rate remains attached to its own hotel and exact date/party scope without copying neighboring flight or room details
 
+#### Scenario: Hotel package product grouping
+- **WHEN** retained rows share the same exact route, source hotel identity and stay duration across dates or searched room parties
+- **THEN** normalization emits one product with separate source-owned departures, accommodation choices and offers, while rows with a different hotel or stay duration remain separate products and every raw row remains in the archive
+
+#### Scenario: Search representative and detail options
+- **WHEN** a grouped hotel package has multiple current date or room choices
+- **THEN** search emits one route + hotel + stay result whose indexed dates cover every eligible choice and whose price is a truthful same-currency starting price, while detail exposes each choice through the generic option picker
+
 #### Scenario: Offline repair
 - **WHEN** archive normalization runs including force mode
 - **THEN** it performs zero network requests and missing required capture blocks report recapture_required
+
+#### Scenario: Bounded normalization work
+- **WHEN** a refresh normalizes a retained multi-date hotel cohort
+- **THEN** it validates and writes one catalog bundle per route + hotel + stay group rather than replacing the same product once per source row
 
 ### Requirement: Positive current-offer classification
 Only fresh positively evidenced future dated offers with an enabled matching booking path or verified API availability SHALL qualify. Sold-out, disabled, past, stale, failed and uncertain choices SHALL remain noncurrent with archived reasons. Source expiry SHALL bound normalized validity.

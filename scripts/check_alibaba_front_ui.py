@@ -4,6 +4,7 @@ import asyncio
 import json
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 from urllib.parse import quote,urlsplit
 
@@ -59,12 +60,14 @@ async def run(url,out):
                     await shot('alibaba-default-390-'+theme)
 
                     await visit({'agency_ids':['alibaba'],'query':'استانبول'},theme)
-                    package=page.locator('.unified-card').first
+                    package=page.locator('.unified-card').filter(has_text='تاریخ دیگر').first
                     package_text=await package.inner_text()
-                    assert 'علی‌بابا' in package_text and 'استانبول' in package_text
+                    assert 'علی‌بابا' in package_text and 'استانبول' in package_text and '۱ تاریخ دیگر' in package_text
                     await shot('package-card-390-'+theme,package)
                     await package.locator('.card-open').click()
                     await page.locator('#tour-detail .detail-summary').wait_for()
+                    package_options=await page.locator('#tour-detail .detail-offer-card').all_text_contents()
+                    assert len(package_options)==2,package_options
                     await shot('package-detail-390-'+theme)
                     await page.locator('#tour-close').click()
 
@@ -105,11 +108,18 @@ async def run(url,out):
                     await shot('filters-390-'+theme)
                     await page.locator('[data-close=u-filters]').click()
 
-                    await visit({'agency_ids':['tahagasht','dalahoo']},theme)
+                    await visit({},theme)
                     labels=await page.locator('.unified-card .offer-top>span:first-child').all_text_contents()
-                    assert len(set(labels))>=2,labels
+                    default_counts=dict(Counter(labels))
+                    assert 'علی‌بابا' in default_counts and len(default_counts)>=3,default_counts
                     await shot('mixed-agencies-390-'+theme)
-                    observations.append({'theme':theme,'alibaba_count':count,'mixed_agencies':sorted(set(labels))})
+                    await visit({'query':'استانبول'},theme)
+                    istanbul_labels=await page.locator('.unified-card .offer-top>span:first-child').all_text_contents()
+                    istanbul_counts=dict(Counter(istanbul_labels))
+                    assert 'علی‌بابا' in istanbul_counts and len(istanbul_counts)>=2,istanbul_counts
+                    await shot('istanbul-top20-390-'+theme)
+                    observations.append({'theme':theme,'alibaba_count':count,
+                        'default_top20':default_counts,'istanbul_top20':istanbul_counts})
 
                 assert statuses and all(item['status']==200 for item in statuses),statuses
                 return {'passed':True,'url':url,'screenshots':shots,'observations':observations,

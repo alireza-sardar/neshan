@@ -51,25 +51,30 @@ Overlapping rejection reasons were `unknown_exact_origin` 10, `unknown_ordered_s
 
 ## Preview and final verification
 
-A SQLite online backup copied the shared catalog read-only into `var/alibaba/preview-catalog-followup.sqlite3`; the shared file was not modified. The bounded refresh above wrote Alibaba only into that private copy. An offline forced renormalization then made zero network requests and stripped source parenthetical country suffixes from city identities before projection. The final projection rebuild reported 2,953 products, 4,323 indexed offers and ready states for Tahagasht, Dalahoo and Alibaba.
+A SQLite online backup copied the shared catalog read-only into `var/alibaba/preview-catalog-grouped.sqlite3`; the shared file was not modified. Offline forced renormalization made zero network requests, grouped package rows by exact route/source-hotel/four-night stay, and retained every raw row and per-date offer. Projection `offer-search-9` rebuilt 2,245 products and 3,615 indexed search rows with Tahagasht, Dalahoo and Alibaba ready.
+
+The 1,473 package archive rows are also 1,473 distinct `(route, departure date, source hotel)` units. They form 765 truthful `(route, source hotel, stay)` products: 708 have two date choices and 57 have one. No grouped product changes meal plan between the two observed windows. One normalized hotel-name cluster has two different source hotel identifiers; those two remain separate because the source does not prove they are the same inventory object.
+
+CPU profiling used the same 1,505-unit retained archive and a fresh empty catalog before and after. Before grouping, 1,505 bundle saves took 13.894 process CPU seconds, 22.61 wall seconds and 1,415,104 KiB filesystem output. After grouping, 797 bundle saves took 11.649 CPU seconds, 17.37 wall seconds and 987,624 KiB output: CPU -16.2%, wall -23.2%, output -30.2%. The profile attributed the hot path to SQLite execute/transaction exits in `save_bundle` and `save_checkpoint`, not parsing or classification. A second comparison against populated private catalogs reduced forced-renormalization CPU from 256.756 to 193.398 seconds (-24.7%), wall from 269.245 to 200.928 seconds (-25.4%), and output from 3,460,512 to 2,505,408 KiB (-27.6%). The 74.458-second network crawl was not repeated because the retained evidence was sufficient for the CPU/code-path comparison and another source crawl was unnecessary.
 
 Private v2 results at capture time:
 
-- Alibaba meta/search: 1,598 current offer rows from 1,493 current products; the count includes group departure/rate alternatives and dated hotel rows;
+- Alibaba meta/search: 890 current search results: 765 grouped flight+hotel products, 87 group-tour offers and 38 day-trip offers. All 1,473 dated package evidence rows remain in the archive and inside 765 detail bundles;
 - `استانبول · ترکیه` appears in places and exact selection returns Alibaba packages; route-seed binding and parenthetical cleanup keep source route identity exact;
-- the Russia detail rendered four source-distinct choices (double/single occupancy for each of two dates), put toman before dollars for both mixed choices and emitted no empty trailing separator;
-- the owned parked CDP check made 30 v2 API requests, all HTTP 200, preserved every pre-existing operator tab, and captured 16 screenshots at 390 px across both themes, package/group cards and details, Istanbul places, filters, and Tahagasht/Dalahoo regression cards;
-- UI check process: 12.45 seconds, 0.27 CPU seconds, 44,832 KiB peak RSS. Captures and `ui.json` are private under `var/health/alibaba-front/`.
+- a grouped package card showed one other date and its detail exposed both independently priced/date-owned options; the Russia detail retained four source-distinct occupancy/date choices and the summary emitted no literal separator;
+- default top 20, identically in light and dark: Alibaba 9, Tahagasht 8, Dalahoo 3. Istanbul top 20: Alibaba 13, Tahagasht 7. Dalahoo has no evidenced Istanbul result;
+- the owned parked CDP check made 33 v2 API requests, all HTTP 200, preserved every pre-existing operator tab, and captured 18 screenshots at 390 px across both themes, grouped package/group cards and details, Istanbul places, filters, default mixed results and Istanbul top 20;
+- final UI check process: 22.75 seconds, 0.48 CPU seconds, 46,112 KiB peak RSS. Captures and `ui.json` are private under `var/health/alibaba-front/`.
 
 Verification commands and results:
 
 ```text
-.venv/bin/python -m unittest tests.test_alibaba tests.test_tour_refresh_deployment tests.test_unified_tours_v2 -v
-  49 passed
+.venv/bin/python -m unittest tests.test_alibaba tests.test_narvan_front tests.test_tour_refresh_deployment tests.test_unified_tours_v2 -v
+  57 passed
 node tests/unified_tours_ui.test.cjs
   passed
 .venv/bin/python -m unittest discover -s tests -v
-  542 passed, 1 skipped (optional attached Tahagasht DOM check)
+  544 passed, 1 skipped (optional attached Tahagasht DOM check)
 openspec validate build-alibaba-dated-tours --type change --strict --no-interactive
   passed
 openspec validate --specs --strict --no-interactive

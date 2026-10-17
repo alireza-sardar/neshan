@@ -12,7 +12,7 @@ from travel_crawlers.domain import CrawlerCapabilities,RawTourObservation,TourRe
 
 from .extract import group_record,package_context,package_record
 from .http import Client,SourceError
-from .normalize import AGENCY,VERSION,normalize
+from .normalize import AGENCY,VERSION,merge_package_bundles,normalize,package_group_key
 from .scope import CHUNK,GROUP_API,ORIGIN,PACKAGE_ROUTES,RESULT,package_windows,source_url
 from .store import Store
 
@@ -45,6 +45,7 @@ class AlibabaCrawler(BaseTravelCrawler):
         self.discovery_complete=False
         self.package_count=self.group_count=0
         self.package_window_counts={'planned':0,'complete':0,'empty':0,'failed':0}
+        self.package_group_rows={}
 
     @property
     def agency(self):return AGENCY
@@ -166,18 +167,39 @@ class AlibabaCrawler(BaseTravelCrawler):
         self.discovery_complete=True
 
     async def discover_tours(self,scope):
-        keys=set()
-        if scope.urls:
-            requested={source_url(x) for x in scope.urls}
-            for row in self._store().rows():
-                if row['url'] in requested:keys.add(row['id'])
-        for row in self._store().rows(keys):
-            yield TourReference(id='alibaba:'+row['id'],agency_id='alibaba',source_url=row['url'],
-                source_kind='api',source_key=row['id'])
+        requested={source_url(x) for x in scope.urls}
+        groups={};self.package_group_rows={}
+        for row in self._store().rows():
+            if requested and row['url'] not in requested:continue
+            if row['kind']!='package':
+                yield TourReference(id='alibaba:'+row['id'],agency_id='alibaba',source_url=row['url'],
+                    source_kind='api',source_key=row['id'])
+                continue
+            record=json.loads(row['payload'])
+            key=package_group_key(record)
+            group=groups.setdefault(key,{'url':row['url'],'rows':[]})
+            if group['url']!=row['url']:raise ValueError('alibaba_package_group_route_mismatch')
+            group['rows'].append(row['id'])
+        for key in sorted(groups):
+            source_key='package-group:'+key;self.package_group_rows[source_key]=groups[key]['rows']
+            yield TourReference(id='alibaba:'+source_key,agency_id='alibaba',source_url=groups[key]['url'],
+                source_kind='api',source_key=source_key)
 
     async def collect_tour(self,reference):
         if reference.agency_id!='alibaba' or source_url(reference.source_url)!=reference.source_url:
             raise ValueError('alibaba_reference_mismatch')
+        if reference.source_key.startswith('package-group:'):
+            keys=self.package_group_rows.get(reference.source_key)
+            if not keys:raise ValueError('alibaba_package_group_not_discovered')
+            records=[]
+            for key in keys:
+                row=self._store().get(key)
+                if not row or row['url']!=reference.source_url:raise ValueError('alibaba_reference_not_discovered')
+                payload=json.loads(row['payload'])
+                if payload.get('version')!='alibaba-api-1':raise ValueError('recapture_required')
+                records.append({'source_key':key,'observed_at':row['observed_at'],'record':payload})
+            return RawTourObservation(reference=reference,observed_at=max(x['observed_at'] for x in records),
+                payload={'records':records})
         row=self._store().get(reference.source_key)
         if not row or row['url']!=reference.source_url:raise ValueError('alibaba_reference_not_discovered')
         payload=json.loads(row['payload'])
@@ -185,6 +207,15 @@ class AlibabaCrawler(BaseTravelCrawler):
         return RawTourObservation(reference=reference,observed_at=row['observed_at'],payload={'record':payload})
 
     def normalize_tour(self,observation):
+        if 'records' in observation.payload:
+            bundles=[]
+            for item in observation.payload['records']:
+                reference=TourReference(id='alibaba:'+item['source_key'],agency_id='alibaba',
+                    source_url=observation.reference.source_url,source_kind='api',source_key=item['source_key'])
+                raw=RawTourObservation(reference=reference,observed_at=item['observed_at'],payload={'record':item['record']})
+                bundle=self.validate(normalize(raw,now=self.now));bundles.append(bundle)
+                self._store().decision(item['source_key'],bundle.product.extra_attributes['qualification'])
+            return self.validate(merge_package_bundles(bundles))
         bundle=self.validate(normalize(observation,now=self.now))
         self._store().decision(observation.reference.source_key,bundle.product.extra_attributes['qualification'])
         return bundle

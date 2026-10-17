@@ -565,6 +565,22 @@ class UnifiedTours:
                 selected=filters.offer_id or next(iter(matches),rows[0]['result_id'])
                 offers=[dict(self._public_result(r,detail_ps,now,filters),matches_filters=r['result_id'] in matches) for r in rows]
                 owned=[o for o in bundle.offers if o.id in ids]
+                if bundle.product.extra_attributes.get('search_grouping')=='product_options':
+                    from travel_crawlers.search_projection import offer_fact
+                    projected={value['offer_id']:value for value in offers};grouped=[];grouped_owned=[]
+                    for offer in bundle.offers:
+                        value,_,_,extra=offer_fact(bundle,offer)
+                        if not extra['qualified']:continue
+                        value['agency']['name_fa']=registry.tours_agency(value['agency']['id']).name_fa
+                        value['dates']=[d for d in value['dates'] if self._date_current(d,now)]
+                        if value['dates']:value['date']=value['dates'][0]
+                        prior=projected.get(offer.id)
+                        value['match']=prior['match'] if prior else dict(score=0.0,matched=[],unknown=[],relaxed=False)
+                        value['matches_filters']=bool(prior and prior['matches_filters'])
+                        if self.quotes is None:value['capabilities']['live_quote']=False
+                        grouped.append(value);grouped_owned.append(offer)
+                    offers,owned=grouped,grouped_owned
+                    if selected not in {value['offer_id'] for value in offers}:selected=offers[0]['offer_id']
                 descriptor={'supported':False,'origins':[],'reason':'agency_unsupported'}
                 if bundle.agency.id=='tahagasht' and self.quotes is not None and any(o['capabilities']['live_quote'] for o in offers):
                     try:

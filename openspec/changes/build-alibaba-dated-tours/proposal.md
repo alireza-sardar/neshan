@@ -7,6 +7,8 @@ Alibaba's qualification audit found anonymous dated hotel-package search and pub
 - Add an Alibaba BaseTravelCrawler provider, private raw archive, offline normalization and explicit dated search scopes.
 - Add a default-off scheduled refresh for the reviewed group cohort and six rolling package windows across the three evidenced route pages.
 - Make shared offer presentation deterministic for mixed currencies and source-distinct rate choices without agency-specific UI branches.
+- Consolidate dated hotel evidence into route + hotel + stay products whose owned date/room rates remain selectable in detail, so raw source rows do not become duplicate search cards.
+- Profile and reduce normalization/catalog CPU before enabling the six-hour production refresh.
 - Preserve offer-owned hotels, routes, dates, traveler basis and separate currency components; exclude uncertain, expired and closed choices.
 - Add an agency-owned search adapter and default-off ALIBABA_TOURS_ENABLED gate; stage a private unified Tours preview only.
 - Record independent parked operator-CDP observations, bounded crawl measurements and source limitations.
