@@ -10,6 +10,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from travel_crawlers.registry import get_agency
+from travel_crawlers.agencies.narvan.scope import tour_url
+
+
+def narvan_refresh_urls(catalog_path: Path) -> list[str]:
+    """Read a bounded, previously reviewed listed cohort; never inventory here."""
+    if not catalog_path.is_file():
+        raise ValueError('narvan_catalog_seed_missing')
+    with sqlite3.connect(catalog_path.resolve().as_uri() + '?mode=ro', uri=True) as db:
+        rows = db.execute("SELECT canonical_url FROM products WHERE agency_id='narvan' AND visibility='visible' ORDER BY id").fetchall()
+    if not 0 < len(rows) <= 60:
+        raise ValueError('narvan_catalog_cohort_out_of_bounds')
+    urls = [tour_url(row[0]) for row in rows]
+    if any(url is None for url in urls) or len(set(urls)) != len(rows):
+        raise ValueError('narvan_catalog_cohort_invalid_url')
+    return sorted(urls)
 
 
 def main():
@@ -47,6 +62,18 @@ def main():
                                       "--listed-only", "--max-tours", "180", "--max-requests", "200",
                                       "--seconds", "1200", "--delay", "0.8"], cwd=ROOT)
             results["dalahoo"] = "refreshed" if dalahoo.returncode == 0 else "source_failed"
+        if get_agency("narvan").tours_enabled:
+            try:
+                urls = narvan_refresh_urls(ROOT / 'var/travel-catalog/catalog.sqlite3')
+                command = [sys.executable, '-m', 'travel_crawlers.agencies.narvan.cli', 'crawl',
+                           '--listed-only', '--force-refresh', '--max-tours', '60',
+                           '--max-requests', '80', '--seconds', '300', '--delay', '0.8']
+                for url in urls:
+                    command.extend(['--url', url])
+                narvan = subprocess.run(command, cwd=ROOT)
+                results['narvan'] = 'refreshed' if narvan.returncode == 0 else 'source_failed'
+            except (ValueError, sqlite3.Error):
+                results['narvan'] = 'source_failed'
         complete = all(status == "refreshed" for status in results.values())
         print(json.dumps({"status": "refreshed" if complete else "partial_failure", "agencies": results}), flush=True)
         if not complete:

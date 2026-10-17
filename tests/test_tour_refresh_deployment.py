@@ -5,6 +5,7 @@ import importlib
 import io
 import json
 import os
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,48 @@ from travel_crawlers.agencies.arand import adapter
 
 
 class TourRefreshDeploymentTests(unittest.TestCase):
+    def _narvan_seed(self, root, count=2):
+        path = Path(root) / 'var/travel-catalog/catalog.sqlite3'
+        path.parent.mkdir(parents=True)
+        with sqlite3.connect(path) as db:
+            db.execute('CREATE TABLE products(id TEXT,agency_id TEXT,canonical_url TEXT,visibility TEXT)')
+            db.executemany('INSERT INTO products VALUES(?,?,?,?)', [
+                (str(i), 'narvan', f'https://narvanecotour.com/qualified-tour-{i}/', 'visible')
+                for i in range(count)])
+        return path
+
+    def test_narvan_refresh_is_bounded_registry_gated_and_independent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self._narvan_seed(directory)
+            calls=[]
+            def run(command, **_kwargs):
+                calls.append(command)
+                return SimpleNamespace(returncode=1 if 'travel_crawlers.agencies.narvan.cli' in command else 0)
+            def agency(slug):
+                return SimpleNamespace(tours_enabled=slug=='narvan')
+            output=io.StringIO()
+            with patch.object(refresh,'ROOT',Path(directory)), \
+                 patch.object(refresh,'get_agency',side_effect=agency), \
+                 patch.object(refresh.subprocess,'run',side_effect=run), \
+                 contextlib.redirect_stdout(output):
+                with self.assertRaises(SystemExit):
+                    refresh.main()
+            self.assertEqual(len(calls),3)  # Tahagasht, import, Narvan
+            command=calls[-1]
+            self.assertIn('--force-refresh',command)
+            self.assertEqual(command.count('--url'),2)
+            self.assertEqual(command[command.index('--max-requests')+1],'80')
+            self.assertEqual(command[command.index('--seconds')+1],'300')
+            self.assertEqual(json.loads(output.getvalue())['agencies'],
+                             {'tahagasht':'refreshed','narvan':'source_failed'})
+
+    def test_narvan_missing_or_oversized_cohort_fails_without_partial_collection(self):
+        for count in (0,61):
+            with self.subTest(count=count),tempfile.TemporaryDirectory() as directory:
+                self._narvan_seed(directory,count)
+                with self.assertRaisesRegex(ValueError,'narvan_catalog_cohort_out_of_bounds'):
+                    refresh.narvan_refresh_urls(Path(directory)/'var/travel-catalog/catalog.sqlite3')
+
     def test_arand_production_gate_preserves_default_and_preview(self):
         try:
             for values, enabled in [({}, False), ({"ARAND_TOURS_PREVIEW": "1"}, True),
@@ -35,7 +78,7 @@ class TourRefreshDeploymentTests(unittest.TestCase):
 
             output = io.StringIO()
             with patch.object(refresh, "ROOT", Path(directory)), \
-                 patch.object(refresh, "get_agency", return_value=SimpleNamespace(tours_enabled=True)), \
+                 patch.object(refresh, "get_agency", side_effect=lambda slug: SimpleNamespace(tours_enabled=slug in ('arand','dalahoo'))), \
                  patch.object(refresh.subprocess, "run", side_effect=run), \
                  contextlib.redirect_stdout(output):
                 with self.assertRaises(SystemExit) as stopped:
