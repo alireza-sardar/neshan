@@ -14,7 +14,7 @@ from travel_crawlers.agencies.alibaba.extract import group_record,package_contex
 from travel_crawlers.agencies.alibaba.http import Client,public_url
 from travel_crawlers.agencies.alibaba.normalize import merge_package_bundles,normalize,package_group_key
 from travel_crawlers.agencies.alibaba.provider import AlibabaCrawler,bind_package_route
-from travel_crawlers.agencies.alibaba.scope import PACKAGE_ROUTES,package_windows
+from travel_crawlers.agencies.alibaba.scope import PACKAGE_ROUTES,PACKAGE_SEEDS,timetable_ranges
 from travel_crawlers.catalog import TourCatalog
 from travel_crawlers.domain import CrawlBudget,CrawlScope,RawTourObservation,TourReference
 
@@ -41,15 +41,15 @@ class AlibabaTests(unittest.TestCase):
         self.assertEqual(len(bundle.departures),2)
         self.assertEqual([offer.extra_attributes['display_label'] for offer in bundle.offers[:2]],
             ['بزرگسال در اتاق دوتخته','بزرگسال در اتاق یک تخته'])
+        self.assertTrue(all(offer.price_kind=='indicative' for offer in bundle.offers))
         bundle.model_dump_json()
 
-    def test_rolling_package_plan_is_exact_and_bounded(self):
-        windows=package_windows(date(2026,10,17))
-        self.assertEqual(len(windows),6)
-        self.assertEqual({('2026-10-31','2026-11-04'),('2026-11-14','2026-11-18')},
-            {(row[4],row[5]) for row in windows})
-        self.assertEqual({f'https://www.alibaba.ir/tour/{row[0]}/{row[1]}' for row in windows},PACKAGE_ROUTES)
-        self.assertTrue(all(row[6]=='2' for row in windows))
+    def test_reviewed_routes_and_timetable_probes_are_exact_and_bounded(self):
+        self.assertEqual(len(PACKAGE_SEEDS),12)
+        self.assertEqual({f'https://www.alibaba.ir/tour/{row[0]}/{row[1]}' for row in PACKAGE_SEEDS},PACKAGE_ROUTES)
+        self.assertIn(('iran-tehran','turkey-istanbul','تهران','استانبول'),PACKAGE_SEEDS)
+        self.assertEqual(timetable_ranges(date(2026,10,17),4),(
+            ('2026-10-22','2026-10-26'),('2026-11-01','2026-11-05'),('2026-11-11','2026-11-15')))
 
     def test_completed_zero_result_windows_are_empty_not_failed(self):
         async def run():
@@ -59,17 +59,49 @@ class AlibabaTests(unittest.TestCase):
                     query=parse_qs(urlsplit(url).query)
                     if 'plp-chunksearch' in url:
                         return {'result':{'availableSearch':{'origin':query['origin'][0],
-                            'destination':query['destination'][0],'from':query['from'][0],
-                            'to':query['to'][0],'rooms':query['rooms'][0],
-                            'hasResult':True,'searchKey':'transient-test'}}},url
-                    return {'result':{'isFinished':True,'hasResult':False,'totalResultCount':0,'plpItems':[]}},url
+                            'destination':query['destination'][0],'from':'2026-10-22',
+                            'to':'2026-10-26','rooms':'2','hasResult':False}}},url
+                    raise AssertionError(url)
                 crawler._json=source
                 try:
                     await crawler._packages(crawler._store(),{'https://www.alibaba.ir/tour/iran-isfahan/iran-kish_island'})
                     self.assertEqual(crawler.package_window_counts,
-                        {'planned':2,'complete':0,'empty':2,'failed':0})
+                        {'planned':1,'complete':0,'empty':1,'failed':0,'deferred':0,
+                         'source_items':0,'accepted_items':0,'rejected_items':0})
                     self.assertEqual(crawler._store().summary()['frontier'],
-                        [{'kind':'package_window','status':'complete','count':2}])
+                        [{'kind':'package_window','status':'complete','count':1}])
+                finally:await crawler.aclose()
+        asyncio.run(run())
+
+    def test_package_result_rejections_are_counted_and_archived(self):
+        async def run():
+            payload=json.loads((FIXTURES/'package-kish.json').read_text())
+            chunk=json.loads(json.dumps(payload['chunk']))
+            available=chunk['result']['availableSearch'];available['hasResult']=True
+            available['searchKey']='transient-test'
+            result=json.loads(json.dumps(payload['result']))
+            invalid=json.loads(json.dumps(result['result']['plpItems'][0]))
+            invalid['id']='invalid-row';invalid['selectedAccommodations']['rooms']=[]
+            result['result']['plpItems'].append(invalid);result['result']['totalResultCount']=2
+            with tempfile.TemporaryDirectory() as directory:
+                crawler=AlibabaCrawler(db=Path(directory)/'archive.sqlite3',now=NOW)
+                async def source(url):
+                    if 'plp-chunksearch' in url:return chunk,url
+                    if 'plp-result' in url:return result,url
+                    if '/timetable/' in url:
+                        return {'result':{'timeTableCalendarMinPriceItems':[]}},url
+                    raise AssertionError(url)
+                crawler._json=source
+                try:
+                    await crawler._packages(crawler._store(),
+                        {'https://www.alibaba.ir/tour/iran-isfahan/iran-kish_island'})
+                    counts=crawler.package_window_counts
+                    self.assertEqual((counts['source_items'],counts['accepted_items'],counts['rejected_items']),(2,1,1))
+                    self.assertEqual(crawler.package_rejection_reasons,{'package_rooms_missing':1})
+                    rows=list(crawler._store().rows())
+                    self.assertEqual({row['kind'] for row in rows},{'package','package_rejected'})
+                    rejected=next(row for row in rows if row['kind']=='package_rejected')
+                    self.assertEqual(json.loads(rejected['reasons']),['package_rooms_missing'])
                 finally:await crawler.aclose()
         asyncio.run(run())
 
@@ -87,7 +119,8 @@ class AlibabaTests(unittest.TestCase):
         self.assertEqual(bundle.offers[0].price_lines[0].components[0].amount_decimal,'277647000')
         self.assertEqual(bundle.offers[0].extra_attributes['source_total_price'],'555293000')
         self.assertEqual(bundle.offers[0].price_lines[0].original_label,
-            'قیمت هر نفر (جستجوی ۲ بزرگسال)')
+            'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر')
+        self.assertEqual(bundle.offers[0].price_kind,'indicative')
         self.assertEqual(bundle.hotels[0].star_rating,5)
         self.assertEqual(bundle.accommodation_options[0].stay_items[0].meal_plan,'BB')
         self.assertEqual(bundle.offers[0].extra_attributes['display_label'],
@@ -97,16 +130,28 @@ class AlibabaTests(unittest.TestCase):
 
     def test_package_uses_canonical_place_names_and_retains_source_label(self):
         payload=json.loads((FIXTURES/'package-kish.json').read_text())
-        context=bind_package_route(package_context(payload['chunk'],payload['result']),
-            'iran-isfahan','iran-kish_island','تهران','استانبول (ترکیه)')
+        context=package_context(payload['chunk'],payload['result'])
+        context['destination_name']='استانبول (ترکیه)'
+        context=bind_package_route(context,'iran-isfahan','iran-kish_island','تهران','استانبول')
         record=package_record(context,context['items'][0])
         bundle=normalize(observation(record,'package:istanbul',
             'https://www.alibaba.ir/tour/iran-tehran/turkey-istanbul'),now=NOW)
         self.assertIn('تور تهران به استانبول ·',bundle.product.title)
         self.assertNotIn('(ترکیه)',bundle.product.title)
         self.assertEqual(bundle.product.destination_stops[0].name,'استانبول')
-        self.assertEqual(bundle.sources[0].raw_payload['search']['destination_name'],'استانبول (ترکیه)')
+        self.assertEqual(bundle.sources[0].raw_payload['search']['destination_name'],'استانبول')
+        self.assertEqual(bundle.sources[0].raw_payload['search']['source_destination_name'],'استانبول (ترکیه)')
         self.assertNotIn('personPrice',bundle.offers[0].price_lines[0].original_label)
+
+    def test_explicit_guaranteed_package_price_can_be_exact(self):
+        payload=json.loads((FIXTURES/'package-kish.json').read_text())
+        context=bind_package_route(package_context(payload['chunk'],payload['result']),
+            'iran-isfahan','iran-kish_island','اصفهان','کیش')
+        record=package_record(context,context['items'][0]);record['price_guaranteed']=True
+        bundle=normalize(observation(record,'package:guaranteed',
+            'https://www.alibaba.ir/tour/iran-isfahan/iran-kish_island'),now=NOW)
+        self.assertEqual(bundle.offers[0].price_kind,'exact')
+        self.assertIn('قیمت قطعی هر نفر',bundle.offers[0].price_lines[0].original_label)
 
     def test_package_dates_group_by_route_hotel_and_stay_for_one_search_result(self):
         from travel_crawlers.search_projection import projection_entries
@@ -134,6 +179,13 @@ class AlibabaTests(unittest.TestCase):
     def test_detail_price_summary_uses_no_literal_separator(self):
         source=(Path(__file__).parents[1]/'telegram_web/assets/unified-tours.js').read_text()
         self.assertNotIn("priceSummary.append(el('span','·')",source)
+
+    def test_long_detail_choice_lists_are_sorted_and_collapsed(self):
+        source=(Path(__file__).parents[1]/'telegram_web/assets/unified-tours.js').read_text()
+        self.assertIn("choices.sort((a,b)=>(a.date?.start||'9999-99-99').localeCompare",source)
+        self.assertIn("const initial=6,hidden=[]",source)
+        self.assertIn("'aria-expanded','false'",source)
+        self.assertIn('detail-offer-more',source)
 
     def test_past_group_departure_is_not_current(self):
         document=json.loads((FIXTURES/'group-russia.json').read_text())
@@ -169,6 +221,8 @@ class AlibabaTests(unittest.TestCase):
         self.assertFalse(public_url('https://example.com/api/group-tours'))
         with self.assertRaisesRegex(ValueError,'invalid_alibaba_transport_bounds'):
             Client(delay=.1)
+        with self.assertRaisesRegex(ValueError,'invalid_alibaba_transport_bounds'):
+            Client(max_bytes=1024,max_total_bytes=512)
 
     def test_archive_normalize_force_performs_no_network(self):
         async def run():
@@ -180,6 +234,9 @@ class AlibabaTests(unittest.TestCase):
                 crawler=AlibabaCrawler(db=archive,now=NOW)
                 crawler._store().save('package:test','package',
                     'https://www.alibaba.ir/tour/iran-isfahan/iran-kish_island',record,'2026-10-17T17:30:00+00:00')
+                crawler._store().add('package_window','fixture-window')
+                crawler._store().finish('package_window','fixture-window',
+                    {'state':'complete','unit_ids':['package:test']},'2026-10-17T17:30:00+00:00')
                 async def forbidden(*_args,**_kwargs):raise AssertionError('network called')
                 crawler.client.get=forbidden
                 catalog=TourCatalog(catalog_path)
@@ -190,6 +247,28 @@ class AlibabaTests(unittest.TestCase):
                 finally:
                     catalog.close();await crawler.aclose()
                 self.assertEqual(events[-1].saved,1)
+        asyncio.run(run())
+
+    def test_only_latest_fresh_window_membership_is_discovered(self):
+        async def run():
+            payload=json.loads((FIXTURES/'package-kish.json').read_text())
+            context=package_context(payload['chunk'],payload['result'])
+            first=package_record(context,context['items'][0])
+            stale=json.loads(json.dumps(first));stale['source_id']='historical-hotel'
+            stale['hotel']['id']='historical-hotel';stale['hotel']['name']='Historical only'
+            with tempfile.TemporaryDirectory() as directory:
+                crawler=AlibabaCrawler(db=Path(directory)/'archive.sqlite3',now=NOW)
+                store=crawler._store();url='https://www.alibaba.ir/tour/iran-isfahan/iran-kish_island'
+                store.save('package:current','package',url,first,'2026-10-17T17:30:00+00:00')
+                store.save('package:historical','package',url,stale,'2026-10-17T17:00:00+00:00')
+                store.add('package_window','latest',url)
+                store.finish('package_window','latest',
+                    {'state':'complete','unit_ids':['package:current']},'2026-10-17T17:30:00+00:00')
+                try:
+                    found=[row async for row in crawler.discover_tours(CrawlScope(archive_only=True))]
+                    self.assertEqual(len(found),1)
+                    self.assertEqual(crawler.package_group_rows[found[0].source_key],['package:current'])
+                finally:await crawler.aclose()
         asyncio.run(run())
 
     def test_registry_is_lazy_and_default_off(self):

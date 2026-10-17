@@ -24,10 +24,13 @@ def public_url(url):
 
 
 class Client:
-    def __init__(self, *, max_requests=120, seconds=300, delay=.9, max_bytes=4*1024*1024):
-        if not 1 <= max_requests <= 1000 or not 1 <= seconds <= 1800 or not .9 <= delay <= 60 or not 1 <= max_bytes <= 4*1024*1024:
+    def __init__(self, *, max_requests=120, seconds=300, delay=.9, max_bytes=4*1024*1024,
+            max_total_bytes=96*1024*1024):
+        if (not 1 <= max_requests <= 1000 or not 1 <= seconds <= 1800 or not .9 <= delay <= 60 or
+                not 1 <= max_bytes <= 4*1024*1024 or not max_bytes <= max_total_bytes <= 512*1024*1024):
             raise ValueError('invalid_alibaba_transport_bounds')
         self.max_requests,self.seconds,self.delay,self.max_bytes=max_requests,seconds,delay,max_bytes
+        self.max_total_bytes=max_total_bytes
         self.session=None
         self.requests=self.response_bytes=self.active=self.peak_active=self.retries=0
         self.started=None
@@ -86,9 +89,11 @@ class Client:
                         else:
                             body=bytearray()
                             async for chunk in response.content.iter_chunked(65536):
-                                self.response_bytes+=len(chunk)
                                 if len(body)+len(chunk)>self.max_bytes:
                                     raise SourceError('response_byte_limit')
+                                if self.response_bytes+len(chunk)>self.max_total_bytes:
+                                    raise SourceError('operation_byte_budget_exhausted')
+                                self.response_bytes+=len(chunk)
                                 body.extend(chunk)
                             return body.decode('utf-8',errors='strict'),url
                 except (aiohttp.ClientError,TimeoutError):
@@ -110,4 +115,5 @@ class Client:
     def metrics(self):
         return dict(requests=self.requests,response_bytes=self.response_bytes,retries=self.retries,
             peak_active_requests=self.peak_active,pool_limit=1,delay_seconds=self.delay,
-            response_byte_cap=self.max_bytes,request_budget=self.max_requests,seconds_budget=self.seconds)
+            response_byte_cap=self.max_bytes,total_byte_budget=self.max_total_bytes,
+            request_budget=self.max_requests,seconds_budget=self.seconds)

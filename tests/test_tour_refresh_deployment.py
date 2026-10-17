@@ -136,7 +136,8 @@ class TourRefreshDeploymentTests(unittest.TestCase):
             command=calls[-1]
             self.assertIn('travel_crawlers.agencies.alibaba.cli',command)
             self.assertEqual(command[command.index('--max-requests')+1],'160')
-            self.assertEqual(command[command.index('--seconds')+1],'600')
+            self.assertEqual(command[command.index('--seconds')+1],'900')
+            self.assertEqual(command[command.index('--max-total-bytes')+1],str(96*1024*1024))
             self.assertEqual(command[command.index('--delay')+1],'0.9')
 
     def test_disabled_dalahoo_leaves_tahagasht_and_arand_commands_unchanged(self):

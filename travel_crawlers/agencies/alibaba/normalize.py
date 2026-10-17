@@ -9,7 +9,7 @@ from travel_crawlers.domain import (AgencyIdentity,AccommodationOption,DateSpec,
 
 AGENCY=AgencyIdentity(id='alibaba',slug='alibaba',name='Alibaba / علی‌بابا',
     website_url='https://www.alibaba.ir/',names_by_language={'fa':'علی‌بابا'})
-VERSION='alibaba-normalizer-3'
+VERSION='alibaba-normalizer-4'
 FA_DIGITS=str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹')
 
 
@@ -112,7 +112,7 @@ def _group(raw,now):
                 charge_basis='per_person',components=components,original_label=rate['label'],source_ids=[source_id])
             current=status=='available' and bool(components) and data['capacity'] not in (None,0)
             offers.append(Offer(id=oid,tour_id=key,source_offer_id=rate['id'],departure_scope='specified',
-                departure_ids=[did],price_kind='exact' if components else 'unknown',
+                departure_ids=[did],price_kind='indicative' if components else 'unknown',
                 price_completeness='complete' if components else 'unknown',price_lines=[line],
                 advertised_price_text=' + '.join(x.original_amount_text for x in components),
                 availability_status='on_request' if current else status,availability_checked_at=raw.observed_at,
@@ -215,12 +215,17 @@ def _package(raw,now):
         currency_code='IRR',original_amount_text=data['person_price']+' ریال',charge_basis='per_person',mandatory=True,
         included_in_displayed_total=False,amount_status='known',source_ids=[source_id])
     party=str(search.get('party') or '').translate(FA_DIGITS)
-    price_label=f'قیمت هر نفر (جستجوی {party} بزرگسال)' if party else 'قیمت هر نفر'
+    guaranteed=data.get('price_guaranteed') is True
+    if guaranteed:
+        price_label=f'قیمت قطعی هر نفر (جستجوی {party} بزرگسال)' if party else 'قیمت قطعی هر نفر'
+    else:
+        price_label=f'قیمت لحظه‌ای هر نفر (جستجوی {party} بزرگسال) — قابل تغییر' if party else 'قیمت لحظه‌ای هر نفر — قابل تغییر'
     line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',charge_basis='per_person',components=[money],
         original_label=price_label,source_ids=[source_id])
     reasons=[] if current else ['expired_or_unverified_search_choice']
     offer=Offer(id=oid,tour_id=key,source_offer_id=data['selection_id'],departure_scope='specified',departure_ids=[did],
-        origin=origin,accommodation_option_id=accommodation_id,transport_option_id=transport_id,price_kind='exact',
+        origin=origin,accommodation_option_id=accommodation_id,transport_option_id=transport_id,
+        price_kind='exact' if guaranteed else 'indicative',
         price_completeness='complete',price_lines=[line],advertised_price_text=data['person_price']+' ریال برای هر نفر',
         availability_status='available' if current else 'unknown',availability_checked_at=raw.observed_at,
         valid_until=search['expiration'],price_observed_at=raw.observed_at,booking_url=raw.reference.source_url if current else None,
@@ -228,6 +233,8 @@ def _package(raw,now):
         extra_attributes={'display_label':' · '.join(dict.fromkeys(x for room in data['rooms']
                 for x in (room.get('name'),room.get('board')) if x)),
             'source_total_price':data['total_price'],'source_party':search['party'],
+            'source_origin_name':search.get('source_origin_name'),
+            'source_destination_name':search.get('source_destination_name'),
             'price_guaranteed':data['price_guaranteed'],'qualification':reasons},**common)
     product=TourProduct(id=key,source_tour_id=identity,canonical_url=raw.reference.source_url,
         source_urls=[raw.reference.source_url],title=f'تور {_place_name(search["origin_name"])} به {_place_name(search["destination_name"])} · {hotel["name"]}',

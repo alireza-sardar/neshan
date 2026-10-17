@@ -102,16 +102,21 @@ def package_context(chunk, result):
 def package_record(context,item):
     hotels=item.get('hotels') or []
     selected=item.get('selectedAccommodations') or {}
-    if len(hotels)!=1 or not item.get('id') or not selected.get('id'):
-        raise ValueError('alibaba_package_ownership_unknown')
+    if not item.get('id'):raise ValueError('package_item_identity_missing')
+    if len(hotels)!=1 or not hotels[0].get('id'):raise ValueError('package_hotel_identity_unknown')
+    if not selected.get('id'):raise ValueError('package_selection_missing')
+    if not selected.get('rooms'):raise ValueError('package_rooms_missing')
+    person_price=decimal(item.get('personPrice'))
+    if person_price is None or Decimal(person_price)<=0:raise ValueError('package_person_price_missing')
     hotel=hotels[0]
     rooms=[]
     for room in selected.get('rooms') or []:
         rooms.append({k:room.get(k) for k in ('name','room','roomNo','boardCode','board')})
     return dict(version=VERSION,family='package',source_id=str(item['id']),search={k:context.get(k) for k in
-        ('origin_slug','destination_slug','origin_name','destination_name','start','end','nights','party','expiration','expiration_seconds')},
+        ('origin_slug','destination_slug','origin_name','destination_name','source_origin_name',
+            'source_destination_name','start','end','nights','party','expiration','expiration_seconds')},
         hotel={k:hotel.get(k) for k in ('id','name','englishName','city','star','address','imageURL','category')},
         selection_id=str(selected['id']),provider_id=item.get('providerId'),rooms=rooms,
-        person_price=decimal(item.get('personPrice')),total_price=decimal(item.get('totalPrice')),
+        person_price=person_price,total_price=decimal(item.get('totalPrice')),
         price_guaranteed=item.get('isPriceGuaranteed'),transportation=[{k:x.get(k) for k in
             ('transportationType','personPrice','totalPrice','info')} for x in item.get('transportationTypes') or []])

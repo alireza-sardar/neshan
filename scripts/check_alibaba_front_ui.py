@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import json
+import re
 import sys
 import time
 from collections import Counter
@@ -62,7 +63,8 @@ async def run(url,out):
                     await visit({'agency_ids':['alibaba'],'query':'استانبول'},theme)
                     package=page.locator('.unified-card').filter(has_text='تاریخ دیگر').first
                     package_text=await package.inner_text()
-                    assert 'علی‌بابا' in package_text and 'استانبول' in package_text and '۱ تاریخ دیگر' in package_text
+                    assert ('علی‌بابا' in package_text and 'استانبول' in package_text and
+                        re.search(r'[۱-۹][۰-۹]* تاریخ دیگر',package_text)),package_text
                     await shot('package-card-390-'+theme,package)
                     await package.locator('.card-open').click()
                     await page.locator('#tour-detail .detail-summary').wait_for()
@@ -70,9 +72,10 @@ async def run(url,out):
                     package_detail=await page.locator('#tour-detail').inner_text()
                     assert '(ترکیه)' not in package_title,package_title
                     assert 'personPrice' not in package_detail,package_detail
-                    assert 'قیمت هر نفر (جستجوی ۲ بزرگسال)' in package_detail,package_detail
+                    assert 'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر' in package_detail,package_detail
+                    assert 'قیمت قطعی هر نفر' not in package_detail,package_detail
                     package_options=await page.locator('#tour-detail .detail-offer-card').all_text_contents()
-                    assert len(package_options)==2,package_options
+                    assert len(package_options)>=2,package_options
                     await shot('package-detail-390-'+theme)
                     await page.locator('#tour-close').click()
 
@@ -85,6 +88,7 @@ async def run(url,out):
                     await page.locator('#tour-detail .detail-summary').wait_for()
                     detail_text=await page.locator('#tour-detail').inner_text()
                     assert 'مورمانسک' in detail_text and 'دلار' in detail_text
+                    assert 'قیمت قطعی هر نفر' not in detail_text,detail_text
                     options=await page.locator('#tour-detail .detail-offer-card').all_text_contents()
                     assert len(options)==4,options
                     assert sum('بزرگسال در اتاق دوتخته' in item for item in options)==2,options

@@ -11,9 +11,22 @@ The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and captur
 - **WHEN** a route search fails or returns zero hotel results for an explicit date window
 - **THEN** the failure remains distinguishable from a successful empty window and neither certifies other dates or routes
 
-#### Scenario: Rolling production cohort
+#### Scenario: Timetable-driven rolling production cohort
 - **WHEN** the enabled scheduled refresh runs
-- **THEN** it checks the current group page and two exact four-night windows at 14 and 28 days for each reviewed Isfahan–Kish, Tehran–Istanbul and Tehran–Dubai route, within the documented single-flight request/time/pacing bounds
+- **THEN** it qualifies exact source-owned route pairs, reads their next-30-day timetables, collects the bounded nearest/weekly/rotating searchable-date cohort, and persists deferred work within the documented single-flight request/byte/time/pacing bounds
+
+#### Scenario: Forced date is empty but route has availability
+- **WHEN** an arbitrary searched date returns no result but the source default search or timetable lists other searchable available dates
+- **THEN** the provider records that window as empty without classifying the route itself as empty
+
+#### Scenario: Result item rejected during extraction
+- **WHEN** one source hotel row lacks a required selection, hotel identity, room group or usable per-person amount
+- **THEN** the provider retains an explicit rejection reason and reconciles accepted plus rejected rows with the source result count
+
+#### Scenario: Historical window members cannot re-enter the current catalog
+- **WHEN** a later completed search window no longer contains a previously archived hotel row
+- **THEN** that row SHALL remain available as historical archive evidence
+- **AND** current catalog discovery SHALL use only the exact member identifiers owned by fresh completed windows with unexpired price contexts
 
 ### Requirement: Source-owned dated normalization
 The provider SHALL emit validated NormalizedTourBundles preserving exact origins, authored ordered visits, offer-owned hotels and dates, traveler price basis, decimal strings and separate source currencies. Missing or conflicting facts SHALL remain explicit and unsupported live quotes SHALL stay unsupported.
@@ -53,6 +66,14 @@ The provider SHALL emit validated NormalizedTourBundles preserving exact origins
 #### Scenario: Canonical package place names
 - **WHEN** a source destination label includes a parenthetical country suffix and resolves to a canonical destination such as `استانبول`
 - **THEN** the normalized package title and route use the canonical place name while archived raw evidence retains the exact source label
+
+#### Scenario: Non-guaranteed momentary hotel price
+- **WHEN** a package result explicitly supplies `isPriceGuaranteed=false`
+- **THEN** its normalized price is indicative, labelled as a changeable momentary per-person observation, retains the observation/expiry provenance and is never described as firm
+
+#### Scenario: Explicit guaranteed hotel price
+- **WHEN** a package result explicitly supplies `isPriceGuaranteed=true`
+- **THEN** the normalized price may be exact while preserving the source guarantee evidence
 
 ### Requirement: Positive current-offer classification
 Only fresh positively evidenced future dated offers with an enabled matching booking path or verified API availability SHALL qualify. Sold-out, disabled, past, stale, failed and uncertain choices SHALL remain noncurrent with archived reasons. Source expiry SHALL bound normalized validity.
