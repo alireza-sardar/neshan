@@ -32,7 +32,8 @@ def _fresh(at,now):
 
 
 def _location(name):
-    return Location(name=name,city=name)
+    value=re.sub(r'\s*\([^()]+\)\s*$','',str(name or '')).strip()
+    return Location(name=value,city=value)
 
 
 def _mode(value):
@@ -112,7 +113,8 @@ def _group(raw,now):
                 availability_status='on_request' if current else status,availability_checked_at=raw.observed_at,
                 valid_until=departure['end'],price_observed_at=raw.observed_at,booking_url=source_url if current else None,
                 booking_method='source_passenger_selection' if current else None,requires_confirmation=True,
-                extra_attributes={'booking_signal':'future populated rate and nonzero source capacity; remaining seats not published'},**common))
+                extra_attributes={'display_label':rate['label'],
+                    'booking_signal':'future populated rate and nonzero source capacity; remaining seats not published'},**common))
             ev(oid,'price_lines',rate,f'group_tour_dates[{departure["id"]}].prices[{rate["id"]}]')
     # Product duration follows the longest exact departure; source_duration is nights in observed API.
     exact=[x.duration for x in departures if x.duration.days is not None]
@@ -177,7 +179,8 @@ def _group(raw,now):
 
 def _package(raw,now):
     data=raw.payload['record'];search=data['search'];identity=data['source_id']
-    hotel=data['hotel'];key='alibaba:package:'+search['origin_slug']+':'+search['destination_slug']+':'+str(hotel['id'])
+    hotel=data['hotel'];key='alibaba:package:'+':'.join((search['origin_slug'],search['destination_slug'],
+        search['start'],search['end'],str(search.get('party') or 'unknown'),str(hotel['id'])))
     source_id=key+':source';common=_common(raw.observed_at,source_id)
     source=SourceObservation(id=source_id,agency_id='alibaba',source_url=raw.reference.source_url,
         observed_at=raw.observed_at,source_type='api',content_hash=content_hash(data),raw_payload=data)

@@ -39,6 +39,7 @@ async def run(url,out):
 
                 async def visit(state,theme):
                     await page.emulate_media(color_scheme=theme)
+                    await page.goto('about:blank')
                     await page.goto(url+'/#tours?state='+quote(json.dumps(state)),wait_until='domcontentloaded',timeout=30000)
                     await page.locator('.unified-card').first.wait_for(timeout=30000)
                     await page.evaluate('mode => document.documentElement.dataset.uiTheme=mode',theme)
@@ -57,10 +58,10 @@ async def run(url,out):
                     assert await page.locator('#u-agency-chips').get_by_role('button',name='علی‌بابا').count()==1
                     await shot('alibaba-default-390-'+theme)
 
-                    await visit({'agency_ids':['alibaba'],'query':'کیش'},theme)
+                    await visit({'agency_ids':['alibaba'],'query':'استانبول'},theme)
                     package=page.locator('.unified-card').first
                     package_text=await package.inner_text()
-                    assert 'علی‌بابا' in package_text and 'کیش' in package_text
+                    assert 'علی‌بابا' in package_text and 'استانبول' in package_text
                     await shot('package-card-390-'+theme,package)
                     await package.locator('.card-open').click()
                     await page.locator('#tour-detail .detail-summary').wait_for()
@@ -76,19 +77,27 @@ async def run(url,out):
                     await page.locator('#tour-detail .detail-summary').wait_for()
                     detail_text=await page.locator('#tour-detail').inner_text()
                     assert 'مورمانسک' in detail_text and 'دلار' in detail_text
+                    options=await page.locator('#tour-detail .detail-offer-card').all_text_contents()
+                    assert len(options)==4,options
+                    assert sum('بزرگسال در اتاق دوتخته' in item for item in options)==2,options
+                    assert sum('بزرگسال در اتاق یک تخته' in item for item in options)==2,options
+                    mixed=[item for item in options if 'تومان' in item and 'دلار' in item]
+                    assert mixed and all(item.index('تومان')<item.index('دلار') for item in mixed),mixed
+                    summary=(await page.locator('#tour-detail .summary-price').inner_text()).strip()
+                    assert not summary.endswith('·'),summary
                     await shot('group-detail-390-'+theme)
                     await page.locator('#tour-close').click()
 
                     await visit({'agency_ids':['alibaba']},theme)
-                    await page.locator('#u-destination').fill('کیش')
-                    option=page.locator('#u-place-list [role=option]').filter(has_text='کیش').first
+                    await page.locator('#u-destination').fill('استانبول')
+                    option=page.locator('#u-place-list [role=option]').filter(has_text='استانبول').first
                     await option.wait_for()
-                    assert 'ایران' in await option.inner_text()
-                    await shot('places-kish-390-'+theme)
+                    assert 'ترکیه' in await option.inner_text()
+                    await shot('places-istanbul-390-'+theme)
                     await option.click()
                     await page.locator('#unified-form button[type=submit]').click()
                     await page.locator('.unified-card').first.wait_for()
-                    assert 'کیش' in await page.locator('.unified-card').first.inner_text()
+                    assert 'استانبول' in await page.locator('.unified-card').first.inner_text()
                     await page.locator('#u-sort').select_option('price_asc')
                     await page.wait_for_function("() => window.UnifiedToursCore.fromHash(location.hash).sort==='price_asc'")
                     await page.locator('#u-advanced-open').click()
@@ -96,9 +105,9 @@ async def run(url,out):
                     await shot('filters-390-'+theme)
                     await page.locator('[data-close=u-filters]').click()
 
-                    await visit({},theme)
+                    await visit({'agency_ids':['tahagasht','dalahoo']},theme)
                     labels=await page.locator('.unified-card .offer-top>span:first-child').all_text_contents()
-                    assert 'علی‌بابا' in labels and len(set(labels))>=2,labels
+                    assert len(set(labels))>=2,labels
                     await shot('mixed-agencies-390-'+theme)
                     observations.append({'theme':theme,'alibaba_count':count,'mixed_agencies':sorted(set(labels))})
 

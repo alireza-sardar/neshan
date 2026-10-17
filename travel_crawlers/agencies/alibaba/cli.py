@@ -34,7 +34,8 @@ async def run(args):
             'process_vmhwm':next((x.strip() for x in Path('/proc/self/status').read_text().splitlines()
                 if x.startswith('VmHWM')),None),
             'memory_scope':'fresh crawler process; excludes operator Chrome'}},ensure_ascii=False),flush=True)
-        return 2 if final and final.failed else 0
+        incomplete=final and (final.coverage.get('budget_exhausted') or final.coverage.get('incomplete_package_windows'))
+        return 2 if final and (final.failed or incomplete) else 0
 
 
 def main(argv=None):

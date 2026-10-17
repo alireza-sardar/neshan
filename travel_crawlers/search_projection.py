@@ -142,10 +142,12 @@ def price_fact(offer, adapter):
             for p in extras]
     if kind == 'exact' and (gaps or offer.price_completeness == 'partial'):
         kind = 'indicative'
+    currency_order={'IRR':0,'USD':1,'EUR':2}
+    ordered_totals=sorted(totals.items(),key=lambda item:(currency_order.get(item[0],99),item[0]))
     return dict(kind=kind, per_person_irr=format(comparable,'f') if comparable is not None else None,
                 original=original,basis=(display_line.original_label or 'قیمت هر نفر') if display_line else offer.advertised_price_text,
                 completeness=offer.price_completeness, requires_confirmation=offer.requires_confirmation,
-                additional_costs=gaps,components=[dict(amount=format(a,'f'),currency=c) for c,a in totals.items()])
+                additional_costs=gaps,components=[dict(amount=format(a,'f'),currency=c) for c,a in ordered_totals])
 
 
 def safe_image(images):

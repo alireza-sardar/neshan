@@ -24,8 +24,8 @@ def public_url(url):
 
 
 class Client:
-    def __init__(self, *, max_requests=120, seconds=300, delay=.9, max_bytes=2*1024*1024):
-        if not 1 <= max_requests <= 1000 or not 1 <= seconds <= 1800 or not .9 <= delay <= 60 or not 1 <= max_bytes <= 2*1024*1024:
+    def __init__(self, *, max_requests=120, seconds=300, delay=.9, max_bytes=4*1024*1024):
+        if not 1 <= max_requests <= 1000 or not 1 <= seconds <= 1800 or not .9 <= delay <= 60 or not 1 <= max_bytes <= 4*1024*1024:
             raise ValueError('invalid_alibaba_transport_bounds')
         self.max_requests,self.seconds,self.delay,self.max_bytes=max_requests,seconds,delay,max_bytes
         self.session=None

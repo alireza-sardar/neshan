@@ -15,3 +15,9 @@
 - [x] 3.2 Stage private catalog, rebuild projection with gate enabled and verify generic search/places/detail plus parked 390 light/dark preview captures.
 - [x] 3.3 Run baseline suite and strict change/canonical validation, document refresh/deploy handoff and limitations, commit explicit paths.
 - [ ] 3.4 Obtain owner/controller preview approval before canonical synchronization/archive and any production publication.
+
+## 4. Controller preview corrections
+
+- [x] 4.1 Make shared mixed-currency formatting deterministic, remove empty summary separators and expose source-owned distinguishing rate labels.
+- [x] 4.2 Implement the gated reviewed-route rolling refresh plan with exact window, request, time and pacing bounds.
+- [x] 4.3 Add projection/UI/scheduler regressions, refresh the private catalog, repeat the parked preview captures and record verification.
