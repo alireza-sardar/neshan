@@ -13,11 +13,16 @@ The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and captur
 
 #### Scenario: Timetable-driven rolling production cohort
 - **WHEN** the enabled scheduled refresh runs
-- **THEN** it selects the next persisted calendar-date shard across every reviewed exact route, refreshes that run's assigned route timetables and uses other successful timetable checkpoints only while they remain under 24 hours old
-- **AND** four six-hour runs attempt every valid `hasAnyAvailableItem=true` check-in in the complete 30-day publication horizon within the documented single-flight request/byte/time/pacing bounds
+- **THEN** it derives bounded source-owned stay lengths from each exact route's no-date `availableSearchDetail.nights`, anonymous exact calendar pairs and no-price timetable `accommodationNights`, selects the next persisted date + stay-length shard across every reviewed exact route, refreshes that run's assigned source calendars/timetables and uses other successful checkpoints only while they remain under 24 hours old
+- **AND** four six-hour runs attempt every valid `hasAnyAvailableItem=true` check-in and stay length in the complete 30-day publication horizon within the documented single-flight request/byte/time/pacing bounds
 - **AND** a merely searchable date without positive available inventory remains archive evidence rather than a published offer
-- **AND** dates not refreshed by a completed positive result within 24 hours leave publication
+- **AND** date + stay-length scopes not refreshed by a completed positive result within 24 hours leave publication
 - **AND** the request cap accommodates a due group refresh plus the largest measured package shard without truncating either cohort
+
+#### Scenario: Route-specific stay lengths
+- **WHEN** two reviewed routes or two available choices on one route publish different positive accommodation-night values
+- **THEN** the provider searches each distinct source-published value with the reviewed two-adult party instead of forcing a shared four-night stay
+- **AND** it never merges prices from different stay lengths into one route + hotel product
 
 #### Scenario: Invalid timetable placeholder
 - **WHEN** a timetable row claims available inventory but has zero accommodation nights, zero price or an invalid check-in/checkout pair

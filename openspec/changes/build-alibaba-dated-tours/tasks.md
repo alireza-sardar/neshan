@@ -76,3 +76,11 @@
 - [x] 11.3 Reject invalid zero-night/zero-price timetable placeholders, persist exact per-window chunk/poll diagnostics, and add fixture tests for positive, empty, failed and interrupted states.
 - [x] 11.4 Profile the catalog-write hotspot, add bounded opt-in catalog transaction batches through the shared base orchestration, then run all four private date shards and reconcile source-offered versus fresh published dates with per-run/per-day resources.
 - [x] 11.5 Refresh the private preview, rerun focused/baseline/strict validation, update the 12-group before/after report, and commit without merge or deployment.
+
+## 12. Route-specific stay-length coverage
+
+- [x] 12.1 Re-observe reviewed route defaults and no-price timetable rows in an owned parked CDP context; record exact source-owned night values and limitations.
+- [x] 12.2 Replace the fixed four-night planner with bounded route-specific date + night scopes, retain two adults, and preserve separate route + hotel + stay products.
+- [x] 12.3 Add regressions for default-night extraction, multiple timetable durations on one date, four-shard daily coverage, exact request scopes and stale-scope removal.
+- [x] 12.4 Run all four private shards, report per-route source versus fresh published date + night pairs and measured per-run/per-day requests, bytes, CPU and peak RSS.
+- [x] 12.5 Rebuild the private preview, repeat the owned parked UI captures, rerun focused/baseline/strict checks and commit without merge or deployment.

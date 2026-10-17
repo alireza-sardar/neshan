@@ -1,5 +1,5 @@
 """Public source identities and CDP-reviewed exact package routes."""
-from datetime import timedelta
+from datetime import date,timedelta
 from urllib.parse import urlsplit,urlunsplit
 
 ORIGIN='https://www.alibaba.ir'
@@ -25,12 +25,13 @@ PACKAGE_SEEDS=(
 PACKAGE_ROUTES={ORIGIN+'/tour/'+origin+'/'+destination for origin,destination,_,_ in PACKAGE_SEEDS}
 PACKAGE_ROUTE=ORIGIN+'/tour/iran-isfahan/iran-kish_island'
 TIMETABLE_DAYS=30
-PACKAGE_WINDOW_LIMIT=32
+PACKAGE_WINDOW_LIMIT=64
 PACKAGE_HORIZON_DAYS=31
 PACKAGE_DATE_SHARDS=4
 CHUNK='https://ws.alibaba.ir/api/v1/tour/available-api/available/plp-chunksearch'
 RESULT='https://ws.alibaba.ir/api/v3/tour/available-api/available/plp-result'
 TIMETABLE='https://ws.alibaba.ir/api/v1/tour/available-api/available/timetable'
+CALENDAR_EVENTS='https://ws.alibaba.ir/api/v1/tour/available-api/available/calender-events'
 
 
 def clean_detail(slug):
@@ -42,6 +43,11 @@ def timetable_ranges(today,nights):
     """Three overlapping 11-day source calendars cover today through day 30."""
     return tuple(((today+timedelta(days=offset)).isoformat(),
         (today+timedelta(days=offset+nights)).isoformat()) for offset in (5,15,25))
+
+
+def package_pair_shard(checkin,nights):
+    """Spread date/stay scopes while keeping each pair on one daily shard."""
+    return (date.fromisoformat(checkin).toordinal()*31+int(nights))%PACKAGE_DATE_SHARDS
 
 
 def source_url(value):

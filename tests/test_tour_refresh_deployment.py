@@ -135,8 +135,8 @@ class TourRefreshDeploymentTests(unittest.TestCase):
             self.assertEqual(len(calls),3)
             command=calls[-1]
             self.assertIn('travel_crawlers.agencies.alibaba.cli',command)
-            self.assertEqual(command[command.index('--max-requests')+1],'200')
-            self.assertEqual(command[command.index('--seconds')+1],'900')
+            self.assertEqual(command[command.index('--max-requests')+1],'300')
+            self.assertEqual(command[command.index('--seconds')+1],'1200')
             self.assertEqual(command[command.index('--max-total-bytes')+1],str(96*1024*1024))
             self.assertEqual(command[command.index('--delay')+1],'0.9')
 

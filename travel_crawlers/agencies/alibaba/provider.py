@@ -15,8 +15,9 @@ from travel_crawlers.domain import CrawlerCapabilities,RawTourObservation,TourRe
 from .extract import group_record,package_context,package_record
 from .http import Client,SourceError
 from .normalize import AGENCY,VERSION,merge_package_bundles,normalize,package_group_key
-from .scope import (CHUNK,GROUP_API,ORIGIN,PACKAGE_DATE_SHARDS,PACKAGE_HORIZON_DAYS,PACKAGE_ROUTES,
-    PACKAGE_SEEDS,PACKAGE_WINDOW_LIMIT,RESULT,TIMETABLE,TIMETABLE_DAYS,source_url,timetable_ranges)
+from .scope import (CALENDAR_EVENTS,CHUNK,GROUP_API,ORIGIN,PACKAGE_DATE_SHARDS,PACKAGE_HORIZON_DAYS,
+    PACKAGE_ROUTES,PACKAGE_SEEDS,PACKAGE_WINDOW_LIMIT,RESULT,TIMETABLE,TIMETABLE_DAYS,
+    package_pair_shard,source_url,timetable_ranges)
 from .store import Store
 
 
@@ -44,7 +45,7 @@ class AlibabaCrawler(BaseTravelCrawler):
     # so 100 operations bounds each durable transaction to about 50 products.
     catalog_write_batch_operations=100
 
-    def __init__(self,*,db=None,archive_db=None,max_requests=200,seconds=300,delay=.9,now=None,
+    def __init__(self,*,db=None,archive_db=None,max_requests=300,seconds=1200,delay=.9,now=None,
             max_total_bytes=96*1024*1024):
         if db and archive_db:raise ValueError('Specify db or archive_db, not both')
         self.path=Path(db or archive_db) if (db or archive_db) else agency_data_dir('alibaba')/'archive.sqlite3'
@@ -57,11 +58,12 @@ class AlibabaCrawler(BaseTravelCrawler):
         self.package_count=self.group_count=0
         self.group_listing_counts={'source_items':0,'pages':0,'accepted_items':0,'rejected_items':0}
         self.group_rejection_reasons={}
-        self.package_window_counts={'planned':0,'complete':0,'empty':0,'failed':0,'deferred':0,
+        self.package_window_counts={'planned':0,'complete':0,'empty':0,'failed':0,'deferred':0,'resumed':0,
             'source_items':0,'accepted_items':0,'rejected_items':0}
         self.package_rejection_reasons={}
         self.package_route_counts={'planned':0,'qualified':0,'empty':0,'failed':0,
             'timetable_refreshed':0,'timetable_cached':0,'timetable_refresh_failed':0}
+        self.package_route_nights={}
         self.package_group_rows={}
         self.package_date_shard={'scheduled':False,'cursor':None,'dates':[],'advanced':False}
 
@@ -270,52 +272,107 @@ class AlibabaCrawler(BaseTravelCrawler):
             self.package_window_counts['failed']+=1
             return 'failed',None
 
+    async def _route_scope(self,seed):
+        origin,destination,_,_=seed
+        chunk,_=await self._json(CHUNK+'?'+urlencode({'origin':origin,'destination':destination}))
+        available=(chunk.get('result') or {}).get('availableSearch') or {}
+        if (available.get('origin'),available.get('destination'))!=(origin,destination):
+            raise SourceError('package_search_route_drift')
+        detail=available.get('availableSearchDetail') or {}
+        try:default_nights=int(detail.get('nights'))
+        except (TypeError,ValueError):default_nights=0
+        default_start=str(available.get('from') or '')[:10]
+        default_end=str(available.get('to') or '')[:10]
+        events_document,_=await self._json(CALENDAR_EVENTS+'?'+urlencode({
+            'origin':origin,'destination':destination}))
+        events=(events_document.get('result') or {}).get('availableCalendars')
+        if not isinstance(events,list):raise SourceError('package_calendar_events_schema_drift')
+        if len(events)>32:raise SourceError('package_calendar_events_limit')
+        choices=[]
+        for event in events:
+            start=str(event.get('from') or '')[:10];end=str(event.get('to') or '')[:10]
+            try:nights=(date.fromisoformat(end)-date.fromisoformat(start)).days
+            except ValueError:continue
+            if nights>0:choices.append({'checkin':start,'checkout':end,'accommodationNights':nights,
+                'calendar_title':event.get('title')})
+        if default_nights>0:
+            try:
+                if (date.fromisoformat(default_end)-date.fromisoformat(default_start)).days==default_nights:
+                    choices.append({'checkin':default_start,'checkout':default_end,
+                        'accommodationNights':default_nights,'calendar_title':None})
+            except ValueError:pass
+        return {'default':{'checkin':default_start,'checkout':default_end,'nights':default_nights,
+            'rooms':available.get('rooms'),'hasResult':available.get('hasResult')},'choices':choices}
+
     async def _timetable(self,store,seed,default):
         origin,destination,_,_=seed;route=ORIGIN+'/tour/'+origin+'/'+destination
         key=origin+':'+destination
         store.add('package_timetable',key,route)
         try:
-            if default:
-                context=default['context'];start=date.fromisoformat(context['start']);end=date.fromisoformat(context['end'])
-                nights=max(1,(end-start).days);price=default.get('timetable_price') or '0'
-            else:nights=4;price='0'
+            scope=await self._route_scope(seed)
+            nights_values={int(row['accommodationNights']) for row in scope['choices']
+                if int(row.get('accommodationNights') or 0)>0}
+            if not nights_values:raise SourceError('package_route_nights_missing')
+            if len(nights_values)>8:raise SourceError('package_route_nights_limit')
             items={}
             today=(self.now or datetime.now(timezone.utc)).date()
             last=today.fromordinal(today.toordinal()+TIMETABLE_DAYS)
-            for from_date,to_date in timetable_ranges(today,nights):
-                parts=(TIMETABLE,origin,destination,from_date,to_date)
-                try:priced=Decimal(str(price))>0
-                except (InvalidOperation,TypeError,ValueError):priced=False
-                document,_=await self._json('/'.join(parts+((str(price),) if priced else ())))
-                rows=(document.get('result') or {}).get('timeTableCalendarMinPriceItems')
-                if not isinstance(rows,list):raise SourceError('package_timetable_schema_drift')
-                for row in rows:
-                    checkin=str(row.get('checkin') or '')[:10];checkout=str(row.get('checkout') or '')[:10]
-                    try:day=date.fromisoformat(checkin);date.fromisoformat(checkout)
-                    except ValueError:continue
-                    if today<=day<=last:
-                        items[checkin]={k:row.get(k) for k in ('checkin','checkout','accommodationNights',
-                            'personPrice','isSearchable','hasAnyAvailableItem')}
+            for requested_nights in sorted(nights_values):
+                for from_date,to_date in timetable_ranges(today,requested_nights):
+                    document,_=await self._json('/'.join((TIMETABLE,origin,destination,from_date,to_date)))
+                    rows=(document.get('result') or {}).get('timeTableCalendarMinPriceItems')
+                    if not isinstance(rows,list):raise SourceError('package_timetable_schema_drift')
+                    for source_row in rows:
+                        checkin=str(source_row.get('checkin') or '')[:10]
+                        checkout=str(source_row.get('checkout') or '')[:10]
+                        try:
+                            day=date.fromisoformat(checkin);date.fromisoformat(checkout)
+                            actual_nights=int(source_row.get('accommodationNights'))
+                        except (TypeError,ValueError):continue
+                        if today<=day<=last:
+                            row={k:source_row.get(k) for k in ('checkin','checkout','accommodationNights',
+                                'personPrice','isSearchable','hasAnyAvailableItem')}
+                            row.update(source='timetable',requested_nights=requested_nights)
+                            items[(checkin,checkout,actual_nights)]=row
+            for choice in scope['choices']:
+                checkin=choice['checkin'];checkout=choice['checkout'];nights=int(choice['accommodationNights'])
+                try:day=date.fromisoformat(checkin)
+                except ValueError:continue
+                item_key=(checkin,checkout,nights)
+                if today<=day<=last:
+                    if item_key in items:
+                        items[item_key].update(calendar_event=True,calendar_title=choice.get('calendar_title'))
+                    else:
+                        items[item_key]={**choice,'personPrice':None,'isSearchable':None,
+                            'hasAnyAvailableItem':None,'source':'calendar_event','calendar_event':True}
             ordered=[];rejections={}
-            for checkin in sorted(items):
-                row=items[checkin];reasons=[]
+            for item_key in sorted(items):
+                row=items[item_key];reasons=[]
                 try:
                     start=date.fromisoformat(str(row.get('checkin') or '')[:10])
                     end=date.fromisoformat(str(row.get('checkout') or '')[:10])
                     nights=int(row.get('accommodationNights'))
-                    price_value=Decimal(str(row.get('personPrice')))
-                except (InvalidOperation,TypeError,ValueError):
+                except (TypeError,ValueError):
                     reasons.append('timetable_scope_invalid')
                 else:
-                    if end<=start or nights<=0 or (end-start).days!=nights:reasons.append('timetable_stay_invalid')
-                    if price_value<=0:reasons.append('timetable_price_missing')
-                    if row.get('hasAnyAvailableItem') is not True:reasons.append('timetable_inventory_not_positive')
-                row={**row,'qualification':reasons};ordered.append(row)
+                    if end<=start or nights<=0 or (end-start).days!=nights:
+                        reasons.append('timetable_stay_invalid')
+                    if row.get('source')=='calendar_event':
+                        reasons.append('calendar_event_requires_result')
+                    else:
+                        try:price_value=Decimal(str(row.get('personPrice')))
+                        except (InvalidOperation,TypeError,ValueError):price_value=Decimal(0)
+                        if price_value<=0:reasons.append('timetable_price_missing')
+                        if row.get('hasAnyAvailableItem') is not True:
+                            reasons.append('timetable_inventory_not_positive')
+                search_candidate=not reasons or row.get('calendar_event') is True
+                row={**row,'qualification':reasons,'search_candidate':search_candidate};ordered.append(row)
                 for reason in reasons:rejections[reason]=rejections.get(reason,0)+1
             store.finish('package_timetable',key,{'state':'complete','route':route,'days':TIMETABLE_DAYS,
-                'entries':ordered,'source_entries':len(ordered),
-                'qualified_entries':sum(not row['qualification'] for row in ordered),
+                'default':scope['default'],'source_nights':sorted(nights_values),'entries':ordered,
+                'source_entries':len(ordered),'qualified_entries':sum(row['search_candidate'] for row in ordered),
                 'rejection_reasons':rejections},utc())
+            self.package_route_nights[key]=sorted(nights_values)
             return ordered
         except Exception as exc:
             store.finish('package_timetable',key,{'state':'failed','route':route},utc(),
@@ -329,8 +386,11 @@ class AlibabaCrawler(BaseTravelCrawler):
         try:checked=datetime.fromisoformat(str(row.get('checked_at')).replace('Z','+00:00'))
         except (TypeError,ValueError):return None
         now=self.now or datetime.now(timezone.utc)
-        entries=(row.get('payload') or {}).get('entries')
-        return entries if checked.tzinfo is not None and 0<=(now-checked).total_seconds()<86400 and isinstance(entries,list) else None
+        payload=row.get('payload') or {};entries=payload.get('entries')
+        if checked.tzinfo is not None and 0<=(now-checked).total_seconds()<86400 and isinstance(entries,list):
+            self.package_route_nights[origin+':'+destination]=list(payload.get('source_nights') or [])
+            return entries
+        return None
 
     def _package_seeds(self,store,routes):
         if routes:
@@ -340,21 +400,34 @@ class AlibabaCrawler(BaseTravelCrawler):
         self.package_date_shard={'scheduled':True,'cursor':cursor,'dates':[],'advanced':False}
         return list(PACKAGE_SEEDS)
 
+    def _recent_window_done(self,store,seed,row,rooms='2'):
+        origin,destination,_,_=seed
+        key=':'.join((origin,destination,str(row.get('checkin') or '')[:10],
+            str(row.get('checkout') or '')[:10],rooms))
+        window=store.frontier('package_window',key)
+        if not window or window['status']!='complete':return False
+        if (window.get('payload') or {}).get('state') not in {'complete','empty'}:return False
+        try:checked=datetime.fromisoformat(str(window.get('checked_at')).replace('Z','+00:00'))
+        except (TypeError,ValueError):return False
+        now=self.now or datetime.now(timezone.utc)
+        return checked.tzinfo is not None and 0<=(now-checked).total_seconds()<6*3600
+
     async def _packages(self,store,routes):
         seeds=self._package_seeds(store,routes)
         self.package_route_counts['planned']=len(seeds)
-        route_data=[]
+        route_data=[];routes_attempted=0
         scheduled=self.package_date_shard['scheduled'];cursor=self.package_date_shard['cursor']
         for index,seed in enumerate(seeds):
+            routes_attempted+=1
             cached=self._cached_timetable(store,seed)
-            refresh=not scheduled or cached is None or index%PACKAGE_DATE_SHARDS==cursor
+            refresh=not scheduled or index%PACKAGE_DATE_SHARDS==cursor
             timetable=await self._timetable(store,seed,None) if refresh else cached
             if refresh and timetable is not None:self.package_route_counts['timetable_refreshed']+=1
             elif not refresh:self.package_route_counts['timetable_cached']+=1
             elif cached is not None:
                 timetable=cached;self.package_route_counts['timetable_refresh_failed']+=1
             if timetable is None:self.package_route_counts['failed']+=1
-            elif any(not row.get('qualification') for row in timetable):
+            elif any(row.get('search_candidate',not row.get('qualification')) for row in timetable):
                 self.package_route_counts['qualified']+=1;route_data.append((seed,timetable))
             else:self.package_route_counts['empty']+=1
             if self.client.exhausted():break
@@ -366,10 +439,18 @@ class AlibabaCrawler(BaseTravelCrawler):
             for row in rows:
                 try:day=date.fromisoformat(str(row.get('checkin') or '')[:10])
                 except ValueError:continue
-                if (today<=day<=horizon and not row.get('qualification') and
-                        (not scheduled or day.toordinal()%PACKAGE_DATE_SHARDS==cursor)):
+                try:nights=int(row.get('accommodationNights'))
+                except (TypeError,ValueError):continue
+                candidate=row.get('search_candidate',not row.get('qualification'))
+                if (today<=day<=horizon and candidate and
+                        (not scheduled or package_pair_shard(day.isoformat(),nights)==cursor)):
                     plans.append((seed,row));selected_dates.add(day.isoformat())
-        plans.sort(key=lambda item:(str(item[1].get('checkin')),item[0][0],item[0][1]))
+        plans.sort(key=lambda item:(str(item[1].get('checkin')),
+            int(item[1].get('accommodationNights') or 0),item[0][0],item[0][1]))
+        resumed=sum(self._recent_window_done(store,seed,row) for seed,row in plans) if scheduled else 0
+        if resumed:
+            plans=[(seed,row) for seed,row in plans if not self._recent_window_done(store,seed,row)]
+        self.package_window_counts['resumed']=resumed
         truncated=len(plans)>capacity;plans=plans[:capacity]
         self.package_date_shard['dates']=sorted(selected_dates)
         attempted=0
@@ -378,10 +459,11 @@ class AlibabaCrawler(BaseTravelCrawler):
             attempted+=1
             status,_=await self._package_result(store,seed,start,end,'2')
             if self.client.exhausted():break
-        qualified=sum(sum(not row.get('qualification') for row in rows) for _,rows in route_data)
-        self.package_window_counts['deferred']=max(0,qualified-len(plans))
-        if (scheduled and self.package_route_counts['planned']==len(seeds) and attempted==len(plans) and
-                not truncated and not self.client.exhausted()):
+        qualified=sum(sum(row.get('search_candidate',not row.get('qualification')) for row in rows)
+            for _,rows in route_data)
+        self.package_window_counts['deferred']=max(0,qualified-len(plans)-resumed)
+        if (scheduled and routes_attempted==len(seeds) and attempted==len(plans) and
+                not truncated and not (self.client.exhausted() and self.package_window_counts['failed'])):
             next_cursor=(int(cursor)+1)%PACKAGE_DATE_SHARDS
             store.add('package_date_shard','scheduled',ORIGIN+'/tour')
             store.finish('package_date_shard','scheduled',{'cursor':next_cursor,
@@ -490,6 +572,7 @@ class AlibabaCrawler(BaseTravelCrawler):
             'group_listing':self.group_listing_counts,'group_rejection_reasons':self.group_rejection_reasons,
             'package_routes':self.package_route_counts,'package_windows':self.package_window_counts,
                 'package_date_shard':self.package_date_shard,
+            'package_route_nights':self.package_route_nights,
             'package_rejection_reasons':self.package_rejection_reasons,
             'incomplete_package_windows':self.package_window_counts['failed']>0 or self.package_route_counts['failed']>0,
             'archive':self._store().summary(),'resource_bounds':self.client.metrics(),'live_quotes':'unsupported'}
