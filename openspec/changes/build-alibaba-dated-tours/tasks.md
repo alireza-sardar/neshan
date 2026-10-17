@@ -53,3 +53,11 @@
 - [x] 8.3 Classify every group departure for past/invalid timing, zero capacity and usable price/booking evidence; retain rejected rows and explicit reasons in the archive.
 - [x] 8.4 Add pagination, injected-clock, null-position, zero-capacity and mixed-date regressions; reconcile published products with the source active count minus classifier rejections.
 - [x] 8.5 Run focused/baseline and strict validations, append bounded live resource/coverage evidence, refresh the private preview if the published cohort changes, and commit explicit paths.
+
+## 9. Publication freshness correction
+
+- [x] 9.1 Replace the 30-day per-route date rotation with three persisted four-route shards and a seven-day publication horizon refreshed every 18 hours by the six-hour scheduler.
+- [x] 9.2 Remove source result-cache expiry from current-offer qualification while preserving it as provenance; retain 24-hour listing freshness, indicative wording, observed time and source confirmation.
+- [x] 9.3 Add shard advancement/failure, horizon exclusion, 24-hour expiry and price-cache regressions plus scheduled command coverage.
+- [x] 9.4 Run all three private shards, report per-route source timetable dates versus fresh published dates and aggregate request/byte/CPU budgets per run and per day.
+- [x] 9.5 Refresh the private preview, run focused/baseline/strict checks and commit without merge or deployment.
