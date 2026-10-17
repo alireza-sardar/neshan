@@ -100,6 +100,12 @@ async def run(url,out):
                     await shot('group-detail-390-'+theme)
                     await page.locator('#tour-close').click()
 
+                    await visit({'agency_ids':['alibaba'],'query':'قلعه رودخان'},theme)
+                    added=page.locator('.unified-card').filter(has_text='قلعه رودخان').first
+                    added_text=await added.inner_text()
+                    assert 'علی‌بابا' in added_text and 'مرداب سراوان' in added_text,added_text
+                    await shot('group-null-position-390-'+theme,added)
+
                     await visit({'agency_ids':['alibaba']},theme)
                     await page.locator('#u-destination').fill('استانبول')
                     option=page.locator('#u-place-list [role=option]').filter(has_text='استانبول').first

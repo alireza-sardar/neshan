@@ -45,3 +45,11 @@
 - [x] 7.5 Sort expanded date choices nearest-first and keep long option lists behind a generic more-dates control without agency-specific UI logic.
 - [x] 7.6 Add fixture/lifecycle/refresh/UI regressions, run a bounded live crawl, compare Istanbul date/hotel coverage on three source dates, rebuild the private preview and refresh parked screenshots.
 - [x] 7.7 Run focused/baseline tests and strict change/canonical validation; record measured resources and remaining short-expiry limitation.
+
+## 8. All-group-tours coverage correction
+
+- [x] 8.1 Re-observe `/gtours/all` and its group API in an owned parked CDP context; record the visible active count, exact future-only query, pagination and date/capacity fields.
+- [x] 8.2 Remove upstream position/capacity filtering, derive the future boundary per run from `self.now`, and collect every advertised API page within the existing bounds.
+- [x] 8.3 Classify every group departure for past/invalid timing, zero capacity and usable price/booking evidence; retain rejected rows and explicit reasons in the archive.
+- [x] 8.4 Add pagination, injected-clock, null-position, zero-capacity and mixed-date regressions; reconcile published products with the source active count minus classifier rejections.
+- [x] 8.5 Run focused/baseline and strict validations, append bounded live resource/coverage evidence, refresh the private preview if the published cohort changes, and commit explicit paths.

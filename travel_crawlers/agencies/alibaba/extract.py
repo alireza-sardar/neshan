@@ -58,7 +58,8 @@ def group_record(document):
             prices.append(dict(id=str(price.get('id')),label=text(price.get('title')),
                 key=str(price.get('key') or ''),age_min=price.get('startRange'),age_max=price.get('endRange'),
                 position=price.get('position'),components=components))
-        departures.append(dict(id=str(linked.get('id')),start=item.get('start'),end=item.get('end'),prices=prices,
+        departures.append(dict(id=str(linked.get('id')),start=item.get('start'),end=item.get('end'),
+            capacity=item.get('capacity'),prices=prices,
             published_at=item.get('publishedAt'),updated_at=item.get('updatedAt')))
     destinations=[]
     for linked in _dates(attrs.get('group_tour_destinations')):

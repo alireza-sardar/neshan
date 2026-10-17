@@ -13,7 +13,7 @@ from travel_crawlers import registry
 from travel_crawlers.agencies.alibaba.extract import group_record,package_context,package_record
 from travel_crawlers.agencies.alibaba.http import Client,public_url
 from travel_crawlers.agencies.alibaba.normalize import merge_package_bundles,normalize,package_group_key
-from travel_crawlers.agencies.alibaba.provider import AlibabaCrawler,bind_package_route
+from travel_crawlers.agencies.alibaba.provider import AlibabaCrawler,bind_package_route,group_params
 from travel_crawlers.agencies.alibaba.scope import PACKAGE_ROUTES,PACKAGE_SEEDS,timetable_ranges
 from travel_crawlers.catalog import TourCatalog
 from travel_crawlers.domain import CrawlBudget,CrawlScope,RawTourObservation,TourReference
@@ -43,6 +43,90 @@ class AlibabaTests(unittest.TestCase):
             ['بزرگسال در اتاق دوتخته','بزرگسال در اتاق یک تخته'])
         self.assertTrue(all(offer.price_kind=='indicative' for offer in bundle.offers))
         bundle.model_dump_json()
+
+    def test_group_query_uses_run_clock_without_position_or_capacity_filters(self):
+        params=group_params(NOW,3)
+        self.assertEqual(params['filters[$and][0][filters[group_tour_dates][start][$gt]]'],'2026-10-17')
+        self.assertEqual(params['pagination[page]'],'3')
+        self.assertFalse(any('position' in key or 'capacity' in key for key in params))
+
+    def test_group_listing_paginates_and_accepts_null_position(self):
+        async def run():
+            detail=json.loads((FIXTURES/'group-null-position.json').read_text())
+            first=json.loads(json.dumps(detail['data'][0]));second=json.loads(json.dumps(first))
+            second['id']=2093;second['attributes']['slug']='/gtd04-masoole-mordabsaravan'
+            cards=[]
+            for row in (first,second):
+                attrs=row['attributes'];cards.append({'id':row['id'],'attributes':{
+                    'slug':attrs['slug'],'type':attrs['type'],'continent':attrs.get('continent'),
+                    'capacity':attrs['capacity'],'position':None,
+                    'group_tour_categories':attrs['group_tour_categories']}})
+            with tempfile.TemporaryDirectory() as directory:
+                crawler=AlibabaCrawler(db=Path(directory)/'archive.sqlite3',now=NOW)
+                calls=[]
+                async def source(url):
+                    calls.append(url);query=parse_qs(urlsplit(url).query)
+                    if 'filters[slug][$eq]' in query:
+                        body=json.loads(json.dumps(detail));body['data'][0]['id']=2092 if 'ghaleroodkhan' in query['filters[slug][$eq]'][0] else 2093
+                        body['data'][0]['attributes']['slug']=query['filters[slug][$eq]'][0]
+                        return body,url
+                    page=int(query['pagination[page]'][0])
+                    return {'data':[cards[page-1]],'meta':{'pagination':{
+                        'page':page,'pageSize':1,'pageCount':2,'total':2}}},url
+                crawler._json=source
+                try:
+                    await crawler._groups(crawler._store())
+                    self.assertEqual(crawler.group_listing_counts,
+                        {'source_items':2,'pages':2,'accepted_items':2,'rejected_items':0})
+                    listing=crawler._store().frontier('group_listing','2026-10-17')['payload']
+                    self.assertEqual(listing['unit_ids'],['group:2092','group:2093'])
+                    listing_calls=[parse_qs(urlsplit(x).query) for x in calls if 'filters%5Bslug%5D' not in x]
+                    self.assertEqual([x['pagination[page]'][0] for x in listing_calls],['1','2'])
+                    self.assertTrue(all(not any('position' in k or 'capacity' in k for k in x) for x in listing_calls))
+                finally:await crawler.aclose()
+        asyncio.run(run())
+
+    def test_group_departure_capacity_is_classified_after_capture(self):
+        document=json.loads((FIXTURES/'group-null-position.json').read_text())
+        dates=document['data'][0]['attributes']['group_tour_dates']['data']
+        dates[0]['attributes']['capacity']=0
+        dates[1]['attributes']['capacity']=7
+        bundle=normalize(observation(group_record(document),'group:2092',
+            'https://www.alibaba.ir/gtour/days-tours/iran/pdp/gtd03-ghaleroodkhan-mordabsaravan'),now=NOW)
+        self.assertTrue(bundle.product.currently_offered)
+        self.assertEqual(bundle.departures[0].availability_status,'sold_out')
+        self.assertEqual(bundle.departures[0].extra_attributes['qualification'],['sold_out_zero_capacity'])
+        self.assertEqual(bundle.departures[1].availability_status,'available')
+        sold_out_offers=[x for x in bundle.offers if x.departure_ids==[bundle.departures[0].id]]
+        self.assertTrue(sold_out_offers)
+        self.assertTrue(all(x.booking_method is None and x.availability_status=='sold_out' for x in sold_out_offers))
+
+    def test_group_departure_rejections_are_persisted_separately(self):
+        document=json.loads((FIXTURES/'group-null-position.json').read_text())
+        document['data'][0]['attributes']['group_tour_dates']['data'][0]['attributes']['capacity']=0
+        record=group_record(document)
+        with tempfile.TemporaryDirectory() as directory:
+            crawler=AlibabaCrawler(db=Path(directory)/'archive.sqlite3',now=NOW)
+            try:
+                key='group:2092';url='https://www.alibaba.ir/gtour/Domestic_tours/asia/pdp/gtd03-ghaleroodkhan-mordabsaravan'
+                crawler._store().save(key,'group',url,record,'2026-10-17T17:30:00+00:00')
+                bundle=crawler.normalize_tour(observation(record,key,url))
+                summary=crawler._store().summary()
+                self.assertTrue(bundle.product.currently_offered)
+                self.assertEqual(summary['choice_decisions'],{'eligible':2,'rejected':1})
+                self.assertEqual(summary['choice_reasons_overlapping'],{'sold_out_zero_capacity':1})
+            finally:asyncio.run(crawler.aclose())
+
+    def test_group_invalid_date_pair_never_gets_booking_path(self):
+        document=json.loads((FIXTURES/'group-null-position.json').read_text())
+        row=document['data'][0]['attributes']['group_tour_dates']['data'][0]['attributes']
+        row['end']='2026-10-20'
+        bundle=normalize(observation(group_record(document),'group:2092',
+            'https://www.alibaba.ir/gtour/Domestic_tours/asia/pdp/gtd03-ghaleroodkhan-mordabsaravan'),now=NOW)
+        departure=bundle.departures[0]
+        self.assertEqual(departure.availability_status,'unknown')
+        self.assertEqual(departure.extra_attributes['qualification'],['invalid_departure_date'])
+        self.assertTrue(all(x.booking_method is None for x in bundle.offers if x.departure_ids==[departure.id]))
 
     def test_reviewed_routes_and_timetable_probes_are_exact_and_bounded(self):
         self.assertEqual(len(PACKAGE_SEEDS),12)
@@ -195,6 +279,7 @@ class AlibabaTests(unittest.TestCase):
             'https://www.alibaba.ir/gtour/days-tours/europe/pdp/gti01-russia-nornorthernlight'),now=NOW)
         self.assertFalse(bundle.product.currently_offered)
         self.assertIn('no_future_fixed_departure',bundle.product.extra_attributes['qualification'])
+        self.assertTrue(all(x.extra_attributes['qualification']==['past_departure'] for x in bundle.departures))
 
     def test_zero_capacity_group_is_retained_but_not_current(self):
         document=json.loads((FIXTURES/'group-russia.json').read_text())
@@ -203,6 +288,8 @@ class AlibabaTests(unittest.TestCase):
             'https://www.alibaba.ir/gtour/days-tours/europe/pdp/gti01-russia-nornorthernlight'),now=NOW)
         self.assertFalse(bundle.product.currently_offered)
         self.assertIn('no_enabled_booking_choice',bundle.product.extra_attributes['qualification'])
+        self.assertIn('sold_out_all_future_departures',bundle.product.extra_attributes['qualification'])
+        self.assertTrue(all('sold_out_zero_capacity' in x.extra_attributes['qualification'] for x in bundle.departures))
         self.assertTrue(all(offer.booking_url is None for offer in bundle.offers))
 
     def test_expired_package_search_is_retained_but_not_current(self):
