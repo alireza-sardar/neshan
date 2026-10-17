@@ -1,6 +1,6 @@
 # Verification and controller handoff — 2026-10-17 UTC
 
-This change remains **active**. The owner approved publication, but the worktree branch has not been merged or deployed. All catalog and UI observations below used a private copy; they do not establish production inventory or uptime.
+The controller deployed this change on 2026-10-17, and the first scheduled Narvan refresh completed successfully. The private preview evidence below preceded deployment; it is separate from the production evidence recorded at the end of this file.
 
 ## Source and fact scope
 
@@ -112,4 +112,18 @@ Private preview: `http://127.0.0.1:8796/#tours`, served from this worktree with 
 3. Add `NARVAN_TOURS_ENABLED=1` to the protected Telegram service environment and to the installed refresh service. The repository refresh unit also explicitly retains `ARAND_TOURS_ENABLED=1`. Install the reviewed repository timer/service and run `systemctl --user daemon-reload`; inspect the next timer activation. Do not publish contact identifiers in the unit or logs.
 4. With both agency flags set, run `.venv/bin/python scripts/rebuild_tour_search.py --catalog var/travel-catalog/catalog.sqlite3`. Confirm `offer-search-8`, ready agency states, Narvan current count, other-agency counts, and `/places` responses. The old reader returns `projection_rebuild_needed` until restarted, so pair rebuild and guarded restart closely.
 5. Run `.venv/bin/python scripts/deploy_telegram_tours.py` only after the controller's active-job guard permits it. Smoke authenticated `/api/tours/v2/meta`, places, Narvan search/detail/cards and Tahagasht/Dalahoo/Arand counts; check refresh status. Keep the backup for rollback of code, flag, timer and projection together.
-6. Record actual production smoke and refresh evidence, check task 3.4, then strictly validate and archive this change through normal OpenSpec synchronization. This step remains pending.
+6. Record actual production smoke and refresh evidence, check task 3.4, then strictly validate and archive this change through normal OpenSpec synchronization. Both production checks are recorded below.
+
+## Production deployment evidence, 2026-10-17
+
+The controller reports deployment of merge `ab971e7` at about 10:00 UTC and the later `bd7e90d` sort clarification. The controller backed up the shared catalog under `var/deploy/narvan-20261017/` and kept a protected environment backup; this audit did not open either backup or read credentials. It imported 26 current Narvan bundles offline, copied the reviewed Narvan archive to `var/narvan/archive.sqlite3`, enabled `NARVAN_TOURS_ENABLED=1` while retaining Arand's enablement, installed the repository refresh units, and rebuilt `offer-search-8`: 1,606 products, 2,644 offers, four agencies ready and SQLite `quick_check` OK. The guarded deploy restarted with zero active jobs.
+
+The controller's public authenticated smoke found Tahagasht **847**, Dalahoo **122**, Arand **41**, Narvan **26**, none stale; unfiltered search had **1,036** results, top-20 agency mix **8/6/3/3**, zero warnings, and the public Tours check passed. In a signed Telegram-launch CDP check at 390 px with a parked small window, `initData` passed, the guest state was hidden, the Narvan chip read «نارون اکوتور · ۲۶», Narvan-only search read «۲۶ پیشنهاد از ۱ آژانس», duplicate capacity badges were absent, detail opened, 320 px had no overflow, and there were no console errors or failed requests. These browser/public smoke observations are **controller-supplied**; this change did not repeat them or access Telegram credentials.
+
+Independently, a read-only local `UnifiedTours` meta/search query at 10:08 UTC with both agency flags enabled returned the same current counts, no stale agencies or warnings, 1,036 total results and top-20 mix 8/6/3/3. `systemctl --user show neshan-tour-refresh.timer` reported the timer active, next firing at **12:00:50 UTC**; its completed run is recorded below.
+
+### First scheduled refresh, 12:01–12:24 UTC
+
+The installed timer triggered at **12:01:03 UTC**. The user service exited at **12:24:19 UTC** with `Result=success` and `ExecMainStatus=0`. Its final journal summary was `status=refreshed` with `agencies.narvan=refreshed` (the Narvan run result); Tahagasht, Arand and Dalahoo also reported `refreshed`. This check only read unit state and the final summary; it did not start another refresh or read protected configuration.
+
+A fresh read-only `UnifiedTours` query after service exit found **26 current Narvan offers**, Narvan `stale=false`, and no warnings. Other current counts were Tahagasht **833**, Dalahoo **124**, Arand **42** after their source refreshes. `catalog_meta.search_projection_version` remained **offer-search-8**. The timer remained active with next firing at **18:00:58 UTC**. This verifies the scheduled known-cohort renewal once; it does not prove future timer runs or newly discovered Narvan tours.
