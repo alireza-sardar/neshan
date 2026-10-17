@@ -81,7 +81,7 @@ class ContractTests(unittest.IsolatedAsyncioTestCase):
     async def test_zero_count_facets_and_availability_are_contextual(self):
         r=await self.service.search(SearchFilters(origin_city_id='place:thr',match_mode='strict'))
         self.assertEqual(r['total'],1)
-        self.assertEqual({x['id']:x['count'] for x in r['facets']['availability']},{'available':1,'limited':0,'sold_out':0,'unknown':0})
+        self.assertEqual({x['id']:x['count'] for x in r['facets']['availability']},{'available':1,'limited':0,'sold_out':0,'on_request':0,'unknown':0})
         r=await self.service.search(SearchFilters(agency_ids=['tahagasht'],match_mode='strict'))
         self.assertIn({'id':'place:tbz','count':0,'kind':'city','name_fa':'تبریز'},r['facets']['origin_cities'])
         r=await self.service.search(SearchFilters(availability=['limited'],match_mode='strict'))

@@ -219,6 +219,29 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
 
 
 class FactTests(unittest.TestCase):
+    def test_declared_registration_channel_is_generic_offer_fact(self):
+        b=item('registration-fact')
+        o=b.offers[0]
+        o.booking_method='agency_registration_channel'
+        o.requires_confirmation=True
+        o.availability_status='on_request'
+        o.extra_attributes['booking_channel']='telegram'
+        fact,_,_,_=offer_fact(b,o)
+        self.assertEqual(fact['booking'],dict(method='agency_registration_channel',
+            channel='telegram',requires_confirmation=True))
+        self.assertEqual(fact['availability']['status'],'on_request')
+
+    def test_indicative_unknown_basis_keeps_amount_out_of_price_filter(self):
+        from travel_crawlers.agencies.tahagasht import search_facts as adapter
+        b=item('unknown-basis');offer=b.offers[0]
+        offer.price_kind='indicative'
+        line=offer.price_lines[0];line.charge_basis='unknown';line.original_label='مبنا اعلام نشده'
+        for component in line.components:component.charge_basis='unknown'
+        value=price_fact(offer,adapter)
+        self.assertIsNone(value['per_person_irr'])
+        self.assertEqual(value['original']['currency'],'IRR')
+        self.assertEqual(value['basis'],'مبنا اعلام نشده')
+
     def test_country_subareas_do_not_replace_country_or_duplicate_places(self):
         self.assertEqual(len(places.PLACES),len(places.BY_ID))
         self.assertEqual(places.BY_ID['place:fr']['name_fa'],'فرانسه')

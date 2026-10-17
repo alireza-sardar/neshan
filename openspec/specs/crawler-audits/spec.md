@@ -34,11 +34,19 @@ Live acceptance helpers SHALL use their documented diagnostic checkpoints and pr
 - **THEN** the helper verifies retained records and pending work without replacing the customer checkpoint
 
 ### Requirement: Evidence limitations
-Audit reports SHALL retain observation date, scope, budgets, failures and deferred checks without converting sample success into provider-wide guarantees.
+Audit reports SHALL retain observation date, scope, budgets, failures and deferred checks without converting sample success into provider-wide guarantees. Agency qualification audits SHALL report a dated rejection funnel from captured candidates through past, sold-out, listed future and current offers, with per-reason counts, and investigate any reason that alone excludes most live candidates. Commands documented as offline SHALL be tested to make zero network requests.
 
 #### Scenario: Shared lane occupied
 - **WHEN** a planned live audit encounters an active crawl
 - **THEN** the live check is deferred/reported and the existing crawl remains untouched
+
+#### Scenario: Dominant rejection reason
+- **WHEN** one classifier reason excludes most listed future unsold candidates
+- **THEN** the audit tests representative source evidence and parser coverage before declaring the source unsuitable
+
+#### Scenario: Offline command makes a request
+- **WHEN** an archive-normalize command attempts HTTP despite its offline contract
+- **THEN** verification fails and reports the defect and affected workload
 
 ### Requirement: Agency observation through known-profile CDP
 Implementation of every new agency crawler and debugging of an agency crawler SHALL use Playwright attached through the configured loopback CDP port to the existing operator Chrome with its known project profile for direct DOM/rendered-state observation, traffic auditing and inspection of website-used internal APIs relevant to the work. This observation SHALL preserve the operator profile, existing tabs and shared browser lane, and record sanitized dated scope, relevant request/response semantics, pagination/session dependencies, failures and limitations before claiming the affected behavior verified.

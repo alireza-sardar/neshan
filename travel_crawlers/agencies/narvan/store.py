@@ -46,6 +46,24 @@ class Store:
                         (record['id'],record['url'],record['family'],json.dumps(record,ensure_ascii=False),at))
             self.db.execute("INSERT OR REPLACE INTO meta VALUES('listing_at',?)",(at,))
 
+    def refresh_selected_listings(self,records,urls,at):
+        """Update only an explicit cohort after both aggregate pages succeeded."""
+        with self.db:
+            for url in urls:
+                record=records.get(url)
+                old=self.db.execute('SELECT id FROM units WHERE url=?',(url,)).fetchone()
+                if record is None:
+                    if old:self.db.execute('UPDATE units SET listing_json=NULL,listing_at=NULL WHERE url=?',(url,))
+                    continue
+                if old and old['id']!=record['id']:
+                    raise ValueError('narvan_selected_listing_identity_conflict')
+                if old:
+                    self.db.execute('UPDATE units SET listing_json=?,listing_at=?,family=? WHERE url=?',
+                        (json.dumps(record,ensure_ascii=False),at,record['family'],url))
+                else:
+                    self.db.execute('INSERT INTO units(id,url,family,listing_json,listing_at) VALUES(?,?,?,?,?)',
+                        (record['id'],url,record['family'],json.dumps(record,ensure_ascii=False),at))
+
     def add_url(self,url,family):
         with self.db:
             self.db.execute('INSERT OR IGNORE INTO units(id,url,family) VALUES(?,?,?)',('url:'+url.split('://',1)[1],url,family))

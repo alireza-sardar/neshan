@@ -1,5 +1,4 @@
 """Conservative Narvan normalization; unknown fare basis never becomes per-person."""
-import hashlib
 import json
 import re
 from datetime import datetime,timezone
@@ -15,7 +14,7 @@ from travel_crawlers.domain import (AgencyIdentity,AccommodationOption,DateSpec,
 
 AGENCY=AgencyIdentity(id='narvan',slug='narvan',name='Narvan Ecotour / نارون اکوتور',
     website_url='https://narvanecotour.com/',names_by_language={'fa':'نارون اکوتور'})
-VERSION='narvan-normalizer-5'
+VERSION='narvan-normalizer-6'
 DIGITS=str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩','01234567890123456789')
 MONTHS={name:i for i,name in enumerate('فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند'.split(),1)}
 MONTH_RE='|'.join(MONTHS)
@@ -110,16 +109,102 @@ def fresh(value,now):
 def reviewed_route(url,program):
     slug=url.rstrip('/').split('/')[-1]
     review=REVIEWS.get(slug)
-    if not review:return None,'missing_review'
-    signature=hashlib.sha256('\n'.join(day['text'] for day in program).encode()).hexdigest()
-    if signature!=review.get('program_sha256'):return None,'program_changed'
+    if not review:return [],None
     stops=[]
     for item in review['stops']:
         day=item['day']-1
-        if day>=len(program) or item['evidence'] not in program[day]['text']:
-            return None,'route_evidence_changed'
-        stops.append(item)
+        if day<len(program) and plain(item['evidence']) in plain(program[day]['text']):
+            stops.append(item)
     return stops,None
+
+
+# Names below were reviewed against Narvan's authored day programs, not titles or
+# transit diagrams. A name is emitted only from an owned movement/visit clause.
+ROUTE_NAMES=tuple(sorted(set('''سائوپائولو|مانائوس|رودخانه آمازون|ایگواسو|فوز دو ایگواسو|ریودوژانیرو|
+ساحل کوپاکابانا|مجسمه مسیح منجی|آدیس آبابا|آدیس‌آبابا|آربا مینچ|دریاچه چامو|کنسو|
+Konso|Turmi|تورمی|اوموراته|جینکا|پارک ملی ماگو|موزه ملی اتیوپی|توکیو|آساکوسا|
+معبد سنسوجی|هاکونه|اوواکودانی|تاکایاما|شیراکاواگو|کیوتو|نارا|اوساکا|دهلی|
+تاج محل|سونمارگ|سرینگر|دریاچه دال|پاهالگام|نایروبی|نایواشا|ماسایی مارا|بیشکک|
+سونگ کول|سونگ‌کول|آلتین آرشان|آلتین‌آرشان|آلماتی|کولسای|کایندی|دره چارین|
+مسکو|مورمانسک|تریبرکا|دهکده سامی‌ها|کشتی یخ‌شکن لنین|پاریس|برج ایفل|
+لیسه فیورد|Preikestolen|ریکیاویک|پارک ملی تینگولیر|Gullfoss|Seljalandsfoss|
+Skógafoss|Reynisfjara|Jökulsárlón|Diamond Beach|Blue Lagoon|میلان|میدان دومو|
+لیما|ایکا|پاراکاس|هواکاچینا|کوزکو|دره مقدس|ماراس|اولانتای تامبو|آگوآس کالینته|
+ماچوپیچو'''.replace('\n','').split('|')),key=len,reverse=True))
+ROUTE_ACTION=re.compile(r'(?:به\s*سمت|به\s*سوی|به\s*مقصد|راهی|وارد|ورود\s*به|می\s*رسیم|بازدید\s*از|دیدن\s*از|گشت\s*(?:در|شهری)|در\s+|به\s+)')
+ROUTE_CANONICAL={'Konso':'کنسو','Turmi':'تورمی'}
+
+
+def narrative_route(program,annotated=(),reviewed_names=()):
+    """Keep ordered authored visits; skip optional excursions and airside transit."""
+    results=list(annotated);seen={(x['day'],plain(x['name'])) for x in results}
+    vocabulary=tuple(dict.fromkeys((*ROUTE_NAMES,*reviewed_names)))
+    for index,day in enumerate(program,1):
+        for fragment in re.split(r'[.؛\n]+',day['text']):
+            claim=plain(fragment)
+            if not claim or any(x in claim for x in ('اختیاری','در صورت تمایل','در صورت علاقه')):
+                continue
+            if 'توقف' in claim and 'فرودگاه' in claim and not any(x in claim for x in ('گشت','هتل','بازدید')):
+                continue
+            spans=[]
+            for name in vocabulary:
+                term=plain(name)
+                match=re.search(r'(?<![\w])'+re.escape(term)+r'(?![\w])',claim)
+                canonical=ROUTE_CANONICAL.get(name,name)
+                if not match or (index,plain(canonical)) in seen or any(
+                        match.start()<end and match.end()>start for start,end in spans):continue
+                whole_day=plain(day['text'])
+                activity=bool(re.search(r'\b(?:گشت|هتل|بازدید|اقامت)\b',whole_day))
+                if (re.search(r'فرودگاه\s+'+re.escape(term)+r'\b',whole_day)
+                        and 'برای پرواز' in whole_day and not activity):
+                    continue
+                if (re.search(r'برای\s+پرواز\s+به\s+'+re.escape(term)+r'\b',claim)
+                        and not re.search(r'به\s+'+re.escape(term)+r'\s+می\s*رسیم',whole_day)):
+                    continue
+                if ('پرواز' in claim and any(x in whole_day for x in ('برای بازگشت','برای برگشت'))
+                        and 'برای پرواز' in whole_day and not activity):
+                    continue
+                before=claim[max(0,match.start()-32):match.start()]
+                after=claim[match.end():match.end()+30]
+                if not (ROUTE_ACTION.search(before) or re.search(r'(?:می\s*رسیم|گشت|بازدید|اقامت|شب\s*را)',after)):
+                    continue
+                if re.search(r'(?:از|فرودگاه)\s*$',before) and 'پرواز' in claim and not any(
+                        x in claim for x in ('هتل','گشت','بازدید','اقامت')):
+                    continue
+                results.append({'day':index,'name':canonical,'evidence':fragment.strip()[:500],
+                    'selector':day.get('selector') or f'.jet-listing-grid__item[{index-1}]'})
+                seen.add((index,plain(canonical)));spans.append(match.span())
+    # The source position within a shared sentence matters too: the alias
+    # vocabulary is longest-first for matching, not an itinerary ordering.
+    def source_position(item):
+        body=plain(program[item['day']-1]['text'])
+        evidence=plain(item['evidence'])
+        phrase_at=body.find(evidence)
+        name_at=evidence.find(plain(item['name']))
+        return (item['day'],(phrase_at if phrase_at>=0 else len(body))+
+            (name_at if name_at>=0 else 0))
+    return sorted(results,key=source_position)
+
+
+def narrative_origin(data):
+    top=data.get('top') or []
+    first=(data.get('program') or [{}])[0]
+    day=plain(first.get('text'))
+    outward=next((x for x in top if re.search(r'\bاز\s+',plain(x))),None)
+    address=None
+    if outward:
+        match=re.search(r'\bاز\s+([^،.]+)',plain(outward))
+        if match:address=re.split(r'\s+(?:خواهیم|حرکت|ساعت)\b',match[1])[0].strip()
+    patterns=(
+        (r'از\s+(فرودگاه امام(?: خمینی)?(?: تهران)?)\b','تهران'),
+        (r'از\s+(تهران)\b','تهران'),
+        (r'\b(تهران)\s+را\s+(?:به\s+مقصد|ترک)','تهران'),
+        (r'\b(سفر(?:مان| ما)?\s+از\s+پاریس)\b','پاریس'),
+    )
+    for pattern,city in patterns:
+        hit=re.search(pattern,day)
+        if hit:return address,city,first.get('text'),first.get('selector')
+    return address,None,outward,'.elementor-image-box-content' if outward else None
 
 
 def _duration(facts,program,services=()):
@@ -230,16 +315,18 @@ def normalize(raw,*,now=None):
         (start.iso_date!=calendar_start.iso_date or (end.iso_date if end else None)!=calendar_end.iso_date))
     if not start and listing and calendar_status=='valid':
         start,end=calendar_start,calendar_end
-    outward=next((x for x in top if re.search(r'\bاز\s+',plain(x))),None)
-    origin_text=re.search(r'\bاز\s+([^،.]+)',plain(outward))[1] if outward and re.search(r'\bاز\s+([^،.]+)',plain(outward)) else None
-    origin_text=re.split(r'\s+(?:خواهیم|حرکت|ساعت)\b',origin_text)[0].strip() if origin_text else None
-    first_program=plain(data['program'][0]['text']) if data['program'] else ''
-    origin_city='تهران' if re.search(r'(?:از تهران\s+(?:به\s+سمت|حرکت|راهی|پرواز)|تهران را\s+ترک)',first_program) else None
-    route,route_issue=reviewed_route(data['url'],data['program'])
-    review=REVIEWS.get(data['url'].rstrip('/').split('/')[-1]) if route_issue is None else None
+    origin_text,origin_city,origin_claim,origin_selector=narrative_origin(data)
+    stated_top_cities={hit[1] for value in top if (hit:=re.search(
+        r'\bاز\s+(تهران|شیراز|اصفهان|تبریز|مشهد|کرج)\b',plain(value)))}
+    origin_conflict=bool(origin_city and stated_top_cities and stated_top_cities!={origin_city})
+    if origin_conflict:origin_city=None;origin_text=None
+    review=REVIEWS.get(data['url'].rstrip('/').split('/')[-1])
+    reviewed,route_issue=reviewed_route(data['url'],data['program'])
+    route=narrative_route(data['program'],reviewed,
+        (item['name'] for item in review.get('stops',[])) if review else ())
     if review and review.get('origin_city') and review.get('origin_map_place') in data.get('map_places',[]):
         if data['program'] and review.get('origin_evidence') in data['program'][0]['text']:
-            origin_city=review['origin_city']
+            origin_city=review['origin_city'];origin_claim=review['origin_evidence']
     origin=Location(name=origin_text or origin_city,address=origin_text,city=origin_city) if origin_text or origin_city else None
     stops=[Location(id=key+f':stop:{i}',name=item['name']) for i,item in enumerate(route or [])]
     duration,stay=_duration(data['facts'],data['program'],data['services'])
@@ -259,14 +346,17 @@ def normalize(raw,*,now=None):
         listing_checked_at=checked,current_listing_urls=list(dict.fromkeys(
             m['listing_url'] for m in listing.get('memberships',[]))) if listing and listing.get('memberships')
             else [raw.payload['listing_url']] if listing else [],
-        extra_attributes={'qualification':[],'route_review_status':route_issue,'stay_category':stay,
+        extra_attributes={'qualification':[],'route_review_status':route_issue or
+            ('reviewed' if reviewed else 'derived' if route else 'unresolved'),'stay_category':stay,
             'source_top':top,'source_facts':data['facts'],'source_services':data['services'],
             'calendar_status':calendar_status,'calendar_key_mismatches':calendar_key_mismatches,
             'calendar_date_conflict':calendar_conflict,'map_places':data.get('map_places',[]),
-            'inquiry_action':data.get('inquiry_action')},**common)
+            'origin_conflict':origin_conflict,
+            'inquiry_action':data.get('inquiry_action'),
+            'registration':data.get('registration')},**common)
     ev(key,'itinerary',data['program'],'.jet-listing-grid__item')
-    ev(key,'origin_options',outward or review.get('origin_evidence') if review else outward,
-        '.elementor-image-box-content,.e-con:has(svg.e-fas-map-marked-alt)',
+    ev(key,'origin_options',origin_claim,
+        origin_selector or '.elementor-image-box-content,.jet-listing-grid__item',
         'derived' if origin else 'unavailable')
     if data.get('calendar'):
         ev(key,'extra_attributes.calendar_status',data['calendar'],'.ee-calendar',
@@ -275,8 +365,11 @@ def normalize(raw,*,now=None):
         ev(key,'extra_attributes.map_places',data['map_places'],'svg.e-fas-map-marked-alt')
     if data.get('inquiry_action'):
         ev(key,'extra_attributes.inquiry_action',data['inquiry_action'],'a.elementor-button')
+    if data.get('registration'):
+        ev(key,'extra_attributes.registration',data['registration'],'a.elementor-button,footer a[href]')
     for i,item in enumerate(route or []):
-        ev(key,f'destination_stops[{i}]',item['evidence'],data['program'][item['day']-1]['selector'],'derived')
+        ev(key,f'destination_stops[{i}]',item['evidence'],item.get('selector') or
+            data['program'][item['day']-1]['selector'],'derived')
     if listing:
         for member in listing.get('memberships') or [dict(listing_url=raw.payload['listing_url'],selector=listing['selector'],
             date_text=listing.get('date_text'),stock=listing['stock'],sold_out=listing['sold_out'])]:
@@ -285,10 +378,15 @@ def normalize(raw,*,now=None):
                 observed_at=checked,source_type='category_card',content_hash=content_hash(member),raw_payload=member))
             ev(key,'currently_offered',member,member['selector'],source_id=lsid,at=checked)
     depid=key+':departure'
+    registration=data.get('registration') or {}
+    channel_verified=registration.get('kind')=='telegram' and registration.get('channel_match') is True
+    cart_verified=bool(data.get('cart_enabled') and registration.get('kind') in
+        (None,'absent','source_cart'))
+    booking_method='source_cart' if cart_verified else 'agency_registration_channel' if channel_verified else None
     departure=DepartureOption(id=depid,tour_id=key,source_departure_id=data['source_id'] or identity,
         schedule_type='fixed' if start else 'unknown',start=start,end=end,
         duration=duration,availability_status='sold_out' if data['stock']=='outofstock' or listing and listing['sold_out'] else
-            'available' if data['stock']=='instock' and data['cart_enabled'] else 'unknown',**common)
+            'on_request' if booking_method else 'unknown',**common)
     ev(depid,'start',listing.get('date_text') if listing else None,listing['selector'] if listing else 'none',
         'derived' if start else 'unavailable')
     transport=[];transport_id=None
@@ -347,8 +445,12 @@ def normalize(raw,*,now=None):
     meta=data['product_meta'];amount=meta.get('product:price:amount');currency=meta.get('product:price:currency')
     display=next((x for x in data['facts'] if 'تومان' in x or 'ریال' in x),None)
     display_amount=re.search(r'([\d,]+)\s*(تومان|ریال)',plain(display)) if display else None
+    capacity=data.get('person_capacity') or []
+    person_quantity=bool(re.search(r'تعداد\s*نفرات',plain(data.get('quantity_label'))))
+    cart_person=bool(cart_verified and capacity and (person_quantity or
+        'virtual' in data.get('product_tags',[]) and 'product-type-simple' in data.get('product_tags',[])))
     price_basis='per_person' if (display and re.search(r'(?:هر\s*نفر|به\s*ازای\s*هر\s*نفر)',plain(display))
-        or re.search(r'تعداد\s*نفرات',plain(data.get('quantity_label')))) else 'unknown'
+        or person_quantity or cart_person) else 'unknown'
     coherent=bool(amount and re.fullmatch(r'\d+',amount) and currency=='IRR' and display_amount and
         int(amount)==int(display_amount[1].replace(',',''))*(10 if display_amount[2]=='تومان' else 1))
     if data['family']=='domestic':
@@ -358,7 +460,7 @@ def normalize(raw,*,now=None):
             canonical_unit_factor='10' if display_amount and display_amount[2]=='تومان' else '1' if display_amount else None,
             charge_basis=price_basis,mandatory=True,amount_status='known' if coherent else 'ambiguous',source_ids=[sid])
         lines=[PriceLine(id=offerid+':line',offer_id=offerid,traveler_category='unspecified',
-            charge_basis=price_basis,components=[component],original_label='قیمت هر نفر' if price_basis=='per_person' else 'قیمت محصول',source_ids=[sid])]
+            charge_basis=price_basis,components=[component],original_label='قیمت هر نفر' if price_basis=='per_person' else 'مبنا اعلام نشده',source_ids=[sid])]
         extras=[];advertised=display
     else:
         lines,extras,advertised=_foreign_money(data['facts'],offerid,sid)
@@ -371,17 +473,18 @@ def normalize(raw,*,now=None):
             'partial' if data['family']=='international' and lines else 'unknown',
         price_lines=lines,price_components=extras,advertised_price_text=advertised,
         availability_status=departure.availability_status,availability_checked_at=raw.observed_at,
-        price_observed_at=raw.observed_at,booking_url=data['url'] if data['cart_enabled'] else None,
-        booking_method='source_cart' if data['cart_enabled'] else None,
+        price_observed_at=raw.observed_at,booking_url=data['url'] if booking_method else None,
+        booking_method=booking_method,requires_confirmation=True,
         extra_attributes={'charge_basis_evidence':display if price_basis=='per_person' else
-            data.get('quantity_label') if data.get('quantity_label') else 'traveler scope unstated'},**common)
+            data.get('quantity_label') if data.get('quantity_label') else 'مبنا اعلام نشده',
+            'booking_channel':'telegram' if channel_verified else None,
+            'capacity_evidence':capacity},**common)
     ev(offerid,'price_lines',{'meta':meta,'facts':data['facts'] if data['family']=='international' else display},
         'meta[property^="product:"],.elementor-icon-box-content',
         'derived' if coherent or lines and data['family']=='international' else 'conflicting')
     local_today=now.astimezone(ZoneInfo('Asia/Tehran')).date().isoformat()
     reasons=[]
     if not listing:reasons.append('sitemap_only_no_primary_listing')
-    if data['family']!='domestic':reasons.append('international_reservation_state_unverified')
     if not fresh(checked,now) or not fresh(raw.observed_at,now):reasons.append('stale_or_unverified_capture')
     if not start or start.iso_date<=local_today:reasons.append('no_future_fixed_departure')
     if listing and (listing['stock']=='outofstock' or listing['sold_out']):reasons.append('listing_sold_out')
@@ -390,16 +493,17 @@ def normalize(raw,*,now=None):
     if calendar_conflict:reasons.append('calendar_date_conflict')
     if data['family']=='domestic' and (data['stock']!='instock' or meta.get('product:availability')!='instock'):
         reasons.append('nonpositive_product_stock')
-    if not data['cart_enabled']:
-        reasons.append('inquiry_only_no_verified_booking' if data.get('inquiry_action') else 'no_enabled_same_product_booking')
+    if data['stock']=='outofstock' or meta.get('product:availability')=='outofstock':
+        reasons.append('nonpositive_product_stock')
+    if not booking_method:reasons.append('no_verified_product_registration')
     if not origin:reasons.append('unknown_exact_origin')
-    if route_issue:reasons.append('needs_semantic_review')
+    if origin_conflict:reasons.append('needs_semantic_review')
+    if not route:reasons.append('unknown_ordered_stops')
     if expected_hotels and not reviewed_stays:reasons.append('needs_stay_review')
     if not data['program']:reasons.append('missing_route_program')
     if not vehicle:reasons.append('unknown_transport')
     if data['family']=='domestic':
         if not coherent:reasons.append('price_conflict_or_missing')
-        elif price_basis=='unknown':reasons.append('unknown_charge_basis')
     elif not lines:reasons.append('missing_international_package_rate')
     product.currently_offered=not reasons
     product.extra_attributes['qualification']=reasons

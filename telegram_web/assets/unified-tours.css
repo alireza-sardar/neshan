@@ -51,3 +51,4 @@
 .unified-quote-form .quote-date-open{font-size:16px;text-align:right}
 .quote-date-note{margin:-8px 0 0}
 .price-components,.summary-price{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 .25em;direction:rtl;unicode-bidi:isolate}.price-components bdi{white-space:nowrap;unicode-bidi:isolate}.price-plus{direction:ltr}
+.booking-confirmation{display:block;flex-basis:100%;font-size:13px;line-height:1.6;color:var(--muted);direction:rtl;unicode-bidi:isolate}
