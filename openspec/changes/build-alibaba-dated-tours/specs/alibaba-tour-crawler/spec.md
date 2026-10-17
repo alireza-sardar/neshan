@@ -46,6 +46,14 @@ The provider SHALL emit validated NormalizedTourBundles preserving exact origins
 - **WHEN** a refresh normalizes a retained multi-date hotel cohort
 - **THEN** it validates and writes one catalog bundle per route + hotel + stay group rather than replacing the same product once per source row
 
+#### Scenario: Semantic rate label
+- **WHEN** a hotel result supplies a source field such as `personPrice` for an evidenced two-adult search
+- **THEN** the customer-facing rate label describes the meaning and party in Persian without exposing the source API key, while the raw field remains available in provenance
+
+#### Scenario: Canonical package place names
+- **WHEN** a source destination label includes a parenthetical country suffix and resolves to a canonical destination such as `استانبول`
+- **THEN** the normalized package title and route use the canonical place name while archived raw evidence retains the exact source label
+
 ### Requirement: Positive current-offer classification
 Only fresh positively evidenced future dated offers with an enabled matching booking path or verified API availability SHALL qualify. Sold-out, disabled, past, stale, failed and uncertain choices SHALL remain noncurrent with archived reasons. Source expiry SHALL bound normalized validity.
 

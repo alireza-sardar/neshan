@@ -86,12 +86,27 @@ class AlibabaTests(unittest.TestCase):
         self.assertTrue(bundle.product.currently_offered)
         self.assertEqual(bundle.offers[0].price_lines[0].components[0].amount_decimal,'277647000')
         self.assertEqual(bundle.offers[0].extra_attributes['source_total_price'],'555293000')
+        self.assertEqual(bundle.offers[0].price_lines[0].original_label,
+            'قیمت هر نفر (جستجوی ۲ بزرگسال)')
         self.assertEqual(bundle.hotels[0].star_rating,5)
         self.assertEqual(bundle.accommodation_options[0].stay_items[0].meal_plan,'BB')
         self.assertEqual(bundle.offers[0].extra_attributes['display_label'],
             ' · '.join((record['rooms'][0]['name'],record['rooms'][0]['board'])))
         self.assertEqual(bundle.product.origin_options[0].name,'اصفهان')
         self.assertEqual(bundle.product.destination_stops[0].name,'کیش')
+
+    def test_package_uses_canonical_place_names_and_retains_source_label(self):
+        payload=json.loads((FIXTURES/'package-kish.json').read_text())
+        context=bind_package_route(package_context(payload['chunk'],payload['result']),
+            'iran-isfahan','iran-kish_island','تهران','استانبول (ترکیه)')
+        record=package_record(context,context['items'][0])
+        bundle=normalize(observation(record,'package:istanbul',
+            'https://www.alibaba.ir/tour/iran-tehran/turkey-istanbul'),now=NOW)
+        self.assertIn('تور تهران به استانبول ·',bundle.product.title)
+        self.assertNotIn('(ترکیه)',bundle.product.title)
+        self.assertEqual(bundle.product.destination_stops[0].name,'استانبول')
+        self.assertEqual(bundle.sources[0].raw_payload['search']['destination_name'],'استانبول (ترکیه)')
+        self.assertNotIn('personPrice',bundle.offers[0].price_lines[0].original_label)
 
     def test_package_dates_group_by_route_hotel_and_stay_for_one_search_result(self):
         from travel_crawlers.search_projection import projection_entries

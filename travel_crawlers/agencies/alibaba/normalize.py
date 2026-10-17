@@ -9,7 +9,8 @@ from travel_crawlers.domain import (AgencyIdentity,AccommodationOption,DateSpec,
 
 AGENCY=AgencyIdentity(id='alibaba',slug='alibaba',name='Alibaba / علی‌بابا',
     website_url='https://www.alibaba.ir/',names_by_language={'fa':'علی‌بابا'})
-VERSION='alibaba-normalizer-2'
+VERSION='alibaba-normalizer-3'
+FA_DIGITS=str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹')
 
 
 def _common(at,source_id):
@@ -31,8 +32,12 @@ def _fresh(at,now):
     except (TypeError,ValueError):return False
 
 
+def _place_name(name):
+    return re.sub(r'\s*\([^()]+\)\s*$','',str(name or '')).strip()
+
+
 def _location(name):
-    value=re.sub(r'\s*\([^()]+\)\s*$','',str(name or '')).strip()
+    value=_place_name(name)
     return Location(name=value,city=value)
 
 
@@ -209,8 +214,10 @@ def _package(raw,now):
     oid=choice+':offer';money=MoneyComponent(id=oid+':money',component_type='package',amount_decimal=data['person_price'],
         currency_code='IRR',original_amount_text=data['person_price']+' ریال',charge_basis='per_person',mandatory=True,
         included_in_displayed_total=False,amount_status='known',source_ids=[source_id])
+    party=str(search.get('party') or '').translate(FA_DIGITS)
+    price_label=f'قیمت هر نفر (جستجوی {party} بزرگسال)' if party else 'قیمت هر نفر'
     line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',charge_basis='per_person',components=[money],
-        original_label='personPrice برای جستجوی دو مسافر',source_ids=[source_id])
+        original_label=price_label,source_ids=[source_id])
     reasons=[] if current else ['expired_or_unverified_search_choice']
     offer=Offer(id=oid,tour_id=key,source_offer_id=data['selection_id'],departure_scope='specified',departure_ids=[did],
         origin=origin,accommodation_option_id=accommodation_id,transport_option_id=transport_id,price_kind='exact',
@@ -223,7 +230,7 @@ def _package(raw,now):
             'source_total_price':data['total_price'],'source_party':search['party'],
             'price_guaranteed':data['price_guaranteed'],'qualification':reasons},**common)
     product=TourProduct(id=key,source_tour_id=identity,canonical_url=raw.reference.source_url,
-        source_urls=[raw.reference.source_url],title=f'تور {search["origin_name"]} به {search["destination_name"]} · {hotel["name"]}',
+        source_urls=[raw.reference.source_url],title=f'تور {_place_name(search["origin_name"])} به {_place_name(search["destination_name"])} · {hotel["name"]}',
         language='fa',tour_type='package',origin_options=[origin],destination_stops=[destination],route_order_known=True,
         return_destination=origin,duration=duration,publication_status='listed',listing_visibility='visible',currently_offered=current,
         listing_checked_at=raw.observed_at,current_listing_urls=[raw.reference.source_url] if current else [],
