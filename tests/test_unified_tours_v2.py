@@ -224,6 +224,48 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.search(destination_ids=['place:dxb'],stars_min=5,
                                             match_mode='strict'))['total'],1)
 
+    async def test_destination_price_sorts_keep_current_known_prices_before_quotes(self):
+        quote=item('quote',amount='30000000')
+        component=quote.offers[0].price_lines[0].components[0]
+        component.amount_status='unpriced'
+        component.amount_decimal=None
+        quote.offers[0].price_kind='quote_required'
+        historical=item('historical',amount='1')
+        historical.product.currently_offered=False
+        historical.product.listing_checked_at=None
+        for bundle,day,nights in ((self.a,'2099-01-20',4),(self.b,'2099-01-10',2),
+                                  (quote,'2099-01-01',1)):
+            bundle.departures[0].start.iso_date=day
+            bundle.departures[0].start_datetime=None
+            for duration in (bundle.product.duration,bundle.variants[0].duration,bundle.departures[0].duration):
+                duration.nights=nights
+                duration.days=nights+1
+            if bundle is not quote:
+                bundle.offers[0].price_kind='indicative'
+            self.catalog.save_bundle(bundle)
+        self.catalog.save_bundle(historical)
+        stored=self.catalog.db.execute('SELECT qualified,checked,price_irr FROM offer_search WHERE tour_id=?',
+                                       (historical.product.id,)).fetchone()
+        self.assertEqual(stored['qualified'],0)
+        self.assertIsNone(stored['checked'])
+        self.assertEqual(stored['price_irr'],'1')
+        for mode in ('relaxed','strict'):
+            for sort,expected in (
+                ('price_asc',[self.a.product.id,self.b.product.id,quote.product.id]),
+                ('price_desc',[self.b.product.id,self.a.product.id,quote.product.id]),
+                ('departure',[quote.product.id,self.b.product.id,self.a.product.id]),
+                ('duration',[quote.product.id,self.b.product.id,self.a.product.id]),
+            ):
+                with self.subTest(mode=mode,sort=sort):
+                    request=dict(destination_ids=['place:dxb'],match_mode=mode,sort=sort,limit=2)
+                    first=await self.search(**request)
+                    self.assertEqual(first['total'],3)
+                    self.assertEqual([r['tour_id'] for r in first['results']],expected[:2])
+                    self.assertTrue(all(r['match']['unknown']==[] for r in first['results']))
+                    last=await self.search(**request,cursor=first['next_cursor'])
+                    self.assertEqual([r['tour_id'] for r in last['results']],expected[2:])
+                    self.assertIsNone(last['next_cursor'])
+
     async def test_ranking_version_invalidates_cursor(self):
         first=await self.search(limit=1)
         with patch('travel_crawlers.search_v2.RANKING_VERSION','older-ranking'):

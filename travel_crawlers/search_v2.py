@@ -441,8 +441,11 @@ class UnifiedTours:
                     offset=cursor.get('offset')
                     if type(offset) is not int or offset<0 or offset>10000000:raise ValueError('Invalid cursor position')
                 sql,args,ps=self._select(filters,now)
-                sort={'price_asc':'price_irr IS NULL,price_irr COLLATE DECIMAL,result_id',
-                      'price_desc':'price_irr IS NULL,price_irr COLLATE DECIMAL DESC,result_id',
+                # Explicit price sorts keep comparable prices ahead of quote-only
+                # offers inside each active-filter match tier, in both directions.
+                price_missing='CASE WHEN price_irr IS NULL THEN 1 ELSE 0 END'
+                sort={'price_asc':price_missing+',price_irr COLLATE DECIMAL ASC,result_id',
+                      'price_desc':price_missing+',price_irr COLLATE DECIMAL DESC,result_id',
                       'departure':'departure_sort IS NULL,departure_sort,result_id',
                       'duration':'nights IS NULL,nights,days IS NULL,days,result_id'}.get(filters.sort)
                 counts=db.execute(f'SELECT agency_id,COUNT(*) n FROM ({sql}) GROUP BY agency_id',args).fetchall()
