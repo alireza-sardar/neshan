@@ -82,7 +82,7 @@ class ContractGaps(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['items'][0]['id'],'place:thr')
         await self.service.places('',include_empty=True,limit=50)
         facets=(await self.service.search(SearchFilters()))['facets']
-        self.assertEqual({x['id'] for x in facets['availability']},{'available','limited','sold_out','unknown'})
+        self.assertEqual({x['id'] for x in facets['availability']},{'available','limited','sold_out','on_request','unknown'})
         self.assertIn('other',{x['id'] for x in facets['trip_kinds']})
         self.assertIn('walking',{x['id'] for x in facets['transport_modes']})
         self.assertIn('place:tbz',{x['id'] for x in facets['origin_cities']})

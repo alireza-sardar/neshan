@@ -1,9 +1,13 @@
 """Source-shaped Narvan fixtures; no network or operator browser required."""
 import copy
+import io
 import hashlib
 import tempfile
 import time
 import unittest
+from contextlib import redirect_stdout
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from datetime import datetime,timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -11,14 +15,16 @@ from unittest.mock import patch
 from travel_crawlers.agencies.narvan.extract import category_listing,detail,listing
 from travel_crawlers.agencies.narvan.http import Client,SourceError
 from travel_crawlers.agencies.narvan.normalize import calendar_dates,listing_dates,normalize
-from travel_crawlers.agencies.narvan.normalize import reviewed_route
+from travel_crawlers.agencies.narvan.normalize import reviewed_route,narrative_origin,narrative_route
 from travel_crawlers.agencies.narvan import normalize as normalize_module
 from travel_crawlers.agencies.narvan.scope import category_url,public_url,sitemap_url,tour_url
 from travel_crawlers.agencies.narvan.provider import NarvanCrawler
 from travel_crawlers.agencies.narvan.sitemap import parse_xml
 from travel_crawlers.agencies.narvan.store import Store
+from travel_crawlers.agencies.narvan.cli import run as cli_run
+from travel_crawlers.catalog import TourCatalog
 from travel_crawlers.base import BaseTravelCrawler
-from travel_crawlers.domain import CrawlScope,NormalizedTourBundle,RawTourObservation,TourReference
+from travel_crawlers.domain import CrawlBudget,CrawlScope,NormalizedTourBundle,RawTourObservation,TourReference
 from travel_crawlers.registry import create_crawler,get_agency,tours_agencies
 
 FIX=Path(__file__).parent/'fixtures'/'narvan'
@@ -49,6 +55,87 @@ class NarvanTests(unittest.TestCase):
             'https://narvanecotour.com/international/','international')
         self.assertEqual(len(rows),1)
         self.assertEqual(len(rows[0]['display_variants']),2)
+
+    def test_owned_telegram_registration_requires_matching_declaration(self):
+        html=(FIX/'domestic-detail.html').read_text().replace('</form></div></body>',
+            '</form><a class="elementor-button" href="https://t.me/example-registration">'
+            '<span class="elementor-button-text">شروع سفر</span></a>'
+            '<div class="elementor-widget-text-editor">حداکثر ظرفیت: 20 نفر</div></div>'
+            '<footer><a href="https://t.me/example-registration">ثبت نام تور داخلی (تلگرام)</a></footer></body>')
+        record=detail(html,DETAIL,'domestic')
+        self.assertEqual(record['registration']['kind'],'telegram')
+        self.assertTrue(record['registration']['channel_match'])
+        self.assertEqual(record['person_capacity'],['حداکثر ظرفیت: 20 نفر'])
+        self.assertNotIn('example-registration',str(record['registration']))
+        raw=self.observation();raw.payload['detail']=record
+        result=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertTrue(result.product.currently_offered)
+        self.assertEqual(result.offers[0].booking_method,'agency_registration_channel')
+        self.assertEqual(result.offers[0].availability_status,'on_request')
+        self.assertEqual(result.offers[0].price_kind,'indicative')
+        mismatch=detail(html.replace('footer><a href="https://t.me/example-registration"',
+            'footer><a href="https://t.me/different-channel"'),DETAIL,'domestic')
+        raw.payload['detail']=mismatch
+        rejected=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertIn('no_verified_product_registration',rejected.product.extra_attributes['qualification'])
+
+    def test_same_product_cart_cta_and_person_capacity_establish_basis(self):
+        html=(FIX/'domestic-detail.html').read_text().replace('instock purchasable',
+            'instock purchasable product-type-simple virtual').replace('</form></div></body>',
+            '</form><a class="elementor-button" href="https://narvanecotour.com?add-to-cart=64014&amp;quantity=1&amp;e-redirect=1">'
+            '<span class="elementor-button-text">شروع سفر</span></a>'
+            '<div class="elementor-widget-text-editor">حداکثر ظرفیت: 20 نفر</div></div></body>')
+        record=detail(html,DETAIL,'domestic')
+        self.assertEqual(record['registration']['kind'],'source_cart')
+        raw=self.observation();raw.payload['detail']=record
+        bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertTrue(bundle.product.currently_offered)
+        self.assertEqual(bundle.offers[0].booking_method,'source_cart')
+        self.assertEqual(bundle.offers[0].price_lines[0].charge_basis,'per_person')
+        self.assertEqual(bundle.offers[0].price_kind,'exact')
+
+    def test_narrative_origin_positive_and_unstated_examples(self):
+        examples=[('از تهران با پرواز ساعت 22 به سمت گوانجو حرکت می‌کنیم.','تهران'),
+            ('سفر شمالگان از فرودگاه امام خمینی به مقصد مسکو آغاز می‌شود.','تهران'),
+            ('تور اتیوپی با پرواز از فرودگاه امام آغاز می شود.','تهران'),
+            ('شب هنگام از تهران به سمت خلخال حرکت خواهیم کرد.','تهران')]
+        for text,expected in examples:
+            with self.subTest(text=text):
+                address,city,evidence,selector=narrative_origin({'top':[],
+                    'program':[{'text':text,'selector':'day-1'}]})
+                self.assertEqual(city,expected)
+                self.assertEqual(evidence,text)
+                self.assertEqual(selector,'day-1')
+        self.assertEqual(narrative_origin({'top':[],
+            'program':[{'text':'سفرمان را با پرواز ماهان به مقصد ویتنام آغاز می‌کنیم.'}]})[1],None)
+
+    def test_conflicting_top_and_day_one_origins_require_review(self):
+        raw=self.observation()
+        raw.payload['detail']['top'][0]='پنجشنبه ۷ آبان ساعت ۰۳:۰۰ از شیراز'
+        result=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
+        self.assertEqual(result.product.origin_options,[])
+        self.assertTrue(result.product.extra_attributes['origin_conflict'])
+        self.assertIn('needs_semantic_review',result.product.extra_attributes['qualification'])
+
+    def test_narrative_route_omits_optional_and_airside_transit(self):
+        days=[{'text':'با توقف در فرودگاه دوبی، به نایروبی می‌رسیم و در نایروبی گشت داریم.',
+            'selector':'day-1'},
+            {'text':'در صورت تمایل به خیابان آربات برویم. بعد راهی ماسایی مارا می‌شویم.',
+            'selector':'day-2'},
+            {'text':'با پرواز به سائوپائولو می‌رویم. در فرودگاه سائوپائولو برای پرواز به لیما آماده می‌شویم.',
+            'selector':'day-3'},
+            {'text':'برای بازگشت آماده می‌شویم. با پرواز به سائوپائولو می‌رویم و برای پرواز برگشت آماده می‌شویم.',
+            'selector':'day-4'}]
+        route=narrative_route(days)
+        self.assertEqual([x['name'] for x in route],['نایروبی','ماسایی مارا'])
+        self.assertEqual([x['day'] for x in route],[1,2])
+
+    def test_narrative_route_orders_two_stops_in_one_source_sentence(self):
+        day={'text':'صبح به مسکو می‌رسیم و سپس به مورمانسک می‌رویم.',
+            'selector':'day-1'}
+        route=narrative_route([day])
+        self.assertEqual([x['name'] for x in route],['مسکو','مورمانسک'])
+        self.assertEqual([x['evidence'] for x in route],[day['text'].rstrip('.'),day['text'].rstrip('.')])
 
     def test_category_cards_keep_identity_and_bounded_same_category_pages(self):
         rows,links=category_listing((FIX/'mountaineering-category.html').read_text(),
@@ -162,12 +249,12 @@ class NarvanTests(unittest.TestCase):
             self.assertEqual(bundle.transport_options[0].segments[0].mode,'other')
             self.assertEqual(bundle.product.extra_attributes['calendar_key_mismatches'],1)
             self.assertFalse(bundle.product.currently_offered)
-            self.assertIn('inquiry_only_no_verified_booking',bundle.product.extra_attributes['qualification'])
+            self.assertIn('no_verified_product_registration',bundle.product.extra_attributes['qualification'])
             altered=copy.deepcopy(raw)
             altered.payload['detail']['map_places']=['فارس']
             other=normalize(altered,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
-            self.assertEqual(other.product.origin_options,[])
-            self.assertIn('unknown_exact_origin',other.product.extra_attributes['qualification'])
+            self.assertEqual(other.product.origin_options[0].city,'تهران')
+            self.assertEqual(other.product.extra_attributes['map_places'],['فارس'])
 
     def test_calendar_conflict_and_inquiry_do_not_publish_vietnam(self):
         url='https://narvanecotour.com/international/vietnam-tour/'
@@ -184,7 +271,7 @@ class NarvanTests(unittest.TestCase):
         bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
         self.assertEqual(bundle.departures[0].start.iso_date,'2026-11-22')
         self.assertFalse(bundle.product.extra_attributes['calendar_date_conflict'])
-        self.assertIn('inquiry_only_no_verified_booking',bundle.product.extra_attributes['qualification'])
+        self.assertIn('no_verified_product_registration',bundle.product.extra_attributes['qualification'])
         self.assertFalse(bundle.product.currently_offered)
         altered=copy.deepcopy(raw)
         altered.payload['detail']['calendar'][0]['events'][0]['end']='1405-09-12'
@@ -231,13 +318,14 @@ class NarvanTests(unittest.TestCase):
     def test_normalized_bundle_withholds_unknown_traveler_basis(self):
         bundle=normalize(self.observation(),now=datetime(2026,10,14,13,tzinfo=timezone.utc))
         NormalizedTourBundle.model_validate(bundle.model_dump(mode='json'))
-        self.assertFalse(bundle.product.currently_offered)
+        self.assertTrue(bundle.product.currently_offered)
         self.assertEqual(bundle.departures[0].start.iso_date,'2026-10-29')
         self.assertEqual(bundle.product.origin_options[0].address,'میدان آرژانتین')
         self.assertEqual(bundle.product.duration.nights,1)
         self.assertEqual(bundle.offers[0].price_lines[0].components[0].amount_decimal,'60000000')
         self.assertEqual(bundle.offers[0].price_lines[0].charge_basis,'unknown')
-        self.assertIn('unknown_charge_basis',bundle.product.extra_attributes['qualification'])
+        self.assertNotIn('unknown_charge_basis',bundle.product.extra_attributes['qualification'])
+        self.assertEqual(bundle.offers[0].price_kind,'indicative')
 
     def test_undated_category_stock_cannot_supply_a_future_departure(self):
         raw=self.observation()
@@ -260,7 +348,7 @@ class NarvanTests(unittest.TestCase):
         bad=copy.deepcopy(raw)
         bad.payload['detail']['cart_enabled']=False
         result=normalize(bad,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
-        self.assertIn('no_enabled_same_product_booking',result.product.extra_attributes['qualification'])
+        self.assertIn('no_verified_product_registration',result.product.extra_attributes['qualification'])
 
     def test_explicit_per_person_basis_and_review_can_qualify(self):
         raw=self.observation()
@@ -292,7 +380,7 @@ class NarvanTests(unittest.TestCase):
         bundle=normalize(raw,now=datetime(2026,10,14,13,tzinfo=timezone.utc))
         self.assertEqual(bundle.hotels,[])
 
-    def test_reviewed_route_invalidates_on_narrative_change(self):
+    def test_reviewed_route_survives_copy_edit_but_drops_missing_claim(self):
         raw=self.observation()
         program=raw.payload['detail']['program']
         digest=hashlib.sha256('\n'.join(day['text'] for day in program).encode()).hexdigest()
@@ -304,8 +392,12 @@ class NarvanTests(unittest.TestCase):
             self.assertEqual(route[0]['name'],'مرداب دریوک')
             program[0]['text']+=' تغییر برنامه'
             route,issue=reviewed_route(DETAIL,program)
-            self.assertIsNone(route)
-            self.assertEqual(issue,'program_changed')
+            self.assertIsNone(issue)
+            self.assertEqual(route[0]['name'],'مرداب دریوک')
+            program[0]['text']=program[0]['text'].replace('مرداب دریوک','مرداب دیگری')
+            route,issue=reviewed_route(DETAIL,program)
+            self.assertEqual(route,[])
+            self.assertIsNone(issue)
 
     def test_international_partial_rates_keep_airfare_and_visa_separate(self):
         seed='https://narvanecotour.com/international/'
@@ -373,6 +465,52 @@ class NarvanTests(unittest.TestCase):
 
 
 class TransportTests(unittest.IsolatedAsyncioTestCase):
+    async def test_scoped_refresh_uses_two_listings_without_sitemap_or_collateral_clear(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            crawler=NarvanCrawler(db=Path(tmp)/'archive.sqlite3',force_refresh=True,
+                max_requests=4,seconds=30)
+            try:
+                rows=listing((FIX/'domestic-listing.html').read_text(),DOMESTIC,'domestic')
+                old='2026-10-14T12:00:00+00:00'
+                crawler._store().commit_listings({r['url']:r for r in rows},old)
+                async def fake_get(url):
+                    if url==DOMESTIC:return (FIX/'domestic-listing.html').read_text(),url
+                    if url=='https://narvanecotour.com/international/':
+                        return (FIX/'international-listing.html').read_text(),url
+                    raise AssertionError('unexpected request')
+                with patch.object(crawler.client,'get',side_effect=fake_get) as get:
+                    with patch('travel_crawlers.agencies.narvan.provider.Inventory.refresh',
+                            side_effect=AssertionError('sitemap refresh in scoped mode')):
+                        await crawler.refresh(CrawlScope(archive_only=False,urls=[DETAIL]),CrawlBudget(delay=.8))
+                self.assertEqual(get.await_count,2)
+                self.assertEqual(crawler._store().get(rows[1]['id'])['listing_at'],old)
+                self.assertNotEqual(crawler._store().get(rows[0]['id'])['listing_at'],old)
+            finally:await crawler.aclose()
+
+    async def test_normalize_command_uses_old_complete_capture_without_http(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/'archive.sqlite3';catalog=Path(tmp)/'catalog.sqlite3'
+            raw=NarvanTests().observation()
+            old=copy.deepcopy(raw.payload['detail']);old['version']='narvan-dom-4'
+            store=Store(db)
+            card=raw.payload['listing'];card['listing_url']=DOMESTIC
+            store.commit_listings({card['url']:card},raw.observed_at)
+            store.save(card['id'],old,raw.observed_at)
+            store.close()
+            args=SimpleNamespace(command='normalize',db=db,catalog=catalog,max_requests=30,
+                seconds=30,delay=.8,force_refresh=True,url=[DETAIL],listed_only=True,
+                max_tours=1,force_normalize=True)
+            output=io.StringIO()
+            with patch('travel_crawlers.agencies.narvan.http.Client.get',new_callable=AsyncMock,
+                    side_effect=AssertionError('offline normalization attempted HTTP')) as get:
+                with redirect_stdout(output):status=await cli_run(args)
+                get.assert_not_awaited()
+            self.assertEqual(status,0)
+            self.assertIn('"requests": 0',output.getvalue())
+            saved=TourCatalog(catalog)
+            try:self.assertEqual(saved.db.execute('SELECT count(*) FROM products').fetchone()[0],1)
+            finally:saved.close()
+
     async def test_sold_out_detail_cache_is_reused_with_fresh_listing(self):
         with tempfile.TemporaryDirectory() as tmp:
             crawler=NarvanCrawler(db=Path(tmp)/'archive.sqlite3')

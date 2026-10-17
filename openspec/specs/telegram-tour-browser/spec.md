@@ -384,7 +384,7 @@ The preview SHALL provide destination autocomplete, origin and date controls, qu
 - **THEN** its hero heading reads «سفر بعدی از همین‌جا شروع می‌شه!»
 
 ### Requirement: Explainable offer cards and details
-Offer cards SHALL identify agency, trip kind, ordered route or meeting point, date kind, duration, transport, price kind/basis, availability, match/unknown reasons and freshness. Details SHALL preserve applicable offer choices, itinerary, hotels and services when supplied, and SHALL expose live quotation only for supported offers. Itinerary descriptions SHALL show source-preserved line breaks without flattening separate day fragments into a single sentence. Image visibility SHALL be based only on image presence and `image.generic`, regardless of agency identity.
+Offer cards SHALL identify agency, trip kind, ordered route or meeting point, date kind, duration, transport, price kind/basis, availability, match/unknown reasons and freshness. Details SHALL preserve applicable offer choices, itinerary, hotels and services when supplied, and SHALL expose live quotation only for supported offers. Itinerary descriptions SHALL show source-preserved line breaks without flattening separate day fragments into a single sentence. Image visibility SHALL be based only on image presence and `image.generic`, regardless of agency identity. A current offer with agency-declared registration-channel evidence SHALL display a channel-kind confirmation label from generic offer data; no agency-specific UI branch or private contact identifier SHALL be required.
 
 #### Scenario: Relaxed match with unknown stars
 - **WHEN** a relaxed result has unknown stars
@@ -417,6 +417,10 @@ Offer cards SHALL identify agency, trip kind, ordered route or meeting point, da
 #### Scenario: Multi-line daily description
 - **WHEN** a detail response provides newline-separated evidenced daily fragments
 - **THEN** the detail shows those fragments on separate lines in their original order
+
+#### Scenario: Telegram registration needs confirmation
+- **WHEN** an offer states `booking.method=agency_registration_channel`, `channel=telegram` and `requires_confirmation=true`
+- **THEN** the card and detail show «ثبت‌نام از طریق تلگرام · نیاز به تأیید ظرفیت» without claiming confirmed inventory or exposing a contact identifier
 
 ### Requirement: Recoverable unified search states
 The preview SHALL show delayed-load skeletons, empty-result filter removal, dismissible agency warnings, network retry, catalog-version refresh and cursor pagination. Closing details or using Telegram BackButton SHALL preserve scroll and filter state.

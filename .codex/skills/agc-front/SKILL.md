@@ -105,6 +105,11 @@ A new agency must not add work to this boot path.
   evidence; publication is not inventory confirmation. Failed or stale agencies get typed `warnings`; healthy
   agencies remain visible. Reconcile `current_bundle` product IDs with eligible projected offer IDs and explain
   timing differences.
+- Preserve a source-owned agency registration channel as generic offer `booking.method`, `channel` and
+  `requires_confirmation` facts only when a per-tour CTA and fresh positive product evidence support it. Map
+  `on_request` capacity to the shared «ثبت‌نام از طریق تلگرام · نیاز به تأیید ظرفیت» label, with no agency branch,
+  contact identifier or confirmed-seat claim. Keep unknown price basis indicative and noncomparable; preserve
+  source price text, currency and separate extras. Verify this behavior through the projection and UI.
 
 ## Extend the indexed API and prove the common UI
 
