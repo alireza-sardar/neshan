@@ -16,7 +16,7 @@ from travel_crawlers.agencies.alibaba.normalize import (_origin_fact,_stay_claim
     merge_package_bundles,normalize,package_group_key)
 from travel_crawlers.agencies.alibaba.provider import AlibabaCrawler,bind_package_route,group_params
 from travel_crawlers.agencies.alibaba.scope import (PACKAGE_DATE_SHARDS,PACKAGE_HORIZON_DAYS,
-    PACKAGE_ROUTES,PACKAGE_SEEDS,timetable_ranges)
+    PACKAGE_ROUTES,PACKAGE_SEEDS,package_pair_shard,timetable_ranges)
 from travel_crawlers.catalog import TourCatalog
 from travel_crawlers.domain import CrawlBudget,CrawlScope,RawTourObservation,TourReference
 
@@ -225,7 +225,7 @@ class AlibabaTests(unittest.TestCase):
                         '2026-10-22','2026-10-26')
                     self.assertEqual(status,'empty')
                     self.assertEqual(crawler.package_window_counts,
-                        {'planned':1,'complete':0,'empty':1,'failed':0,'deferred':0,
+                        {'planned':1,'complete':0,'empty':1,'failed':0,'deferred':0,'resumed':0,
                          'source_items':0,'accepted_items':0,'rejected_items':0})
                     window=crawler._store().frontier('package_window',
                         'iran-isfahan:iran-kish_island:2026-10-22:2026-10-26:2')
@@ -347,6 +347,8 @@ class AlibabaTests(unittest.TestCase):
         second=json.loads(json.dumps(first));second['search']['start']='2026-11-05';second['search']['end']='2026-11-09'
         second['person_price']='300000000';second['total_price']='600000000'
         self.assertEqual(package_group_key(first),package_group_key(second))
+        other_stay=json.loads(json.dumps(first));other_stay['search']['end']='2026-10-27';other_stay['search']['nights']=5
+        self.assertNotEqual(package_group_key(first),package_group_key(other_stay))
         grouped=merge_package_bundles([
             normalize(observation(first,'package:kish:first','https://www.alibaba.ir/tour/iran-isfahan/iran-kish_island'),now=NOW),
             normalize(observation(second,'package:kish:second','https://www.alibaba.ir/tour/iran-isfahan/iran-kish_island'),now=NOW)])
@@ -411,14 +413,21 @@ class AlibabaTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory:
                 path=Path(directory)/'archive.sqlite3';seen=[]
                 days=[NOW.date().fromordinal(NOW.date().toordinal()+offset) for offset in range(4)]
+                entries=[{'checkin':day.isoformat(),'checkout':day.fromordinal(day.toordinal()+4).isoformat(),
+                    'accommodationNights':4,'personPrice':1,'hasAnyAvailableItem':True,
+                    'qualification':[],'search_candidate':True} for day in days]
+                warm=AlibabaCrawler(db=path,now=NOW)
+                try:
+                    for seed in PACKAGE_SEEDS:
+                        key=seed[0]+':'+seed[1];warm._store().add('package_timetable',key)
+                        warm._store().finish('package_timetable',key,
+                            {'state':'complete','source_nights':[4],'entries':entries},NOW.isoformat())
+                finally:await warm.aclose()
                 for expected_cursor in range(4):
                     crawler=AlibabaCrawler(db=path,now=NOW)
                     async def result(_store,seed,start=None,*_args):
                         seen.append((seed[0],seed[1],start));return 'complete',{}
-                    async def timetable(_store,_seed,_default):return [
-                        {'checkin':day.isoformat(),'checkout':day.fromordinal(day.toordinal()+4).isoformat(),
-                         'accommodationNights':4,'personPrice':1,'hasAnyAvailableItem':True,
-                         'qualification':[]} for day in days]
+                    async def timetable(_store,_seed,_default):return entries
                     crawler._package_result=result;crawler._timetable=timetable
                     try:
                         await crawler._packages(crawler._store(),set())
@@ -479,6 +488,13 @@ class AlibabaTests(unittest.TestCase):
                 crawler=AlibabaCrawler(db=Path(directory)/'archive.sqlite3',now=NOW);urls=[]
                 async def source(url):
                     urls.append(url)
+                    if 'plp-chunksearch' in url:
+                        return {'result':{'availableSearch':{'origin':'iran-tehran',
+                            'destination':'turkey-antaliya','from':'2026-10-22','to':'2026-10-26',
+                            'rooms':'2','hasResult':True,
+                            'availableSearchDetail':{'nights':4}}}},url
+                    if 'calender-events' in url:
+                        return {'result':{'availableCalendars':[]}},url
                     return {'result':{'timeTableCalendarMinPriceItems':[
                         {'checkin':'2026-10-22','checkout':'2026-10-26','accommodationNights':0,
                          'personPrice':0,'isSearchable':False,'hasAnyAvailableItem':True},
@@ -494,6 +510,66 @@ class AlibabaTests(unittest.TestCase):
                     self.assertTrue(all(not url.endswith('/0') for url in urls))
                 finally:await crawler.aclose()
         asyncio.run(run())
+
+    def test_route_scope_and_timetable_keep_distinct_source_nights(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as directory:
+                crawler=AlibabaCrawler(db=Path(directory)/'archive.sqlite3',now=NOW);urls=[]
+                async def source(url):
+                    urls.append(url)
+                    if 'plp-chunksearch' in url:
+                        return {'result':{'availableSearch':{'origin':'iran-tehran',
+                            'destination':'turkey-antaliya','from':'2026-10-20','to':'2026-10-26',
+                            'rooms':'2','hasResult':True,
+                            'availableSearchDetail':{'nights':6}}}},url
+                    if 'calender-events' in url:
+                        return {'result':{'availableCalendars':[
+                            {'from':'2026-10-20','to':'2026-10-25','title':'۵ شب'},
+                            {'from':'2026-10-20','to':'2026-10-27','title':'۷ شب'}]}},url
+                    nights=(date.fromisoformat(url.rsplit('/',1)[1])-date.fromisoformat(url.rsplit('/',2)[1])).days
+                    return {'result':{'timeTableCalendarMinPriceItems':[
+                        {'checkin':'2026-10-20','checkout':date(2026,10,20).fromordinal(
+                            date(2026,10,20).toordinal()+nights).isoformat(),
+                         'accommodationNights':nights,'personPrice':0 if nights==7 else 100+nights,
+                         'isSearchable':False,'hasAnyAvailableItem':nights!=7}]}},url
+                crawler._json=source
+                try:
+                    rows=await crawler._timetable(crawler._store(),PACKAGE_SEEDS[0],None)
+                    candidates={(str(row['checkin'])[:10],int(row['accommodationNights']))
+                        for row in rows if row['search_candidate']}
+                    self.assertEqual(candidates,{('2026-10-20',5),('2026-10-20',6),('2026-10-20',7)})
+                    payload=crawler._store().frontier('package_timetable',
+                        'iran-tehran:turkey-antaliya')['payload']
+                    self.assertEqual(payload['source_nights'],[5,6,7])
+                    seven=next(row for row in rows if row['accommodationNights']==7)
+                    self.assertTrue(seven['search_candidate'])
+                    self.assertIn('timetable_inventory_not_positive',seven['qualification'])
+                    timetable_urls=[url for url in urls if '/timetable/' in url]
+                    self.assertEqual(len(timetable_urls),9)
+                    self.assertTrue(all(not url.endswith('/0') for url in timetable_urls))
+                finally:await crawler.aclose()
+        asyncio.run(run())
+
+    def test_date_night_pairs_are_distributed_once_across_four_shards(self):
+        pairs=[('2026-10-20',3),('2026-10-20',4),('2026-10-20',5),('2026-10-20',6),
+            ('2026-10-21',3),('2026-10-21',7)]
+        assignments=[package_pair_shard(day,nights) for day,nights in pairs]
+        self.assertTrue(all(0<=value<PACKAGE_DATE_SHARDS for value in assignments))
+        self.assertEqual(len(assignments),len(pairs))
+        self.assertEqual(sum(assignments.count(shard) for shard in range(PACKAGE_DATE_SHARDS)),len(pairs))
+
+    def test_recent_completed_or_empty_window_is_resumable_without_refetch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            crawler=AlibabaCrawler(db=Path(directory)/'archive.sqlite3',now=NOW);seed=PACKAGE_SEEDS[0]
+            row={'checkin':'2026-10-20','checkout':'2026-10-26','accommodationNights':6}
+            key='iran-tehran:turkey-antaliya:2026-10-20:2026-10-26:2'
+            try:
+                crawler._store().add('package_window',key)
+                crawler._store().finish('package_window',key,{'state':'empty'},NOW.isoformat())
+                self.assertTrue(crawler._recent_window_done(crawler._store(),seed,row))
+                crawler._store().finish('package_window',key,{'state':'failed'},NOW.isoformat(),'source_failed')
+                self.assertFalse(crawler._recent_window_done(crawler._store(),seed,row))
+            finally:asyncio.run(crawler.aclose())
 
     def test_globally_interrupted_scheduled_shard_does_not_advance(self):
         async def run():

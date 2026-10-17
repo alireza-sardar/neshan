@@ -250,3 +250,45 @@ The private staged catalog passed integrity and foreign-key checks and projected
 The parked 390 px preview check passed 42 v2 API responses with no errors, preserved every operator tab, and refreshed 22 light/dark screenshots under `var/health/alibaba-front/`. Default top 20 remained Alibaba 9 / Tahagasht 8 / Dalahoo 3; Istanbul top 20 remained Alibaba 13 / Tahagasht 7. The check took 23.82 wall seconds / 0.50 Python CPU seconds / 47,828 KiB Python `VmHWM` (browser excluded).
 
 Final verification for this revision: 73 focused tests passed; the full isolated baseline passed 569 tests with one optional attached-DOM test skipped; the active change and all 29 canonical specs validated strictly. The CDP preview check passed as recorded above.
+
+## Route-specific stay-length coverage correction (2026-10-17)
+
+An owned 390 x 500 Playwright context attached to the existing operator Chrome on loopback CDP and was parked immediately with the project helper. It visited the 11 source-friendly destination pages sequentially, recorded only sanitized request paths/scopes and closed only its own context. Every pre-existing operator tab was preserved. The page flow exposed route-specific initial stays and the anonymous `calender-events`, `calendar` and timetable APIs. A bounded direct probe then used one pooled connection and 0.9-second pacing to read the default, promoted choices and no-price timetable rows. The metadata warm-up made 117 requests / 0.201 MB in 104.830 wall seconds / 0.229 process CPU seconds.
+
+The current source candidate set is the union of exact promoted calendar-event pairs and positive no-price timetable rows for the route's source-listed stay lengths. Publication still requires a completed nonempty full result. After four shards plus bounded checkpoint resumes/catch-up, every current candidate has a completed positive or completed empty checkpoint:
+
+| exact route | source date + nights pairs | source nights | fresh positive | completed empty | unexplained |
+|---|---:|---|---:|---:|---:|
+| Tehran–Antalya | 8 | 4, 5, 6, 7, 8 | 7 | 1 | 0 |
+| Tehran–Istanbul | 54 | 4, 5 | 53 | 1 | 0 |
+| Tehran–Isfahan | 11 | 3, 4 | 8 | 3 | 0 |
+| Tehran–Kish | 57 | 3, 4 | 57 | 0 | 0 |
+| Tehran–Moscow | 6 | 4, 6, 7 | 0 | 6 | 0 |
+| Tehran–Dubai | 6 | 4, 5 | 0 | 6 | 0 |
+| Tehran–Marmaris | 6 | 4, 7, 8 | 0 | 6 | 0 |
+| Tehran–Singapore | 6 | 4, 6, 8 | 0 | 6 | 0 |
+| Tehran–Ramsar | 6 | 3, 4 | 0 | 6 | 0 |
+| Tehran–Tbilisi | 5 | 3, 4 | 0 | 5 | 0 |
+| Tehran–Nicosia | 6 | 4, 5, 6 | 0 | 6 | 0 |
+| Isfahan–Kish | 16 | 3, 4 | 15 | 1 | 0 |
+| **total** | **187** | **3–8** | **140** | **47** | **0** |
+
+Thus the fixed four-night assumption was a real false negative for Antalya and for additional Istanbul/Kish/Isfahan products. It was not the only reason for the remaining outbound zeros: the other routes advertised exact alternate stays, but every attempted scope finished with zero result rows at observation time. Those empty responses remain attributed to their exact date + night pair and do not classify the entire route permanently empty.
+
+Offline normalization retained 45,055 accepted source hotel rows and emitted 2,087 route + source-hotel + nights products: 258 three-night, 1,027 four-night, 784 five-night and six each for six, seven and eight nights. The per-route products were Isfahan–Kish 79 each at three/four nights; Tehran–Antalya six each at five/six/seven/eight nights; Tehran–Istanbul 779 four-night and 778 five-night; Tehran–Isfahan 100 three-night and 90 four-night; Tehran–Kish 79 each at three/four nights. Different stays did not merge. A forced fresh-catalog rebuild made zero network requests and took 793.441 wall seconds / 342.403 process CPU seconds / 86,984 KiB `VmHWM`; the normal unchanged incremental pass discovered 2,087, saved 0, skipped 2,087 and took 7.720 wall / 7.690 CPU seconds / 83,440 KiB.
+
+The first live pass proved the former 200-request and 900-second limits too tight. The provider now uses 300 requests and 1200 seconds while retaining 96 MiB, one connection and 0.9-second pacing. The table conservatively combines the measured interrupted pass and immediate checkpoint resume where needed; this double-counts the resumed route-metadata requests, so it is an upper measurement for a single 1200-second run:
+
+| shard | exact scopes completed | requests | decoded MB | wall seconds | process CPU seconds | peak RSS KiB |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 46 | 274 | 33.718 | 866.373 | 11.204 | 86,964 |
+| 1 | 51 | 241 | 39.207 | 906.224 | 13.857 | 86,760 |
+| 2 | 44 | 276 | 38.292 | 974.025 | 12.528 | 85,984 |
+| 3 | 50 | 283 | 34.498 | 972.267 | 10.974 | 85,596 |
+| **package day** | **191 attempts across rolling snapshots** | **1,074** | **145.715** | **3,718.889** | **48.563** | **86,964 max** |
+
+Four normal incremental normalizations add about 30.760 CPU seconds/day. The independent group refresh adds 40 requests / 2.026 MB / 0.271 CPU seconds when due; a conservative two group refreshes/day yields 1,154 requests / 149.767 MB / about 79.865 process CPU seconds (1.33 CPU-minutes) including incremental normalization. A first forced catalog rebuild is a deployment warm-up cost, not a six-hour steady-state cost. A source pair that appears after its own shard is attempted on the next matching shard no more than 18 hours later; until then it is not published. Any positive result older than 24 hours automatically leaves current discovery.
+
+The private preview replaced only Alibaba package products in the prior mixed-agency snapshot, re-normalized all 37 group products from retained evidence, rebuilt projection `offer-search-9`, passed integrity/foreign-key checks and exposed 2,303 current Alibaba offer results. The owned parked UI check passed 41 v2 responses with no API errors, preserved every operator tab and refreshed 22 light/dark screenshots under `var/health/alibaba-front/`. Default top 20 remained Alibaba 9 / Tahagasht 8 / Dalahoo 3; Istanbul was Alibaba 14 / Tahagasht 6. The check took 26.17 wall seconds / 0.46 Python CPU seconds / 47,764 KiB Python `VmHWM` (browser excluded). The group cohort remains 36 current of 37 source members; source id 1974 remains noncurrent for unknown exact origin.
+
+Final verification for the stay-length correction: 112 focused Alibaba, scheduler, catalog and unified-search Python tests passed; the unified Tours JavaScript formatter/state/adapter check passed; the complete isolated baseline passed 572 tests with one optional attached-DOM check skipped; the active change validated strictly; and all 29 canonical specs validated strictly. A cursor regression found during the focused run was corrected so a true global interruption during route metadata traversal cannot advance the persisted shard, while an individually failed scope cannot starve the remaining daily shards.

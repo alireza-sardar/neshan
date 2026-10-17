@@ -64,7 +64,7 @@ def main():
             results["dalahoo"] = "refreshed" if dalahoo.returncode == 0 else "source_failed"
         if get_agency('alibaba').tours_enabled:
             alibaba = subprocess.run([sys.executable,'-m','travel_crawlers.agencies.alibaba.cli','crawl',
-                                      '--max-requests','200','--seconds','900','--max-total-bytes',str(96*1024*1024),
+                                      '--max-requests','300','--seconds','1200','--max-total-bytes',str(96*1024*1024),
                                       '--delay','0.9'],cwd=ROOT)
             results['alibaba']='refreshed' if alibaba.returncode==0 else 'source_failed'
         if get_agency("narvan").tours_enabled:
