@@ -1,45 +1,26 @@
 """Verify deployed tours over HTTPS without starting a crawl or spending quota."""
 
 import asyncio
-import hashlib
-import hmac
 import json
 import sqlite3
 import sys
 import time
 from pathlib import Path
-from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from aiohttp import ClientSession, ClientTimeout
+from scripts.telegram_deploy_identity import load_deploy_config, sign_deployment_init_data
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def authentication():
-    config = dict(
-        line.split("=", 1)
-        for line in (Path.home() / ".config/neshan-telegram/bot.env")
-        .read_text()
-        .splitlines()
-        if "=" in line
-    )
-    token = config["TELEGRAM_BOT_TOKEN"]
-    data = {
-        "auth_date": str(int(time.time())),
-        "user": json.dumps({"id": 8694201882, "first_name": "Deployment test"}),
-    }
-    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
-    data["hash"] = hmac.new(
-        secret,
-        "\n".join(f"{k}={v}" for k, v in sorted(data.items())).encode(),
-        hashlib.sha256,
-    ).hexdigest()
-    return urlencode(data)
+    return sign_deployment_init_data(load_deploy_config())
 
 
 async def main():
+    init_data = authentication()
     url = json.loads((ROOT / "var/telegram/public-url.json").read_text())["url"]
     async with ClientSession(timeout=ClientTimeout(total=40), trust_env=True) as client:
         async with client.get(url + "/api/meta") as response:
@@ -57,7 +38,7 @@ async def main():
             assert response.status == 401
         async with client.post(
             url + "/api/session",
-            json={"init_data": authentication()},
+            json={"init_data": init_data},
             headers={"Origin": url},
         ) as response:
             assert response.status == 200
