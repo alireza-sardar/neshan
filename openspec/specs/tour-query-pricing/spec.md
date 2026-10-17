@@ -67,7 +67,7 @@ Internal catalog queries SHALL distinguish expired/excluded options and explicit
 - **THEN** historical records can be inspected without changing public eligibility
 
 ### Requirement: Explainable v2 matching and base prices
-V2 matching SHALL exclude contradictions, include unknown active facts with explicit unknown badges in relaxed mode, and exclude them in strict mode. All constraints SHALL use one offer including owned origins. Comparable IRR SHALL require an evidenced base adult per-person IRR amount, retain price kind/basis/completeness and exclusions, and never convert foreign currencies. Best sorting SHALL rank the count of matched active predicates first; when a date range is active, an evidenced in-range fixed/window departure SHALL precede unknown or on-request dates at the same match count; and only when a price bound is active SHALL comparable exact-price evidence break the next tie. Among equal-relevance results, best sorting SHALL distribute enabled agencies deterministically with bounded proportional fairness and SHALL prioritize one representative of each repeated same-agency short title before further results with that title. It SHALL prefer nearer upcoming evidenced departures and fresher listings within each agency and use stable identity ties. Distinct tours and offers SHALL remain separately reachable, and same-title count/position metadata SHALL not assert that their facts are identical. Explicit price, departure and duration sort meanings SHALL remain unchanged. Versioned cursors SHALL not reuse an earlier ranking algorithm's position.
+V2 matching SHALL exclude contradictions. An explicitly selected destination SHALL require evidenced matching destination ownership in both match modes; an unknown destination SHALL not qualify. For other active filters, relaxed mode SHALL include unknown facts with explicit unknown badges, while strict mode SHALL exclude them. Every sort SHALL rank fully matched offers before relaxed offers with unknown active facts, then apply that sort within each tier. All constraints SHALL use one offer including owned origins. Comparable IRR SHALL require an evidenced base adult per-person IRR amount, retain price kind/basis/completeness and exclusions, and never convert foreign currencies. Best sorting SHALL rank the count of matched active predicates first; when a date range is active, an evidenced in-range fixed/window departure SHALL precede unknown or on-request dates at the same match count; and only when a price bound is active SHALL comparable exact-price evidence break the next tie. Among equal-relevance results, best sorting SHALL distribute enabled agencies deterministically with bounded proportional fairness and SHALL prioritize one representative of each repeated same-agency short title before further results with that title. It SHALL prefer nearer upcoming evidenced departures and fresher listings within each agency and use stable identity ties. Distinct tours and offers SHALL remain separately reachable, and same-title count/position metadata SHALL not assert that their facts are identical. Explicit price, departure and duration sort meanings SHALL remain unchanged within a match tier. Versioned cursors SHALL not reuse an earlier ranking algorithm's position.
 
 #### Scenario: Unknown stars
 - **WHEN** stars are filtered on an offer with unknown stars
@@ -104,4 +104,12 @@ V2 matching SHALL exclude contradictions, include unknown active facts with expl
 #### Scenario: Cursor and explicit sorts
 - **WHEN** a search is paged with the same request and catalog/ranking version
 - **THEN** deterministic pages do not overlap, while an older ranking cursor requires refresh and price, departure and duration explicit sorts retain their documented order
+
+#### Scenario: Selected destination is unresolved
+- **WHEN** an offer has no evidenced matching destination for a selected destination
+- **THEN** neither relaxed nor strict search returns that offer, and total and facets use the same exclusion
+
+#### Scenario: Explicit sort with relaxed secondary facts
+- **WHEN** destination and a secondary filter are active and results are sorted by price, departure or duration
+- **THEN** offers matching every active filter precede offers with unknown secondary facts, with the selected sort applied within each tier and unknown badges retained
 

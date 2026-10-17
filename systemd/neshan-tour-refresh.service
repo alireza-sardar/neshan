@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh current Tahagasht, Arand and Dalahoo tour listings
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/sapo/Desktop/Finabce/other_projects/neshan
+ExecStart=/home/sapo/Desktop/Finabce/other_projects/neshan/.venv/bin/python /home/sapo/Desktop/Finabce/other_projects/neshan/scripts/refresh_telegram_tours.py
+TimeoutStartSec=45min
+UMask=0077
+NoNewPrivileges=true
