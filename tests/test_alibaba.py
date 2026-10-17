@@ -12,7 +12,8 @@ from urllib.parse import parse_qs,urlsplit
 from travel_crawlers import registry
 from travel_crawlers.agencies.alibaba.extract import group_record,package_context,package_record
 from travel_crawlers.agencies.alibaba.http import Client,public_url
-from travel_crawlers.agencies.alibaba.normalize import merge_package_bundles,normalize,package_group_key
+from travel_crawlers.agencies.alibaba.normalize import (_origin_fact,_stay_claims,_structured_route,
+    merge_package_bundles,normalize,package_group_key)
 from travel_crawlers.agencies.alibaba.provider import AlibabaCrawler,bind_package_route,group_params
 from travel_crawlers.agencies.alibaba.scope import (PACKAGE_HORIZON_DAYS,PACKAGE_ROUTES,
     PACKAGE_ROUTE_SHARD_SIZE,PACKAGE_SEEDS,timetable_ranges)
@@ -30,6 +31,62 @@ def observation(record,key,url):
 
 
 class AlibabaTests(unittest.TestCase):
+    def test_group_structured_origin_patterns_and_return_only_counterexample(self):
+        patterns=json.loads((FIXTURES/'group-semantic-patterns.json').read_text())
+        for case in patterns['origins']:
+            with self.subTest(case=case['name']):
+                record={'tables':case.get('tables',[]),'rich_texts':case.get('rich_texts',[]),
+                    'program':case.get('program',[]),'transport_description':case.get('transport_description','')}
+                name,claim,path=_origin_fact(record)
+                self.assertEqual(name,case['expected'])
+                if case['expected']:
+                    self.assertTrue(claim);self.assertTrue(path)
+                else:self.assertEqual((claim,path),(None,None))
+
+    def test_group_written_and_rich_text_stays_keep_owned_nights(self):
+        patterns=json.loads((FIXTURES/'group-semantic-patterns.json').read_text())
+        for case in patterns['stays']:
+            with self.subTest(case=case['name']):
+                record={'stay_description':case.get('stay_description',''),'rich_texts':case.get('rich_texts',[])}
+                claims=_stay_claims(record)
+                self.assertEqual([(x[0],case['expected'][i]['name_contains'] in x[1]) for i,x in enumerate(claims)],
+                    [(x['nights'],True) for x in case['expected']])
+                self.assertTrue(all(path.startswith(('attributes.','content.')) for *_,path in claims))
+
+    def test_group_closed_table_route_supplies_ordered_stop(self):
+        case=json.loads((FIXTURES/'group-semantic-patterns.json').read_text())['routes'][0]
+        names,claim,path=_structured_route({'tables':case['tables'],'transport_description':''})
+        self.assertEqual(names,case['expected'])
+        self.assertIn('تهران - گوانجو - تهران',claim)
+        self.assertEqual(path,'content.table.item[id=7].value')
+
+    def test_group_record_retains_bounded_rich_text_items(self):
+        document=json.loads((FIXTURES/'group-null-position.json').read_text())
+        document['data'][0]['attributes']['content'].insert(0,{
+            '__component':'common.rich-text','id':999,
+            'content':'<h2>خدمات</h2><ul><li>اقامت ۲ شب در هتل نمونه</li></ul>'})
+        record=group_record(document)
+        self.assertEqual(record['version'],'alibaba-api-2')
+        self.assertEqual(record['rich_texts'][0]['items'],['اقامت ۲ شب در هتل نمونه'])
+
+    def test_group_origin_and_stay_evidence_paths_survive_normalization(self):
+        document=json.loads((FIXTURES/'group-null-position.json').read_text())
+        attrs=document['data'][0]['attributes']
+        table=next(block for block in attrs['content'] if block['__component']=='common.table')
+        movement=next(row for row in table['firstTable'] if row['key']=='زمان و محل حرکت')
+        movement['value']='۲۱ آبان، فرودگاه امام خمینی'
+        attrs['stayDescription']='دو شب اقامت در هتل زریوار مریوان'
+        record=group_record(document)
+        bundle=normalize(observation(record,'group:2092',
+            'https://www.alibaba.ir/gtour/days-tours/iran/pdp/gtd03-ghaleroodkhan-mordabsaravan'),now=NOW)
+        self.assertEqual(bundle.product.origin_options[0].city,'تهران')
+        self.assertEqual(bundle.accommodation_options[0].stay_items[0].nights,2)
+        origin=next(x for x in bundle.evidence if x.field_path=='origin_options[0]')
+        stay=next(x for x in bundle.evidence if x.field_path=='stay_items')
+        self.assertIn('content.table.item[id=',origin.json_path)
+        self.assertEqual(origin.raw_value,'۲۱ آبان، فرودگاه امام خمینی')
+        self.assertEqual(stay.json_path,'attributes.stayDescription')
+
     def test_group_mixed_currencies_and_route_ownership(self):
         record=group_record(json.loads((FIXTURES/'group-russia.json').read_text()))
         bundle=normalize(observation(record,'group:2102',

@@ -106,6 +106,12 @@ async def run(url,out):
                     assert 'علی‌بابا' in added_text and 'مرداب سراوان' in added_text,added_text
                     await shot('group-null-position-390-'+theme,added)
 
+                    await visit({'agency_ids':['alibaba'],'query':'سافاری رامسر'},theme)
+                    recovered=page.locator('.unified-card').filter(has_text='سافاری رامسر').first
+                    recovered_text=await recovered.inner_text()
+                    assert 'تهران' in recovered_text and 'رامسر' in recovered_text,recovered_text
+                    await shot('group-recovered-origin-390-'+theme,recovered)
+
                     await visit({'agency_ids':['alibaba']},theme)
                     await page.locator('#u-destination').fill('استانبول')
                     option=page.locator('#u-place-list [role=option]').filter(has_text='استانبول').first

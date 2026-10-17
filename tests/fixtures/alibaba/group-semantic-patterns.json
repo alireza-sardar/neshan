@@ -1,0 +1,69 @@
+{
+  "origins": [
+    {
+      "name": "table_from_city",
+      "tables": [{"id": "1", "label": "زمان و محل حرکت", "value": "ساعت ۲۳:۵۵ از تهران"}],
+      "expected": "تهران"
+    },
+    {
+      "name": "table_airport_city",
+      "tables": [{"id": "2", "label": "زمان و محل حرکت", "value": "۲۱ آبان، فرودگاه امام خمینی"}],
+      "expected": "تهران"
+    },
+    {
+      "name": "table_mehrabad_city",
+      "tables": [{"id": "21", "label": "زمان و محل حرکت", "value": "ساعت ۰۸:۰۰ فرودگاه مهرآباد"}],
+      "expected": "تهران"
+    },
+    {
+      "name": "table_ika_city",
+      "tables": [{"id": "22", "label": "زمان و محل حرکت", "value": "پرواز IKA ساعت ۲۱:۰۰"}],
+      "expected": "تهران"
+    },
+    {
+      "name": "program_meeting_point",
+      "program": [{"id": "3", "title": "روز اول", "text": "حرکت در ساعات ابتدایی صبح از میدان آرژانتین آغاز می‌شود."}],
+      "expected": "تهران"
+    },
+    {
+      "name": "program_explicit_from_to",
+      "program": [{"id": "31", "title": "روز اول", "text": "با پرواز مستقیم ماهان از تهران به سایگون می‌رویم."}],
+      "expected": "تهران"
+    },
+    {
+      "name": "closed_transport_route",
+      "transport_description": "رفت و برگشت زمینی با اتوبوس VIP در مسیر تهران - اصفهان - تهران",
+      "expected": "تهران"
+    },
+    {
+      "name": "return_only",
+      "program": [{"id": "4", "title": "روز آخر", "text": "پس از تحویل اتاق‌ها برای پرواز بازگشت به تهران حرکت می‌کنیم."}],
+      "expected": null
+    },
+    {
+      "name": "round_trip_with_return",
+      "transport_description": "پرواز رفت و برگشت + پرواز داخلی",
+      "program": [{"id": "5", "title": "روز آخر", "text": "پس از تحویل اتاق‌ها برای پرواز بازگشت به تهران حرکت می‌کنیم."}],
+      "expected": "تهران"
+    }
+  ],
+  "stays": [
+    {
+      "name": "written_night_count",
+      "stay_description": "یک شب اقامت در وسیله نقلیه + دو شب اقامت در هتل زریوار مریوان",
+      "expected": [{"nights": 2, "name_contains": "زریوار"}]
+    },
+    {
+      "name": "rich_text_owned_stay",
+      "rich_texts": [{"id": "6", "text": "خدمات تور اقامت ۲ شب در هتل پارسیان شیراز", "items": ["اقامت ۲ شب در هتل پارسیان شیراز ۴ ستاره"]}],
+      "expected": [{"nights": 2, "name_contains": "پارسیان"}]
+    }
+  ],
+  "routes": [
+    {
+      "name": "closed_table_route",
+      "tables": [{"id": "7", "label": "مدت سفر", "value": "۶ روز و ۵ شب؛ تهران - گوانجو - تهران"}],
+      "expected": ["گوانجو"]
+    }
+  ]
+}

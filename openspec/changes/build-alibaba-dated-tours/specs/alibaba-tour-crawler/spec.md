@@ -35,6 +35,16 @@ The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and captur
 - **THEN** it derives the future-date filter from the run clock, applies no position or capacity exclusion to discovery, and fetches every page advertised by the API pagination metadata
 - **AND** source rows excluded from current publication remain archived with classifier reasons
 
+#### Scenario: Structured group origin evidence
+- **WHEN** a group detail explicitly publishes a departure place as `از X`, names Imam Khomeini or Mehrabad airport, or publishes a closed `X - … - X` route in its transport field
+- **THEN** the provider maps that explicit source place to the exact origin city and retains the owning phrase and field path as provenance
+- **AND** an isolated return-to-city phrase SHALL NOT establish the origin
+
+#### Scenario: Rejected group semantic re-audit
+- **WHEN** a listed future group tour is about to be rejected for unknown origin, accommodation ownership or ordered stops
+- **THEN** its structured tables, transport description, stay description and owned day program are evaluated with reviewed deterministic rules before the unknown reason is assigned
+- **AND** missing or ambiguous evidence remains unknown without borrowing from another tour or inferring from its title
+
 ### Requirement: Source-owned dated normalization
 The provider SHALL emit validated NormalizedTourBundles preserving exact origins, authored ordered visits, offer-owned hotels and dates, traveler price basis, decimal strings and separate source currencies. Missing or conflicting facts SHALL remain explicit and unsupported live quotes SHALL stay unsupported.
 
