@@ -1,0 +1,4635 @@
+[
+  {
+    "schema_version": "1.0",
+    "agency": {
+      "id": "narvan",
+      "slug": "narvan",
+      "name": "Narvan Ecotour / نارون اکوتور",
+      "website_url": "https://narvanecotour.com/",
+      "names_by_language": {
+        "fa": "نارون اکوتور"
+      },
+      "phones": [],
+      "emails": [],
+      "office_addresses": [],
+      "contact_urls": [],
+      "supplier_name": null,
+      "operator_name": null
+    },
+    "product": {
+      "id": "narvan:post-58464",
+      "agency_id": "narvan",
+      "schema_version": "1.0",
+      "source_ids": [
+        "narvan:post-58464:detail:93cee433e8f985ef"
+      ],
+      "first_seen_at": null,
+      "last_seen_at": null,
+      "observed_at": "2026-10-17T07:25:51.829253+00:00",
+      "record_version": 1,
+      "extraction_version": "narvan-normalizer-6",
+      "quality_flags": [],
+      "extra_attributes": {
+        "calendar_date_conflict": false,
+        "calendar_key_mismatches": 1,
+        "calendar_status": "valid",
+        "inquiry_action": {
+          "kind": "telegram_inquiry",
+          "label": "شروع سفر",
+          "selector": "a.elementor-button"
+        },
+        "map_places": [
+          "اردبیل - گیلان"
+        ],
+        "origin_conflict": false,
+        "qualification": [],
+        "registration": {
+          "channel": "telegram",
+          "channel_match": true,
+          "declaration_label": "ثبت نام تور داخلی (تلگرام)",
+          "kind": "telegram",
+          "selector": "a.elementor-button + footer a[href]"
+        },
+        "route_review_status": "reviewed",
+        "source_facts": [
+          "اتوبوس ۲۵ نفره VIP و در منطقه وسیله نقلیه محلی",
+          "دو و نیم روزه",
+          "۱۲,۰۰۰,۰۰۰ تومان",
+          "نیاز به مرخصی: ندارد",
+          "شرایط کنسلی",
+          "سختی سفر۶ از ۱۰ (۲روز پیاده‌روی جنگلی، متوسط روزی ۶ساعت- شیب بالا و شیب پایین-اکثرا جنگل و بخش‌هایی در کوه، بازدید از آبشار دریابن: طول کل مسیر حدود ۲۴ کیلومتر؛ کوله‌های بزرگ در طول برنامه توسط تیم پشتیبانی حمل می‌شوند)",
+          "اردبیل - گیلان",
+          "خانه روستایی"
+        ],
+        "source_services": [
+          {
+            "selector": ".jet-listing-grid__item[0]",
+            "values": [
+              "اتوبوس ۲۵ نفره VIP",
+              "اتوبوس ۲۵ نفره VIP و وسیله نقلیه محلی برای قسمت انتهایی مسیر"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[1]",
+            "values": [
+              "یک شب کلبه روستایی",
+              "یک شب اقامت کلبه روستایی"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[2]",
+            "values": [
+              "4 وعده غذایی",
+              "دو صبحانه، یک ناهار و یک شام"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[3]",
+            "values": [
+              "میان‌وعده",
+              "پذیرایی با میان‌وعده"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[4]",
+            "values": [
+              "نیسان برای حمل کوله‌ها",
+              "نیسان برای حمل کوله‌ها و طی بخشی از مسیر"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[5]",
+            "values": [
+              "بیمه و مجوز",
+              "بیمه مسافرتی و مجوز گردشگری"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[6]",
+            "values": [
+              "راهنما و لیدر رسمی",
+              "راهنمای طبیعت‌گردی و لیدر رسمی گردشگری"
+            ]
+          }
+        ],
+        "source_top": [
+          "چهار‌شنبه ۲۹ مهر ساعت ۲۲:۰۰ از میدان آرژانتین",
+          "جمعه ۱ آبان حدود ساعت ۲۴:۰۰ تهران خواهیم بود."
+        ],
+        "stay_category": "یک شب اقامت کلبه روستایی",
+        "stay_review_status": "not_applicable"
+      },
+      "source_tour_id": "58464",
+      "canonical_url": "https://narvanecotour.com/khalkhal-asalem-tour/",
+      "source_urls": [
+        "https://narvanecotour.com/khalkhal-asalem-tour/"
+      ],
+      "title": "ترکینگ خلخال به اسالم",
+      "titles_by_language": {},
+      "summary": "ترکینگ خلخال به اسالم پاییز 1405 | یک شب کلبه جنگلی",
+      "description": null,
+      "language": "fa",
+      "tour_type": "group_tour",
+      "themes": [],
+      "tags": [],
+      "categories": [],
+      "travel_style": null,
+      "origin_options": [
+        {
+          "id": null,
+          "name": "میدان آرژانتین",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": "تهران",
+          "district": null,
+          "address": "میدان آرژانتین",
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        }
+      ],
+      "destination_stops": [
+        {
+          "id": "narvan:post-58464:stop:0",
+          "name": "خلخال",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:post-58464:stop:1",
+          "name": "خلخال",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:post-58464:stop:2",
+          "name": "منطقه اندبیل",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:post-58464:stop:3",
+          "name": "روستای ناو",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:post-58464:stop:4",
+          "name": "آبشار دریابن",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:post-58464:stop:5",
+          "name": "روستای لاکه‌تاشون",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        }
+      ],
+      "route_order_known": true,
+      "return_destination": {
+        "id": null,
+        "name": "تهران",
+        "names_by_language": {},
+        "aliases": [],
+        "country_code": null,
+        "country_name": null,
+        "region": null,
+        "city": "تهران",
+        "district": null,
+        "address": null,
+        "latitude": null,
+        "longitude": null,
+        "timezone": null,
+        "location_type": null,
+        "code": null,
+        "code_system": null,
+        "terminal_name": null,
+        "terminal_type": null,
+        "external_ids": {},
+        "match_method": null,
+        "match_confidence": null
+      },
+      "duration": {
+        "days": 3,
+        "nights": 1,
+        "day_options": [],
+        "night_options": [],
+        "original_text": "دو و نیم روزه",
+        "flexible": null
+      },
+      "group_or_private": "unknown",
+      "guided": null,
+      "guide_languages": [],
+      "group_size_min": null,
+      "group_size_max": null,
+      "age_requirements": null,
+      "accessibility": {},
+      "physical_difficulty": null,
+      "audience_tags": [],
+      "services": [],
+      "itinerary": [
+        {
+          "sequence": 0,
+          "day_number": 1,
+          "date": null,
+          "location": null,
+          "title": "روز اول",
+          "description": "شب هنگام‌ از تهران به سمت خلخال حرکت خواهیم کرد.",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 1,
+          "day_number": 2,
+          "date": null,
+          "location": null,
+          "title": "روز دوم",
+          "description": "صبح زود به خلخال خواهیم رسید و به صرف صبحانه خواهیم پرداخت. پس از صرف صبحانه به منطقه اندبیل و محل شروع پیمایش خواهیم رفت. کوله های بزرگ را تحویل نیسان داده و با یک کوله کوچک مسیر پیمایش را شروع خواهیم کرد. در مسیر توقف هایی برای استراحت و صرف‌ناهار خواهیم داشت. پس‌از صرف ناهار مسیر را ادامه تا به روستای ناو برسیم. روستای ناو انتهای مسیر پیمایش روز اول گروه خواهد بود و از آنجا سوار بر نیسان می‌شویم و به سمت آبشار دریابن خواهیم رفت. در میانه راه در محل اقامت توقفی خواهیم داشت تا لباس و کفش مناسب با آبشار را بپوشیم و سپس مسیر را ادامه می دهیم‌ تا به پای آبشار برسیم. پس از بازدید از آبشار به سمت محل اقامت یعنی کلبه های جنگلی بازخواهیم گشت و به استراحت و شب نشینی دور آتش خواهیم پرداخت.",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 2,
+          "day_number": 3,
+          "date": null,
+          "location": null,
+          "title": "روز سوم",
+          "description": "صبح‌زود پس از صرف صبحانه مسیر پیمایش روز دوم‌ را در پیش خواهیم گرفت و از پیاده روی در دل جنگل های هیرکانی لذت خواهیم برد. حوالی ظهر به روستای لاکه‌تاشون خواهیم رسید و مسیر پیمایش به اتمام می‌رسد.‌ سپس سوار بر وسیله نقلیه محلی شده و برای صرف ناهار به رستوران خواهیم رفت. پس از صرف ناهار سوار بر اتوبوس خواهیم شد و با خاطراتی خوش از این سفر به تهران بازخواهیم گشت.",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        }
+      ],
+      "images": [],
+      "documents": [],
+      "publication_status": "listed",
+      "listing_visibility": "visible",
+      "currently_offered": true,
+      "listing_checked_at": "2026-10-17T07:25:48.479047+00:00",
+      "current_listing_urls": [
+        "https://narvanecotour.com/domestic-tours/"
+      ],
+      "source_updated_at": null
+    },
+    "variants": [],
+    "departures": [
+      {
+        "id": "narvan:post-58464:departure",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-58464:detail:93cee433e8f985ef"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {},
+        "tour_id": "narvan:post-58464",
+        "variant_id": null,
+        "source_departure_id": "58464",
+        "schedule_type": "fixed",
+        "start": {
+          "original_text": "29 مهر تا 1 آبان 1405",
+          "original_calendar": "jalali",
+          "original_year": 1405,
+          "original_month": 7,
+          "original_day": 29,
+          "iso_date": "2026-10-21",
+          "precision": "day",
+          "year_known": true,
+          "conversion_method": "jdatetime",
+          "value_status": "derived"
+        },
+        "end": {
+          "original_text": "29 مهر تا 1 آبان 1405",
+          "original_calendar": "jalali",
+          "original_year": 1405,
+          "original_month": 8,
+          "original_day": 1,
+          "iso_date": "2026-10-23",
+          "precision": "day",
+          "year_known": true,
+          "conversion_method": "jdatetime",
+          "value_status": "derived"
+        },
+        "start_datetime": null,
+        "end_datetime": null,
+        "timezone": null,
+        "start_window": [],
+        "end_window": [],
+        "allowed_weekdays": [],
+        "excluded_dates": [],
+        "recurrence_rule": null,
+        "date_selection_required": null,
+        "duration": {
+          "days": 3,
+          "nights": 1,
+          "day_options": [],
+          "night_options": [],
+          "original_text": "دو و نیم روزه",
+          "flexible": null
+        },
+        "end_date_derivation": null,
+        "booking_deadline": null,
+        "minimum_notice_days": null,
+        "availability_status": "on_request",
+        "remaining_capacity": null,
+        "capacity_unit": null,
+        "minimum_participants": null,
+        "maximum_participants": null,
+        "departure_conditions": null
+      }
+    ],
+    "hotels": [],
+    "accommodation_options": [
+      {
+        "id": "narvan:post-58464:accommodation",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-58464:detail:93cee433e8f985ef"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {
+          "hotel_identity": "unknown",
+          "nights": 1,
+          "source_category": "یک شب اقامت کلبه روستایی"
+        },
+        "tour_id": "narvan:post-58464",
+        "stay_items": [],
+        "selection_mode": "category",
+        "substitution_policy": null
+      }
+    ],
+    "transport_options": [
+      {
+        "id": "narvan:post-58464:transport",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-58464:detail:93cee433e8f985ef"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {},
+        "tour_id": "narvan:post-58464",
+        "name": null,
+        "segments": [
+          {
+            "id": "narvan:post-58464:transport:0",
+            "sequence": 0,
+            "direction": "unknown",
+            "mode": "bus",
+            "origin": null,
+            "destination": null,
+            "departure_datetime": null,
+            "arrival_datetime": null,
+            "duration_minutes": null,
+            "operator": null,
+            "marketing_carrier": null,
+            "operating_carrier": null,
+            "service_number": null,
+            "vehicle_type": "اتوبوس ۲۵ نفره VIP و در منطقه وسیله نقلیه محلی",
+            "travel_class": null,
+            "baggage_allowance": {},
+            "stopovers": [],
+            "transfer_details": null,
+            "original_text": "اتوبوس ۲۵ نفره VIP و در منطقه وسیله نقلیه محلی"
+          }
+        ],
+        "included_in_package": null,
+        "selection_required": null,
+        "change_conditions": null
+      }
+    ],
+    "offers": [
+      {
+        "id": "narvan:post-58464:offer",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-58464:detail:93cee433e8f985ef"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {
+          "booking_channel": "telegram",
+          "capacity_evidence": [
+            "حداکثر ظرفیت: 23 نفر"
+          ],
+          "charge_basis_evidence": "مبنا اعلام نشده",
+          "qualification": []
+        },
+        "tour_id": "narvan:post-58464",
+        "variant_id": null,
+        "source_offer_id": "58464",
+        "departure_scope": "specified",
+        "departure_ids": [
+          "narvan:post-58464:departure"
+        ],
+        "origin": {
+          "id": null,
+          "name": "میدان آرژانتین",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": "تهران",
+          "district": null,
+          "address": "میدان آرژانتین",
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        "accommodation_option_id": "narvan:post-58464:accommodation",
+        "transport_option_id": "narvan:post-58464:transport",
+        "compatibility_rules": [],
+        "price_kind": "indicative",
+        "price_completeness": "unknown",
+        "price_lines": [
+          {
+            "id": "narvan:post-58464:offer:line",
+            "offer_id": "narvan:post-58464:offer",
+            "traveler_category": "unspecified",
+            "age_min": null,
+            "age_max": null,
+            "age_min_inclusive": null,
+            "age_max_inclusive": null,
+            "age_reference_date": null,
+            "bed_requirement": "unknown",
+            "room_occupancy": null,
+            "sharing_requirement": null,
+            "charge_basis": "unknown",
+            "quantity_constraints": {},
+            "components": [
+              {
+                "id": "narvan:post-58464:offer:base",
+                "component_type": "tour_product",
+                "amount_decimal": "120000000",
+                "amount_min": null,
+                "amount_max": null,
+                "currency_code": "IRR",
+                "original_amount_text": "۱۲,۰۰۰,۰۰۰ تومان",
+                "original_unit": "تومان",
+                "canonical_unit_factor": "10",
+                "charge_basis": "unknown",
+                "quantity": null,
+                "mandatory": true,
+                "included_in_displayed_total": null,
+                "amount_status": "known",
+                "tax_status": "unknown",
+                "payable_to": null,
+                "conditions": null,
+                "source_ids": [
+                  "narvan:post-58464:detail:93cee433e8f985ef"
+                ]
+              }
+            ],
+            "discount_ids": [],
+            "original_label": "مبنا اعلام نشده",
+            "source_ids": [
+              "narvan:post-58464:detail:93cee433e8f985ef"
+            ],
+            "quality_flags": []
+          }
+        ],
+        "price_components": [],
+        "advertised_price_text": "۱۲,۰۰۰,۰۰۰ تومان",
+        "availability_status": "on_request",
+        "capacity": null,
+        "availability_checked_at": "2026-10-17T07:25:51.829253+00:00",
+        "valid_from": null,
+        "valid_until": null,
+        "price_observed_at": "2026-10-17T07:25:51.829253+00:00",
+        "price_confirmed_at": null,
+        "booking_url": "https://narvanecotour.com/khalkhal-asalem-tour/",
+        "booking_method": "agency_registration_channel",
+        "requires_confirmation": true,
+        "services": [],
+        "pricing_conditions": null,
+        "payment_policy": {
+          "deposit_amount": null,
+          "deposit_percentage": null,
+          "payment_deadline": null,
+          "installments": [],
+          "accepted_payment_methods": [],
+          "settlement_currency": null,
+          "original_text": null
+        },
+        "policies": {
+          "cancellation_rules": [],
+          "refundability": "unknown",
+          "change_rules": [],
+          "no_show_rules": null,
+          "visa_requirements": null,
+          "required_documents": [],
+          "passport_validity_months": null,
+          "nationality_restrictions": null,
+          "insurance_details": null,
+          "special_conditions": null,
+          "original_text": null
+        },
+        "discounts": []
+      }
+    ],
+    "sources": [
+      {
+        "id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "agency_id": "narvan",
+        "source_url": "https://narvanecotour.com/khalkhal-asalem-tour/",
+        "observed_at": "2026-10-17T07:25:51.829253+00:00",
+        "source_type": "detail_page",
+        "snapshot_id": null,
+        "content_hash": "3bd0c191d4d4a51083946ce958b3a7f5d484005770f916ebd156420e5e000553",
+        "archive_path": null,
+        "raw_payload": {
+          "family": "domestic",
+          "map_places": [
+            "اردبیل - گیلان"
+          ],
+          "services": [
+            {
+              "selector": ".jet-listing-grid__item[0]",
+              "values": [
+                "اتوبوس ۲۵ نفره VIP",
+                "اتوبوس ۲۵ نفره VIP و وسیله نقلیه محلی برای قسمت انتهایی مسیر"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[1]",
+              "values": [
+                "یک شب کلبه روستایی",
+                "یک شب اقامت کلبه روستایی"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[2]",
+              "values": [
+                "4 وعده غذایی",
+                "دو صبحانه، یک ناهار و یک شام"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[3]",
+              "values": [
+                "میان‌وعده",
+                "پذیرایی با میان‌وعده"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[4]",
+              "values": [
+                "نیسان برای حمل کوله‌ها",
+                "نیسان برای حمل کوله‌ها و طی بخشی از مسیر"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[5]",
+              "values": [
+                "بیمه و مجوز",
+                "بیمه مسافرتی و مجوز گردشگری"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[6]",
+              "values": [
+                "راهنما و لیدر رسمی",
+                "راهنمای طبیعت‌گردی و لیدر رسمی گردشگری"
+              ]
+            }
+          ],
+          "title": "ترکینگ خلخال به اسالم"
+        }
+      },
+      {
+        "id": "narvan:post-58464:listing:91b2da506f0dcebb",
+        "agency_id": "narvan",
+        "source_url": "https://narvanecotour.com/domestic-tours/",
+        "observed_at": "2026-10-17T07:25:48.479047+00:00",
+        "source_type": "category_card",
+        "snapshot_id": null,
+        "content_hash": "91b2da506f0dcebb1a7a0dd92dd2653667d5583a32640ede8eb1a01e6a2e6e02",
+        "archive_path": null,
+        "raw_payload": {
+          "card_text": "ترکینگ خلخال به اسالملذت قدم زدن در جنگل‌های هیرکانی متوسط سطح سختی ۲۹ مهر تا ۱ آبان ۱۴۰۵ ترکینگ ۱۲,۰۰۰,۰۰۰ تومان بیشتر",
+          "date_text": "۲۹ مهر تا ۱ آبان ۱۴۰۵",
+          "listing_url": "https://narvanecotour.com/domestic-tours/",
+          "selector": ".e-loop-item.product[1]",
+          "sold_out": false,
+          "stock": "instock"
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "narvan:post-58464:e:0",
+        "entity_id": "narvan:post-58464",
+        "field_path": "itinerary",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".jet-listing-grid__item",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          {
+            "heading": "روز اول",
+            "parts": [
+              "شب هنگام‌ از تهران به سمت خلخال حرکت خواهیم کرد."
+            ],
+            "selector": ".jet-listing-grid__item[7]",
+            "text": "شب هنگام‌ از تهران به سمت خلخال حرکت خواهیم کرد."
+          },
+          {
+            "heading": "روز دوم",
+            "parts": [
+              "صبح زود به خلخال خواهیم رسید و به صرف صبحانه خواهیم پرداخت. پس از صرف صبحانه به منطقه اندبیل و محل شروع پیمایش خواهیم رفت. کوله های بزرگ را تحویل نیسان داده و با یک کوله کوچک مسیر پیمایش را شروع خواهیم کرد. در مسیر توقف هایی برای استراحت و صرف‌ناهار خواهیم داشت. پس‌از صرف ناهار مسیر را ادامه تا به روستای ناو برسیم. روستای ناو انتهای مسیر پیمایش روز اول گروه خواهد بود و از آنجا سوار بر نیسان می‌شویم و به سمت آبشار دریابن خواهیم رفت. در میانه راه در محل اقامت توقفی خواهیم داشت تا لباس و کفش مناسب با آبشار را بپوشیم و سپس مسیر را ادامه می دهیم‌ تا به پای آبشار برسیم. پس از بازدید از آبشار به سمت محل اقامت یعنی کلبه های جنگلی بازخواهیم گشت و به استراحت و شب نشینی دور آتش خواهیم پرداخت."
+            ],
+            "selector": ".jet-listing-grid__item[8]",
+            "text": "صبح زود به خلخال خواهیم رسید و به صرف صبحانه خواهیم پرداخت. پس از صرف صبحانه به منطقه اندبیل و محل شروع پیمایش خواهیم رفت. کوله های بزرگ را تحویل نیسان داده و با یک کوله کوچک مسیر پیمایش را شروع خواهیم کرد. در مسیر توقف هایی برای استراحت و صرف‌ناهار خواهیم داشت. پس‌از صرف ناهار مسیر را ادامه تا به روستای ناو برسیم. روستای ناو انتهای مسیر پیمایش روز اول گروه خواهد بود و از آنجا سوار بر نیسان می‌شویم و به سمت آبشار دریابن خواهیم رفت. در میانه راه در محل اقامت توقفی خواهیم داشت تا لباس و کفش مناسب با آبشار را بپوشیم و سپس مسیر را ادامه می دهیم‌ تا به پای آبشار برسیم. پس از بازدید از آبشار به سمت محل اقامت یعنی کلبه های جنگلی بازخواهیم گشت و به استراحت و شب نشینی دور آتش خواهیم پرداخت."
+          },
+          {
+            "heading": "روز سوم",
+            "parts": [
+              "صبح‌زود پس از صرف صبحانه مسیر پیمایش روز دوم‌ را در پیش خواهیم گرفت و از پیاده روی در دل جنگل های هیرکانی لذت خواهیم برد. حوالی ظهر به روستای لاکه‌تاشون خواهیم رسید و مسیر پیمایش به اتمام می‌رسد.‌ سپس سوار بر وسیله نقلیه محلی شده و برای صرف ناهار به رستوران خواهیم رفت. پس از صرف ناهار سوار بر اتوبوس خواهیم شد و با خاطراتی خوش از این سفر به تهران بازخواهیم گشت."
+            ],
+            "selector": ".jet-listing-grid__item[9]",
+            "text": "صبح‌زود پس از صرف صبحانه مسیر پیمایش روز دوم‌ را در پیش خواهیم گرفت و از پیاده روی در دل جنگل های هیرکانی لذت خواهیم برد. حوالی ظهر به روستای لاکه‌تاشون خواهیم رسید و مسیر پیمایش به اتمام می‌رسد.‌ سپس سوار بر وسیله نقلیه محلی شده و برای صرف ناهار به رستوران خواهیم رفت. پس از صرف ناهار سوار بر اتوبوس خواهیم شد و با خاطراتی خوش از این سفر به تهران بازخواهیم گشت."
+          }
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:1",
+        "entity_id": "narvan:post-58464",
+        "field_path": "origin_options",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".jet-listing-grid__item[7]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "شب هنگام‌ از تهران به سمت خلخال حرکت خواهیم کرد.",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:2",
+        "entity_id": "narvan:post-58464",
+        "field_path": "extra_attributes.calendar_status",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".ee-calendar",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          {
+            "events": [
+              {
+                "end": "1405-10-01",
+                "label": "تاریخ سفر",
+                "start": "1405-09-29"
+              }
+            ],
+            "month_labels": {
+              "1": "January",
+              "10": "آبان",
+              "11": "بهمن",
+              "12": "شهریور",
+              "2": "February",
+              "3": "فروردین",
+              "4": "آوریل",
+              "5": "مه",
+              "6": "اسفند",
+              "7": "خرداد",
+              "8": "مرداد",
+              "9": "مهر"
+            },
+            "selector": ".ee-calendar[0]"
+          }
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:3",
+        "entity_id": "narvan:post-58464",
+        "field_path": "extra_attributes.map_places",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": "svg.e-fas-map-marked-alt",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          "اردبیل - گیلان"
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:4",
+        "entity_id": "narvan:post-58464",
+        "field_path": "extra_attributes.inquiry_action",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": "a.elementor-button",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "kind": "telegram_inquiry",
+          "label": "شروع سفر",
+          "selector": "a.elementor-button"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:5",
+        "entity_id": "narvan:post-58464",
+        "field_path": "extra_attributes.registration",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": "a.elementor-button,footer a[href]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "channel": "telegram",
+          "channel_match": true,
+          "declaration_label": "ثبت نام تور داخلی (تلگرام)",
+          "kind": "telegram",
+          "selector": "a.elementor-button + footer a[href]"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:6",
+        "entity_id": "narvan:post-58464",
+        "field_path": "destination_stops[0]",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".jet-listing-grid__item[7]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به سمت خلخال",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:7",
+        "entity_id": "narvan:post-58464",
+        "field_path": "destination_stops[1]",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".jet-listing-grid__item[8]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "صبح زود به خلخال خواهیم رسید و به صرف صبحانه خواهیم پرداخت",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:8",
+        "entity_id": "narvan:post-58464",
+        "field_path": "destination_stops[2]",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".jet-listing-grid__item[8]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به منطقه اندبیل",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:9",
+        "entity_id": "narvan:post-58464",
+        "field_path": "destination_stops[3]",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".jet-listing-grid__item[8]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به روستای ناو برسیم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:10",
+        "entity_id": "narvan:post-58464",
+        "field_path": "destination_stops[4]",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".jet-listing-grid__item[8]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به سمت آبشار دریابن",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:11",
+        "entity_id": "narvan:post-58464",
+        "field_path": "destination_stops[5]",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".jet-listing-grid__item[9]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به روستای لاکه‌تاشون",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:12",
+        "entity_id": "narvan:post-58464",
+        "field_path": "currently_offered",
+        "source_id": "narvan:post-58464:listing:91b2da506f0dcebb",
+        "selector": ".e-loop-item.product[1]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "card_text": "ترکینگ خلخال به اسالملذت قدم زدن در جنگل‌های هیرکانی متوسط سطح سختی ۲۹ مهر تا ۱ آبان ۱۴۰۵ ترکینگ ۱۲,۰۰۰,۰۰۰ تومان بیشتر",
+          "date_text": "۲۹ مهر تا ۱ آبان ۱۴۰۵",
+          "listing_url": "https://narvanecotour.com/domestic-tours/",
+          "selector": ".e-loop-item.product[1]",
+          "sold_out": false,
+          "stock": "instock"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:48.479047+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:13",
+        "entity_id": "narvan:post-58464:departure",
+        "field_path": "start",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".e-loop-item.product[1]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "۲۹ مهر تا ۱ آبان ۱۴۰۵",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:14",
+        "entity_id": "narvan:post-58464:transport",
+        "field_path": "segments",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "اتوبوس ۲۵ نفره VIP و در منطقه وسیله نقلیه محلی",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:15",
+        "entity_id": "narvan:post-58464:accommodation",
+        "field_path": "extra_attributes.source_category",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": ".elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "یک شب اقامت کلبه روستایی",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      },
+      {
+        "id": "narvan:post-58464:e:16",
+        "entity_id": "narvan:post-58464:offer",
+        "field_path": "price_lines",
+        "source_id": "narvan:post-58464:detail:93cee433e8f985ef",
+        "selector": "meta[property^=\"product:\"],.elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "facts": "۱۲,۰۰۰,۰۰۰ تومان",
+          "meta": {
+            "product:availability": "instock",
+            "product:price:amount": "120000000",
+            "product:price:currency": "IRR",
+            "product:retailer_item_id": "dtours-007-1-1"
+          }
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:51.829253+00:00"
+      }
+    ]
+  },
+  {
+    "schema_version": "1.0",
+    "agency": {
+      "id": "narvan",
+      "slug": "narvan",
+      "name": "Narvan Ecotour / نارون اکوتور",
+      "website_url": "https://narvanecotour.com/",
+      "names_by_language": {
+        "fa": "نارون اکوتور"
+      },
+      "phones": [],
+      "emails": [],
+      "office_addresses": [],
+      "contact_urls": [],
+      "supplier_name": null,
+      "operator_name": null
+    },
+    "product": {
+      "id": "narvan:post-64014",
+      "agency_id": "narvan",
+      "schema_version": "1.0",
+      "source_ids": [
+        "narvan:post-64014:detail:607b30e053841f7d"
+      ],
+      "first_seen_at": null,
+      "last_seen_at": null,
+      "observed_at": "2026-10-17T07:29:21.895098+00:00",
+      "record_version": 1,
+      "extraction_version": "narvan-normalizer-6",
+      "quality_flags": [],
+      "extra_attributes": {
+        "calendar_date_conflict": false,
+        "calendar_key_mismatches": 1,
+        "calendar_status": "valid",
+        "inquiry_action": null,
+        "map_places": [
+          "مازندران"
+        ],
+        "origin_conflict": false,
+        "qualification": [],
+        "registration": {
+          "channel_match": false,
+          "kind": "source_cart",
+          "selector": "a.elementor-button"
+        },
+        "route_review_status": "reviewed",
+        "source_facts": [
+          "میدل‌باس توریستی",
+          "دو روزه",
+          "۶,۰۰۰,۰۰۰ تومان",
+          "نیاز به مرخصی: ندارد",
+          "شرایط کنسلی",
+          "سختی سفر۷ از ۱۰ (بدون کوله‌کشی)",
+          "مازندران",
+          "یک شب کمپ"
+        ],
+        "source_services": [
+          {
+            "selector": ".jet-listing-grid__item[0]",
+            "values": [
+              "میدل‌باس توریستی",
+              "میدل‌باس توریستی رفت و برگشت"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[1]",
+            "values": [
+              "خودرو پشتیبان",
+              "خودرو پشتیبان در منطقه"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[2]",
+            "values": [
+              "میان‌وعده",
+              "پذیرایی با میان‌وعده"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[3]",
+            "values": [
+              "حمل کوله‌های بزرگ",
+              "حمل کوله‌های بزرگ در طول مسیر"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[4]",
+            "values": [
+              "بیمه و مجوز",
+              "بیمه مسئولیت و مجوز گردشگری"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[5]",
+            "values": [
+              "راهنمای طبیعت‌گردی",
+              "راهنمای طبیعت‌گردی و لیدر رسمی گردشگری"
+            ]
+          }
+        ],
+        "source_top": [
+          "دهمین اجرا",
+          "پنح‌شنبه ۷ آبان ساعت ۰۳:۰۰ صبح از میدان آرژانتین",
+          "جمعه ۸ آبان حدود ۲۴:۰۰ تهران خواهیم بود."
+        ],
+        "stay_category": "یک شب کمپ",
+        "stay_review_status": "not_applicable"
+      },
+      "source_tour_id": "64014",
+      "canonical_url": "https://narvanecotour.com/kalardasht-to-motel-ghoo/",
+      "source_urls": [
+        "https://narvanecotour.com/kalardasht-to-motel-ghoo/"
+      ],
+      "title": "ترکینگ کلاردشت به متل‌قو",
+      "titles_by_language": {},
+      "summary": "ترکینگ کلاردشت به متل‌قو (یک شب کمپ) آبان 1405",
+      "description": null,
+      "language": "fa",
+      "tour_type": "group_tour",
+      "themes": [],
+      "tags": [],
+      "categories": [],
+      "travel_style": null,
+      "origin_options": [
+        {
+          "id": null,
+          "name": "میدان آرژانتین",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": "تهران",
+          "district": null,
+          "address": "میدان آرژانتین",
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        }
+      ],
+      "destination_stops": [
+        {
+          "id": "narvan:post-64014:stop:0",
+          "name": "کلاردشت",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:post-64014:stop:1",
+          "name": "مرداب دریوک",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:post-64014:stop:2",
+          "name": "محل کمپ",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:post-64014:stop:3",
+          "name": "ساحل",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        }
+      ],
+      "route_order_known": true,
+      "return_destination": {
+        "id": null,
+        "name": "تهران",
+        "names_by_language": {},
+        "aliases": [],
+        "country_code": null,
+        "country_name": null,
+        "region": null,
+        "city": "تهران",
+        "district": null,
+        "address": null,
+        "latitude": null,
+        "longitude": null,
+        "timezone": null,
+        "location_type": null,
+        "code": null,
+        "code_system": null,
+        "terminal_name": null,
+        "terminal_type": null,
+        "external_ids": {},
+        "match_method": null,
+        "match_confidence": null
+      },
+      "duration": {
+        "days": 2,
+        "nights": 1,
+        "day_options": [],
+        "night_options": [],
+        "original_text": "دو روزه",
+        "flexible": null
+      },
+      "group_or_private": "unknown",
+      "guided": null,
+      "guide_languages": [],
+      "group_size_min": null,
+      "group_size_max": null,
+      "age_requirements": null,
+      "accessibility": {},
+      "physical_difficulty": null,
+      "audience_tags": [],
+      "services": [],
+      "itinerary": [
+        {
+          "sequence": 0,
+          "day_number": 1,
+          "date": null,
+          "location": null,
+          "title": "روز اول",
+          "description": "صبح زود از تهران به سمت کلاردشت حرکت می‌کنیم. پس از رسیدن به منطقه، مسیر ترکینگ را از میان جنگل‌های هیرکانی آغاز می‌کنیم؛ مسیری جنگلی که با هر قدم، بیشتر از فضای شهری فاصله می‌گیریم و وارد طبیعت بکر منطقه می‌شویم. در ادامه مسیر به مرداب دریوک می‌رسیم؛ یکی از جذابیت‌های طبیعی منطقه که در میان پوشش انبوه جنگلی قرار گرفته است. پس از گشت‌وگذار و استراحت، مسیرمان را ادامه می‌دهیم تا به محل کمپ برسیم. امشب را در دل جنگل و دور از هیاهوی شهر سپری می‌کنیم؛ یک شب آرام در طبیعت.",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 1,
+          "day_number": 2,
+          "date": null,
+          "location": null,
+          "title": "روز دوم",
+          "description": "صبح را در آرامش کمپ آغاز می‌کنیم و پس از جمع‌کردن وسایل، ادامه مسیر می‌دهیم. امروز هم بخش دیگری از جنگل‌های هیرکانی را پشت سر می‌گذاریم و کم‌کم از فضای جنگلی به سمت ساحل حرکت می‌کنیم. در طول مسیر، چشم‌اندازهای متنوع جنگل و تغییر تدریجی طبیعت شمال را تجربه می‌کنیم؛ تا جایی که جنگل جای خود را به منظره دریا می‌دهد و سفرمان از دل جنگل به ساحل می‌رسد. پس از ناهار به سمت تهران حرکت می‌کنیم و با خاطره‌ای از دو روز ترکینگ، کمپ و طبیعت شمال، سفر را به پایان می‌رسانیم. این سفر برای وقت‌هایی است که دلمان می‌خواهد چند قدم از زندگی همیشگی فاصله بگیریم و بیشتر در طبیعت باشیم؛ صبح را با صدای جنگل شروع کنیم، ساعت‌ها در مسیر قدم بزنیم؛ فرصتی است برای تجربه طبیعت با ریتمی متفاوت.",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        }
+      ],
+      "images": [],
+      "documents": [],
+      "publication_status": "listed",
+      "listing_visibility": "visible",
+      "currently_offered": true,
+      "listing_checked_at": "2026-10-17T07:29:21.051833+00:00",
+      "current_listing_urls": [
+        "https://narvanecotour.com/domestic-tours/"
+      ],
+      "source_updated_at": null
+    },
+    "variants": [],
+    "departures": [
+      {
+        "id": "narvan:post-64014:departure",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-64014:detail:607b30e053841f7d"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {},
+        "tour_id": "narvan:post-64014",
+        "variant_id": null,
+        "source_departure_id": "64014",
+        "schedule_type": "fixed",
+        "start": {
+          "original_text": "7 تا 8 آبان 1405",
+          "original_calendar": "jalali",
+          "original_year": 1405,
+          "original_month": 8,
+          "original_day": 7,
+          "iso_date": "2026-10-29",
+          "precision": "day",
+          "year_known": true,
+          "conversion_method": "jdatetime",
+          "value_status": "derived"
+        },
+        "end": {
+          "original_text": "7 تا 8 آبان 1405",
+          "original_calendar": "jalali",
+          "original_year": 1405,
+          "original_month": 8,
+          "original_day": 8,
+          "iso_date": "2026-10-30",
+          "precision": "day",
+          "year_known": true,
+          "conversion_method": "jdatetime",
+          "value_status": "derived"
+        },
+        "start_datetime": null,
+        "end_datetime": null,
+        "timezone": null,
+        "start_window": [],
+        "end_window": [],
+        "allowed_weekdays": [],
+        "excluded_dates": [],
+        "recurrence_rule": null,
+        "date_selection_required": null,
+        "duration": {
+          "days": 2,
+          "nights": 1,
+          "day_options": [],
+          "night_options": [],
+          "original_text": "دو روزه",
+          "flexible": null
+        },
+        "end_date_derivation": null,
+        "booking_deadline": null,
+        "minimum_notice_days": null,
+        "availability_status": "on_request",
+        "remaining_capacity": null,
+        "capacity_unit": null,
+        "minimum_participants": null,
+        "maximum_participants": null,
+        "departure_conditions": null
+      }
+    ],
+    "hotels": [],
+    "accommodation_options": [
+      {
+        "id": "narvan:post-64014:accommodation",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-64014:detail:607b30e053841f7d"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {
+          "hotel_identity": "unknown",
+          "nights": 1,
+          "source_category": "یک شب کمپ"
+        },
+        "tour_id": "narvan:post-64014",
+        "stay_items": [],
+        "selection_mode": "category",
+        "substitution_policy": null
+      }
+    ],
+    "transport_options": [
+      {
+        "id": "narvan:post-64014:transport",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-64014:detail:607b30e053841f7d"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {},
+        "tour_id": "narvan:post-64014",
+        "name": null,
+        "segments": [
+          {
+            "id": "narvan:post-64014:transport:0",
+            "sequence": 0,
+            "direction": "unknown",
+            "mode": "bus",
+            "origin": null,
+            "destination": null,
+            "departure_datetime": null,
+            "arrival_datetime": null,
+            "duration_minutes": null,
+            "operator": null,
+            "marketing_carrier": null,
+            "operating_carrier": null,
+            "service_number": null,
+            "vehicle_type": "میدل‌باس توریستی",
+            "travel_class": null,
+            "baggage_allowance": {},
+            "stopovers": [],
+            "transfer_details": null,
+            "original_text": "میدل‌باس توریستی"
+          }
+        ],
+        "included_in_package": null,
+        "selection_required": null,
+        "change_conditions": null
+      }
+    ],
+    "offers": [
+      {
+        "id": "narvan:post-64014:offer",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-64014:detail:607b30e053841f7d"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {
+          "booking_channel": null,
+          "capacity_evidence": [
+            "حداکثر ظرفیت: 20 نفر"
+          ],
+          "charge_basis_evidence": "۶,۰۰۰,۰۰۰ تومان",
+          "qualification": []
+        },
+        "tour_id": "narvan:post-64014",
+        "variant_id": null,
+        "source_offer_id": "64014",
+        "departure_scope": "specified",
+        "departure_ids": [
+          "narvan:post-64014:departure"
+        ],
+        "origin": {
+          "id": null,
+          "name": "میدان آرژانتین",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": "تهران",
+          "district": null,
+          "address": "میدان آرژانتین",
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        "accommodation_option_id": "narvan:post-64014:accommodation",
+        "transport_option_id": "narvan:post-64014:transport",
+        "compatibility_rules": [],
+        "price_kind": "exact",
+        "price_completeness": "complete",
+        "price_lines": [
+          {
+            "id": "narvan:post-64014:offer:line",
+            "offer_id": "narvan:post-64014:offer",
+            "traveler_category": "unspecified",
+            "age_min": null,
+            "age_max": null,
+            "age_min_inclusive": null,
+            "age_max_inclusive": null,
+            "age_reference_date": null,
+            "bed_requirement": "unknown",
+            "room_occupancy": null,
+            "sharing_requirement": null,
+            "charge_basis": "per_person",
+            "quantity_constraints": {},
+            "components": [
+              {
+                "id": "narvan:post-64014:offer:base",
+                "component_type": "tour_product",
+                "amount_decimal": "60000000",
+                "amount_min": null,
+                "amount_max": null,
+                "currency_code": "IRR",
+                "original_amount_text": "۶,۰۰۰,۰۰۰ تومان",
+                "original_unit": "تومان",
+                "canonical_unit_factor": "10",
+                "charge_basis": "per_person",
+                "quantity": null,
+                "mandatory": true,
+                "included_in_displayed_total": null,
+                "amount_status": "known",
+                "tax_status": "unknown",
+                "payable_to": null,
+                "conditions": null,
+                "source_ids": [
+                  "narvan:post-64014:detail:607b30e053841f7d"
+                ]
+              }
+            ],
+            "discount_ids": [],
+            "original_label": "قیمت هر نفر",
+            "source_ids": [
+              "narvan:post-64014:detail:607b30e053841f7d"
+            ],
+            "quality_flags": []
+          }
+        ],
+        "price_components": [],
+        "advertised_price_text": "۶,۰۰۰,۰۰۰ تومان",
+        "availability_status": "on_request",
+        "capacity": null,
+        "availability_checked_at": "2026-10-17T07:29:21.895098+00:00",
+        "valid_from": null,
+        "valid_until": null,
+        "price_observed_at": "2026-10-17T07:29:21.895098+00:00",
+        "price_confirmed_at": null,
+        "booking_url": "https://narvanecotour.com/kalardasht-to-motel-ghoo/",
+        "booking_method": "source_cart",
+        "requires_confirmation": true,
+        "services": [],
+        "pricing_conditions": null,
+        "payment_policy": {
+          "deposit_amount": null,
+          "deposit_percentage": null,
+          "payment_deadline": null,
+          "installments": [],
+          "accepted_payment_methods": [],
+          "settlement_currency": null,
+          "original_text": null
+        },
+        "policies": {
+          "cancellation_rules": [],
+          "refundability": "unknown",
+          "change_rules": [],
+          "no_show_rules": null,
+          "visa_requirements": null,
+          "required_documents": [],
+          "passport_validity_months": null,
+          "nationality_restrictions": null,
+          "insurance_details": null,
+          "special_conditions": null,
+          "original_text": null
+        },
+        "discounts": []
+      }
+    ],
+    "sources": [
+      {
+        "id": "narvan:post-64014:detail:607b30e053841f7d",
+        "agency_id": "narvan",
+        "source_url": "https://narvanecotour.com/kalardasht-to-motel-ghoo/",
+        "observed_at": "2026-10-17T07:29:21.895098+00:00",
+        "source_type": "detail_page",
+        "snapshot_id": null,
+        "content_hash": "1826228f352e64866daed7831701340739ec375535071dae06ef9f97fcb9c5a7",
+        "archive_path": null,
+        "raw_payload": {
+          "family": "domestic",
+          "map_places": [
+            "مازندران"
+          ],
+          "services": [
+            {
+              "selector": ".jet-listing-grid__item[0]",
+              "values": [
+                "میدل‌باس توریستی",
+                "میدل‌باس توریستی رفت و برگشت"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[1]",
+              "values": [
+                "خودرو پشتیبان",
+                "خودرو پشتیبان در منطقه"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[2]",
+              "values": [
+                "میان‌وعده",
+                "پذیرایی با میان‌وعده"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[3]",
+              "values": [
+                "حمل کوله‌های بزرگ",
+                "حمل کوله‌های بزرگ در طول مسیر"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[4]",
+              "values": [
+                "بیمه و مجوز",
+                "بیمه مسئولیت و مجوز گردشگری"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[5]",
+              "values": [
+                "راهنمای طبیعت‌گردی",
+                "راهنمای طبیعت‌گردی و لیدر رسمی گردشگری"
+              ]
+            }
+          ],
+          "title": "ترکینگ کلاردشت به متل‌قو"
+        }
+      },
+      {
+        "id": "narvan:post-64014:listing:3624963fc6f5bf01",
+        "agency_id": "narvan",
+        "source_url": "https://narvanecotour.com/domestic-tours/",
+        "observed_at": "2026-10-17T07:29:21.051833+00:00",
+        "source_type": "category_card",
+        "snapshot_id": null,
+        "content_hash": "3624963fc6f5bf01b0185d5c01933935459931557d73c8341f5d4c260f7c443f",
+        "archive_path": null,
+        "raw_payload": {
+          "card_text": "ترکینگ کلاردشت به متل‌قواز دل جنگل تا ساحل دریا دشوار سطح سختی ۷ تا ۸ آبان ۱۴۰۵ ترکینگ ۶,۰۰۰,۰۰۰ تومان بیشتر",
+          "date_text": "۷ تا ۸ آبان ۱۴۰۵",
+          "listing_url": "https://narvanecotour.com/domestic-tours/",
+          "selector": ".e-loop-item.product[8]",
+          "sold_out": false,
+          "stock": "instock"
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "narvan:post-64014:e:0",
+        "entity_id": "narvan:post-64014",
+        "field_path": "itinerary",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".jet-listing-grid__item",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          {
+            "heading": "روز اول",
+            "parts": [
+              "صبح زود از تهران به سمت کلاردشت حرکت می‌کنیم. پس از رسیدن به منطقه، مسیر ترکینگ را از میان جنگل‌های هیرکانی آغاز می‌کنیم؛ مسیری جنگلی که با هر قدم، بیشتر از فضای شهری فاصله می‌گیریم و وارد طبیعت بکر منطقه می‌شویم. در ادامه مسیر به مرداب دریوک می‌رسیم؛ یکی از جذابیت‌های طبیعی منطقه که در میان پوشش انبوه جنگلی قرار گرفته است. پس از گشت‌وگذار و استراحت، مسیرمان را ادامه می‌دهیم تا به محل کمپ برسیم. امشب را در دل جنگل و دور از هیاهوی شهر سپری می‌کنیم؛ یک شب آرام در طبیعت."
+            ],
+            "selector": ".jet-listing-grid__item[6]",
+            "text": "صبح زود از تهران به سمت کلاردشت حرکت می‌کنیم. پس از رسیدن به منطقه، مسیر ترکینگ را از میان جنگل‌های هیرکانی آغاز می‌کنیم؛ مسیری جنگلی که با هر قدم، بیشتر از فضای شهری فاصله می‌گیریم و وارد طبیعت بکر منطقه می‌شویم. در ادامه مسیر به مرداب دریوک می‌رسیم؛ یکی از جذابیت‌های طبیعی منطقه که در میان پوشش انبوه جنگلی قرار گرفته است. پس از گشت‌وگذار و استراحت، مسیرمان را ادامه می‌دهیم تا به محل کمپ برسیم. امشب را در دل جنگل و دور از هیاهوی شهر سپری می‌کنیم؛ یک شب آرام در طبیعت."
+          },
+          {
+            "heading": "روز دوم",
+            "parts": [
+              "صبح را در آرامش کمپ آغاز می‌کنیم و پس از جمع‌کردن وسایل، ادامه مسیر می‌دهیم. امروز هم بخش دیگری از جنگل‌های هیرکانی را پشت سر می‌گذاریم و کم‌کم از فضای جنگلی به سمت ساحل حرکت می‌کنیم. در طول مسیر، چشم‌اندازهای متنوع جنگل و تغییر تدریجی طبیعت شمال را تجربه می‌کنیم؛ تا جایی که جنگل جای خود را به منظره دریا می‌دهد و سفرمان از دل جنگل به ساحل می‌رسد. پس از ناهار به سمت تهران حرکت می‌کنیم و با خاطره‌ای از دو روز ترکینگ، کمپ و طبیعت شمال، سفر را به پایان می‌رسانیم. این سفر برای وقت‌هایی است که دلمان می‌خواهد چند قدم از زندگی همیشگی فاصله بگیریم و بیشتر در طبیعت باشیم؛ صبح را با صدای جنگل شروع کنیم، ساعت‌ها در مسیر قدم بزنیم؛ فرصتی است برای تجربه طبیعت با ریتمی متفاوت."
+            ],
+            "selector": ".jet-listing-grid__item[7]",
+            "text": "صبح را در آرامش کمپ آغاز می‌کنیم و پس از جمع‌کردن وسایل، ادامه مسیر می‌دهیم. امروز هم بخش دیگری از جنگل‌های هیرکانی را پشت سر می‌گذاریم و کم‌کم از فضای جنگلی به سمت ساحل حرکت می‌کنیم. در طول مسیر، چشم‌اندازهای متنوع جنگل و تغییر تدریجی طبیعت شمال را تجربه می‌کنیم؛ تا جایی که جنگل جای خود را به منظره دریا می‌دهد و سفرمان از دل جنگل به ساحل می‌رسد. پس از ناهار به سمت تهران حرکت می‌کنیم و با خاطره‌ای از دو روز ترکینگ، کمپ و طبیعت شمال، سفر را به پایان می‌رسانیم. این سفر برای وقت‌هایی است که دلمان می‌خواهد چند قدم از زندگی همیشگی فاصله بگیریم و بیشتر در طبیعت باشیم؛ صبح را با صدای جنگل شروع کنیم، ساعت‌ها در مسیر قدم بزنیم؛ فرصتی است برای تجربه طبیعت با ریتمی متفاوت."
+          }
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:1",
+        "entity_id": "narvan:post-64014",
+        "field_path": "origin_options",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".jet-listing-grid__item[6]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "صبح زود از تهران به سمت کلاردشت حرکت می‌کنیم. پس از رسیدن به منطقه، مسیر ترکینگ را از میان جنگل‌های هیرکانی آغاز می‌کنیم؛ مسیری جنگلی که با هر قدم، بیشتر از فضای شهری فاصله می‌گیریم و وارد طبیعت بکر منطقه می‌شویم. در ادامه مسیر به مرداب دریوک می‌رسیم؛ یکی از جذابیت‌های طبیعی منطقه که در میان پوشش انبوه جنگلی قرار گرفته است. پس از گشت‌وگذار و استراحت، مسیرمان را ادامه می‌دهیم تا به محل کمپ برسیم. امشب را در دل جنگل و دور از هیاهوی شهر سپری می‌کنیم؛ یک شب آرام در طبیعت.",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:2",
+        "entity_id": "narvan:post-64014",
+        "field_path": "extra_attributes.calendar_status",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".ee-calendar",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          {
+            "events": [
+              {
+                "end": "1405-10-08",
+                "label": "تاریخ سفر",
+                "start": "1405-10-07"
+              }
+            ],
+            "month_labels": {
+              "1": "January",
+              "10": "آبان",
+              "11": "بهمن",
+              "12": "شهریور",
+              "2": "February",
+              "3": "فروردین",
+              "4": "آوریل",
+              "5": "مه",
+              "6": "اسفند",
+              "7": "خرداد",
+              "8": "مرداد",
+              "9": "مهر"
+            },
+            "selector": ".ee-calendar[0]"
+          }
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:3",
+        "entity_id": "narvan:post-64014",
+        "field_path": "extra_attributes.map_places",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": "svg.e-fas-map-marked-alt",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          "مازندران"
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:4",
+        "entity_id": "narvan:post-64014",
+        "field_path": "extra_attributes.registration",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": "a.elementor-button,footer a[href]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "channel_match": false,
+          "kind": "source_cart",
+          "selector": "a.elementor-button"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:5",
+        "entity_id": "narvan:post-64014",
+        "field_path": "destination_stops[0]",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".jet-listing-grid__item[6]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به سمت کلاردشت حرکت می‌کنیم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:6",
+        "entity_id": "narvan:post-64014",
+        "field_path": "destination_stops[1]",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".jet-listing-grid__item[6]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به مرداب دریوک می‌رسیم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:7",
+        "entity_id": "narvan:post-64014",
+        "field_path": "destination_stops[2]",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".jet-listing-grid__item[6]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به محل کمپ برسیم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:8",
+        "entity_id": "narvan:post-64014",
+        "field_path": "destination_stops[3]",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".jet-listing-grid__item[7]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به سمت ساحل حرکت می‌کنیم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:9",
+        "entity_id": "narvan:post-64014",
+        "field_path": "currently_offered",
+        "source_id": "narvan:post-64014:listing:3624963fc6f5bf01",
+        "selector": ".e-loop-item.product[8]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "card_text": "ترکینگ کلاردشت به متل‌قواز دل جنگل تا ساحل دریا دشوار سطح سختی ۷ تا ۸ آبان ۱۴۰۵ ترکینگ ۶,۰۰۰,۰۰۰ تومان بیشتر",
+          "date_text": "۷ تا ۸ آبان ۱۴۰۵",
+          "listing_url": "https://narvanecotour.com/domestic-tours/",
+          "selector": ".e-loop-item.product[8]",
+          "sold_out": false,
+          "stock": "instock"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.051833+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:10",
+        "entity_id": "narvan:post-64014:departure",
+        "field_path": "start",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".e-loop-item.product[8]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "۷ تا ۸ آبان ۱۴۰۵",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:11",
+        "entity_id": "narvan:post-64014:transport",
+        "field_path": "segments",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "میدل‌باس توریستی",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:12",
+        "entity_id": "narvan:post-64014:accommodation",
+        "field_path": "extra_attributes.source_category",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": ".elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "یک شب کمپ",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      },
+      {
+        "id": "narvan:post-64014:e:13",
+        "entity_id": "narvan:post-64014:offer",
+        "field_path": "price_lines",
+        "source_id": "narvan:post-64014:detail:607b30e053841f7d",
+        "selector": "meta[property^=\"product:\"],.elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "facts": "۶,۰۰۰,۰۰۰ تومان",
+          "meta": {
+            "product:availability": "instock",
+            "product:price:amount": "60000000",
+            "product:price:currency": "IRR"
+          }
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:29:21.895098+00:00"
+      }
+    ]
+  },
+  {
+    "schema_version": "1.0",
+    "agency": {
+      "id": "narvan",
+      "slug": "narvan",
+      "name": "Narvan Ecotour / نارون اکوتور",
+      "website_url": "https://narvanecotour.com/",
+      "names_by_language": {
+        "fa": "نارون اکوتور"
+      },
+      "phones": [],
+      "emails": [],
+      "office_addresses": [],
+      "contact_urls": [],
+      "supplier_name": null,
+      "operator_name": null
+    },
+    "product": {
+      "id": "narvan:url:narvanecotour.com/international/japan-tour/",
+      "agency_id": "narvan",
+      "schema_version": "1.0",
+      "source_ids": [
+        "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+      ],
+      "first_seen_at": null,
+      "last_seen_at": null,
+      "observed_at": "2026-10-17T07:26:00.680928+00:00",
+      "record_version": 1,
+      "extraction_version": "narvan-normalizer-6",
+      "quality_flags": [],
+      "extra_attributes": {
+        "calendar_date_conflict": false,
+        "calendar_key_mismatches": 1,
+        "calendar_status": "valid",
+        "inquiry_action": {
+          "kind": "telegram_inquiry",
+          "label": "شروع سفر",
+          "selector": "a.elementor-button"
+        },
+        "map_places": [],
+        "origin_conflict": false,
+        "qualification": [],
+        "registration": {
+          "channel": "telegram",
+          "channel_match": true,
+          "declaration_label": "ثبت نام تور خارجی (تلگرام)",
+          "kind": "telegram",
+          "selector": "a.elementor-button + footer a[href]"
+        },
+        "route_review_status": "derived",
+        "source_facts": [
+          "پرواز ایرلاین ماهان - آسیایی 290 میلیون تومان(نیازمند استعلام قیمت در لحظه خرید)",
+          "هزینه ویزا 100 دلار",
+          "هزینه تور 3850 دلار + هزینه پرواز",
+          "هزینه تور (سینگل) 4650 دلار + هزینه پرواز",
+          "نرخ کودک با تخت",
+          "نرخ کودک بدون تخت",
+          "هزینه تور در اتاق سه تخته",
+          "امروز فرصت گشت اختیاری شهر هیروشیما است. همچنین امکان خرید از اوت لت های اوساکا و گشت اومیدا فراهم است. و آخرین فرصت ها برای خرید آخر سفر، کافه‌گردی، کشف محله‌های جدید یا استراحت است.",
+          "امروز فرصت گشت اختیاری شهر هیروشیما است. همچنین امکان خرید از اوت لت های اوساکا و گشت اومیدا فراهم است. و آخرین فرصت ها برای خرید آخر سفر، کافه‌گردی، کشف محله‌های جدید یا استراحت است."
+        ],
+        "source_services": [
+          {
+            "selector": ".jet-listing-grid__item[0]",
+            "values": [
+              "10 شب اقامت",
+              "8 شب هتل 5 ستاره و 2 شب ریوکان"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[1]",
+            "values": [
+              "تجربه اقامت در ریوکان",
+              "تجربه 2 شب اقامت ریوکان"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[2]",
+            "values": [
+              "بلیت قطار سریع‌السیر شینکانسن",
+              "تجربه سفر با قطار سریع‌السیر شینکانسن"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[3]",
+            "values": [
+              "گشت شهری توکیو",
+              "بازدید توکیو اسکای‌تری، معبد میجی، سنسوجی، هاراجوکو، شیبویا و گینزا"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[4]",
+            "values": [
+              "موزه دیجیتال تیم لب",
+              "بازدید از موزه دیجیتال تیم لب توکیو"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[5]",
+            "values": [
+              "گشت روستاهای تاریخی و سنتی ژاپن",
+              "گشت هاکونه، هیدا، تاکایاما"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[6]",
+            "values": [
+              "گشت شهری توکیو، کیوتو، اوساکا",
+              "بازدید از جاذبه های توکیو، کیوتو، اوساکا"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[7]",
+            "values": [
+              "خدمات دریافت ویزا",
+              "خدمات دریافت ویزای ژاپن"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[8]",
+            "values": [
+              "15 وعده غذایی",
+              "10 صبحانه، 3 ناهار و 2 شام"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[9]",
+            "values": [
+              "ترانسفرهای فرودگاهی و بین‌شهری",
+              "ترانسفرهای فرودگاهی و بین شهری مطابق برنامه سفر"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[10]",
+            "values": [
+              "ورودی جاذبه ها",
+              "ورودی جاذبه ها طبق برنامه"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[11]",
+            "values": [
+              "بیمه مسافرتی",
+              "بیمه مسافرتی با پوشش ۵۰ هزار یورو"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[12]",
+            "values": [
+              "راهنمای فارسی زبان و محلی",
+              "همراهی راهنمای فارسی‌زبان نارون در طول سفر و راهنمای محلی در بخش‌های موردنیاز"
+            ]
+          }
+        ],
+        "source_top": [
+          "اجرای دوازدهم",
+          "۲۲ آبان ۱۴۰۵",
+          "۴ آذر ۱۴۰۵"
+        ],
+        "stay_category": "10 شب اقامت",
+        "stay_review_status": "not_applicable"
+      },
+      "source_tour_id": "url:narvanecotour.com/international/japan-tour/",
+      "canonical_url": "https://narvanecotour.com/international/japan-tour/",
+      "source_urls": [
+        "https://narvanecotour.com/international/japan-tour/"
+      ],
+      "title": "تور لوکس ژاپن پاییزی",
+      "titles_by_language": {},
+      "summary": "تور ژاپن پاییزی 1405 ✅️ (سفر لوکس توکیو، کیوتو و اوکاسا)",
+      "description": null,
+      "language": "fa",
+      "tour_type": "group_tour",
+      "themes": [],
+      "tags": [],
+      "categories": [],
+      "travel_style": null,
+      "origin_options": [
+        {
+          "id": null,
+          "name": "تهران",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": "تهران",
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        }
+      ],
+      "destination_stops": [
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:0",
+          "name": "توکیو",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:1",
+          "name": "توکیو",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:2",
+          "name": "آساکوسا",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:3",
+          "name": "توکیو",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:4",
+          "name": "هاکونه",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:5",
+          "name": "تاکایاما",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:6",
+          "name": "کیوتو",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:7",
+          "name": "کیوتو",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:8",
+          "name": "اوساکا",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:9",
+          "name": "نارا",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:10",
+          "name": "اوساکا",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        {
+          "id": "narvan:url:narvanecotour.com/international/japan-tour/:stop:11",
+          "name": "اوساکا",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        }
+      ],
+      "route_order_known": true,
+      "return_destination": null,
+      "duration": {
+        "days": null,
+        "nights": 10,
+        "day_options": [],
+        "night_options": [],
+        "original_text": "10 شب اقامت",
+        "flexible": null
+      },
+      "group_or_private": "unknown",
+      "guided": null,
+      "guide_languages": [],
+      "group_size_min": null,
+      "group_size_max": null,
+      "age_requirements": null,
+      "accessibility": {},
+      "physical_difficulty": null,
+      "audience_tags": [],
+      "services": [],
+      "itinerary": [
+        {
+          "sequence": 0,
+          "day_number": 1,
+          "date": null,
+          "location": null,
+          "title": "روز اول: جمعه ۲۲ آبان (۱۳ نوامبر) / شوق سفر و پرواز",
+          "description": "از تهران با پرواز ساعت 22 به سمت گوانجو حرکت می‌کنیم. شب را در پرواز سپری می‌کنیم.",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 1,
+          "day_number": 2,
+          "date": null,
+          "location": null,
+          "title": "روز دوم: شنبه ۲۳ آبان (۱۴ نوامبر) / پرواز به توکیو و سلام بر سرزمین آفتاب",
+          "description": "ساعت 7 صبح به گوانجو می‌‎رسیم و با پرواز بعدی به سمت توکیو می‌رویم. پس از ورود به ژاپن، به هتل می‌رویم، اتاق‌ها را تحویل می‌گیریم و کمی استراحت می‌کنیم. شب گشتی در توکیو خواهیم داشت و اولین شام را در ایزاکایاهای سنتی توکیو در قلب توکیو و خیابان Omoide Yokocho میل می‌کنیم.\nاقامت در شهر توکیو",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 2,
+          "day_number": 3,
+          "date": null,
+          "location": null,
+          "title": "روز سوم: یکشنبه ۲۴ آبان (۱۵ نوامبر) / گشت توکیو",
+          "description": "امروز به طور کامل به گشت در توکیو اختصاص دارد. صبح به آساکوسا می‌رویم، محله قدیمی توکیو. از معبد سنسوجی و خیابان ناکامیسه دیدن می‌کنیم و در میان مغازه‌های کوچک و خوراکی‌های سنتی قدم می‌زنیم. بعد از آن، به برج توکیو می‌رویم و از بالا شهر توکیو را تماشا می‌کنیم. بعد از صرف نهار به شیبویا می‌رویم. یکی از معروف‌ترین چهارراه‌های جهان در مرکز توکیو که به شلوغ ترین چهارراه شناخته شده‌است. در پایان گشت، به موزه TeamLab می‌رویم، تجربه‌ای متفاوت از هنر دیجیتال، نور و فناوری که یکی از جذاب‌ترین شب‌های سفرمان را رقم می‌زند.تا پایان شب فرصت گشت در توکیو و گشت در محله های این شهر زیبا را داریم.\nاقامت در شهر توکیو",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 3,
+          "day_number": 4,
+          "date": null,
+          "location": null,
+          "title": "روز چهارم: دوشنبه ۲۵ آبان (۱۶ نوامبر) / روز آزاد در توکیو و فرصتی برای گشت دیزنی لند",
+          "description": "امروز روز آزاد برای خرید و گشت در Ginza ،Shinjuku ،Shibuya یا Daikanyama، نشستن در کافه‌های کوچک، امتحان‌کردن غذاهای جدید است. فرصت خوبی است برای گشت‌های شخصی در دل یکی از بزرگ‌ترین شهرهای جهان. در صورتی که علاقه‌مند به دنیای فانتزی باشید، امروز فرصت خوبی برای گشت در دیزنی لند است و هماهنگی‌های شرکت در برنامه‌های اختیاری توسط آژانس نارون برای شما انجام می‌شود. همچنین می‌توانیم به پارک اونئو برویم و ترکیبی از پاییز قرمز و طلایی و نارنجی ژاپن را تماشا کنیم. سپس به آکیهابارا برویم و با دنیای دیجیتال روبرو شویم و غروب عجایب توکیو را در هاراجوکو و اوموتساندو مشاهده کنیم. ترکیبی از مد ژاپنی، کافه‌های خاص و فروشگاه‌های متفاوت.\nاقامت در شهر توکیو",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 4,
+          "day_number": 5,
+          "date": null,
+          "location": null,
+          "title": "روز پنجم: سه‌شنبه ۲۶ آبان (۱۷ نوامبر) / تماشای فوجی، نماد ژاپن و اقامت در ریوکان سنتی ژاپنی",
+          "description": "صبح با قطار پرسرعت شینکانسن به سمت هاکونه می‌رویم. منطقه کوهستانی و چشمه‌های آب گرم در نزدیکی کوه فوجی. از اوواکودانی دیدن می‌کنیم. دره‌ای آتشفشانی با بخارهای گوگردی که از دل زمین بیرون می‌آیند. سپس با تله کابین بر فراز کوهستان حرکت می‌کنیم. همچنین با کشتی معروف به دزدان دریایی زیبایی روی دریاچه Ashi می رویم و چشم اندازهای زیبایی از کوه فوجی خواهیم داشت. عصر به ریوکان سنتی‌مان می رویم. کفش‌ها را کنار می‌گذاریم، یوکاتا (لباس سنتی ژاپن) و دمپایی سنتی ژاپنی می‌پوشیم و آماده تجربه‌ای به یادماندنی در ژاپن می‌شویم. ریوکان سنتی ما مجهز به اونسن است. از آبگرم طبیعی استفاده می‌کنیم و سپس یک شام سنتی ژاپنی Kaiseki نوش جان می‌کنیم. چندین بشقاب کوچک و ظریف که هرکدام بخشی از فرهنگ غذایی ژاپن را روایت می‌کنند.امشب قرار نیست فقط در یک هتل بخوابیم، قرار است یک شب ژاپنی واقعی را تجربه کنیم.\nاقامت در ریوکان هاکونه",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 5,
+          "day_number": 6,
+          "date": null,
+          "location": null,
+          "title": "روز ششم: چهارشنبه ۲۷ آبان (۱۸ نوامبر) / به سمت روستاهای ژاپن",
+          "description": "صبح پس از یک صبحانه سنتی ژاپنی، از هاکونه به سمت تاکایاما در منطقه کوهستانی هیدا می‌رویم. با دورشدن از شهرهای بزرگ، منظره ژاپن هم تغییر می‌کند، جاده های کوهستانی، جنگل‌ها و روستاهای کوچک جای آسمان‌خراش‌ها را می‌گیرند. عصر به تاکایاما می‌رسیم و در محله تاریخی سانماچی سوجی قدم می‌زنیم. خیابان‌هایی باریک با خانه‌های چوبی، فروشگاه‌های سنتی و کارگاه‌های صنایع دستی. فرصتی است برای خرید صنایع دستی و معاشرت با مردم محلی نهار به یک رستوران محلی می‌رویم و طعم گوشت هیدا را که غذای معروف این منطقه است، تجربه می‌کنیم. امشب هم در یک ریوکان سنتی در بافت قدیم تاکایاما هستیم. مجدد فرصت استفاده از اونسن را داریم و شب تجربه جذابی از خواب بر روی تاتامی خواهیم داشت.\nاقامت در تاکایاما",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 6,
+          "day_number": 7,
+          "date": null,
+          "location": null,
+          "title": "روز هفتم: پنجشنبه ۲۸ آبان (۱۹ نوامبر) / روستاهای کوهستانی ژاپن",
+          "description": "امروز به دیدن یکی از زیباترین روستاهای تاریخی ژاپن می‌‌رویم. روستای شیراکاواگو، روستایی با خانه‌های سنتی و سقف‌های شیب‌دار که در میان کوهستان‌های ژاپن قرار گرفته است. پاییز این روستا فوق العاده زیباست. در روستا قدم می‌زنیم، از خانه‌های سنتی دیدن می‌کنیم، ناهار محلی می‌خوریم و از چشم‌انداز روستا در فصل پاییز لذت می‌بریم.بعد از ظهر به سمت شهر کیوتو می‌رویم. در مسیر از آراشیاما و جنگل‌های بامبو دیدن می‌کنیم. در میان درختان بامبو قدم می‌زنیم و از شیرینی‌ها و موچی‌های سنتی منطقه خرید می‌کنیم.سپس به کیوتو و هتل می‌رویم و بعد از کمی استراحت، شب را در محله سنتی گیون یا خیابان سوجی قدم می‌زنیم.\nاقامت در شهر کیوتو",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 7,
+          "day_number": 8,
+          "date": null,
+          "location": null,
+          "title": "روز هشتم: جمعه ۲۹ آبان (۲۰ نوامبر) / گشت کیوتو و بازدید از معابد و تماشای پاییز",
+          "description": "صبح به کیومیزودرا می رویم. یکی از معروف‌ترین معابد ژاپن که در میان درختان و تپه‌های کیوتو قرار گرفته است. سپس کیمونو می‌پوشیم و در کوچه های تاریخی هیگاشیاما قدم می‌زنیم و عکاسی می‌کنیم. این محله با خانه های چوبی، فروشگاه‌های سنتی، چایخانه ها و رستوران‌های کوچک هنوز فضای ژاپن قدیم را حفظ کرده‌اند. بعدازظهر به فوشیمی ایناری می‌رویم و از دروازه های قرمز ژاپنی عبور می‌کنیم. شب فرصت گشت شخصی و قدم زدن در کوچه های کنار رودخانه فراهم است.\nاقامت در شهر کیوتو",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 8,
+          "day_number": 9,
+          "date": null,
+          "location": null,
+          "title": "روز نهم: شنبه ۳۰ آبان (۲۱ نوامبر) / در مسیر اوساکا و عکاسی با گوزنهای شهر نارا",
+          "description": "صبح از کیوتو به سمت اوساکا حرکت می‌کنیم و در بین راه به شهر نارا می‌رویم. جایی که گوزن‌ها آزادانه در پارک نارا قدم می‌زنند و در میان معابد تاریخی شهر رفت‌وآمد می‌کنند. از تودای‌جی یکی از مهم‌ترین معابد بودایی ژاپن، دیدن می‌کنیم و در مسیر، خوراکی‌های محلی نارا از جمله موچی سنتی را امتحان می‌کنیم. بعد از ظهر به اوساکا می‌رویم، از قلعه اوساکا دیدن می‌کنیم و سپس به هتل می‌رویم. بعد از تحویل اتاقها و کمی استراحت به دیدن این شهر نورانی می‌رویم.\nاقامت در شهر اوساکا",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 9,
+          "day_number": 10,
+          "date": null,
+          "location": null,
+          "title": "روز دهم: یکشنبه ۱ آذر (۲۲ نوامبر) / گشت اوساکا، شهر غذا و شب‌های پرنور",
+          "description": "امروز را به کشف شخصی اوساکا اختصاص می‌دهیم. همچنین در صورتی که به دنیای هری پاتر علاقه‌مند باشید، فرصت بازدید و گشت در یونیورسال استودیو را دارید. بعدازظهر فرصت خرید و گشت در شین سای باشی را داریم. دوتونبوری مرکز نورهای نئونی، تابلوهای غول‌پیکر، رستوران‌های شلوغ است و اوساکا به آشپزخانه ژاپن معروف است و فرصت خوبی برای تجربه رامن و تاکویاکی و کباب سیخی های خیابانی است. در اوساکا چهره جوان‌تری از ژاپن را می‌بینیم و شب‌ها کنار کانال‌های آب، به نوازنده‌های خیابانی گوش می‌دهیم.\nاقامت در شهر اوساکا",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 10,
+          "day_number": 11,
+          "date": null,
+          "location": null,
+          "title": "روز یازدهم: دوشنبه ۲ آذر (۲۳ نوامبر) / اوساکا",
+          "description": "امروز فرصت گشت اختیاری شهر هیروشیما است. همچنین امکان خرید از اوت لت های اوساکا و گشت اومیدا فراهم است. و آخرین فرصت ها برای خرید آخر سفر، کافه‌گردی، کشف محله‌های جدید یا استراحت است.\nاقامت در شهر اوساکا",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 11,
+          "day_number": 12,
+          "date": null,
+          "location": null,
+          "title": "روز دوازدهم: سه‌شنبه ۳ آذر (۲۴ نوامبر) / خداحافظی با ژاپن و پرواز",
+          "description": "وقت رفتن است، صبح از تحویل اتاق‌ها، به سمت فرودگاه حرکت می‌کنیم. با پرواز به گوانجو می‌رویم و پس از توقف و تعویض پرواز، مسیرمان را به سمت تهران ادامه می‌دهیم.",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        },
+        {
+          "sequence": 12,
+          "day_number": 13,
+          "date": null,
+          "location": null,
+          "title": "روز سیزدهم: چهارشنبه ۴ آذر (۲۵ نوامبر) / بازگشت به ایران",
+          "description": "صبح به تهران می‌رسیم و تور ژاپن با کوله باری از تجربیات ناب به پایان می‌رسد. سفر تمام می‌شود و خاطراتش برای مدت‌ها در ذهنمان می‌ماند. درست در لحظه رسیدن، برایمان یادآوری می‌شود که در کمتر از دو هفته، از توکیوی فوق‌مدرن تا روستاهای ژاپن، از ریوکان و اونسن تا کوچه‌های کیوتو و شب‌های پرنور اوساکا را تجربه کرده‌ایم.",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        }
+      ],
+      "images": [],
+      "documents": [],
+      "publication_status": "listed",
+      "listing_visibility": "visible",
+      "currently_offered": true,
+      "listing_checked_at": "2026-10-17T07:25:48.479047+00:00",
+      "current_listing_urls": [
+        "https://narvanecotour.com/international/"
+      ],
+      "source_updated_at": null
+    },
+    "variants": [],
+    "departures": [
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:departure",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {},
+        "tour_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "variant_id": null,
+        "source_departure_id": "url:narvanecotour.com/international/japan-tour/",
+        "schedule_type": "fixed",
+        "start": {
+          "original_text": "22 آبان تا 4 آذر 1405",
+          "original_calendar": "jalali",
+          "original_year": 1405,
+          "original_month": 8,
+          "original_day": 22,
+          "iso_date": "2026-11-13",
+          "precision": "day",
+          "year_known": true,
+          "conversion_method": "jdatetime",
+          "value_status": "derived"
+        },
+        "end": {
+          "original_text": "22 آبان تا 4 آذر 1405",
+          "original_calendar": "jalali",
+          "original_year": 1405,
+          "original_month": 9,
+          "original_day": 4,
+          "iso_date": "2026-11-25",
+          "precision": "day",
+          "year_known": true,
+          "conversion_method": "jdatetime",
+          "value_status": "derived"
+        },
+        "start_datetime": null,
+        "end_datetime": null,
+        "timezone": null,
+        "start_window": [],
+        "end_window": [],
+        "allowed_weekdays": [],
+        "excluded_dates": [],
+        "recurrence_rule": null,
+        "date_selection_required": null,
+        "duration": {
+          "days": null,
+          "nights": 10,
+          "day_options": [],
+          "night_options": [],
+          "original_text": "10 شب اقامت",
+          "flexible": null
+        },
+        "end_date_derivation": null,
+        "booking_deadline": null,
+        "minimum_notice_days": null,
+        "availability_status": "on_request",
+        "remaining_capacity": null,
+        "capacity_unit": null,
+        "minimum_participants": null,
+        "maximum_participants": null,
+        "departure_conditions": null
+      }
+    ],
+    "hotels": [],
+    "accommodation_options": [
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:accommodation",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {
+          "hotel_identity": "unknown",
+          "nights": 10,
+          "source_category": "10 شب اقامت"
+        },
+        "tour_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "stay_items": [],
+        "selection_mode": "category",
+        "substitution_policy": null
+      }
+    ],
+    "transport_options": [
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:transport",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {},
+        "tour_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "name": null,
+        "segments": [
+          {
+            "id": "narvan:url:narvanecotour.com/international/japan-tour/:transport:0",
+            "sequence": 0,
+            "direction": "unknown",
+            "mode": "flight",
+            "origin": null,
+            "destination": null,
+            "departure_datetime": null,
+            "arrival_datetime": null,
+            "duration_minutes": null,
+            "operator": null,
+            "marketing_carrier": null,
+            "operating_carrier": null,
+            "service_number": null,
+            "vehicle_type": "پرواز ایرلاین ماهان - آسیایی 290 میلیون تومان(نیازمند استعلام قیمت در لحظه خرید)",
+            "travel_class": null,
+            "baggage_allowance": {},
+            "stopovers": [],
+            "transfer_details": null,
+            "original_text": "پرواز ایرلاین ماهان - آسیایی 290 میلیون تومان(نیازمند استعلام قیمت در لحظه خرید)"
+          }
+        ],
+        "included_in_package": null,
+        "selection_required": null,
+        "change_conditions": null
+      }
+    ],
+    "offers": [
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:offer",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {
+          "booking_channel": "telegram",
+          "capacity_evidence": [],
+          "charge_basis_evidence": "مبنا اعلام نشده",
+          "qualification": []
+        },
+        "tour_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "variant_id": null,
+        "source_offer_id": "url:narvanecotour.com/international/japan-tour/",
+        "departure_scope": "specified",
+        "departure_ids": [
+          "narvan:url:narvanecotour.com/international/japan-tour/:departure"
+        ],
+        "origin": {
+          "id": null,
+          "name": "تهران",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": "تهران",
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        "accommodation_option_id": "narvan:url:narvanecotour.com/international/japan-tour/:accommodation",
+        "transport_option_id": "narvan:url:narvanecotour.com/international/japan-tour/:transport",
+        "compatibility_rules": [],
+        "price_kind": "indicative",
+        "price_completeness": "partial",
+        "price_lines": [
+          {
+            "id": "narvan:url:narvanecotour.com/international/japan-tour/:offer:line:0",
+            "offer_id": "narvan:url:narvanecotour.com/international/japan-tour/:offer",
+            "traveler_category": "unspecified",
+            "age_min": null,
+            "age_max": null,
+            "age_min_inclusive": null,
+            "age_max_inclusive": null,
+            "age_reference_date": null,
+            "bed_requirement": "unknown",
+            "room_occupancy": null,
+            "sharing_requirement": null,
+            "charge_basis": "unknown",
+            "quantity_constraints": {},
+            "components": [
+              {
+                "id": "narvan:url:narvanecotour.com/international/japan-tour/:offer:room:0",
+                "component_type": "package_base",
+                "amount_decimal": "3850",
+                "amount_min": null,
+                "amount_max": null,
+                "currency_code": "USD",
+                "original_amount_text": "هزینه تور 3850 دلار + هزینه پرواز",
+                "original_unit": "دلار",
+                "canonical_unit_factor": "1",
+                "charge_basis": "unknown",
+                "quantity": null,
+                "mandatory": true,
+                "included_in_displayed_total": false,
+                "amount_status": "known",
+                "tax_status": "unknown",
+                "payable_to": null,
+                "conditions": "+ هزینه پرواز",
+                "source_ids": [
+                  "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+                ]
+              }
+            ],
+            "discount_ids": [],
+            "original_label": "هزینه تور",
+            "source_ids": [
+              "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+            ],
+            "quality_flags": []
+          },
+          {
+            "id": "narvan:url:narvanecotour.com/international/japan-tour/:offer:line:1",
+            "offer_id": "narvan:url:narvanecotour.com/international/japan-tour/:offer",
+            "traveler_category": "unspecified",
+            "age_min": null,
+            "age_max": null,
+            "age_min_inclusive": null,
+            "age_max_inclusive": null,
+            "age_reference_date": null,
+            "bed_requirement": "unknown",
+            "room_occupancy": 1,
+            "sharing_requirement": null,
+            "charge_basis": "unknown",
+            "quantity_constraints": {},
+            "components": [
+              {
+                "id": "narvan:url:narvanecotour.com/international/japan-tour/:offer:room:1",
+                "component_type": "package_base",
+                "amount_decimal": "4650",
+                "amount_min": null,
+                "amount_max": null,
+                "currency_code": "USD",
+                "original_amount_text": "هزینه تور (سینگل) 4650 دلار + هزینه پرواز",
+                "original_unit": "دلار",
+                "canonical_unit_factor": "1",
+                "charge_basis": "unknown",
+                "quantity": null,
+                "mandatory": true,
+                "included_in_displayed_total": false,
+                "amount_status": "known",
+                "tax_status": "unknown",
+                "payable_to": null,
+                "conditions": "+ هزینه پرواز",
+                "source_ids": [
+                  "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+                ]
+              }
+            ],
+            "discount_ids": [],
+            "original_label": "هزینه تور (سینگل)",
+            "source_ids": [
+              "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+            ],
+            "quality_flags": []
+          }
+        ],
+        "price_components": [
+          {
+            "id": "narvan:url:narvanecotour.com/international/japan-tour/:offer:airfare",
+            "component_type": "flight",
+            "amount_decimal": "2900000000",
+            "amount_min": null,
+            "amount_max": null,
+            "currency_code": "IRR",
+            "original_amount_text": "پرواز ایرلاین ماهان - آسیایی 290 میلیون تومان(نیازمند استعلام قیمت در لحظه خرید)",
+            "original_unit": "میلیون تومان",
+            "canonical_unit_factor": "10000000",
+            "charge_basis": "unknown",
+            "quantity": null,
+            "mandatory": true,
+            "included_in_displayed_total": false,
+            "amount_status": "known",
+            "tax_status": "unknown",
+            "payable_to": null,
+            "conditions": "برآورد؛ نیازمند استعلام قیمت در لحظه خرید",
+            "source_ids": [
+              "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+            ]
+          },
+          {
+            "id": "narvan:url:narvanecotour.com/international/japan-tour/:offer:visa",
+            "component_type": "visa",
+            "amount_decimal": "100",
+            "amount_min": null,
+            "amount_max": null,
+            "currency_code": "USD",
+            "original_amount_text": "هزینه ویزا 100 دلار",
+            "original_unit": "دلار",
+            "canonical_unit_factor": "1",
+            "charge_basis": "unknown",
+            "quantity": null,
+            "mandatory": true,
+            "included_in_displayed_total": false,
+            "amount_status": "known",
+            "tax_status": "unknown",
+            "payable_to": null,
+            "conditions": null,
+            "source_ids": [
+              "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44"
+            ]
+          }
+        ],
+        "advertised_price_text": "هزینه تور 3850 دلار + هزینه پرواز",
+        "availability_status": "on_request",
+        "capacity": null,
+        "availability_checked_at": "2026-10-17T07:26:00.680928+00:00",
+        "valid_from": null,
+        "valid_until": null,
+        "price_observed_at": "2026-10-17T07:26:00.680928+00:00",
+        "price_confirmed_at": null,
+        "booking_url": "https://narvanecotour.com/international/japan-tour/",
+        "booking_method": "agency_registration_channel",
+        "requires_confirmation": true,
+        "services": [],
+        "pricing_conditions": null,
+        "payment_policy": {
+          "deposit_amount": null,
+          "deposit_percentage": null,
+          "payment_deadline": null,
+          "installments": [],
+          "accepted_payment_methods": [],
+          "settlement_currency": null,
+          "original_text": null
+        },
+        "policies": {
+          "cancellation_rules": [],
+          "refundability": "unknown",
+          "change_rules": [],
+          "no_show_rules": null,
+          "visa_requirements": null,
+          "required_documents": [],
+          "passport_validity_months": null,
+          "nationality_restrictions": null,
+          "insurance_details": null,
+          "special_conditions": null,
+          "original_text": null
+        },
+        "discounts": []
+      }
+    ],
+    "sources": [
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "agency_id": "narvan",
+        "source_url": "https://narvanecotour.com/international/japan-tour/",
+        "observed_at": "2026-10-17T07:26:00.680928+00:00",
+        "source_type": "detail_page",
+        "snapshot_id": null,
+        "content_hash": "4b2c37478e0ee9f12eac79b8cdd2046e33e642bd4d05448490bdc95cea275557",
+        "archive_path": null,
+        "raw_payload": {
+          "family": "international",
+          "map_places": [],
+          "services": [
+            {
+              "selector": ".jet-listing-grid__item[0]",
+              "values": [
+                "10 شب اقامت",
+                "8 شب هتل 5 ستاره و 2 شب ریوکان"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[1]",
+              "values": [
+                "تجربه اقامت در ریوکان",
+                "تجربه 2 شب اقامت ریوکان"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[2]",
+              "values": [
+                "بلیت قطار سریع‌السیر شینکانسن",
+                "تجربه سفر با قطار سریع‌السیر شینکانسن"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[3]",
+              "values": [
+                "گشت شهری توکیو",
+                "بازدید توکیو اسکای‌تری، معبد میجی، سنسوجی، هاراجوکو، شیبویا و گینزا"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[4]",
+              "values": [
+                "موزه دیجیتال تیم لب",
+                "بازدید از موزه دیجیتال تیم لب توکیو"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[5]",
+              "values": [
+                "گشت روستاهای تاریخی و سنتی ژاپن",
+                "گشت هاکونه، هیدا، تاکایاما"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[6]",
+              "values": [
+                "گشت شهری توکیو، کیوتو، اوساکا",
+                "بازدید از جاذبه های توکیو، کیوتو، اوساکا"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[7]",
+              "values": [
+                "خدمات دریافت ویزا",
+                "خدمات دریافت ویزای ژاپن"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[8]",
+              "values": [
+                "15 وعده غذایی",
+                "10 صبحانه، 3 ناهار و 2 شام"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[9]",
+              "values": [
+                "ترانسفرهای فرودگاهی و بین‌شهری",
+                "ترانسفرهای فرودگاهی و بین شهری مطابق برنامه سفر"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[10]",
+              "values": [
+                "ورودی جاذبه ها",
+                "ورودی جاذبه ها طبق برنامه"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[11]",
+              "values": [
+                "بیمه مسافرتی",
+                "بیمه مسافرتی با پوشش ۵۰ هزار یورو"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[12]",
+              "values": [
+                "راهنمای فارسی زبان و محلی",
+                "همراهی راهنمای فارسی‌زبان نارون در طول سفر و راهنمای محلی در بخش‌های موردنیاز"
+              ]
+            }
+          ],
+          "title": "تور لوکس ژاپن پاییزی"
+        }
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:listing:9b742e154de4ecd5",
+        "agency_id": "narvan",
+        "source_url": "https://narvanecotour.com/international/",
+        "observed_at": "2026-10-17T07:25:48.479047+00:00",
+        "source_type": "category_card",
+        "snapshot_id": null,
+        "content_hash": "9b742e154de4ecd52402b902d6b10376f8357610b675a2dfa7d56675d3326ae9",
+        "archive_path": null,
+        "raw_payload": {
+          "card_text": "تور لوکس ژاپن پاییزی از توکیوی مدرن تا روستاهای سنتی ژاپن ۲۲ آبان تا ۴ آذر ۱۴۰۵ 3850 دلار‌ بیشتر",
+          "date_text": "۲۲ آبان تا ۴ آذر ۱۴۰۵",
+          "listing_url": "https://narvanecotour.com/international/",
+          "selector": "article.elementor-element-f764766[0]",
+          "sold_out": false,
+          "stock": "unknown"
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:0",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "itinerary",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          {
+            "heading": "روز اول: جمعه ۲۲ آبان (۱۳ نوامبر) / شوق سفر و پرواز",
+            "parts": [
+              "از تهران با پرواز ساعت 22 به سمت گوانجو حرکت می‌کنیم. شب را در پرواز سپری می‌کنیم."
+            ],
+            "selector": ".jet-listing-grid__item[13]",
+            "text": "از تهران با پرواز ساعت 22 به سمت گوانجو حرکت می‌کنیم. شب را در پرواز سپری می‌کنیم."
+          },
+          {
+            "heading": "روز دوم: شنبه ۲۳ آبان (۱۴ نوامبر) / پرواز به توکیو و سلام بر سرزمین آفتاب",
+            "parts": [
+              "ساعت 7 صبح به گوانجو می‌‎رسیم و با پرواز بعدی به سمت توکیو می‌رویم. پس از ورود به ژاپن، به هتل می‌رویم، اتاق‌ها را تحویل می‌گیریم و کمی استراحت می‌کنیم. شب گشتی در توکیو خواهیم داشت و اولین شام را در ایزاکایاهای سنتی توکیو در قلب توکیو و خیابان Omoide Yokocho میل می‌کنیم.",
+              "اقامت در شهر توکیو"
+            ],
+            "selector": ".jet-listing-grid__item[14]",
+            "text": "ساعت 7 صبح به گوانجو می‌‎رسیم و با پرواز بعدی به سمت توکیو می‌رویم. پس از ورود به ژاپن، به هتل می‌رویم، اتاق‌ها را تحویل می‌گیریم و کمی استراحت می‌کنیم. شب گشتی در توکیو خواهیم داشت و اولین شام را در ایزاکایاهای سنتی توکیو در قلب توکیو و خیابان Omoide Yokocho میل می‌کنیم.\nاقامت در شهر توکیو"
+          },
+          {
+            "heading": "روز سوم: یکشنبه ۲۴ آبان (۱۵ نوامبر) / گشت توکیو",
+            "parts": [
+              "امروز به طور کامل به گشت در توکیو اختصاص دارد. صبح به آساکوسا می‌رویم، محله قدیمی توکیو. از معبد سنسوجی و خیابان ناکامیسه دیدن می‌کنیم و در میان مغازه‌های کوچک و خوراکی‌های سنتی قدم می‌زنیم. بعد از آن، به برج توکیو می‌رویم و از بالا شهر توکیو را تماشا می‌کنیم. بعد از صرف نهار به شیبویا می‌رویم. یکی از معروف‌ترین چهارراه‌های جهان در مرکز توکیو که به شلوغ ترین چهارراه شناخته شده‌است. در پایان گشت، به موزه TeamLab می‌رویم، تجربه‌ای متفاوت از هنر دیجیتال، نور و فناوری که یکی از جذاب‌ترین شب‌های سفرمان را رقم می‌زند.تا پایان شب فرصت گشت در توکیو و گشت در محله های این شهر زیبا را داریم.",
+              "اقامت در شهر توکیو"
+            ],
+            "selector": ".jet-listing-grid__item[15]",
+            "text": "امروز به طور کامل به گشت در توکیو اختصاص دارد. صبح به آساکوسا می‌رویم، محله قدیمی توکیو. از معبد سنسوجی و خیابان ناکامیسه دیدن می‌کنیم و در میان مغازه‌های کوچک و خوراکی‌های سنتی قدم می‌زنیم. بعد از آن، به برج توکیو می‌رویم و از بالا شهر توکیو را تماشا می‌کنیم. بعد از صرف نهار به شیبویا می‌رویم. یکی از معروف‌ترین چهارراه‌های جهان در مرکز توکیو که به شلوغ ترین چهارراه شناخته شده‌است. در پایان گشت، به موزه TeamLab می‌رویم، تجربه‌ای متفاوت از هنر دیجیتال، نور و فناوری که یکی از جذاب‌ترین شب‌های سفرمان را رقم می‌زند.تا پایان شب فرصت گشت در توکیو و گشت در محله های این شهر زیبا را داریم.\nاقامت در شهر توکیو"
+          },
+          {
+            "heading": "روز چهارم: دوشنبه ۲۵ آبان (۱۶ نوامبر) / روز آزاد در توکیو و فرصتی برای گشت دیزنی لند",
+            "parts": [
+              "امروز روز آزاد برای خرید و گشت در Ginza ،Shinjuku ،Shibuya یا Daikanyama، نشستن در کافه‌های کوچک، امتحان‌کردن غذاهای جدید است. فرصت خوبی است برای گشت‌های شخصی در دل یکی از بزرگ‌ترین شهرهای جهان. در صورتی که علاقه‌مند به دنیای فانتزی باشید، امروز فرصت خوبی برای گشت در دیزنی لند است و هماهنگی‌های شرکت در برنامه‌های اختیاری توسط آژانس نارون برای شما انجام می‌شود. همچنین می‌توانیم به پارک اونئو برویم و ترکیبی از پاییز قرمز و طلایی و نارنجی ژاپن را تماشا کنیم. سپس به آکیهابارا برویم و با دنیای دیجیتال روبرو شویم و غروب عجایب توکیو را در هاراجوکو و اوموتساندو مشاهده کنیم. ترکیبی از مد ژاپنی، کافه‌های خاص و فروشگاه‌های متفاوت.",
+              "اقامت در شهر توکیو"
+            ],
+            "selector": ".jet-listing-grid__item[16]",
+            "text": "امروز روز آزاد برای خرید و گشت در Ginza ،Shinjuku ،Shibuya یا Daikanyama، نشستن در کافه‌های کوچک، امتحان‌کردن غذاهای جدید است. فرصت خوبی است برای گشت‌های شخصی در دل یکی از بزرگ‌ترین شهرهای جهان. در صورتی که علاقه‌مند به دنیای فانتزی باشید، امروز فرصت خوبی برای گشت در دیزنی لند است و هماهنگی‌های شرکت در برنامه‌های اختیاری توسط آژانس نارون برای شما انجام می‌شود. همچنین می‌توانیم به پارک اونئو برویم و ترکیبی از پاییز قرمز و طلایی و نارنجی ژاپن را تماشا کنیم. سپس به آکیهابارا برویم و با دنیای دیجیتال روبرو شویم و غروب عجایب توکیو را در هاراجوکو و اوموتساندو مشاهده کنیم. ترکیبی از مد ژاپنی، کافه‌های خاص و فروشگاه‌های متفاوت.\nاقامت در شهر توکیو"
+          },
+          {
+            "heading": "روز پنجم: سه‌شنبه ۲۶ آبان (۱۷ نوامبر) / تماشای فوجی، نماد ژاپن و اقامت در ریوکان سنتی ژاپنی",
+            "parts": [
+              "صبح با قطار پرسرعت شینکانسن به سمت هاکونه می‌رویم. منطقه کوهستانی و چشمه‌های آب گرم در نزدیکی کوه فوجی. از اوواکودانی دیدن می‌کنیم. دره‌ای آتشفشانی با بخارهای گوگردی که از دل زمین بیرون می‌آیند. سپس با تله کابین بر فراز کوهستان حرکت می‌کنیم. همچنین با کشتی معروف به دزدان دریایی زیبایی روی دریاچه Ashi می رویم و چشم اندازهای زیبایی از کوه فوجی خواهیم داشت. عصر به ریوکان سنتی‌مان می رویم. کفش‌ها را کنار می‌گذاریم، یوکاتا (لباس سنتی ژاپن) و دمپایی سنتی ژاپنی می‌پوشیم و آماده تجربه‌ای به یادماندنی در ژاپن می‌شویم. ریوکان سنتی ما مجهز به اونسن است. از آبگرم طبیعی استفاده می‌کنیم و سپس یک شام سنتی ژاپنی Kaiseki نوش جان می‌کنیم. چندین بشقاب کوچک و ظریف که هرکدام بخشی از فرهنگ غذایی ژاپن را روایت می‌کنند.امشب قرار نیست فقط در یک هتل بخوابیم، قرار است یک شب ژاپنی واقعی را تجربه کنیم.",
+              "اقامت در ریوکان هاکونه"
+            ],
+            "selector": ".jet-listing-grid__item[17]",
+            "text": "صبح با قطار پرسرعت شینکانسن به سمت هاکونه می‌رویم. منطقه کوهستانی و چشمه‌های آب گرم در نزدیکی کوه فوجی. از اوواکودانی دیدن می‌کنیم. دره‌ای آتشفشانی با بخارهای گوگردی که از دل زمین بیرون می‌آیند. سپس با تله کابین بر فراز کوهستان حرکت می‌کنیم. همچنین با کشتی معروف به دزدان دریایی زیبایی روی دریاچه Ashi می رویم و چشم اندازهای زیبایی از کوه فوجی خواهیم داشت. عصر به ریوکان سنتی‌مان می رویم. کفش‌ها را کنار می‌گذاریم، یوکاتا (لباس سنتی ژاپن) و دمپایی سنتی ژاپنی می‌پوشیم و آماده تجربه‌ای به یادماندنی در ژاپن می‌شویم. ریوکان سنتی ما مجهز به اونسن است. از آبگرم طبیعی استفاده می‌کنیم و سپس یک شام سنتی ژاپنی Kaiseki نوش جان می‌کنیم. چندین بشقاب کوچک و ظریف که هرکدام بخشی از فرهنگ غذایی ژاپن را روایت می‌کنند.امشب قرار نیست فقط در یک هتل بخوابیم، قرار است یک شب ژاپنی واقعی را تجربه کنیم.\nاقامت در ریوکان هاکونه"
+          },
+          {
+            "heading": "روز ششم: چهارشنبه ۲۷ آبان (۱۸ نوامبر) / به سمت روستاهای ژاپن",
+            "parts": [
+              "صبح پس از یک صبحانه سنتی ژاپنی، از هاکونه به سمت تاکایاما در منطقه کوهستانی هیدا می‌رویم. با دورشدن از شهرهای بزرگ، منظره ژاپن هم تغییر می‌کند، جاده های کوهستانی، جنگل‌ها و روستاهای کوچک جای آسمان‌خراش‌ها را می‌گیرند. عصر به تاکایاما می‌رسیم و در محله تاریخی سانماچی سوجی قدم می‌زنیم. خیابان‌هایی باریک با خانه‌های چوبی، فروشگاه‌های سنتی و کارگاه‌های صنایع دستی. فرصتی است برای خرید صنایع دستی و معاشرت با مردم محلی نهار به یک رستوران محلی می‌رویم و طعم گوشت هیدا را که غذای معروف این منطقه است، تجربه می‌کنیم. امشب هم در یک ریوکان سنتی در بافت قدیم تاکایاما هستیم. مجدد فرصت استفاده از اونسن را داریم و شب تجربه جذابی از خواب بر روی تاتامی خواهیم داشت.",
+              "اقامت در تاکایاما"
+            ],
+            "selector": ".jet-listing-grid__item[18]",
+            "text": "صبح پس از یک صبحانه سنتی ژاپنی، از هاکونه به سمت تاکایاما در منطقه کوهستانی هیدا می‌رویم. با دورشدن از شهرهای بزرگ، منظره ژاپن هم تغییر می‌کند، جاده های کوهستانی، جنگل‌ها و روستاهای کوچک جای آسمان‌خراش‌ها را می‌گیرند. عصر به تاکایاما می‌رسیم و در محله تاریخی سانماچی سوجی قدم می‌زنیم. خیابان‌هایی باریک با خانه‌های چوبی، فروشگاه‌های سنتی و کارگاه‌های صنایع دستی. فرصتی است برای خرید صنایع دستی و معاشرت با مردم محلی نهار به یک رستوران محلی می‌رویم و طعم گوشت هیدا را که غذای معروف این منطقه است، تجربه می‌کنیم. امشب هم در یک ریوکان سنتی در بافت قدیم تاکایاما هستیم. مجدد فرصت استفاده از اونسن را داریم و شب تجربه جذابی از خواب بر روی تاتامی خواهیم داشت.\nاقامت در تاکایاما"
+          },
+          {
+            "heading": "روز هفتم: پنجشنبه ۲۸ آبان (۱۹ نوامبر) / روستاهای کوهستانی ژاپن",
+            "parts": [
+              "امروز به دیدن یکی از زیباترین روستاهای تاریخی ژاپن می‌‌رویم. روستای شیراکاواگو، روستایی با خانه‌های سنتی و سقف‌های شیب‌دار که در میان کوهستان‌های ژاپن قرار گرفته است. پاییز این روستا فوق العاده زیباست. در روستا قدم می‌زنیم، از خانه‌های سنتی دیدن می‌کنیم، ناهار محلی می‌خوریم و از چشم‌انداز روستا در فصل پاییز لذت می‌بریم.بعد از ظهر به سمت شهر کیوتو می‌رویم. در مسیر از آراشیاما و جنگل‌های بامبو دیدن می‌کنیم. در میان درختان بامبو قدم می‌زنیم و از شیرینی‌ها و موچی‌های سنتی منطقه خرید می‌کنیم.سپس به کیوتو و هتل می‌رویم و بعد از کمی استراحت، شب را در محله سنتی گیون یا خیابان سوجی قدم می‌زنیم.",
+              "اقامت در شهر کیوتو"
+            ],
+            "selector": ".jet-listing-grid__item[19]",
+            "text": "امروز به دیدن یکی از زیباترین روستاهای تاریخی ژاپن می‌‌رویم. روستای شیراکاواگو، روستایی با خانه‌های سنتی و سقف‌های شیب‌دار که در میان کوهستان‌های ژاپن قرار گرفته است. پاییز این روستا فوق العاده زیباست. در روستا قدم می‌زنیم، از خانه‌های سنتی دیدن می‌کنیم، ناهار محلی می‌خوریم و از چشم‌انداز روستا در فصل پاییز لذت می‌بریم.بعد از ظهر به سمت شهر کیوتو می‌رویم. در مسیر از آراشیاما و جنگل‌های بامبو دیدن می‌کنیم. در میان درختان بامبو قدم می‌زنیم و از شیرینی‌ها و موچی‌های سنتی منطقه خرید می‌کنیم.سپس به کیوتو و هتل می‌رویم و بعد از کمی استراحت، شب را در محله سنتی گیون یا خیابان سوجی قدم می‌زنیم.\nاقامت در شهر کیوتو"
+          },
+          {
+            "heading": "روز هشتم: جمعه ۲۹ آبان (۲۰ نوامبر) / گشت کیوتو و بازدید از معابد و تماشای پاییز",
+            "parts": [
+              "صبح به کیومیزودرا می رویم. یکی از معروف‌ترین معابد ژاپن که در میان درختان و تپه‌های کیوتو قرار گرفته است. سپس کیمونو می‌پوشیم و در کوچه های تاریخی هیگاشیاما قدم می‌زنیم و عکاسی می‌کنیم. این محله با خانه های چوبی، فروشگاه‌های سنتی، چایخانه ها و رستوران‌های کوچک هنوز فضای ژاپن قدیم را حفظ کرده‌اند. بعدازظهر به فوشیمی ایناری می‌رویم و از دروازه های قرمز ژاپنی عبور می‌کنیم. شب فرصت گشت شخصی و قدم زدن در کوچه های کنار رودخانه فراهم است.",
+              "اقامت در شهر کیوتو"
+            ],
+            "selector": ".jet-listing-grid__item[20]",
+            "text": "صبح به کیومیزودرا می رویم. یکی از معروف‌ترین معابد ژاپن که در میان درختان و تپه‌های کیوتو قرار گرفته است. سپس کیمونو می‌پوشیم و در کوچه های تاریخی هیگاشیاما قدم می‌زنیم و عکاسی می‌کنیم. این محله با خانه های چوبی، فروشگاه‌های سنتی، چایخانه ها و رستوران‌های کوچک هنوز فضای ژاپن قدیم را حفظ کرده‌اند. بعدازظهر به فوشیمی ایناری می‌رویم و از دروازه های قرمز ژاپنی عبور می‌کنیم. شب فرصت گشت شخصی و قدم زدن در کوچه های کنار رودخانه فراهم است.\nاقامت در شهر کیوتو"
+          },
+          {
+            "heading": "روز نهم: شنبه ۳۰ آبان (۲۱ نوامبر) / در مسیر اوساکا و عکاسی با گوزنهای شهر نارا",
+            "parts": [
+              "صبح از کیوتو به سمت اوساکا حرکت می‌کنیم و در بین راه به شهر نارا می‌رویم. جایی که گوزن‌ها آزادانه در پارک نارا قدم می‌زنند و در میان معابد تاریخی شهر رفت‌وآمد می‌کنند. از تودای‌جی یکی از مهم‌ترین معابد بودایی ژاپن، دیدن می‌کنیم و در مسیر، خوراکی‌های محلی نارا از جمله موچی سنتی را امتحان می‌کنیم. بعد از ظهر به اوساکا می‌رویم، از قلعه اوساکا دیدن می‌کنیم و سپس به هتل می‌رویم. بعد از تحویل اتاقها و کمی استراحت به دیدن این شهر نورانی می‌رویم.",
+              "اقامت در شهر اوساکا"
+            ],
+            "selector": ".jet-listing-grid__item[21]",
+            "text": "صبح از کیوتو به سمت اوساکا حرکت می‌کنیم و در بین راه به شهر نارا می‌رویم. جایی که گوزن‌ها آزادانه در پارک نارا قدم می‌زنند و در میان معابد تاریخی شهر رفت‌وآمد می‌کنند. از تودای‌جی یکی از مهم‌ترین معابد بودایی ژاپن، دیدن می‌کنیم و در مسیر، خوراکی‌های محلی نارا از جمله موچی سنتی را امتحان می‌کنیم. بعد از ظهر به اوساکا می‌رویم، از قلعه اوساکا دیدن می‌کنیم و سپس به هتل می‌رویم. بعد از تحویل اتاقها و کمی استراحت به دیدن این شهر نورانی می‌رویم.\nاقامت در شهر اوساکا"
+          },
+          {
+            "heading": "روز دهم: یکشنبه ۱ آذر (۲۲ نوامبر) / گشت اوساکا، شهر غذا و شب‌های پرنور",
+            "parts": [
+              "امروز را به کشف شخصی اوساکا اختصاص می‌دهیم. همچنین در صورتی که به دنیای هری پاتر علاقه‌مند باشید، فرصت بازدید و گشت در یونیورسال استودیو را دارید. بعدازظهر فرصت خرید و گشت در شین سای باشی را داریم. دوتونبوری مرکز نورهای نئونی، تابلوهای غول‌پیکر، رستوران‌های شلوغ است و اوساکا به آشپزخانه ژاپن معروف است و فرصت خوبی برای تجربه رامن و تاکویاکی و کباب سیخی های خیابانی است. در اوساکا چهره جوان‌تری از ژاپن را می‌بینیم و شب‌ها کنار کانال‌های آب، به نوازنده‌های خیابانی گوش می‌دهیم.",
+              "اقامت در شهر اوساکا"
+            ],
+            "selector": ".jet-listing-grid__item[22]",
+            "text": "امروز را به کشف شخصی اوساکا اختصاص می‌دهیم. همچنین در صورتی که به دنیای هری پاتر علاقه‌مند باشید، فرصت بازدید و گشت در یونیورسال استودیو را دارید. بعدازظهر فرصت خرید و گشت در شین سای باشی را داریم. دوتونبوری مرکز نورهای نئونی، تابلوهای غول‌پیکر، رستوران‌های شلوغ است و اوساکا به آشپزخانه ژاپن معروف است و فرصت خوبی برای تجربه رامن و تاکویاکی و کباب سیخی های خیابانی است. در اوساکا چهره جوان‌تری از ژاپن را می‌بینیم و شب‌ها کنار کانال‌های آب، به نوازنده‌های خیابانی گوش می‌دهیم.\nاقامت در شهر اوساکا"
+          },
+          {
+            "heading": "روز یازدهم: دوشنبه ۲ آذر (۲۳ نوامبر) / اوساکا",
+            "parts": [
+              "امروز فرصت گشت اختیاری شهر هیروشیما است. همچنین امکان خرید از اوت لت های اوساکا و گشت اومیدا فراهم است. و آخرین فرصت ها برای خرید آخر سفر، کافه‌گردی، کشف محله‌های جدید یا استراحت است.",
+              "اقامت در شهر اوساکا"
+            ],
+            "selector": ".jet-listing-grid__item[23]",
+            "text": "امروز فرصت گشت اختیاری شهر هیروشیما است. همچنین امکان خرید از اوت لت های اوساکا و گشت اومیدا فراهم است. و آخرین فرصت ها برای خرید آخر سفر، کافه‌گردی، کشف محله‌های جدید یا استراحت است.\nاقامت در شهر اوساکا"
+          },
+          {
+            "heading": "روز دوازدهم: سه‌شنبه ۳ آذر (۲۴ نوامبر) / خداحافظی با ژاپن و پرواز",
+            "parts": [
+              "وقت رفتن است، صبح از تحویل اتاق‌ها، به سمت فرودگاه حرکت می‌کنیم. با پرواز به گوانجو می‌رویم و پس از توقف و تعویض پرواز، مسیرمان را به سمت تهران ادامه می‌دهیم."
+            ],
+            "selector": ".jet-listing-grid__item[24]",
+            "text": "وقت رفتن است، صبح از تحویل اتاق‌ها، به سمت فرودگاه حرکت می‌کنیم. با پرواز به گوانجو می‌رویم و پس از توقف و تعویض پرواز، مسیرمان را به سمت تهران ادامه می‌دهیم."
+          },
+          {
+            "heading": "روز سیزدهم: چهارشنبه ۴ آذر (۲۵ نوامبر) / بازگشت به ایران",
+            "parts": [
+              "صبح به تهران می‌رسیم و تور ژاپن با کوله باری از تجربیات ناب به پایان می‌رسد. سفر تمام می‌شود و خاطراتش برای مدت‌ها در ذهنمان می‌ماند. درست در لحظه رسیدن، برایمان یادآوری می‌شود که در کمتر از دو هفته، از توکیوی فوق‌مدرن تا روستاهای ژاپن، از ریوکان و اونسن تا کوچه‌های کیوتو و شب‌های پرنور اوساکا را تجربه کرده‌ایم."
+            ],
+            "selector": ".jet-listing-grid__item[25]",
+            "text": "صبح به تهران می‌رسیم و تور ژاپن با کوله باری از تجربیات ناب به پایان می‌رسد. سفر تمام می‌شود و خاطراتش برای مدت‌ها در ذهنمان می‌ماند. درست در لحظه رسیدن، برایمان یادآوری می‌شود که در کمتر از دو هفته، از توکیوی فوق‌مدرن تا روستاهای ژاپن، از ریوکان و اونسن تا کوچه‌های کیوتو و شب‌های پرنور اوساکا را تجربه کرده‌ایم."
+          }
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:1",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "origin_options",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[13]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "از تهران با پرواز ساعت 22 به سمت گوانجو حرکت می‌کنیم. شب را در پرواز سپری می‌کنیم.",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:2",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "extra_attributes.calendar_status",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".ee-calendar",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          {
+            "events": [
+              {
+                "end": "1405-10-04",
+                "label": "تاریخ سفر",
+                "start": "1405-09-22"
+              }
+            ],
+            "month_labels": {
+              "1": "January",
+              "10": "آذر",
+              "11": "بهمن",
+              "12": "شهریور",
+              "2": "February",
+              "3": "فروردین",
+              "4": "آوریل",
+              "5": "مه",
+              "6": "اسفند",
+              "7": "خرداد",
+              "8": "مرداد",
+              "9": "آبان"
+            },
+            "selector": ".ee-calendar[0]"
+          }
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:3",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "extra_attributes.inquiry_action",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": "a.elementor-button",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "kind": "telegram_inquiry",
+          "label": "شروع سفر",
+          "selector": "a.elementor-button"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:4",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "extra_attributes.registration",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": "a.elementor-button,footer a[href]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "channel": "telegram",
+          "channel_match": true,
+          "declaration_label": "ثبت نام تور خارجی (تلگرام)",
+          "kind": "telegram",
+          "selector": "a.elementor-button + footer a[href]"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:5",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[0]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[14]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "ساعت 7 صبح به گوانجو می‌‎رسیم و با پرواز بعدی به سمت توکیو می‌رویم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:6",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[1]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[15]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "امروز به طور کامل به گشت در توکیو اختصاص دارد",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:7",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[2]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[15]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "صبح به آساکوسا می‌رویم، محله قدیمی توکیو",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:8",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[3]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[16]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "اقامت در شهر توکیو",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:9",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[4]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[17]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "صبح با قطار پرسرعت شینکانسن به سمت هاکونه می‌رویم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:10",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[5]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[18]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "صبح پس از یک صبحانه سنتی ژاپنی، از هاکونه به سمت تاکایاما در منطقه کوهستانی هیدا می‌رویم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:11",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[6]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[19]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "بعد از ظهر به سمت شهر کیوتو می‌رویم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:12",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[7]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[20]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "یکی از معروف‌ترین معابد ژاپن که در میان درختان و تپه‌های کیوتو قرار گرفته است",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:13",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[8]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[21]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "صبح از کیوتو به سمت اوساکا حرکت می‌کنیم و در بین راه به شهر نارا می‌رویم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:14",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[9]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[21]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "صبح از کیوتو به سمت اوساکا حرکت می‌کنیم و در بین راه به شهر نارا می‌رویم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:15",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[10]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[22]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "امروز را به کشف شخصی اوساکا اختصاص می‌دهیم",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:16",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "destination_stops[11]",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".jet-listing-grid__item[23]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "همچنین امکان خرید از اوت لت های اوساکا و گشت اومیدا فراهم است",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:17",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/",
+        "field_path": "currently_offered",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:listing:9b742e154de4ecd5",
+        "selector": "article.elementor-element-f764766[0]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "card_text": "تور لوکس ژاپن پاییزی از توکیوی مدرن تا روستاهای سنتی ژاپن ۲۲ آبان تا ۴ آذر ۱۴۰۵ 3850 دلار‌ بیشتر",
+          "date_text": "۲۲ آبان تا ۴ آذر ۱۴۰۵",
+          "listing_url": "https://narvanecotour.com/international/",
+          "selector": "article.elementor-element-f764766[0]",
+          "sold_out": false,
+          "stock": "unknown"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:48.479047+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:18",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/:departure",
+        "field_path": "start",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": "article.elementor-element-f764766[0]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "۲۲ آبان تا ۴ آذر ۱۴۰۵",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:19",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/:transport",
+        "field_path": "segments",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "پرواز ایرلاین ماهان - آسیایی 290 میلیون تومان(نیازمند استعلام قیمت در لحظه خرید)",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:20",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/:accommodation",
+        "field_path": "extra_attributes.source_category",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": ".elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "10 شب اقامت",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      },
+      {
+        "id": "narvan:url:narvanecotour.com/international/japan-tour/:e:21",
+        "entity_id": "narvan:url:narvanecotour.com/international/japan-tour/:offer",
+        "field_path": "price_lines",
+        "source_id": "narvan:url:narvanecotour.com/international/japan-tour/:detail:3617dd7a11e2ea44",
+        "selector": "meta[property^=\"product:\"],.elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "facts": [
+            "پرواز ایرلاین ماهان - آسیایی 290 میلیون تومان(نیازمند استعلام قیمت در لحظه خرید)",
+            "هزینه ویزا 100 دلار",
+            "هزینه تور 3850 دلار + هزینه پرواز",
+            "هزینه تور (سینگل) 4650 دلار + هزینه پرواز",
+            "نرخ کودک با تخت",
+            "نرخ کودک بدون تخت",
+            "هزینه تور در اتاق سه تخته",
+            "امروز فرصت گشت اختیاری شهر هیروشیما است. همچنین امکان خرید از اوت لت های اوساکا و گشت اومیدا فراهم است. و آخرین فرصت ها برای خرید آخر سفر، کافه‌گردی، کشف محله‌های جدید یا استراحت است.",
+            "امروز فرصت گشت اختیاری شهر هیروشیما است. همچنین امکان خرید از اوت لت های اوساکا و گشت اومیدا فراهم است. و آخرین فرصت ها برای خرید آخر سفر، کافه‌گردی، کشف محله‌های جدید یا استراحت است."
+          ],
+          "meta": {}
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:26:00.680928+00:00"
+      }
+    ]
+  },
+  {
+    "schema_version": "1.0",
+    "agency": {
+      "id": "narvan",
+      "slug": "narvan",
+      "name": "Narvan Ecotour / نارون اکوتور",
+      "website_url": "https://narvanecotour.com/",
+      "names_by_language": {
+        "fa": "نارون اکوتور"
+      },
+      "phones": [],
+      "emails": [],
+      "office_addresses": [],
+      "contact_urls": [],
+      "supplier_name": null,
+      "operator_name": null
+    },
+    "product": {
+      "id": "narvan:post-47878",
+      "agency_id": "narvan",
+      "schema_version": "1.0",
+      "source_ids": [
+        "narvan:post-47878:detail:e96343be37ef0ece"
+      ],
+      "first_seen_at": null,
+      "last_seen_at": null,
+      "observed_at": "2026-10-17T07:25:49.347447+00:00",
+      "record_version": 1,
+      "extraction_version": "narvan-normalizer-6",
+      "quality_flags": [],
+      "extra_attributes": {
+        "calendar_date_conflict": false,
+        "calendar_key_mismatches": 1,
+        "calendar_status": "valid",
+        "inquiry_action": {
+          "kind": "telegram_inquiry",
+          "label": "شروع سفر",
+          "selector": "a.elementor-button"
+        },
+        "map_places": [
+          "آمل"
+        ],
+        "origin_conflict": false,
+        "qualification": [],
+        "registration": {
+          "channel": "telegram",
+          "channel_match": true,
+          "declaration_label": "ثبت نام تور داخلی (تلگرام)",
+          "kind": "telegram",
+          "selector": "a.elementor-button + footer a[href]"
+        },
+        "route_review_status": "reviewed",
+        "source_facts": [
+          "اتوبوس توریستی و مینی‌بوس محلی در منطقه",
+          "یک روزه",
+          "۲,۷۰۰,۰۰۰ تومان",
+          "نیاز به مرخصی: ندارد",
+          "شرایط کنسلی",
+          "سختی سفر۴ از ۱۰ (یک ساعت پیاده روی در جنگل با شیب ملایم)",
+          "آمل",
+          "اقامت ندارد"
+        ],
+        "source_services": [
+          {
+            "selector": ".jet-listing-grid__item[0]",
+            "values": [
+              "اتوبوس توریستی",
+              "اتوبوس توریستی رفت و برگشت"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[1]",
+            "values": [
+              "مینی‌بوس محلی",
+              "مینی‌بوس محلی در منطقه"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[2]",
+            "values": [
+              "صبحانه سلف سرویس",
+              "صبحانه سلف سرویس"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[3]",
+            "values": [
+              "میان‌وعده",
+              "پذیرایی با میان‌وعده"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[4]",
+            "values": [
+              "بیمه و مجوز",
+              "بیمه مسافرتی و مجوز گردشگری"
+            ]
+          },
+          {
+            "selector": ".jet-listing-grid__item[5]",
+            "values": [
+              "راهنمای طبیعت‌گردی",
+              "راهنمای طبیعت‌گردی و لیدر رسمی گردشگری"
+            ]
+          }
+        ],
+        "source_top": [
+          "جمعه ۱ آبان ساعت ۰۴:۰۰ از میدان آرژانتین",
+          "جمعه حدود ساعت ۲۴:۰۰ تهران خواهیم بود."
+        ],
+        "stay_category": null,
+        "stay_review_status": "not_applicable"
+      },
+      "source_tour_id": "47878",
+      "canonical_url": "https://narvanecotour.com/alimestan-tour/",
+      "source_urls": [
+        "https://narvanecotour.com/alimestan-tour/"
+      ],
+      "title": "تور جنگل الیمستان",
+      "titles_by_language": {},
+      "summary": "تور جنگل الیمستان؛ پاییز هزار رنگ هیرکانی (آبان 1405)",
+      "description": null,
+      "language": "fa",
+      "tour_type": "day_trip",
+      "themes": [],
+      "tags": [],
+      "categories": [],
+      "travel_style": null,
+      "origin_options": [
+        {
+          "id": null,
+          "name": "میدان آرژانتین",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": "میدان آرژانتین",
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        }
+      ],
+      "destination_stops": [
+        {
+          "id": "narvan:post-47878:stop:0",
+          "name": "جنگل الیمستان",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": null,
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        }
+      ],
+      "route_order_known": true,
+      "return_destination": null,
+      "duration": {
+        "days": 1,
+        "nights": 0,
+        "day_options": [],
+        "night_options": [],
+        "original_text": "یک روزه",
+        "flexible": null
+      },
+      "group_or_private": "unknown",
+      "guided": null,
+      "guide_languages": [],
+      "group_size_min": null,
+      "group_size_max": null,
+      "age_requirements": null,
+      "accessibility": {},
+      "physical_difficulty": null,
+      "audience_tags": [],
+      "services": [],
+      "itinerary": [
+        {
+          "sequence": 0,
+          "day_number": null,
+          "date": null,
+          "location": null,
+          "title": "برنامه سفر",
+          "description": "راهی جاده هراز می‌شویم و پس از رسیدن به منطقه، با مینی‌بوس محلی مسیرمان را به سمت جنگل الیمستان ادامه می‌دهیم. در دل پاییز وارد جنگل می‌شویم؛ جایی که برگ‌ها رنگ عوض کرده‌اند و مسیر، هر لحظه تصویری تازه پیش رویمان می‌گذارد. حدود یک ساعت در جنگل قدم می‌زنیم؛ آرام و بدون عجله، میان درختان هیرکانی و هوای خنک پاییزی. گاهی چشم‌انداز دماوند از میان درختان پیدا می‌شود و گاهی صدای پرندگان و خش‌خش برگ‌ها، تمام چیزی است که همراه‌مان می‌ماند. بعد از گشت‌وگذار در جنگل، کم‌کم از الیمستان فاصله می‌گیریم و راه تهران را در پیش می‌گیریم؛ با خاطره‌ی یک روز پاییزی که رنگ‌هایش تا مدت‌ها در ذهنمان می‌ماند.",
+          "activities": [],
+          "meals": [],
+          "accommodation_reference": null,
+          "transport_reference": null,
+          "included": null,
+          "optional_costs": []
+        }
+      ],
+      "images": [],
+      "documents": [],
+      "publication_status": "listed",
+      "listing_visibility": "visible",
+      "currently_offered": true,
+      "listing_checked_at": "2026-10-17T07:25:48.479047+00:00",
+      "current_listing_urls": [
+        "https://narvanecotour.com/domestic-tours/"
+      ],
+      "source_updated_at": null
+    },
+    "variants": [],
+    "departures": [
+      {
+        "id": "narvan:post-47878:departure",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-47878:detail:e96343be37ef0ece"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {},
+        "tour_id": "narvan:post-47878",
+        "variant_id": null,
+        "source_departure_id": "47878",
+        "schedule_type": "fixed",
+        "start": {
+          "original_text": "1 آبان 1405",
+          "original_calendar": "jalali",
+          "original_year": 1405,
+          "original_month": 8,
+          "original_day": 1,
+          "iso_date": "2026-10-23",
+          "precision": "day",
+          "year_known": true,
+          "conversion_method": "jdatetime",
+          "value_status": "derived"
+        },
+        "end": {
+          "original_text": "1 آبان 1405",
+          "original_calendar": "jalali",
+          "original_year": 1405,
+          "original_month": 8,
+          "original_day": 1,
+          "iso_date": "2026-10-23",
+          "precision": "day",
+          "year_known": true,
+          "conversion_method": "jdatetime",
+          "value_status": "derived"
+        },
+        "start_datetime": null,
+        "end_datetime": null,
+        "timezone": null,
+        "start_window": [],
+        "end_window": [],
+        "allowed_weekdays": [],
+        "excluded_dates": [],
+        "recurrence_rule": null,
+        "date_selection_required": null,
+        "duration": {
+          "days": 1,
+          "nights": 0,
+          "day_options": [],
+          "night_options": [],
+          "original_text": "یک روزه",
+          "flexible": null
+        },
+        "end_date_derivation": null,
+        "booking_deadline": null,
+        "minimum_notice_days": null,
+        "availability_status": "on_request",
+        "remaining_capacity": null,
+        "capacity_unit": null,
+        "minimum_participants": null,
+        "maximum_participants": null,
+        "departure_conditions": null
+      }
+    ],
+    "hotels": [],
+    "accommodation_options": [],
+    "transport_options": [
+      {
+        "id": "narvan:post-47878:transport",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-47878:detail:e96343be37ef0ece"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {},
+        "tour_id": "narvan:post-47878",
+        "name": null,
+        "segments": [
+          {
+            "id": "narvan:post-47878:transport:0",
+            "sequence": 0,
+            "direction": "unknown",
+            "mode": "bus",
+            "origin": null,
+            "destination": null,
+            "departure_datetime": null,
+            "arrival_datetime": null,
+            "duration_minutes": null,
+            "operator": null,
+            "marketing_carrier": null,
+            "operating_carrier": null,
+            "service_number": null,
+            "vehicle_type": "اتوبوس توریستی و مینی‌بوس محلی در منطقه",
+            "travel_class": null,
+            "baggage_allowance": {},
+            "stopovers": [],
+            "transfer_details": null,
+            "original_text": "اتوبوس توریستی و مینی‌بوس محلی در منطقه"
+          }
+        ],
+        "included_in_package": null,
+        "selection_required": null,
+        "change_conditions": null
+      }
+    ],
+    "offers": [
+      {
+        "id": "narvan:post-47878:offer",
+        "agency_id": "narvan",
+        "schema_version": "1.0",
+        "source_ids": [
+          "narvan:post-47878:detail:e96343be37ef0ece"
+        ],
+        "first_seen_at": null,
+        "last_seen_at": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00",
+        "record_version": 1,
+        "extraction_version": "narvan-normalizer-6",
+        "quality_flags": [],
+        "extra_attributes": {
+          "booking_channel": "telegram",
+          "capacity_evidence": [
+            "حداکثر ظرفیت: 40 نفر"
+          ],
+          "charge_basis_evidence": "مبنا اعلام نشده",
+          "qualification": []
+        },
+        "tour_id": "narvan:post-47878",
+        "variant_id": null,
+        "source_offer_id": "47878",
+        "departure_scope": "specified",
+        "departure_ids": [
+          "narvan:post-47878:departure"
+        ],
+        "origin": {
+          "id": null,
+          "name": "میدان آرژانتین",
+          "names_by_language": {},
+          "aliases": [],
+          "country_code": null,
+          "country_name": null,
+          "region": null,
+          "city": null,
+          "district": null,
+          "address": "میدان آرژانتین",
+          "latitude": null,
+          "longitude": null,
+          "timezone": null,
+          "location_type": null,
+          "code": null,
+          "code_system": null,
+          "terminal_name": null,
+          "terminal_type": null,
+          "external_ids": {},
+          "match_method": null,
+          "match_confidence": null
+        },
+        "accommodation_option_id": null,
+        "transport_option_id": "narvan:post-47878:transport",
+        "compatibility_rules": [],
+        "price_kind": "indicative",
+        "price_completeness": "unknown",
+        "price_lines": [
+          {
+            "id": "narvan:post-47878:offer:line",
+            "offer_id": "narvan:post-47878:offer",
+            "traveler_category": "unspecified",
+            "age_min": null,
+            "age_max": null,
+            "age_min_inclusive": null,
+            "age_max_inclusive": null,
+            "age_reference_date": null,
+            "bed_requirement": "unknown",
+            "room_occupancy": null,
+            "sharing_requirement": null,
+            "charge_basis": "unknown",
+            "quantity_constraints": {},
+            "components": [
+              {
+                "id": "narvan:post-47878:offer:base",
+                "component_type": "tour_product",
+                "amount_decimal": "27000000",
+                "amount_min": null,
+                "amount_max": null,
+                "currency_code": "IRR",
+                "original_amount_text": "۲,۷۰۰,۰۰۰ تومان",
+                "original_unit": "تومان",
+                "canonical_unit_factor": "10",
+                "charge_basis": "unknown",
+                "quantity": null,
+                "mandatory": true,
+                "included_in_displayed_total": null,
+                "amount_status": "known",
+                "tax_status": "unknown",
+                "payable_to": null,
+                "conditions": null,
+                "source_ids": [
+                  "narvan:post-47878:detail:e96343be37ef0ece"
+                ]
+              }
+            ],
+            "discount_ids": [],
+            "original_label": "مبنا اعلام نشده",
+            "source_ids": [
+              "narvan:post-47878:detail:e96343be37ef0ece"
+            ],
+            "quality_flags": []
+          }
+        ],
+        "price_components": [],
+        "advertised_price_text": "۲,۷۰۰,۰۰۰ تومان",
+        "availability_status": "on_request",
+        "capacity": null,
+        "availability_checked_at": "2026-10-17T07:25:49.347447+00:00",
+        "valid_from": null,
+        "valid_until": null,
+        "price_observed_at": "2026-10-17T07:25:49.347447+00:00",
+        "price_confirmed_at": null,
+        "booking_url": "https://narvanecotour.com/alimestan-tour/",
+        "booking_method": "agency_registration_channel",
+        "requires_confirmation": true,
+        "services": [],
+        "pricing_conditions": null,
+        "payment_policy": {
+          "deposit_amount": null,
+          "deposit_percentage": null,
+          "payment_deadline": null,
+          "installments": [],
+          "accepted_payment_methods": [],
+          "settlement_currency": null,
+          "original_text": null
+        },
+        "policies": {
+          "cancellation_rules": [],
+          "refundability": "unknown",
+          "change_rules": [],
+          "no_show_rules": null,
+          "visa_requirements": null,
+          "required_documents": [],
+          "passport_validity_months": null,
+          "nationality_restrictions": null,
+          "insurance_details": null,
+          "special_conditions": null,
+          "original_text": null
+        },
+        "discounts": []
+      }
+    ],
+    "sources": [
+      {
+        "id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "agency_id": "narvan",
+        "source_url": "https://narvanecotour.com/alimestan-tour/",
+        "observed_at": "2026-10-17T07:25:49.347447+00:00",
+        "source_type": "detail_page",
+        "snapshot_id": null,
+        "content_hash": "fcec0e1567787e921c555d29ab8de0541a940b36ef402528812d78a8a96ac3e1",
+        "archive_path": null,
+        "raw_payload": {
+          "family": "domestic",
+          "map_places": [
+            "آمل"
+          ],
+          "services": [
+            {
+              "selector": ".jet-listing-grid__item[0]",
+              "values": [
+                "اتوبوس توریستی",
+                "اتوبوس توریستی رفت و برگشت"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[1]",
+              "values": [
+                "مینی‌بوس محلی",
+                "مینی‌بوس محلی در منطقه"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[2]",
+              "values": [
+                "صبحانه سلف سرویس",
+                "صبحانه سلف سرویس"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[3]",
+              "values": [
+                "میان‌وعده",
+                "پذیرایی با میان‌وعده"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[4]",
+              "values": [
+                "بیمه و مجوز",
+                "بیمه مسافرتی و مجوز گردشگری"
+              ]
+            },
+            {
+              "selector": ".jet-listing-grid__item[5]",
+              "values": [
+                "راهنمای طبیعت‌گردی",
+                "راهنمای طبیعت‌گردی و لیدر رسمی گردشگری"
+              ]
+            }
+          ],
+          "title": "تور جنگل الیمستان"
+        }
+      },
+      {
+        "id": "narvan:post-47878:listing:bd5bf4f70adc45c3",
+        "agency_id": "narvan",
+        "source_url": "https://narvanecotour.com/domestic-tours/",
+        "observed_at": "2026-10-17T07:25:48.479047+00:00",
+        "source_type": "category_card",
+        "snapshot_id": null,
+        "content_hash": "bd5bf4f70adc45c3ddbdfb4f567f0bde32e302fd2b75603d8a685197615ac794",
+        "archive_path": null,
+        "raw_payload": {
+          "card_text": "تور جنگل الیمستانپاییز هزار رنگ هیرکانی متوسط سطح سختی ۱ آبان ۱۴۰۵ اکتشافی ۲,۷۰۰,۰۰۰ تومان بیشتر",
+          "date_text": "۱ آبان ۱۴۰۵",
+          "listing_url": "https://narvanecotour.com/domestic-tours/",
+          "selector": ".e-loop-item.product[4]",
+          "sold_out": false,
+          "stock": "instock"
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "narvan:post-47878:e:0",
+        "entity_id": "narvan:post-47878",
+        "field_path": "itinerary",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": ".jet-listing-grid__item",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          {
+            "heading": "برنامه سفر",
+            "parts": [
+              "راهی جاده هراز می‌شویم و پس از رسیدن به منطقه، با مینی‌بوس محلی مسیرمان را به سمت جنگل الیمستان ادامه می‌دهیم. در دل پاییز وارد جنگل می‌شویم؛ جایی که برگ‌ها رنگ عوض کرده‌اند و مسیر، هر لحظه تصویری تازه پیش رویمان می‌گذارد. حدود یک ساعت در جنگل قدم می‌زنیم؛ آرام و بدون عجله، میان درختان هیرکانی و هوای خنک پاییزی. گاهی چشم‌انداز دماوند از میان درختان پیدا می‌شود و گاهی صدای پرندگان و خش‌خش برگ‌ها، تمام چیزی است که همراه‌مان می‌ماند. بعد از گشت‌وگذار در جنگل، کم‌کم از الیمستان فاصله می‌گیریم و راه تهران را در پیش می‌گیریم؛ با خاطره‌ی یک روز پاییزی که رنگ‌هایش تا مدت‌ها در ذهنمان می‌ماند."
+            ],
+            "selector": ".jet-listing-grid__item[6]",
+            "text": "راهی جاده هراز می‌شویم و پس از رسیدن به منطقه، با مینی‌بوس محلی مسیرمان را به سمت جنگل الیمستان ادامه می‌دهیم. در دل پاییز وارد جنگل می‌شویم؛ جایی که برگ‌ها رنگ عوض کرده‌اند و مسیر، هر لحظه تصویری تازه پیش رویمان می‌گذارد. حدود یک ساعت در جنگل قدم می‌زنیم؛ آرام و بدون عجله، میان درختان هیرکانی و هوای خنک پاییزی. گاهی چشم‌انداز دماوند از میان درختان پیدا می‌شود و گاهی صدای پرندگان و خش‌خش برگ‌ها، تمام چیزی است که همراه‌مان می‌ماند. بعد از گشت‌وگذار در جنگل، کم‌کم از الیمستان فاصله می‌گیریم و راه تهران را در پیش می‌گیریم؛ با خاطره‌ی یک روز پاییزی که رنگ‌هایش تا مدت‌ها در ذهنمان می‌ماند."
+          }
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:1",
+        "entity_id": "narvan:post-47878",
+        "field_path": "origin_options",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": ".elementor-image-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "جمعه ۱ آبان ساعت ۰۴:۰۰ از میدان آرژانتین",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:2",
+        "entity_id": "narvan:post-47878",
+        "field_path": "extra_attributes.calendar_status",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": ".ee-calendar",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          {
+            "events": [
+              {
+                "end": "1405-10-01",
+                "label": "تاریخ سفر",
+                "start": "1405-10-01"
+              }
+            ],
+            "month_labels": {
+              "1": "January",
+              "10": "آبان",
+              "11": "بهمن",
+              "12": "شهریور",
+              "2": "February",
+              "3": "فروردین",
+              "4": "آوریل",
+              "5": "مه",
+              "6": "اسفند",
+              "7": "خرداد",
+              "8": "مرداد",
+              "9": "مهر"
+            },
+            "selector": ".ee-calendar[0]"
+          }
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:3",
+        "entity_id": "narvan:post-47878",
+        "field_path": "extra_attributes.map_places",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": "svg.e-fas-map-marked-alt",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": [
+          "آمل"
+        ],
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:4",
+        "entity_id": "narvan:post-47878",
+        "field_path": "extra_attributes.inquiry_action",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": "a.elementor-button",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "kind": "telegram_inquiry",
+          "label": "شروع سفر",
+          "selector": "a.elementor-button"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:5",
+        "entity_id": "narvan:post-47878",
+        "field_path": "extra_attributes.registration",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": "a.elementor-button,footer a[href]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "channel": "telegram",
+          "channel_match": true,
+          "declaration_label": "ثبت نام تور داخلی (تلگرام)",
+          "kind": "telegram",
+          "selector": "a.elementor-button + footer a[href]"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:6",
+        "entity_id": "narvan:post-47878",
+        "field_path": "destination_stops[0]",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": ".jet-listing-grid__item[6]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "به سمت جنگل الیمستان",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:7",
+        "entity_id": "narvan:post-47878",
+        "field_path": "currently_offered",
+        "source_id": "narvan:post-47878:listing:bd5bf4f70adc45c3",
+        "selector": ".e-loop-item.product[4]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "card_text": "تور جنگل الیمستانپاییز هزار رنگ هیرکانی متوسط سطح سختی ۱ آبان ۱۴۰۵ اکتشافی ۲,۷۰۰,۰۰۰ تومان بیشتر",
+          "date_text": "۱ آبان ۱۴۰۵",
+          "listing_url": "https://narvanecotour.com/domestic-tours/",
+          "selector": ".e-loop-item.product[4]",
+          "sold_out": false,
+          "stock": "instock"
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:48.479047+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:8",
+        "entity_id": "narvan:post-47878:departure",
+        "field_path": "start",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": ".e-loop-item.product[4]",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "۱ آبان ۱۴۰۵",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:9",
+        "entity_id": "narvan:post-47878:transport",
+        "field_path": "segments",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": ".elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": "اتوبوس توریستی و مینی‌بوس محلی در منطقه",
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "observed",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      },
+      {
+        "id": "narvan:post-47878:e:10",
+        "entity_id": "narvan:post-47878:offer",
+        "field_path": "price_lines",
+        "source_id": "narvan:post-47878:detail:e96343be37ef0ece",
+        "selector": "meta[property^=\"product:\"],.elementor-icon-box-content",
+        "json_path": null,
+        "table_cell": null,
+        "raw_value": {
+          "facts": "۲,۷۰۰,۰۰۰ تومان",
+          "meta": {
+            "product:availability": "instock",
+            "product:price:amount": "27000000",
+            "product:price:currency": "IRR"
+          }
+        },
+        "raw_text": null,
+        "extraction_method": "narvan_dom_rules",
+        "value_status": "derived",
+        "derivation": null,
+        "confidence": null,
+        "observed_at": "2026-10-17T07:25:49.347447+00:00"
+      }
+    ]
+  }
+]

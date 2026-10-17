@@ -113,7 +113,11 @@
     const selected=[...primary.slice(0,Math.min(5,limit)),...provinces.slice(0,Math.min(3,Math.max(0,limit-5)))];
     return [...selected,...primary.slice(5),...provinces.slice(3),...other].slice(0,limit);
   }
-  function routeNodes(route){const point=String(route?.origin?.meeting_point||'').trim().replace(/\s*\([^)]*\)\s*$/u,'').replace(/[‌\s]+/gu,' ');const nodes=[];const city=route?.origin?.city?.name_fa;if(city)nodes.push(city);for(const stop of route?.stops||[]){const name=String(stop.name_fa||'').trim();if(name&&name.replace(/[‌\s]+/gu,' ')!==point)nodes.push(name);}if(route?.return_to_origin&&city&&nodes.length>1)nodes.push(city);return nodes;}
+  const routeNameKey=name=>String(name).normalize('NFKC').replace(/[يى]/gu,'ی').replace(/ك/gu,'ک').replace(/[‌\s]+/gu,' ').trim().toLocaleLowerCase('fa-IR');
+  function routeNodes(route,summary=false,allStops=false){const point=String(route?.origin?.meeting_point||'').trim().replace(/\s*\([^)]*\)\s*$/u,'').replace(/[‌\s]+/gu,' ');const nodes=[];const city=route?.origin?.city?.name_fa;if(city)nodes.push(city);for(const stop of route?.stops||[]){const name=String(stop.name_fa||'').trim();if(name&&(allStops||name.replace(/[‌\s]+/gu,' ')!==point))nodes.push(name);}if(route?.return_to_origin&&city&&nodes.length>1)nodes.push(city);return summary?nodes.filter((name,index)=>!index||routeNameKey(name)!==routeNameKey(nodes[index-1])):nodes;}
+  const telegramConfirmation=r=>r?.booking?.method==='agency_registration_channel'&&r.booking.channel==='telegram'&&r.booking.requires_confirmation===true;
+  const showAvailabilityBadge=r=>Boolean(r?.availability?.status&&r.availability.status!=='unknown'&&!(r.availability.status==='on_request'&&telegramConfirmation(r)));
+  const resultAgencyCount=response=>Object.values(response?.agency_counts||{}).filter(value=>Number(value)>0).length;
   function groupKey(r){return JSON.stringify([r.agency?.id,r.tour_id,norm(r.title),r.trip_kind,r.route,r.duration,r.transport_modes,r.hotel,r.meal_plan,r.price,r.availability?.status,r.capabilities]);}
   function groupOffers(rows){const groups=[],seen=new Map();for(const r of rows){const key=groupKey(r);let group=seen.get(key);if(!group){group={result:r,offers:[]};seen.set(key,group);groups.push(group);}group.offers.push(r);}return groups;}
   function otherDateCount(offers){return Math.max(0,new Set(offers.map(offer=>JSON.stringify([offer.date?.kind||'unknown',offer.date?.start||null,offer.date?.end||null]))).size-1);}
@@ -222,7 +226,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,rateLabel,latin,num,decimalText,priceParts,money,extraCostText,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,detailChoiceFacts,selectedOfferFacts,distinctDetailChoices,validIso,shiftIso,quoteDateBounds,validQuoteRange,asciiDigits,persianInputDigits,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,groupOffers,otherDateCount,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,rateLabel,latin,num,decimalText,priceParts,money,extraCostText,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,detailChoiceFacts,selectedOfferFacts,distinctDetailChoices,validIso,shiftIso,quoteDateBounds,validQuoteRange,asciiDigits,persianInputDigits,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,telegramConfirmation,showAvailabilityBadge,resultAgencyCount,groupOffers,otherDateCount,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);

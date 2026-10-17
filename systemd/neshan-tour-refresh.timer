@@ -1,5 +1,5 @@
 [Unit]
-Description=Refresh current Tahagasht, Arand and Dalahoo tours every six hours
+Description=Refresh current Tahagasht, Arand, Dalahoo and Narvan tours every six hours
 
 [Timer]
 OnBootSec=5min

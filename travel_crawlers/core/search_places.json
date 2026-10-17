@@ -14524,5 +14524,46 @@
       "observed_at": "2026-10-12",
       "review": "exact independent province claim"
     }
+  },
+  {
+    "id": "place:city:ir:khalkhal",
+    "kind": "city",
+    "name_fa": "خلخال",
+    "name_en": null,
+    "aliases": [],
+    "country_code": "IR",
+    "source_tour_ids": {
+      "narvan": [
+        "58464",
+        "64998"
+      ]
+    },
+    "provenance": {
+      "source": "https://narvanecotour.com/khalkhal-asalem-tour/",
+      "observed_at": "2026-10-17",
+      "selector": ".jet-listing-grid__item",
+      "claim": "از تهران به سمت خلخال حرکت خواهیم کرد.",
+      "scope": "Reviewed Narvan domestic itinerary; province parent not assigned"
+    }
+  },
+  {
+    "id": "place:city:ir:kelardasht",
+    "kind": "city",
+    "name_fa": "کلاردشت",
+    "name_en": null,
+    "aliases": [],
+    "country_code": "IR",
+    "source_tour_ids": {
+      "narvan": [
+        "64014"
+      ]
+    },
+    "provenance": {
+      "source": "https://narvanecotour.com/kalardasht-to-motel-ghoo/",
+      "observed_at": "2026-10-17",
+      "selector": ".jet-listing-grid__item",
+      "claim": "صبح زود از تهران به سمت کلاردشت حرکت می‌کنیم.",
+      "scope": "Reviewed Narvan domestic itinerary; province parent not assigned"
+    }
   }
 ]
