@@ -61,3 +61,10 @@
 - [x] 9.3 Add shard advancement/failure, horizon exclusion, 24-hour expiry and price-cache regressions plus scheduled command coverage.
 - [x] 9.4 Run all three private shards, report per-route source timetable dates versus fresh published dates and aggregate request/byte/CPU budgets per run and per day.
 - [x] 9.5 Refresh the private preview, run focused/baseline/strict checks and commit without merge or deployment.
+
+## 10. Group semantic rejection audit
+
+- [x] 10.1 Re-observe representative rejected group details through an owned parked CDP context and audit all 12 retained records' structured movement, transport, stay and day-program evidence.
+- [x] 10.2 Add deterministic source-scoped origin rules with field-path provenance, and repair accommodation/ordered-stop extraction only where the same tour explicitly owns the fact.
+- [x] 10.3 Add fixtures for `از X`, Tehran airports and closed `X - … - X` transport routes plus unknown/return-only counterexamples and any evidenced stay/route repairs.
+- [x] 10.4 Re-normalize the private 37-tour cohort, record the before/after decision table and group funnel, refresh the private preview, and repeat focused/baseline/strict checks.

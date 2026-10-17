@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 from html import unescape
 from pathlib import Path
 
-VERSION = 'alibaba-api-1'
+VERSION = 'alibaba-api-2'
 REVIEWS = json.loads(Path(__file__).with_name('route_reviews.json').read_text())
 
 
@@ -37,6 +37,7 @@ def group_record(document):
         raise ValueError('alibaba_group_identity_missing')
     blocks=[]
     tables=[]
+    rich_texts=[]
     for block in attrs.get('content') or []:
         kind=block.get('__component')
         if kind=='common.simple-block':
@@ -44,6 +45,10 @@ def group_record(document):
         elif kind=='common.table':
             tables.extend(dict(id=str(item.get('id')),label=text(item.get('key')),value=text(item.get('value')))
                 for item in (block.get('firstTable') or [])+(block.get('secondTable') or []))
+        elif kind=='common.rich-text':
+            html=block.get('content') or ''
+            rich_texts.append(dict(id=str(block.get('id')),text=text(html),
+                items=[text(item) for item in re.findall(r'<li\b[^>]*>(.*?)</li>',html,flags=re.I|re.S) if text(item)]))
     departures=[]
     for linked in _dates(attrs.get('group_tour_dates')):
         item=linked.get('attributes') or {}
@@ -77,7 +82,7 @@ def group_record(document):
         source_duration=attrs.get('duration'),tour_type=attrs.get('type'),capacity=attrs.get('capacity'),
         published_at=attrs.get('publishedAt'),updated_at=attrs.get('updatedAt'),
         sidebar={k:v for k,v in (attrs.get('sidebar') or {}).items() if k in {'description','title','price','currency','priceDescription'}},
-        program=blocks,tables=tables,departures=departures,destinations=destinations,categories=categories,
+        program=blocks,tables=tables,rich_texts=rich_texts,departures=departures,destinations=destinations,categories=categories,
         review=review,review_status='reviewed' if review and review.get('program_ids')==[int(x['id']) for x in blocks] else 'source_changed')
 
 

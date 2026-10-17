@@ -425,14 +425,14 @@ class AlibabaCrawler(BaseTravelCrawler):
                 row=self._store().get(key)
                 if not row or row['url']!=reference.source_url:raise ValueError('alibaba_reference_not_discovered')
                 payload=json.loads(row['payload'])
-                if payload.get('version')!='alibaba-api-1':raise ValueError('recapture_required')
+                if payload.get('version') not in {'alibaba-api-1','alibaba-api-2'}:raise ValueError('recapture_required')
                 records.append({'source_key':key,'observed_at':row['observed_at'],'record':payload})
             return RawTourObservation(reference=reference,observed_at=max(x['observed_at'] for x in records),
                 payload={'records':records})
         row=self._store().get(reference.source_key)
         if not row or row['url']!=reference.source_url:raise ValueError('alibaba_reference_not_discovered')
         payload=json.loads(row['payload'])
-        if payload.get('version')!='alibaba-api-1':raise ValueError('recapture_required')
+        if payload.get('version') not in {'alibaba-api-1','alibaba-api-2'}:raise ValueError('recapture_required')
         return RawTourObservation(reference=reference,observed_at=row['observed_at'],payload={'record':payload})
 
     def normalize_tour(self,observation):

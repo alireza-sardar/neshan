@@ -9,8 +9,10 @@ from travel_crawlers.domain import (AgencyIdentity,AccommodationOption,DateSpec,
 
 AGENCY=AgencyIdentity(id='alibaba',slug='alibaba',name='Alibaba / علی‌بابا',
     website_url='https://www.alibaba.ir/',names_by_language={'fa':'علی‌بابا'})
-VERSION='alibaba-normalizer-6'
+VERSION='alibaba-normalizer-7'
 FA_DIGITS=str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹')
+ASCII_DIGITS=str.maketrans('۰۱۲۳۴۵۶۷۸۹','0123456789')
+NUMBER_WORDS={'یک':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'هفت':7,'هشت':8,'نه':9,'ده':10}
 
 
 def _common(at,source_id):
@@ -60,6 +62,74 @@ def _occupancy(label):
     return 1 if 'یک تخته' in label else 2 if any(x in label for x in ('دو تخته','دوتخته')) else 3 if '3 تخته' in label or 'سه تخته' in label else None
 
 
+def _tehran_claim(value):
+    value=str(value or '')
+    return bool(re.search(r'(?:^|\s)تهران(?:\s|$)|فرودگاه\s+(?:بین.?المللی\s+)?امام\s+خمینی|'
+        r'فرودگاه\s+مهرآباد|میدان\s+(?:آرژانتین|آزادی)|\bIKA\b',value,re.I))
+
+
+def _origin_fact(data):
+    movement_labels=('زمان و محل حرکت','زمان و مکان حرکت','محل رفت')
+    for row in data.get('tables') or []:
+        if any(label in row['label'] for label in movement_labels) and _tehran_claim(row['value']):
+            return 'تهران',row['value'],f'content.table.item[id={row["id"]}].value'
+    for row in data.get('rich_texts') or []:
+        hit=re.search(r'زمان و م(?:حل|کان) حرکت(?: از مبدا)?\s*:?[\s\S]{0,160}',row['text'])
+        if hit and _tehran_claim(hit.group(0)):
+            claim=re.split(r'(?<=[.!؟])\s',hit.group(0),maxsplit=1)[0].strip()
+            return 'تهران',claim,f'content.rich-text[id={row["id"]}]'
+    program=data.get('program') or []
+    if program:
+        first=program[0]['text']
+        if (_tehran_claim(first) and re.search(
+                r'(?:حرکت|سفر)[^.؟]{0,120}\sاز\s+(?:تهران|میدان|فرودگاه)|'
+                r'(?<!پس\s)از\s+(?:تهران|میدان|فرودگاه)[^.؟]{0,120}(?:حرکت|آغاز)|'
+                r'(?<!پس\s)از\s+تهران\s+به\s+',first)):
+            return 'تهران',first,f'content.simple-block[id={program[0]["id"]}].description'
+    transport=data.get('transport_description') or ''
+    if re.search(r'مسیر\s+تهران\s*[-–—]\s*.+?\s*[-–—]\s*تهران',transport):
+        return 'تهران',transport,'attributes.transportDescription'
+    returning=next((row for row in program if 'بازگشت به تهران' in row['text']),None)
+    if returning and 'رفت و برگشت' in transport:
+        return 'تهران',transport+' | '+returning['text'],(
+            f'attributes.transportDescription + content.simple-block[id={returning["id"]}].description')
+    return None,None,None
+
+
+def _structured_route(data):
+    candidates=[(row['value'],f'content.table.item[id={row["id"]}].value') for row in data.get('tables') or []
+        if row['label'] in {'مدت سفر','مدت سفر و مسیر'}]
+    candidates.append((data.get('transport_description') or '','attributes.transportDescription'))
+    for value,path in candidates:
+        hit=re.search(r'تهران\s*[-–—]\s*([^|؛:]+?)\s*[-–—]\s*تهران',value)
+        if not hit:continue
+        names=[part.strip() for part in re.split(r'\s*[-–—]\s*',hit.group(1)) if part.strip()]
+        if names:return names,value,path
+    return [],None,None
+
+
+def _night_count(value):
+    normalized=str(value).translate(ASCII_DIGITS)
+    return int(normalized) if normalized.isdigit() else NUMBER_WORDS.get(str(value))
+
+
+def _stay_claims(data):
+    sources=[(part,'attributes.stayDescription') for part in re.split(r'\s*\+\s*',data.get('stay_description') or '')]
+    claims=[]
+    pattern=re.compile(r'(?:اقامت\s+)?(?P<n>[۰-۹0-9]+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده)\s*شب(?:\s+اقامت)?(?:\s+در)?\s+(?P<name>.+)')
+    def add(value,path):
+        hit=pattern.search(value)
+        if not hit or any(word in hit['name'] for word in ('اتوبوس','وسیله نقلیه','مسیر')):return
+        nights=_night_count(hit['n']);name=hit['name'].strip(' .،؛')
+        if nights is not None and name and (nights,name) not in {(x[0],x[1]) for x in claims}:
+            claims.append((nights,name,value,path))
+    for value,path in sources:add(value,path)
+    if not claims:
+        for row in data.get('rich_texts') or []:
+            for index,item in enumerate(row.get('items') or []):add(item,f'content.rich-text[id={row["id"]}].items[{index}]')
+    return claims
+
+
 def _group(raw,now):
     data=raw.payload['record'];identity=data['source_id'];key='alibaba:group:'+identity
     source_id=key+':source';common=_common(raw.observed_at,source_id)
@@ -78,11 +148,14 @@ def _group(raw,now):
         for index,item in enumerate(review['stops']):
             stops.append(Location(name=item['name']))
             ev(key,f'destination_stops[{index}]',item['evidence'],f'content.simple-block[id={item["block_id"]}]','derived')
-    origin_claim=next((x['value'] for x in data['tables'] if x['label']=='محل رفت' and 'تهران' in x['value']),None)
-    if not origin_claim and program:
-        first=program[0]['text']
-        if re.search(r'(?:از|مسیر)\s+تهران|تهران\s+(?:آغاز|حرکت)',first):origin_claim=first
-    origin=_location('تهران') if origin_claim else None
+    origin_name,origin_claim,origin_path=_origin_fact(data)
+    origin=_location(origin_name) if origin_name else None
+    if origin:ev(key,'origin_options[0]',origin_claim,origin_path,'derived')
+    structured_names,structured_claim,structured_path=_structured_route(data)
+    if not stops and structured_names:
+        for index,name in enumerate(structured_names):
+            stops.append(Location(name=name))
+            ev(key,f'destination_stops[{index}]',structured_claim,structured_path,'derived')
     route_names=[x.name for x in stops]
     returns=bool(origin and (route_names and route_names[-1]=='تهران' or any('بازگشت به تهران' in x['text'] for x in program)))
     if returns and route_names and route_names[-1]=='تهران':stops=stops[:-1]
@@ -148,20 +221,19 @@ def _group(raw,now):
         for offer in offers:offer.transport_option_id=transport_id
     hotels=[];stays=[]
     accommodation_id=None
-    for index,part in enumerate(re.split(r'\s*\+\s*',data['stay_description'])):
-        hit=re.search(r'(?P<n>[۰-۹0-9]+)\s*شب\s+(?:اقامت\s+)?(?:در\s+)?(?P<name>.+)',part)
-        if not hit or any(x in hit['name'] for x in ('اتوبوس','وسیله نقلیه','مسیر')):continue
-        digits=hit['n'].translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹','0123456789'))
-        name=re.sub(r'^(?:هتل|اقامتگاه)\s*','',hit['name']).strip()
+    stay_claims=_stay_claims(data)
+    for index,(nights,raw_name,claim,path) in enumerate(stay_claims):
+        name=re.sub(r'^(?:هتل|اقامتگاه)\s*','',raw_name).strip()
         hid=key+':hotel:'+str(index)
         city=next((x for x in route_names if x and x in name),None)
         star=re.search(r'([۱-۵1-5])\s*ستاره',name)
         hotels.append(Hotel(id=hid,source_hotel_id=str(index),name=name,
             location=Location(name=city,city=city) if city else None,
-            property_type='hotel' if 'هتل' in hit['name'] else 'lodging',
+            property_type='hotel' if 'هتل' in raw_name else 'lodging',
             star_rating=float(star[1].translate(str.maketrans('۱۲۳۴۵','12345'))) if star else None,
             star_rating_source=star[0] if star else None,**common))
-        stays.append(StayItem(hotel_id=hid,nights=int(digits),meal_plan_description=data['meal_description']))
+        stays.append(StayItem(hotel_id=hid,nights=nights,meal_plan_description=data['meal_description']))
+        ev(hid,'stay_items',claim,path,'derived')
     accommodations=[]
     if stays:
         accommodation_id=key+':accommodation'
@@ -189,7 +261,7 @@ def _group(raw,now):
     product=TourProduct(id=key,source_tour_id=identity,canonical_url=source_url,source_urls=[source_url],
         title=data['title'],summary=data['card_description'],description=data['description'],language='fa',
         tour_type='group_tour',origin_options=[origin] if origin else [],destination_stops=stops,
-        route_order_known=bool(review),return_destination=origin if returns else None,duration=duration,
+        route_order_known=bool(review or structured_names),return_destination=origin if returns else None,duration=duration,
         group_or_private='group',guided=True,group_size_max=data['capacity'] if isinstance(data['capacity'],int) and data['capacity']>0 else None,
         itinerary=itinerary,publication_status='listed',listing_visibility='visible',currently_offered=current,
         listing_checked_at=raw.observed_at,current_listing_urls=[listing_url] if current else [],source_updated_at=data['updated_at'],
@@ -320,5 +392,5 @@ def merge_package_bundles(bundles):
 def normalize(raw,*,now=None):
     now=now or datetime.now(timezone.utc)
     data=raw.payload.get('record')
-    if not isinstance(data,dict) or data.get('version')!='alibaba-api-1':raise ValueError('recapture_required')
+    if not isinstance(data,dict) or data.get('version') not in {'alibaba-api-1','alibaba-api-2'}:raise ValueError('recapture_required')
     return _group(raw,now) if data.get('family')=='group' else _package(raw,now) if data.get('family')=='package' else (_ for _ in ()).throw(ValueError('alibaba_family_unknown'))
