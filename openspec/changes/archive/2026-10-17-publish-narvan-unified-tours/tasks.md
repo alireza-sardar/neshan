@@ -17,4 +17,4 @@
 - [x] 3.2 Verify real endpoints and owned-context mobile light/dark UI, filters/sort/details/places; save captures and resource evidence.
 - [x] 3.3 Run focused/baseline tests, strictly validate, confirm current main merge base, and commit explicit paths with deployment runbook.
 - [x] 3.3a Audit the mixed implementation file by file, park every owned CDP window tiny at lower-left, rerun the preview checks and record the corrective commit.
-- [ ] 3.4 Controller deploys, records authenticated production evidence and archives through validated synchronization (pending deployment).
+- [x] 3.4 Controller deploys, records authenticated production evidence and archives through validated synchronization.
