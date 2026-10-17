@@ -13,6 +13,8 @@ The hotel-package result row owns its hotel, rooms, meal plan, party-specific `p
 
 For group tours, each `group_tour_dates` row owns its start/end and nested price rows. Each price item remains a separate currency component. IRR, USD and EUR components are never converted or summed. The product prose and program own route, itinerary, transport and accommodation claims. Route extraction uses reviewed deterministic rules in `route_reviews.json`; conditional excursions and connecting-flight locations are excluded, while repeated nonconsecutive itinerary visits remain in order.
 
+Group discovery mirrors `/gtours/all`: it computes the strict future-start boundary from the run clock, applies no `position` or capacity filter, requests 100 cards per page and follows every advertised `pageCount`. Capacity is classified only after capture. A date-level capacity overrides the product capacity when published; the observed API currently publishes only product capacity, so each date uses that explicit product value. Zero-capacity and past dates remain archived with separate choice reasons, while a tour can stay current through an independently eligible sibling date. Fresh completed listing membership prevents an older removed group row from leaking back into publication.
+
 Unknown source facts stay unknown. The unified search adapter resolves only reviewed exact place aliases and separately exposes source-published destination countries as visited regions. An unresolved itinerary stop remains visible as source text but does not become an exact place-filter match.
 
 ## Runtime and private data

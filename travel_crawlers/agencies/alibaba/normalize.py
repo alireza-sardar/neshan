@@ -9,7 +9,7 @@ from travel_crawlers.domain import (AgencyIdentity,AccommodationOption,DateSpec,
 
 AGENCY=AgencyIdentity(id='alibaba',slug='alibaba',name='Alibaba / علی‌بابا',
     website_url='https://www.alibaba.ir/',names_by_language={'fa':'علی‌بابا'})
-VERSION='alibaba-normalizer-4'
+VERSION='alibaba-normalizer-5'
 FA_DIGITS=str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹')
 
 
@@ -88,17 +88,29 @@ def _group(raw,now):
     if returns and route_names and route_names[-1]=='تهران':stops=stops[:-1]
     departures=[];offers=[]
     local_today=now.date()
-    available_dates=[]
+    available_dates=[];future_dates=[];departure_rejections={}
     for departure in data['departures']:
         start,end=_date(departure['start']),_date(departure['end'])
         did=key+':departure:'+departure['id']
-        status='available' if start and date.fromisoformat(start.iso_date)>=local_today else 'expired'
-        nights=(date.fromisoformat(end.iso_date)-date.fromisoformat(start.iso_date)).days if start and end else None
+        capacity=departure.get('capacity') if isinstance(departure.get('capacity'),int) else data['capacity']
+        date_reasons=[]
+        valid_dates=bool(start and end and date.fromisoformat(end.iso_date)>=date.fromisoformat(start.iso_date))
+        if not valid_dates:date_reasons.append('invalid_departure_date')
+        elif date.fromisoformat(start.iso_date)<local_today:date_reasons.append('past_departure')
+        if capacity==0:date_reasons.append('sold_out_zero_capacity')
+        elif not isinstance(capacity,int) or capacity<0:date_reasons.append('capacity_unknown')
+        if not any(rate['components'] for rate in departure['prices']):date_reasons.append('departure_price_missing')
+        status='sold_out' if 'sold_out_zero_capacity' in date_reasons else ('expired' if 'past_departure' in date_reasons else
+            ('available' if not date_reasons else 'unknown'))
+        departure_rejections[departure['id']]=date_reasons
+        if valid_dates and date.fromisoformat(start.iso_date)>=local_today:future_dates.append((departure,date_reasons))
+        nights=(date.fromisoformat(end.iso_date)-date.fromisoformat(start.iso_date)).days if valid_dates else None
         duration=Duration(days=nights+1 if nights is not None else None,nights=nights,
             original_text=f'{nights+1} روز و {nights} شب' if nights is not None else None)
         departures.append(DepartureOption(id=did,tour_id=key,source_departure_id=departure['id'],
-            schedule_type='fixed',start=start,end=end,duration=duration,availability_status=status,
-            maximum_participants=data['capacity'] if isinstance(data['capacity'],int) and data['capacity']>0 else None,**common))
+            schedule_type='fixed',start=start,end=end if valid_dates else None,duration=duration,availability_status=status,
+            maximum_participants=capacity if isinstance(capacity,int) and capacity>0 else None,
+            extra_attributes={'qualification':date_reasons,'source_capacity':capacity},**common))
         if status=='available':available_dates.append(departure)
         for rate in departure['prices']:
             oid=key+':offer:'+departure['id']+':'+rate['id']
@@ -110,7 +122,7 @@ def _group(raw,now):
             line=PriceLine(id=oid+':line',offer_id=oid,traveler_category=_traveler(rate),
                 age_min=rate['age_min'],age_max=rate['age_max'],room_occupancy=_occupancy(rate['label']),
                 charge_basis='per_person',components=components,original_label=rate['label'],source_ids=[source_id])
-            current=status=='available' and bool(components) and data['capacity'] not in (None,0)
+            current=status=='available' and bool(components)
             offers.append(Offer(id=oid,tour_id=key,source_offer_id=rate['id'],departure_scope='specified',
                 departure_ids=[did],price_kind='indicative' if components else 'unknown',
                 price_completeness='complete' if components else 'unknown',price_lines=[line],
@@ -119,7 +131,8 @@ def _group(raw,now):
                 valid_until=departure['end'],price_observed_at=raw.observed_at,booking_url=source_url if current else None,
                 booking_method='source_passenger_selection' if current else None,requires_confirmation=True,
                 extra_attributes={'display_label':rate['label'],
-                    'booking_signal':'future populated rate and nonzero source capacity; remaining seats not published'},**common))
+                    'booking_signal':'future populated rate and positive source capacity; remaining seats not published',
+                    'qualification':date_reasons},**common))
             ev(oid,'price_lines',rate,f'group_tour_dates[{departure["id"]}].prices[{rate["id"]}]')
     # Product duration follows the longest exact departure; source_duration is nights in observed API.
     exact=[x.duration for x in departures if x.duration.days is not None]
@@ -161,7 +174,11 @@ def _group(raw,now):
     if not origin:reasons.append('unknown_exact_origin')
     if not stops:reasons.append('unknown_ordered_stops')
     if not data['transport_description'] or mode=='unknown':reasons.append('unknown_transport')
-    if not available_dates:reasons.append('no_future_fixed_departure')
+    if not future_dates:reasons.append('no_future_fixed_departure')
+    if future_dates and all('sold_out_zero_capacity' in row_reasons for _,row_reasons in future_dates):
+        reasons.append('sold_out_all_future_departures')
+    if future_dates and all('departure_price_missing' in row_reasons for _,row_reasons in future_dates):
+        reasons.append('no_priced_future_departure')
     if not any(o.booking_method for o in offers):reasons.append('no_enabled_booking_choice')
     if data['source_duration'] and data['source_duration']>0 and not stays:reasons.append('unknown_accommodation_ownership')
     current=not reasons
@@ -176,7 +193,8 @@ def _group(raw,now):
         group_or_private='group',guided=True,group_size_max=data['capacity'] if isinstance(data['capacity'],int) and data['capacity']>0 else None,
         itinerary=itinerary,publication_status='listed',listing_visibility='visible',currently_offered=current,
         listing_checked_at=raw.observed_at,current_listing_urls=[listing_url] if current else [],source_updated_at=data['updated_at'],
-        extra_attributes={'qualification':reasons,'review_status':data['review_status'],'source_family':'group'},**common)
+        extra_attributes={'qualification':reasons,'review_status':data['review_status'],'source_family':'group',
+            'departure_rejections':departure_rejections},**common)
     ev(key,'currently_offered',{'departures':len(available_dates),'capacity':data['capacity']},'group_tour_dates','derived')
     return NormalizedTourBundle(agency=AGENCY,product=product,departures=departures,hotels=hotels,
         accommodation_options=accommodations,transport_options=transport,offers=offers,sources=[source],evidence=evidence)

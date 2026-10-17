@@ -14,6 +14,7 @@ Alibaba's qualification audit found anonymous dated hotel-package search and pub
 - Treat non-guaranteed package prices as momentary and changeable, retain their observation/expiry provenance, and verify whether group-tour price components carry any equivalent guarantee claim.
 - Account for every rejected package result with a source-specific reason instead of silently dropping malformed rows.
 - Persist exact fresh result-window membership so historical hotel rows remain auditable without re-entering current publication after they disappear from a refreshed response.
+- Mirror the public all-group-tours future-date query without position/capacity prefilters, paginate every advertised API page, and classify each tour/date locally so zero-capacity and past choices remain archived with explicit reasons.
 - Add an agency-owned search adapter and default-off ALIBABA_TOURS_ENABLED gate; stage a private unified Tours preview only.
 - Record independent parked operator-CDP observations, bounded crawl measurements and source limitations.
 

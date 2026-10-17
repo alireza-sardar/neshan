@@ -20,13 +20,14 @@ from .scope import (CHUNK,GROUP_API,ORIGIN,PACKAGE_ROUTES,PACKAGE_SEEDS,PACKAGE_
 from .store import Store
 
 
-GROUP_PARAMS={
-    'filters[$and][0][filters[group_tour_dates][start][$gt]]':datetime.now(timezone.utc).date().isoformat(),
-    'filters[$and][1][filters[$and]][0][[position][$lte]]':'100',
-    'filters[$and][1][filters[$and]][1][[capacity][$ne]]':'0',
-    'populate':'album.image,group_tour_categories,sidebar,group_tour_destinations,group_tour_dates,group_tour_dates.prices,group_tour_dates.prices.priceItem',
-    'sort[0]':'position:asc','pagination[pageSize]':'100','pagination[page]':'1','locale':'ab'}
+GROUP_POPULATE='album.image,group_tour_categories,sidebar,group_tour_dates.prices,group_tour_dates.prices.priceItem,group_tour_dates,group_tour_destinations'
 DETAIL_POPULATE='redirect,album.image,sidebar,content.image,content.tileBlock,content.firstTable,group_tour_categories,group_tour_destinations,group_tour_dates,group_tour_dates.prices,group_tour_dates.prices.priceItem,content.secondTable'
+
+
+def group_params(now,page=1):
+    """Mirror /gtours/all: future membership only; classify capacity after capture."""
+    return {'filters[$and][0][filters[group_tour_dates][start][$gt]]':now.date().isoformat(),
+        'populate':GROUP_POPULATE,'pagination[pageSize]':'100','pagination[page]':str(page),'locale':'ab'}
 
 
 def bind_package_route(context,origin,destination,origin_name,destination_name):
@@ -51,6 +52,8 @@ class AlibabaCrawler(BaseTravelCrawler):
         self.now=now
         self.discovery_complete=False
         self.package_count=self.group_count=0
+        self.group_listing_counts={'source_items':0,'pages':0,'accepted_items':0,'rejected_items':0}
+        self.group_rejection_reasons={}
         self.package_window_counts={'planned':0,'complete':0,'empty':0,'failed':0,'deferred':0,
             'source_items':0,'accepted_items':0,'rejected_items':0}
         self.package_rejection_reasons={}
@@ -97,13 +100,37 @@ class AlibabaCrawler(BaseTravelCrawler):
                 store.finish(kind,url,{},utc(),str(exc) if isinstance(exc,SourceError) else type(exc).__name__)
 
     async def _groups(self,store):
-        document,_=await self._json(GROUP_API+'?'+urlencode(GROUP_PARAMS))
-        meta=document.get('meta',{}).get('pagination',{})
-        if meta.get('pageCount')!=1 or meta.get('total')!=len(document.get('data') or []):
-            raise SourceError('group_pagination_incomplete')
-        for card in document.get('data') or []:
+        now=self.now or datetime.now(timezone.utc)
+        listing_key=now.date().isoformat()
+        store.add('group_listing',listing_key,ORIGIN+'/gtours/all')
+        cards=[];page=1;expected_pages=expected_total=None
+        while True:
+            document,_=await self._json(GROUP_API+'?'+urlencode(group_params(now,page)))
+            meta=document.get('meta',{}).get('pagination',{})
+            rows=document.get('data')
+            if not isinstance(rows,list):raise SourceError('group_listing_schema_drift')
+            try:current_page=int(meta['page']);page_count=int(meta['pageCount']);total=int(meta['total'])
+            except (KeyError,TypeError,ValueError):raise SourceError('group_pagination_missing') from None
+            if current_page!=page or page_count<1 or total<0:raise SourceError('group_pagination_drift')
+            if expected_pages is None:expected_pages,expected_total=page_count,total
+            elif (page_count,total)!=(expected_pages,expected_total):raise SourceError('group_pagination_drift')
+            cards.extend(rows);self.group_listing_counts['pages']+=1
+            if page>=page_count:break
+            page+=1
+        if len(cards)!=expected_total:raise SourceError('group_pagination_incomplete')
+        seen=set();accepted=[];rejected={}
+        for index,card in enumerate(cards):
             attrs=card.get('attributes') or {};slug=attrs.get('slug')
-            if not slug:continue
+            card_id=str(card.get('id') or '')
+            if not slug or not card_id or card_id in seen:
+                reason='group_listing_identity_missing' if not slug or not card_id else 'group_listing_duplicate'
+                rejected[reason]=rejected.get(reason,0)+1
+                self.group_rejection_reasons[reason]=self.group_rejection_reasons.get(reason,0)+1
+                key='group-rejected:'+str(card_id or index)
+                store.save(key,'group_rejected',ORIGIN+'/gtours/all',{'version':'alibaba-api-1',
+                    'family':'group_rejected','reason':reason,'item':card},utc());store.decision(key,[reason])
+                continue
+            seen.add(card_id)
             categories=(attrs.get('group_tour_categories') or {}).get('data') or []
             category=next((str((x.get('attributes') or {}).get('slug') or '').strip('/') for x in categories
                 if (x.get('attributes') or {}).get('slug')), 'days-tours')
@@ -111,9 +138,22 @@ class AlibabaCrawler(BaseTravelCrawler):
             url=f'{ORIGIN}/gtour/{category}/{region}/pdp/{str(slug).strip("/")}'
             params={'filters[slug][$eq]':slug,'populate':DETAIL_POPULATE,'locale':'ab'}
             detail,_=await self._json(GROUP_API+'?'+urlencode(params))
-            record=group_record(detail)
+            try:record=group_record(detail)
+            except ValueError as exc:
+                reason=str(exc) or 'group_detail_invalid'
+                rejected[reason]=rejected.get(reason,0)+1
+                self.group_rejection_reasons[reason]=self.group_rejection_reasons.get(reason,0)+1
+                key='group-rejected:'+card_id
+                store.save(key,'group_rejected',url,{'version':'alibaba-api-1','family':'group_rejected',
+                    'reason':reason,'item':card},utc());store.decision(key,[reason]);continue
             store.save('group:'+record['source_id'],'group',url,record,utc())
-            self.group_count+=1
+            accepted.append('group:'+record['source_id']);self.group_count+=1
+        self.group_listing_counts.update(source_items=len(cards),accepted_items=len(accepted),
+            rejected_items=sum(rejected.values()))
+        if len(accepted)+sum(rejected.values())!=len(cards):raise SourceError('group_listing_reconciliation_failed')
+        store.finish('group_listing',listing_key,{'state':'complete','source_items':len(cards),
+            'items':len(accepted),'rejected':sum(rejected.values()),'rejection_reasons':rejected,
+            'pages':expected_pages,'unit_ids':accepted},utc())
 
     async def _package_result(self,store,seed,start=None,end=None,rooms='2'):
         origin,destination,origin_name,destination_name=seed
@@ -314,7 +354,15 @@ class AlibabaCrawler(BaseTravelCrawler):
         requested={source_url(x) for x in scope.urls}
         groups={};self.package_group_rows={}
         current_package_ids=set()
+        current_group_ids=set()
         now=self.now or datetime.now(timezone.utc)
+        for listing in self._store().frontiers('group_listing'):
+            payload=listing.get('payload') or {}
+            if listing['status']!='complete' or payload.get('state')!='complete':continue
+            try:checked=datetime.fromisoformat(str(listing.get('checked_at')).replace('Z','+00:00'))
+            except (TypeError,ValueError):continue
+            if checked.tzinfo is not None and 0<=(now-checked).total_seconds()<=86400:
+                current_group_ids.update(payload.get('unit_ids') or [])
         for window in self._store().frontiers('package_window'):
             payload=window.get('payload') or {}
             if window['status']!='complete' or payload.get('state')!='complete':continue
@@ -326,6 +374,7 @@ class AlibabaCrawler(BaseTravelCrawler):
         for row in self._store().rows():
             if requested and row['url'] not in requested:continue
             if row['kind']=='group':
+                if row['id'] not in current_group_ids:continue
                 yield TourReference(id='alibaba:'+row['id'],agency_id='alibaba',source_url=row['url'],
                     source_kind='api',source_key=row['id'])
                 continue
@@ -376,11 +425,15 @@ class AlibabaCrawler(BaseTravelCrawler):
             return self.validate(merge_package_bundles(bundles))
         bundle=self.validate(normalize(observation,now=self.now))
         self._store().decision(observation.reference.source_key,bundle.product.extra_attributes['qualification'])
+        if observation.reference.source_key.startswith('group:'):
+            self._store().choice_decisions(observation.reference.source_key,
+                {str(item.source_departure_id):item.extra_attributes.get('qualification',[]) for item in bundle.departures})
         return bundle
 
     def coverage(self):
         return {'scope':'reviewed group API plus exact source-owned routes and bounded 30-day timetable cohort',
             'discovery_complete':self.discovery_complete,'group_records':self.group_count,'package_records':self.package_count,
+            'group_listing':self.group_listing_counts,'group_rejection_reasons':self.group_rejection_reasons,
             'package_routes':self.package_route_counts,'package_windows':self.package_window_counts,
             'package_rejection_reasons':self.package_rejection_reasons,
             'incomplete_package_windows':self.package_window_counts['failed']>0 or self.package_route_counts['failed']>0,

@@ -28,6 +28,11 @@ The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and captur
 - **THEN** that row SHALL remain available as historical archive evidence
 - **AND** current catalog discovery SHALL use only the exact member identifiers owned by fresh completed windows with unexpired price contexts
 
+#### Scenario: Public all-group listing membership
+- **WHEN** the provider refreshes Alibaba group tours
+- **THEN** it derives the future-date filter from the run clock, applies no position or capacity exclusion to discovery, and fetches every page advertised by the API pagination metadata
+- **AND** source rows excluded from current publication remain archived with classifier reasons
+
 ### Requirement: Source-owned dated normalization
 The provider SHALL emit validated NormalizedTourBundles preserving exact origins, authored ordered visits, offer-owned hotels and dates, traveler price basis, decimal strings and separate source currencies. Missing or conflicting facts SHALL remain explicit and unsupported live quotes SHALL stay unsupported.
 
@@ -85,6 +90,11 @@ Only fresh positively evidenced future dated offers with an enabled matching boo
 #### Scenario: Date-specific negative override
 - **WHEN** one dated choice is sold out or expired and a sibling choice is future and enabled
 - **THEN** only the independently positive sibling can qualify
+
+#### Scenario: Group capacity is classified after capture
+- **WHEN** a captured group tour or one of its dated choices has explicit zero capacity
+- **THEN** that choice is retained as sold out with an explicit reason rather than hidden by the listing query
+- **AND** a sibling future date with positive capacity and populated prices may qualify independently
 
 ### Requirement: Gated agency-neutral preview
 The provider SHALL supply a reviewed Persian display name and agency-owned search adapter with honest filter support. ALIBABA_TOURS_ENABLED SHALL default off. Integration verification SHALL use a private staged catalog and the existing generic unified Tours UI without production mutations.

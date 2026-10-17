@@ -9,7 +9,7 @@ Observed 2026-10-17 through an owned, immediately parked Playwright context atta
 | Tours hub | 4,487 rendered text characters and 39 tour links |
 | Isfahan → Kish dated package | exact 30 Mehr–4 Aban UI, 2 travelers / 1 room, hotel choices, public chunk/result request chain; completed API result contained 65 hotel candidates |
 | Russia group tour | two exact future date choices, passenger selection, ordered program/stays/transport, IRR 589,000,000 + USD 1,590 adult double-sharing components |
-| Group APIs | current listing query filtered future starts and nonzero capacity; public detail response owned dates, nested rates, price items, program and tables |
+| Group APIs | `/gtours/all` sent only a strict future-start filter with page size 100; the crawler's former position/capacity clauses were not page behavior. Public detail responses own dates, nested rates, price items, program and tables. |
 
 No cookie, authorization value or transient search key is retained here. Two qualification-audit route windows with zero results confirmed that a route shell is not availability.
 
@@ -114,3 +114,26 @@ All 8,614 retained package rows reported `isPriceGuaranteed=false`; the archive 
 The refreshed private multi-agency preview contains 841 current Alibaba search results. In both themes the default top 20 remained Alibaba 9 / Tahagasht 8 / Dalahoo 3, and Istanbul remained Alibaba 13 / Tahagasht 7. The owned parked CDP pass made 34 successful API responses, preserved all operator tabs, took 20.49 seconds / 0.43 process CPU seconds / 46,280 KiB peak RSS, and refreshed 18 screenshots under `var/health/alibaba-front/`.
 
 Final verification after the membership correction: 56 focused Python tests passed, the unified Tours JavaScript suite passed, the full baseline passed 549 tests with one optional attached-DOM test skipped, the active change validated strictly, and all 29 canonical specs validated strictly.
+
+## All-group-tours reconciliation
+
+On 2026-10-17 an owned immediately parked 390 px Playwright context re-opened `https://www.alibaba.ir/gtours/all`. The rendered page showed `تعداد تورهای فعال : 37`. Its single public `/api/group-tours` response used only `filters[$and][0][filters[group_tour_dates][start][$gt]]=2026-10-17`, `pagination[pageSize]=100`, page 1 and the public populate/locale fields; pagination reported page 1 of 1 and total 37. No position, capacity, cookie or authorization condition was present. The five formerly omitted `position=null` cards had positive product capacities of 20–25 and future dated prices. Their full narrative programs were reviewed and added to the deterministic route review registry; all five now pass the source-quality gate.
+
+The collector now derives the date per refresh from `self.now`, follows every advertised page, retains exact fresh listing membership, and archives listing/detail parse rejects rather than skipping them. Date classification uses an explicit date capacity when present and otherwise the source's product capacity. The observed 37-card cohort had capacities `{10: 5, 15: 1, 20: 28, 25: 3}` and no zero/unknown capacity. Across 91 captured date rows, 81 future choices were eligible and 10 past choices were retained with `past_departure`; none were sold out. The archive has a separate `choice_decisions` ledger so a rejected sibling date remains auditable even when its product has another current date. Fixture regressions exercise explicit zero capacity, mixed eligible/sold-out siblings, past dates, null position, injected-clock freshness and multi-page collection.
+
+Publication reconciliation is exact for the observed page cohort:
+
+| stage | products | reason |
+|---|---:|---|
+| page/API active membership captured | 37 | source future-date membership |
+| provider listing/detail parse rejects | 0 | — |
+| normalized current products | 25 | pass all mandatory source-quality fields |
+| normalized noncurrent products | 12 | retained, not published |
+
+The 12 product rejects have overlapping reasons: `unknown_exact_origin` 10, `unknown_accommodation_ownership` 4 and `unknown_ordered_stops` 2. Thus `37 - 12 = 25` published group products. These are project quality-gate rejections rather than Alibaba availability claims. The five `position=null` products are all among the 25 current products.
+
+The fresh group-only HTTP capture used 40 requests (one listing page, 37 details, robots and sitemap), 2,026,278 decoded bytes, concurrency/pool 1, no retry, 37.081 seconds crawler wall time, 0.237 process CPU seconds and 67,068 KiB process `VmHWM` (GNU time independently measured 37.61 seconds, 0.75 CPU seconds and 65,792 KiB maximum RSS). Offline normalization made zero requests, discovered/saved all 37 bundles with zero failures, and recorded 25 current / 12 noncurrent products plus 81 eligible / 10 rejected dated choices.
+
+The private catalog preview was updated only from this private archive. Alibaba search now contains 869 results; the five newly covered products are searchable, including `قلعه رودخان و مرداب سراوان`. The owned parked CDP pass made 38 successful v2 responses, preserved all operator tabs, and refreshed 20 light/dark screenshots under `var/health/alibaba-front/`, including `group-null-position-390-light.png` and `group-null-position-390-dark.png`. Default top 20 remains Alibaba 9 / Tahagasht 8 / Dalahoo 3; Istanbul remains Alibaba 13 / Tahagasht 7.
+
+Final checks for this correction: 61 focused Alibaba/scheduler/v2 tests passed; the complete baseline passed 554 tests with one optional attached-DOM test skipped; strict validation passed for the active change and all 29 canonical specs. The final UI pass took 17.45 seconds, 0.44 process CPU seconds and 46,988 KiB peak RSS.
