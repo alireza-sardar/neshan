@@ -9,7 +9,7 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-7'
+VERSION = 'offer-search-8'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,

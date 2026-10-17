@@ -1,9 +1,11 @@
 [Unit]
-Description=Refresh current Tahagasht, Arand and Dalahoo tour listings
+Description=Refresh current Tahagasht, Arand, Dalahoo and Narvan tour listings
 After=network-online.target
 
 [Service]
 Type=oneshot
+Environment=ARAND_TOURS_ENABLED=1
+Environment=NARVAN_TOURS_ENABLED=1
 WorkingDirectory=/home/sapo/Desktop/Finabce/other_projects/neshan
 ExecStart=/home/sapo/Desktop/Finabce/other_projects/neshan/.venv/bin/python /home/sapo/Desktop/Finabce/other_projects/neshan/scripts/refresh_telegram_tours.py
 TimeoutStartSec=45min

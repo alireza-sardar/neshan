@@ -105,11 +105,17 @@ A new agency must not add work to this boot path.
   evidence; publication is not inventory confirmation. Failed or stale agencies get typed `warnings`; healthy
   agencies remain visible. Reconcile `current_bundle` product IDs with eligible projected offer IDs and explain
   timing differences.
+- For sources with short-lived listing evidence, define a bounded recurring refresh before publication. Reuse a
+  reviewed listed cohort with explicit request/time/pacing limits, isolate each agency's failure, and fail visibly
+  if the cohort is missing or exceeds its bound. Keep new-tour inventory a separate reviewed operation.
 - Preserve a source-owned agency registration channel as generic offer `booking.method`, `channel` and
   `requires_confirmation` facts only when a per-tour CTA and fresh positive product evidence support it. Map
   `on_request` capacity to the shared «ثبت‌نام از طریق تلگرام · نیاز به تأیید ظرفیت» label, with no agency branch,
   contact identifier or confirmed-seat claim. Keep unknown price basis indicative and noncomparable; preserve
   source price text, currency and separate extras. Verify this behavior through the projection and UI.
+- Source geographic icons can describe destination context rather than departure. Read the owning label/
+  narrative; keep ambiguous city/province meanings unknown. Resolve a meeting point only by an exact reviewed
+  same-agency phrase with explicit city evidence, never an address substring or return-city inference.
 
 ## Extend the indexed API and prove the common UI
 
@@ -140,6 +146,10 @@ A new agency must not add work to this boot path.
   only within agency + tour when their displayed origin/price/hotel facts agree; date variants remain selectable,
   while genuinely different offers stay separate. Detail radio cards for fewer than eight choices retain full
   price-kind labels; consolidate identical choices with an explanatory note and preserve backend offer IDs.
+- Compact only consecutive repeated display names in the route summary; expanded stops and grouping data retain
+  the complete source order and nonconsecutive returns. Suppress an on-request badge only when its confirmation
+  message already appears in the generic booking line; distinct limited/sold-out statuses remain visible.
+  Result agency totals come from positive filtered `agency_counts`, including later pages, rather than meta size.
 - Quote controls appear only when the selected offer has both `capabilities.live_quote` and
   `quote_inputs.supported`. The label is «استعلام آنی». Use one Jalali outbound/return range, ISO request values,
   offer-owned date/night bounds and Persian displayed digits accepting Persian/Arabic/Latin input. Keep the

@@ -95,8 +95,8 @@ Exact date filters still require a published date with a known year. All price,
 date and capacity claims retain source timestamps and require agency confirmation.
 
 The repository's [refresh timer](../systemd/neshan-tour-refresh.timer) and
-[service](../systemd/neshan-tour-refresh.service) cover Tahagasht, Arand and
-Dalahoo. The timer runs on a six-hour wall-clock schedule and within about
+[service](../systemd/neshan-tour-refresh.service) cover Tahagasht, Arand,
+Dalahoo and Narvan. The timer runs on a six-hour wall-clock schedule and within about
 seven minutes after boot (five minutes plus up to two minutes of jitter).
 `Persistent=true` catches a missed calendar run after downtime. The refresh
 script holds a nonblocking lock, so overlapping activations cannot run two
@@ -104,6 +104,16 @@ crawls. It uses bounded pooled HTTP collection, defers when Maps searches are
 active, and reports each agency independently. Opening the app does not start
 a crawler. If updates fail, stale tours expire from the app after 24 hours;
 raw archives remain available internally.
+
+Narvan's scheduled step is registry-gated and refreshes only the reviewed visible
+catalog cohort (1–60 source URLs), using two aggregate listings and at most 60
+details. It makes at most 80 HTTP requests in 300 seconds with 0.8-second
+pacing. The present 29-URL cohort has a 31-request ceiling per run, or 124
+requests per day at four runs. A missing or oversized cohort reports a Narvan
+failure independently; new tour discovery uses a separately reviewed bounded
+inventory run. The installed refresh service must set
+`NARVAN_TOURS_ENABLED=1` when Narvan is published, as the repository unit does;
+the Telegram service also needs that flag in its protected environment.
 
 The Telegram deployment script does not install the refresh units. The
 controller installs the reviewed repository files into
