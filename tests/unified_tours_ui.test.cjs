@@ -30,6 +30,7 @@ async function main(){
   assert.equal(core.money({kind:'exact',original:{amount:'123',currency:'IRR'}}),'۱۲٫۳ تومان');
   const mixed={kind:'from',original:null,components:[{amount:'2050000000',currency:'IRR'},{amount:'1295',currency:'USD'}],additional_costs:[{type:'visa',amount:'45',currency:'USD',status:'known'}]};
   assert.deepEqual(core.priceParts(mixed),['۲۰۵٬۰۰۰٬۰۰۰ تومان','۱٬۲۹۵ دلار']);
+  assert.deepEqual(core.priceParts({...mixed,components:[...mixed.components].reverse()}),['۲۰۵٬۰۰۰٬۰۰۰ تومان','۱٬۲۹۵ دلار']);
   assert.equal(core.money(mixed),'\u2067۲۰۵٬۰۰۰٬۰۰۰ تومان\u2069 + \u2067۱٬۲۹۵ دلار\u2069');
   assert.equal(core.priceLabel(mixed),'از');
   assert.equal(core.extraCostText(mixed),'هزینهٔ جدا: ۴۵ دلار ویزا');
@@ -54,6 +55,10 @@ async function main(){
   assert.deepEqual(eco.stays.map(x=>[x.hotel.name,x.nights]),[['kije place',null]]);
   assert.deepEqual(five.roomRates,[{label:'اتاق 2 تخته (هر نفر)',amounts:['۱٬۵۵۰ دلار']}]);
   assert.deepEqual(eco.roomRates,[{label:'اتاق دو تخته هر نفر',amounts:['۱٬۲۹۵ دلار']}]);
+  const ordered=core.selectedOfferFacts({published_offers:[{id:'mixed',price_lines:[{original_label:'اتاق دوتخته',components:[
+    {amount_status:'known',amount_decimal:'1590',currency_code:'USD'},
+    {amount_status:'known',amount_decimal:'589000000',currency_code:'IRR'}]}]}]},{offer_id:'mixed'});
+  assert.deepEqual(ordered.roomRates,[{label:'اتاق دوتخته',amounts:['۵۸٬۹۰۰٬۰۰۰ تومان','۱٬۵۹۰ دلار']}]);
   const unavailable=core.selectedOfferFacts({published_offers:[{id:'offer:one',price_lines:[
     {original_label:'کودک ۲~۴ سال (بدون تخت)',components:[{amount_status:'unavailable',original_amount_text:'امکان ثبت نام نیست'}]}]}]},
     {offer_id:'offer:one'});
@@ -158,6 +163,7 @@ async function main(){
   assert.deepEqual(core.distinctDetailChoices([groupSeed,twin],twin.offer_id),{choices:[twin],similar:true});
   assert.equal(core.distinctDetailChoices([groupSeed,{...twin,hotel:{name_fa:'هتل دیگر'}}],groupSeed.offer_id).choices.length,2);
   assert.equal(core.distinctDetailChoices([groupSeed,otherDate],groupSeed.offer_id).choices.length,2);
+  assert.equal(core.distinctDetailChoices([groupSeed,{...twin,offer_label:'بزرگسال در اتاق یک تخته'}],groupSeed.offer_id).choices.length,2);
   const state=core.state({agency_ids:['dalahoo'],match_mode:'strict',destination_ids:['place:thr']});
   assert.deepEqual(core.fromHash(core.hashState(state)).agency_ids,['dalahoo']);
   assert.equal(core.fromHash('#tours?state=%ZZ').match_mode,'relaxed');

@@ -24,7 +24,8 @@
     if (!price || price.kind==='quote_required') return [];
     const original=amountText(price.original);
     if(original)return [original];
-    const components=(Array.isArray(price.components)?price.components:[]).map(amountText);
+    const order={IRR:0,USD:1,EUR:2};
+    const components=(Array.isArray(price.components)?price.components:[]).slice().sort((a,b)=>(order[a?.currency]??99)-(order[b?.currency]??99)||String(a?.currency||'').localeCompare(String(b?.currency||''))).map(amountText);
     return components.length&&components.every(Boolean)?components:[];
   }
   function money(price) {
@@ -138,8 +139,9 @@
     const accommodation=(detail.accommodation_options||[]).find(x=>x.id===owned.accommodation_option_id);
     const hotelById=new Map((detail.hotels||[]).map(x=>[x.id,x]));
     const stays=(accommodation?.stay_items||[]).map(x=>({hotel:hotelById.get(x.hotel_id),nights:x.nights})).filter(x=>x.hotel);
+    const order={IRR:0,USD:1,EUR:2};
     const roomRates=(owned.price_lines||[]).map(line=>({label:line.original_label||'',
-      amounts:(line.components||[]).map(x=>x.amount_status==='known'?amountText({amount:x.amount_decimal,currency:x.currency_code}):
+      amounts:(line.components||[]).slice().sort((a,b)=>(order[a?.currency_code]??99)-(order[b?.currency_code]??99)||String(a?.currency_code||'').localeCompare(String(b?.currency_code||''))).map(x=>x.amount_status==='known'?amountText({amount:x.amount_decimal,currency:x.currency_code}):
         x.amount_status==='unavailable'?(x.original_amount_text||'قابل ثبت‌نام نیست'):null).filter(Boolean)}))
       .filter(x=>x.label&&x.amounts.length);
     return {stays,roomRates,hasOwnedAccommodation:!!accommodation};

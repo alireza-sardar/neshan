@@ -11,12 +11,20 @@ The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and captur
 - **WHEN** a route search fails or returns zero hotel results for an explicit date window
 - **THEN** the failure remains distinguishable from a successful empty window and neither certifies other dates or routes
 
+#### Scenario: Rolling production cohort
+- **WHEN** the enabled scheduled refresh runs
+- **THEN** it checks the current group page and two exact four-night windows at 14 and 28 days for each reviewed Isfahan–Kish, Tehran–Istanbul and Tehran–Dubai route, within the documented single-flight request/time/pacing bounds
+
 ### Requirement: Source-owned dated normalization
 The provider SHALL emit validated NormalizedTourBundles preserving exact origins, authored ordered visits, offer-owned hotels and dates, traveler price basis, decimal strings and separate source currencies. Missing or conflicting facts SHALL remain explicit and unsupported live quotes SHALL stay unsupported.
 
 #### Scenario: Mixed-currency group fare
 - **WHEN** a date and occupancy row contains an IRR component and a USD component
 - **THEN** both components remain attached to that same choice without conversion, summation across currencies or a fabricated comparable total
+
+#### Scenario: Occupancy choices remain distinguishable
+- **WHEN** two offers own the same departure but different source rate labels such as adult double and adult single
+- **THEN** each offer exposes that source label to search detail and no hotel, board or other difference is invented
 
 #### Scenario: Hotel result ownership
 - **WHEN** two hotel-result rows share a dated route search

@@ -122,6 +122,23 @@ class TourRefreshDeploymentTests(unittest.TestCase):
             self.assertEqual(json.loads(output.getvalue()), {
                 "status": "partial_failure", "agencies": {"tahagasht": "refreshed", "dalahoo": "source_failed"}})
 
+    def test_alibaba_refresh_is_default_off_and_uses_reviewed_bounds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            calls=[]
+            def agency(slug):
+                return SimpleNamespace(tours_enabled=slug=='alibaba')
+            with patch.object(refresh,'ROOT',Path(directory)), \
+                 patch.object(refresh,'get_agency',side_effect=agency), \
+                 patch.object(refresh.subprocess,'run',side_effect=lambda command,**_kwargs:(calls.append(command) or SimpleNamespace(returncode=0))), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                refresh.main()
+            self.assertEqual(len(calls),3)
+            command=calls[-1]
+            self.assertIn('travel_crawlers.agencies.alibaba.cli',command)
+            self.assertEqual(command[command.index('--max-requests')+1],'160')
+            self.assertEqual(command[command.index('--seconds')+1],'600')
+            self.assertEqual(command[command.index('--delay')+1],'0.9')
+
     def test_disabled_dalahoo_leaves_tahagasht_and_arand_commands_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:
             def agency(slug):

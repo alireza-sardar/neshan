@@ -13,7 +13,7 @@ from travel_crawlers.domain import CrawlerCapabilities,RawTourObservation,TourRe
 from .extract import group_record,package_context,package_record
 from .http import Client,SourceError
 from .normalize import AGENCY,VERSION,normalize
-from .scope import CHUNK,GROUP_API,ORIGIN,PACKAGE_ROUTE,RESULT,clean_detail,source_url
+from .scope import CHUNK,GROUP_API,ORIGIN,PACKAGE_ROUTES,RESULT,package_windows,source_url
 from .store import Store
 
 
@@ -24,6 +24,12 @@ GROUP_PARAMS={
     'populate':'album.image,group_tour_categories,sidebar,group_tour_destinations,group_tour_dates,group_tour_dates.prices,group_tour_dates.prices.priceItem',
     'sort[0]':'position:asc','pagination[pageSize]':'100','pagination[page]':'1','locale':'ab'}
 DETAIL_POPULATE='redirect,album.image,sidebar,content.image,content.tileBlock,content.firstTable,group_tour_categories,group_tour_destinations,group_tour_dates,group_tour_dates.prices,group_tour_dates.prices.priceItem,content.secondTable'
+
+
+def bind_package_route(context,origin,destination,origin_name,destination_name):
+    if (context.get('origin_slug'),context.get('destination_slug'))!=(origin,destination):
+        raise SourceError('package_search_route_drift')
+    return {**context,'origin_name':origin_name,'destination_name':destination_name}
 
 
 class AlibabaCrawler(BaseTravelCrawler):
@@ -38,6 +44,7 @@ class AlibabaCrawler(BaseTravelCrawler):
         self.now=now
         self.discovery_complete=False
         self.package_count=self.group_count=0
+        self.package_window_counts={'planned':0,'complete':0,'empty':0,'failed':0}
 
     @property
     def agency(self):return AGENCY
@@ -97,22 +104,52 @@ class AlibabaCrawler(BaseTravelCrawler):
             store.save('group:'+record['source_id'],'group',url,record,utc())
             self.group_count+=1
 
-    async def _packages(self,store):
-        chunk,_=await self._json(CHUNK+'?'+urlencode({'origin':'iran-isfahan','destination':'iran-kish_island'}))
-        available=(chunk.get('result') or {}).get('availableSearch') or {}
-        search_key=available.get('searchKey')
-        if not search_key:raise SourceError('package_search_context_missing')
-        result=None
-        for _ in range(6):
-            result,_=await self._json(RESULT+'?'+urlencode({'searchKey':search_key}))
-            if (result.get('result') or {}).get('isFinished'):break
-        context=package_context(chunk,result or {})
-        if context['total_count']!=len(context['items']):raise SourceError('package_result_incomplete')
-        for item in context['items']:
-            try:record=package_record(context,item)
-            except ValueError:continue
-            key='package:'+context['origin_slug']+':'+context['destination_slug']+':'+str(record['hotel']['id'])
-            store.save(key,'package',PACKAGE_ROUTE,record,utc());self.package_count+=1
+    async def _packages(self,store,routes):
+        today=(self.now or datetime.now(timezone.utc)).date()
+        for origin,destination,origin_name,destination_name,start,end,rooms in package_windows(today):
+            route=ORIGIN+'/tour/'+origin+'/'+destination
+            if routes and route not in routes:continue
+            frontier_key=':'.join((origin,destination,start,end,rooms))
+            self.package_window_counts['planned']+=1
+            store.add('package_window',frontier_key,route)
+            try:
+                params={'origin':origin,'destination':destination,'from':start,'to':end,'rooms':rooms}
+                chunk,_=await self._json(CHUNK+'?'+urlencode(params))
+                available=(chunk.get('result') or {}).get('availableSearch') or {}
+                returned=(available.get('origin'),available.get('destination'),str(available.get('from') or '')[:10],
+                    str(available.get('to') or '')[:10],str(available.get('rooms') or ''))
+                if returned!=(origin,destination,start,end,rooms):raise SourceError('package_search_scope_drift')
+                if available.get('hasResult') is False:
+                    store.finish('package_window',frontier_key,{'state':'empty','route':route,'from':start,'to':end,'rooms':rooms},utc())
+                    self.package_window_counts['empty']+=1
+                    continue
+                search_key=available.get('searchKey')
+                if not search_key:raise SourceError('package_search_context_missing')
+                result=None
+                for _ in range(6):
+                    result,_=await self._json(RESULT+'?'+urlencode({'searchKey':search_key}))
+                    if (result.get('result') or {}).get('isFinished'):break
+                result_body=(result or {}).get('result') or {}
+                if result_body.get('isFinished') and result_body.get('hasResult') is False:
+                    store.finish('package_window',frontier_key,{'state':'empty','route':route,'from':start,
+                        'to':end,'rooms':rooms},utc())
+                    self.package_window_counts['empty']+=1
+                    continue
+                context=bind_package_route(package_context(chunk,result or {}),origin,destination,
+                    origin_name,destination_name)
+                if context['total_count']!=len(context['items']):raise SourceError('package_result_incomplete')
+                for item in context['items']:
+                    try:record=package_record(context,item)
+                    except ValueError:continue
+                    key='package:'+':'.join((origin,destination,start,end,rooms,str(record['hotel']['id'])))
+                    store.save(key,'package',route,record,utc());self.package_count+=1
+                store.finish('package_window',frontier_key,{'state':'complete','route':route,'from':start,'to':end,
+                    'rooms':rooms,'items':len(context['items'])},utc())
+                self.package_window_counts['complete']+=1
+            except Exception as exc:
+                store.finish('package_window',frontier_key,{'state':'failed','route':route,'from':start,'to':end,
+                    'rooms':rooms},utc(),str(exc) if isinstance(exc,SourceError) else type(exc).__name__)
+                self.package_window_counts['failed']+=1
 
     async def refresh(self,scope,budget):
         if len(scope.urls)>100 or any(source_url(x) is None for x in scope.urls):
@@ -124,7 +161,8 @@ class AlibabaCrawler(BaseTravelCrawler):
         await self._discovery_graph(store)
         allowed={source_url(x) for x in scope.urls}
         if not allowed or any('/gtour/' in x for x in allowed):await self._groups(store)
-        if not allowed or PACKAGE_ROUTE in allowed:await self._packages(store)
+        package_routes=allowed&PACKAGE_ROUTES
+        if not allowed or package_routes:await self._packages(store,package_routes)
         self.discovery_complete=True
 
     async def discover_tours(self,scope):
@@ -152,8 +190,10 @@ class AlibabaCrawler(BaseTravelCrawler):
         return bundle
 
     def coverage(self):
-        return {'scope':'reviewed current group API page plus one explicit source-default Isfahan-Kish date/party search',
+        return {'scope':'reviewed current group API page plus six rolling reviewed route/date/party searches',
             'discovery_complete':self.discovery_complete,'group_records':self.group_count,'package_records':self.package_count,
+            'package_windows':self.package_window_counts,
+            'incomplete_package_windows':self.package_window_counts['failed']>0,
             'archive':self._store().summary(),'resource_bounds':self.client.metrics(),'live_quotes':'unsupported'}
 
     async def aclose(self):
