@@ -7,7 +7,7 @@ The owner approved Narvan publication on 2026-10-17 after qualification of 26 cu
 - Add source-evidenced Narvan search facts, explicit capabilities and default-off `NARVAN_TOURS_ENABLED` registration.
 - Add a registry-gated, bounded recurring refresh for the listed Narvan cohort so 24-hour listing evidence does not expire after rollout.
 - Verify reviewed destinations through existing places/search APIs, adding narrowly evidenced places only where needed.
-- Polish the generic UI: one Telegram capacity-confirmation line, consecutive route-summary deduplication with the full stop list retained, and positive-result agency counts.
+- Polish the generic UI: one Telegram capacity-confirmation line, consecutive route-summary deduplication with the full stop list retained, positive-result agency counts, and Persian text-query match labels.
 - Stage a SQLite backup plus qualified bundles, rebuild the versioned projection, and verify an isolated real-data preview. Reviewed places change search facts, so writer and reader advance together from offer-search-7 to offer-search-8.
 - Update agc-front integration guidance and provide a concrete deploy/rollback runbook. Keep this change active until controller deployment evidence.
 

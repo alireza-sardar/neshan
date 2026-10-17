@@ -7,7 +7,7 @@
     day_trip:'یک‌روزه',flexible:'مدت انتخابی',
     limited:'ظرفیت محدود',available:'ظرفیت دارد',sold_out:'تکمیل',on_request:'نیاز به تأیید ظرفیت',unknown:'ظرفیت نامشخص',
     origin_city_id:'شهر مبدأ',origin_city:'شهر مبدأ',destination_ids:'مقصد',destination:'مقصد',date:'تاریخ',duration_buckets:'مدت سفر',duration:'مدت سفر',nights:'شب‌ها',
-    trip_kinds:'نوع سفر',trip_kind:'نوع سفر',transport_modes:'حمل‌ونقل',transport:'حمل‌ونقل',meal_plans:'وعدهٔ غذایی',meal_plan:'وعدهٔ غذایی',stars_min:'ستارهٔ هتل',stars:'ستارهٔ هتل',price:'قیمت',availability:'ظرفیت'};
+    trip_kinds:'نوع سفر',trip_kind:'نوع سفر',transport_modes:'حمل‌ونقل',transport:'حمل‌ونقل',meal_plans:'وعدهٔ غذایی',meal_plan:'وعدهٔ غذایی',stars_min:'ستارهٔ هتل',stars:'ستارهٔ هتل',price:'قیمت',availability:'ظرفیت',query:'نام تور'};
   labels['1-3_nights']='۱ تا ۳ شب';labels['4-7_nights']='۴ تا ۷ شب';labels['8+_nights']='۸ شب و بیشتر';labels.unknown='نامشخص';
   const knownFacets={trip_kinds:['package','group_tour','day_trip','other'],duration_buckets:['day_trip','1-3_nights','4-7_nights','8+_nights','flexible','unknown'],
     transport_modes:['flight','train','bus','car','ferry','cruise','walking','other'],meal_plans:['BB','HB','FB','AI','UI','RO'],stars:['5.0','4.0','3.0','2.0','1.0'],availability:['available','limited','sold_out','on_request','unknown']};

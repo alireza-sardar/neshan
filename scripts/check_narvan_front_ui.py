@@ -8,7 +8,9 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path.home()/'.claude/tools'))
 from playwright.async_api import async_playwright
+from cdp_small_window import small_page
 from neshan_transport import BrowserLane
 from travel_crawlers.core.browser import validate_cdp_url
 
@@ -27,9 +29,8 @@ async def run(url, out):
         async with async_playwright() as pw:
             browser = await pw.chromium.connect_over_cdp(CDP)
             existing = [p for c in browser.contexts for p in c.pages]
-            context = await browser.new_context(viewport={'width':390,'height':844})
+            context, page = await small_page(browser, viewport={'width':390,'height':844})
             try:
-                page = await context.new_page()
                 page.set_default_timeout(15000)
                 def response_seen(response):
                     p = urlsplit(response.url)
@@ -64,6 +65,8 @@ async def run(url, out):
                     for name, query in [('domestic','خلخال'),('cart','کلاردشت'),('international','ژاپن')]:
                         await visit({'agency_ids':['narvan'],'query':query}, theme)
                         card = page.locator('.unified-card').first
+                        match_labels = await card.locator('.match-known').all_text_contents()
+                        assert '✓ نام تور' in match_labels and all('query' not in label for label in match_labels)
                         if name != 'cart':
                             text = await card.inner_text()
                             assert text.count('نیاز به تأیید ظرفیت') == 1

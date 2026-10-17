@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Concise truthful offer presentation
-The preview SHALL render only evidenced route nodes, compact unknown facts, meaningful duration and availability labels, and one card for otherwise identical same-tour offers differing only by date. It SHALL retain all offers in the detail picker, SHALL show only the selected offer's owned accommodation and room-rate group in the detail body, and shall not merge across agencies or merge offers with different origin, price or hotel. When an offer's partial base has no single-currency `price.original` but has sourced `price.components`, cards and details SHALL display those components in their original currencies without summing unlike currencies or calling them a payable total. Known mandatory `additional_costs` SHALL be labelled separately, and missing or malformed amounts SHALL never render as `undefined`, `null` or an invented zero. A registration-channel card SHALL show its capacity-confirmation message once. A compact route SHALL collapse only consecutive identical display names, while the expanded route and data SHALL retain all source-owned stops. The agency count beside search results SHALL count only agencies with positive result counts under the current filters.
+The preview SHALL render only evidenced route nodes, compact unknown facts, meaningful duration and availability labels, and one card for otherwise identical same-tour offers differing only by date. It SHALL retain all offers in the detail picker, SHALL show only the selected offer's owned accommodation and room-rate group in the detail body, and shall not merge across agencies or merge offers with different origin, price or hotel. When an offer's partial base has no single-currency `price.original` but has sourced `price.components`, cards and details SHALL display those components in their original currencies without summing unlike currencies or calling them a payable total. Known mandatory `additional_costs` SHALL be labelled separately, and missing or malformed amounts SHALL never render as `undefined`, `null` or an invented zero. A registration-channel card SHALL show its capacity-confirmation message once. A compact route SHALL collapse only consecutive identical display names, while the expanded route and data SHALL retain all source-owned stops. The agency count beside search results SHALL count only agencies with positive result counts under the current filters. Matched filter badges SHALL use readable Persian labels for generic match keys, including a text search, rather than exposing internal key names.
 
 #### Scenario: Unknown origin with meeting point
 - **WHEN** an offer has no origin city and its only stop equals its meeting point
@@ -50,3 +50,7 @@ The preview SHALL render only evidenced route nodes, compact unknown facts, mean
 #### Scenario: Result agency count
 - **WHEN** three enabled agencies are in meta but only one has results under active filters
 - **THEN** the result summary counts one agency
+
+#### Scenario: Text-search match badge
+- **WHEN** a text query matches a tour title
+- **THEN** the card shows a Persian search-match label without exposing the internal `query` key
