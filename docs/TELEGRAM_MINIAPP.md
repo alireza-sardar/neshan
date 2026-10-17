@@ -94,10 +94,24 @@ This describes published offers. Final seat/hotel inventory requires confirmatio
 Exact date filters still require a published date with a known year. All price,
 date and capacity claims retain source timestamps and require agency confirmation.
 
-The `neshan-tour-refresh.timer` refreshes categories every six hours through
-pooled HTTP requests and then imports the archive. It defers when Maps searches are
-active. Opening the app does not start a crawler. If updates fail, stale tours
-expire from the app after 24 hours; raw archives remain available internally.
+The repository's [refresh timer](../systemd/neshan-tour-refresh.timer) and
+[service](../systemd/neshan-tour-refresh.service) cover Tahagasht, Arand and
+Dalahoo. The timer runs on a six-hour wall-clock schedule and within about
+seven minutes after boot (five minutes plus up to two minutes of jitter).
+`Persistent=true` catches a missed calendar run after downtime. The refresh
+script holds a nonblocking lock, so overlapping activations cannot run two
+crawls. It uses bounded pooled HTTP collection, defers when Maps searches are
+active, and reports each agency independently. Opening the app does not start
+a crawler. If updates fail, stale tours expire from the app after 24 hours;
+raw archives remain available internally.
+
+The Telegram deployment script does not install the refresh units. The
+controller installs the reviewed repository files into
+`~/.config/systemd/user/`, runs `systemctl --user daemon-reload`, then
+`systemctl --user enable --now neshan-tour-refresh.timer` (or restarts the
+already enabled timer). Check `systemctl --user list-timers neshan-tour-refresh.timer`
+and the service journal after the first activation. Installing the unit does
+not require restarting `neshan-telegram`.
 
 Filters: text, exact origin/destination names or published aliases, nights, exact Gregorian departure date,
 minimum hotel stars, hotel name, meal plan, transport mode, currency and published

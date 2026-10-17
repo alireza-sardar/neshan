@@ -187,9 +187,48 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.catalog.save_bundle(self.b)
         self.assertEqual((await self.search(destination_ids=['place:ae']))['total'],1)
         self.b.product.destination_stops=[Location(name='نام ناشناخته')];self.catalog.save_bundle(self.b)
-        r=await self.search(destination_ids=['place:dxb'])
-        self.assertEqual(r['total'],2);self.assertEqual(r['results'][1]['match']['unknown'],['destination'])
+        for sort in ('best','price_asc','departure','duration'):
+            with self.subTest(sort=sort):
+                r=await self.search(destination_ids=['place:dxb'],sort=sort)
+                self.assertEqual(r['total'],1)
+                self.assertEqual(r['results'][0]['tour_id'],self.a.product.id)
+                self.assertEqual(r['agency_counts']['dalahoo'],0)
+                self.assertEqual(next(v['count'] for v in r['facets']['destinations'] if v['id']=='place:dxb'),1)
         self.assertEqual((await self.search(destination_ids=['place:dxb'],match_mode='strict'))['total'],1)
+
+    async def test_explicit_sorts_keep_full_matches_before_relaxed_secondary_facts(self):
+        # Dalahoo is cheaper, earlier, and shorter, but its hotel rating is
+        # unknown. All three explicit sorts must still lead with the full match.
+        self.a.hotels[0].star_rating=5
+        self.b.hotels[0].star_rating=None
+        self.b.offers[0].price_lines[0].components[0].amount_decimal='1'
+        for bundle,day,nights in ((self.a,'2099-01-10',4),(self.b,'2099-01-01',1)):
+            bundle.departures[0].start.iso_date=day
+            bundle.departures[0].start_datetime=None
+            for duration in (bundle.product.duration,bundle.variants[0].duration,bundle.departures[0].duration):
+                duration.nights=nights
+                duration.days=nights+1
+            self.catalog.save_bundle(bundle)
+        for sort in ('price_asc','departure','duration'):
+            with self.subTest(sort=sort):
+                r=await self.search(destination_ids=['place:dxb'],stars_min=5,sort=sort,limit=1)
+                self.assertEqual(r['total'],2)
+                self.assertEqual(sum(v['count'] for v in r['facets']['availability']),r['total'])
+                self.assertEqual(r['results'][0]['tour_id'],self.a.product.id)
+                self.assertEqual(r['results'][0]['match']['unknown'],[])
+                next_page=await self.search(destination_ids=['place:dxb'],stars_min=5,sort=sort,
+                                            limit=1,cursor=r['next_cursor'])
+                self.assertEqual(next_page['results'][0]['tour_id'],self.b.product.id)
+                self.assertEqual(next_page['results'][0]['match']['unknown'],['stars'])
+                self.assertIsNone(next_page['next_cursor'])
+        self.assertEqual((await self.search(destination_ids=['place:dxb'],stars_min=5,
+                                            match_mode='strict'))['total'],1)
+
+    async def test_ranking_version_invalidates_cursor(self):
+        first=await self.search(limit=1)
+        with patch('travel_crawlers.search_v2.RANKING_VERSION','older-ranking'):
+            with self.assertRaises(CatalogChanged):
+                await self.search(limit=1,cursor=first['next_cursor'])
 
     async def test_elapsed_departure_invalidates_cursor_without_bundle_write(self):
         d=self.a.departures[0].model_copy(deep=True);d.id+=':second';self.a.departures.append(d);self.a.offers[0].departure_ids.append(d.id)
