@@ -1,0 +1,9 @@
+{
+  "chunk":{"result":{"availableSearch":{"origin":"iran-isfahan","destination":"iran-kish_island","from":"2026-10-22T17:23:51","to":"2026-10-26T17:23:51","rooms":"2","availableSearchDetail":{"originText":"اصفهان","destinationText":"کیش","nights":4}}}},
+  "result":{"result":{"isFinished":true,"hasResult":true,"from":"2026-10-22T17:23:58","to":"2026-10-26T17:23:58","totalResultCount":1,"resultExpirationSeconds":1199,"resultExpiration":"2026-10-17T17:44:08Z","plpItems":[{
+    "id":"286,1710740951","hotels":[{"id":454,"name":"میراژ","englishName":"Mirazh","city":"کیش","star":5,"address":"کیش، بلوار دریا","imageURL":"https://cdn.alibaba.ir/hotel/mirazh.webp","category":"هتل"}],
+    "totalPrice":555293000.0,"personPrice":277647000.0,"isPriceGuaranteed":false,"providerId":30,
+    "transportationTypes":[{"transportationType":1,"totalPrice":555293000.0,"personPrice":277646000.0,"info":"IR,IR"}],
+    "selectedAccommodations":{"id":"TT3XTR","rooms":[{"name":"اتاق دبل استاندارد","room":"دو تخته","roomNo":1,"boardCode":"BB","board":"همراه با صبحانه"}]}
+  }]}}
+}

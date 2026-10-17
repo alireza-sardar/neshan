@@ -1,0 +1,17 @@
+## 1. Source investigation
+
+- [x] 1.1 Re-observe hub, dated hotel search and group tour over owned parked operator CDP; record sanitized semantic ownership and seed inventory.
+- [x] 1.2 Verify anonymous API contracts, robots/sitemap graph and scope decisions; update design before collection implementation.
+
+## 2. Provider
+
+- [x] 2.1 Implement bounded pooled HTTP, incremental archive/frontier and resumable discovery/refresh.
+- [x] 2.2 Implement source-owned extraction, positive classifier and validated normalization with evidence and offline zero-network behavior.
+- [x] 2.3 Register shared ABC provider, CLI and default-off Tours adapter; add source-shaped fixture and lifecycle regressions.
+
+## 3. Verification and preview
+
+- [x] 3.1 Run focused checks and bounded live crawl; reconcile candidate decisions and persisted bundles, record request/CPU/memory/elapsed metrics.
+- [x] 3.2 Stage private catalog, rebuild projection with gate enabled and verify generic search/places/detail plus parked 390 light/dark preview captures.
+- [x] 3.3 Run baseline suite and strict change/canonical validation, document refresh/deploy handoff and limitations, commit explicit paths.
+- [ ] 3.4 Obtain owner/controller preview approval before canonical synchronization/archive and any production publication.

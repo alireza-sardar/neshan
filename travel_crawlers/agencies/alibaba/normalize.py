@@ -1,0 +1,246 @@
+"""Normalize only source-owned Alibaba dated choices."""
+import re
+from datetime import date,datetime,timezone
+
+from travel_crawlers.catalog import content_hash
+from travel_crawlers.domain import (AgencyIdentity,AccommodationOption,DateSpec,DepartureOption,
+    Duration,Evidence,Hotel,ItineraryItem,Location,MoneyComponent,NormalizedTourBundle,Offer,
+    PriceLine,RoomOption,SourceObservation,StayItem,TourProduct,TransportOption,TransportSegment)
+
+AGENCY=AgencyIdentity(id='alibaba',slug='alibaba',name='Alibaba / علی‌بابا',
+    website_url='https://www.alibaba.ir/',names_by_language={'fa':'علی‌بابا'})
+VERSION='alibaba-normalizer-1'
+
+
+def _common(at,source_id):
+    return dict(agency_id='alibaba',source_ids=[source_id],observed_at=at,extraction_version=VERSION)
+
+
+def _date(value):
+    try:date.fromisoformat(value)
+    except (TypeError,ValueError):return None
+    return DateSpec(original_text=value,original_calendar='gregorian',original_year=int(value[:4]),
+        original_month=int(value[5:7]),original_day=int(value[8:]),iso_date=value,year_known=True,
+        precision='day',conversion_method='source_iso',value_status='observed')
+
+
+def _fresh(at,now):
+    try:
+        stamp=datetime.fromisoformat(at.replace('Z','+00:00'))
+        return stamp.tzinfo is not None and 0 <= (now-stamp).total_seconds() <= 86400
+    except (TypeError,ValueError):return False
+
+
+def _location(name):
+    return Location(name=name,city=name)
+
+
+def _mode(value):
+    value=value or ''
+    if 'پرواز' in value:return 'flight'
+    if 'قطار' in value:return 'train'
+    if any(x in value for x in ('اتوبوس','میدل باس','مینی‌بوس')):return 'bus'
+    if any(x in value for x in ('خودرو','نیسان','پاترول','آفرود')):return 'car'
+    if any(x in value for x in ('کشتی','ترانسفر دریایی')):return 'ferry'
+    return 'unknown'
+
+
+def _traveler(row):
+    label=row['label']
+    return 'infant' if 'نوزاد' in label else 'child' if 'کودک' in label else 'adult' if 'بزرگسال' in label else 'unspecified'
+
+
+def _occupancy(label):
+    return 1 if 'یک تخته' in label else 2 if any(x in label for x in ('دو تخته','دوتخته')) else 3 if '3 تخته' in label or 'سه تخته' in label else None
+
+
+def _group(raw,now):
+    data=raw.payload['record'];identity=data['source_id'];key='alibaba:group:'+identity
+    source_id=key+':source';common=_common(raw.observed_at,source_id)
+    source_url=raw.reference.source_url
+    source=SourceObservation(id=source_id,agency_id='alibaba',source_url=source_url,
+        observed_at=raw.observed_at,source_type='api',content_hash=content_hash(data),raw_payload=data)
+    evidence=[]
+    def ev(entity,field,value,path,status='observed'):
+        evidence.append(Evidence(id=key+':e:'+str(len(evidence)),entity_id=entity,field_path=field,
+            source_id=source_id,json_path=path,raw_value=value,extraction_method='alibaba_api_review',
+            value_status=status,observed_at=raw.observed_at))
+    review=data.get('review') if data.get('review_status')=='reviewed' else None
+    program=data['program']
+    stops=[]
+    if review:
+        for index,item in enumerate(review['stops']):
+            stops.append(Location(name=item['name']))
+            ev(key,f'destination_stops[{index}]',item['evidence'],f'content.simple-block[id={item["block_id"]}]','derived')
+    origin_claim=next((x['value'] for x in data['tables'] if x['label']=='محل رفت' and 'تهران' in x['value']),None)
+    if not origin_claim and program:
+        first=program[0]['text']
+        if re.search(r'(?:از|مسیر)\s+تهران|تهران\s+(?:آغاز|حرکت)',first):origin_claim=first
+    origin=_location('تهران') if origin_claim else None
+    route_names=[x.name for x in stops]
+    returns=bool(origin and (route_names and route_names[-1]=='تهران' or any('بازگشت به تهران' in x['text'] for x in program)))
+    if returns and route_names and route_names[-1]=='تهران':stops=stops[:-1]
+    departures=[];offers=[]
+    local_today=now.date()
+    available_dates=[]
+    for departure in data['departures']:
+        start,end=_date(departure['start']),_date(departure['end'])
+        did=key+':departure:'+departure['id']
+        status='available' if start and date.fromisoformat(start.iso_date)>=local_today else 'expired'
+        nights=(date.fromisoformat(end.iso_date)-date.fromisoformat(start.iso_date)).days if start and end else None
+        duration=Duration(days=nights+1 if nights is not None else None,nights=nights,
+            original_text=f'{nights+1} روز و {nights} شب' if nights is not None else None)
+        departures.append(DepartureOption(id=did,tour_id=key,source_departure_id=departure['id'],
+            schedule_type='fixed',start=start,end=end,duration=duration,availability_status=status,
+            maximum_participants=data['capacity'] if isinstance(data['capacity'],int) and data['capacity']>0 else None,**common))
+        if status=='available':available_dates.append(departure)
+        for rate in departure['prices']:
+            oid=key+':offer:'+departure['id']+':'+rate['id']
+            components=[MoneyComponent(id=oid+':money:'+part['id'],component_type='package',
+                amount_decimal=part['amount'],currency_code=part['currency'],
+                original_amount_text=part['amount']+' '+part['currency'],charge_basis='per_person',
+                mandatory=True,included_in_displayed_total=False,amount_status='known',source_ids=[source_id])
+                for part in rate['components']]
+            line=PriceLine(id=oid+':line',offer_id=oid,traveler_category=_traveler(rate),
+                age_min=rate['age_min'],age_max=rate['age_max'],room_occupancy=_occupancy(rate['label']),
+                charge_basis='per_person',components=components,original_label=rate['label'],source_ids=[source_id])
+            current=status=='available' and bool(components) and data['capacity'] not in (None,0)
+            offers.append(Offer(id=oid,tour_id=key,source_offer_id=rate['id'],departure_scope='specified',
+                departure_ids=[did],price_kind='exact' if components else 'unknown',
+                price_completeness='complete' if components else 'unknown',price_lines=[line],
+                advertised_price_text=' + '.join(x.original_amount_text for x in components),
+                availability_status='on_request' if current else status,availability_checked_at=raw.observed_at,
+                valid_until=departure['end'],price_observed_at=raw.observed_at,booking_url=source_url if current else None,
+                booking_method='source_passenger_selection' if current else None,requires_confirmation=True,
+                extra_attributes={'booking_signal':'future populated rate and nonzero source capacity; remaining seats not published'},**common))
+            ev(oid,'price_lines',rate,f'group_tour_dates[{departure["id"]}].prices[{rate["id"]}]')
+    # Product duration follows the longest exact departure; source_duration is nights in observed API.
+    exact=[x.duration for x in departures if x.duration.days is not None]
+    duration=exact[0] if exact and all((x.days,x.nights)==(exact[0].days,exact[0].nights) for x in exact) else Duration(original_text=data['card_description'])
+    itinerary=[ItineraryItem(sequence=i,day_number=i+1,title=x['title'],description=x['text']) for i,x in enumerate(program)]
+    transport=[];transport_id=None
+    mode=_mode(data['transport_description'])
+    if data['transport_description']:
+        transport_id=key+':transport'
+        transport=[TransportOption(id=transport_id,tour_id=key,name=data['transport_description'],
+            segments=[TransportSegment(id=transport_id+':0',sequence=0,mode=mode,original_text=data['transport_description'])],
+            included_in_package=True,**common)]
+        for offer in offers:offer.transport_option_id=transport_id
+    hotels=[];stays=[]
+    accommodation_id=None
+    for index,part in enumerate(re.split(r'\s*\+\s*',data['stay_description'])):
+        hit=re.search(r'(?P<n>[۰-۹0-9]+)\s*شب\s+(?:اقامت\s+)?(?:در\s+)?(?P<name>.+)',part)
+        if not hit or any(x in hit['name'] for x in ('اتوبوس','وسیله نقلیه','مسیر')):continue
+        digits=hit['n'].translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹','0123456789'))
+        name=re.sub(r'^(?:هتل|اقامتگاه)\s*','',hit['name']).strip()
+        hid=key+':hotel:'+str(index)
+        city=next((x for x in route_names if x and x in name),None)
+        star=re.search(r'([۱-۵1-5])\s*ستاره',name)
+        hotels.append(Hotel(id=hid,source_hotel_id=str(index),name=name,
+            location=Location(name=city,city=city) if city else None,
+            property_type='hotel' if 'هتل' in hit['name'] else 'lodging',
+            star_rating=float(star[1].translate(str.maketrans('۱۲۳۴۵','12345'))) if star else None,
+            star_rating_source=star[0] if star else None,**common))
+        stays.append(StayItem(hotel_id=hid,nights=int(digits),meal_plan_description=data['meal_description']))
+    accommodations=[]
+    if stays:
+        accommodation_id=key+':accommodation'
+        accommodations=[AccommodationOption(id=accommodation_id,tour_id=key,stay_items=stays,
+            selection_mode='fixed',substitution_policy='source may substitute equal-class lodging' if ' / ' in data['stay_description'] else None,**common)]
+        for offer in offers:offer.accommodation_option_id=accommodation_id
+    reasons=[]
+    if not _fresh(raw.observed_at,now):reasons.append('stale_listing_evidence')
+    if data.get('review_status')!='reviewed':reasons.append('needs_semantic_review')
+    if not origin:reasons.append('unknown_exact_origin')
+    if not stops:reasons.append('unknown_ordered_stops')
+    if not data['transport_description'] or mode=='unknown':reasons.append('unknown_transport')
+    if not available_dates:reasons.append('no_future_fixed_departure')
+    if not any(o.booking_method for o in offers):reasons.append('no_enabled_booking_choice')
+    if data['source_duration'] and data['source_duration']>0 and not stays:reasons.append('unknown_accommodation_ownership')
+    current=not reasons
+    for offer in offers:
+        if not current and offer.availability_status!='expired':offer.availability_status='unknown';offer.booking_url=None;offer.booking_method=None
+        offer.extra_attributes['qualification']=reasons
+    listing_url=source_url
+    product=TourProduct(id=key,source_tour_id=identity,canonical_url=source_url,source_urls=[source_url],
+        title=data['title'],summary=data['card_description'],description=data['description'],language='fa',
+        tour_type='group_tour',origin_options=[origin] if origin else [],destination_stops=stops,
+        route_order_known=bool(review),return_destination=origin if returns else None,duration=duration,
+        group_or_private='group',guided=True,group_size_max=data['capacity'] if isinstance(data['capacity'],int) and data['capacity']>0 else None,
+        itinerary=itinerary,publication_status='listed',listing_visibility='visible',currently_offered=current,
+        listing_checked_at=raw.observed_at,current_listing_urls=[listing_url] if current else [],source_updated_at=data['updated_at'],
+        extra_attributes={'qualification':reasons,'review_status':data['review_status'],'source_family':'group'},**common)
+    ev(key,'currently_offered',{'departures':len(available_dates),'capacity':data['capacity']},'group_tour_dates','derived')
+    return NormalizedTourBundle(agency=AGENCY,product=product,departures=departures,hotels=hotels,
+        accommodation_options=accommodations,transport_options=transport,offers=offers,sources=[source],evidence=evidence)
+
+
+def _package(raw,now):
+    data=raw.payload['record'];search=data['search'];identity=data['source_id']
+    hotel=data['hotel'];key='alibaba:package:'+search['origin_slug']+':'+search['destination_slug']+':'+str(hotel['id'])
+    source_id=key+':source';common=_common(raw.observed_at,source_id)
+    source=SourceObservation(id=source_id,agency_id='alibaba',source_url=raw.reference.source_url,
+        observed_at=raw.observed_at,source_type='api',content_hash=content_hash(data),raw_payload=data)
+    start,end=_date(search['start']),_date(search['end'])
+    nights=(date.fromisoformat(search['end'])-date.fromisoformat(search['start'])).days
+    duration=Duration(days=nights+1,nights=nights,original_text=f'{nights+1} روز و {nights} شب')
+    origin=_location(search['origin_name']);destination=_location(search['destination_name'])
+    did=key+':departure'
+    expires=datetime.fromisoformat(search['expiration'].replace('Z','+00:00')) if search.get('expiration') else None
+    current=bool(start and date.fromisoformat(start.iso_date)>=now.date() and expires and expires>now and
+        data['person_price'] and data['selection_id']) and _fresh(raw.observed_at,now)
+    departure=DepartureOption(id=did,tour_id=key,source_departure_id=search['start']+':'+search['end'],
+        schedule_type='fixed',start=start,end=end,duration=duration,
+        availability_status='available' if current else 'unknown',**common)
+    hid=key+':hotel'
+    rooms=[RoomOption(id=key+':room:'+str(i),name=x.get('name'),room_type=x.get('room')) for i,x in enumerate(data['rooms'])]
+    stay=StayItem(hotel_id=hid,nights=nights,room_options=rooms,
+        meal_plan=data['rooms'][0].get('boardCode') if len(data['rooms'])==1 else None,
+        meal_plan_description=data['rooms'][0].get('board') if len(data['rooms'])==1 else None)
+    accommodation_id=key+':accommodation'
+    accommodation=AccommodationOption(id=accommodation_id,tour_id=key,stay_items=[stay],selection_mode='fixed',**common)
+    transport_id=key+':transport'
+    transport=TransportOption(id=transport_id,tour_id=key,name='پرواز',segments=[TransportSegment(
+        id=transport_id+':0',sequence=0,mode='flight',origin=origin,destination=destination,
+        original_text='انتخاب پرواز در مرحله بعد')],selection_required=True,**common)
+    oid=key+':offer';money=MoneyComponent(id=oid+':money',component_type='package',amount_decimal=data['person_price'],
+        currency_code='IRR',original_amount_text=data['person_price']+' ریال',charge_basis='per_person',mandatory=True,
+        included_in_displayed_total=False,amount_status='known',source_ids=[source_id])
+    line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',charge_basis='per_person',components=[money],
+        original_label='personPrice برای جستجوی دو مسافر',source_ids=[source_id])
+    reasons=[] if current else ['expired_or_unverified_search_choice']
+    offer=Offer(id=oid,tour_id=key,source_offer_id=data['selection_id'],departure_scope='specified',departure_ids=[did],
+        origin=origin,accommodation_option_id=accommodation_id,transport_option_id=transport_id,price_kind='exact',
+        price_completeness='complete',price_lines=[line],advertised_price_text=data['person_price']+' ریال برای هر نفر',
+        availability_status='available' if current else 'unknown',availability_checked_at=raw.observed_at,
+        valid_until=search['expiration'],price_observed_at=raw.observed_at,booking_url=raw.reference.source_url if current else None,
+        booking_method='source_room_selection' if current else None,requires_confirmation=True,
+        extra_attributes={'source_total_price':data['total_price'],'source_party':search['party'],
+            'price_guaranteed':data['price_guaranteed'],'qualification':reasons},**common)
+    product=TourProduct(id=key,source_tour_id=identity,canonical_url=raw.reference.source_url,
+        source_urls=[raw.reference.source_url],title=f'تور {search["origin_name"]} به {search["destination_name"]} · {hotel["name"]}',
+        language='fa',tour_type='package',origin_options=[origin],destination_stops=[destination],route_order_known=True,
+        return_destination=origin,duration=duration,publication_status='listed',listing_visibility='visible',currently_offered=current,
+        listing_checked_at=raw.observed_at,current_listing_urls=[raw.reference.source_url] if current else [],
+        images=[{'url':hotel['imageURL']}] if hotel.get('imageURL') else [],
+        extra_attributes={'qualification':reasons,'source_family':'dated_hotel_package'},**common)
+    hotel_entity=Hotel(id=hid,source_hotel_id=str(hotel['id']),name=hotel['name'],
+        names_by_language={'en':hotel['englishName']} if hotel.get('englishName') else {},
+        location=Location(name=hotel.get('city'),city=hotel.get('city'),address=hotel.get('address')),
+        property_type=hotel.get('category'),star_rating=hotel.get('star'),star_rating_source='hotel result row',
+        images=[{'url':hotel['imageURL']}] if hotel.get('imageURL') else [],**common)
+    evidence=[Evidence(id=key+':e:0',entity_id=oid,field_path='price_lines',source_id=source_id,
+        json_path='plpItems[].personPrice',raw_value={'personPrice':data['person_price'],'totalPrice':data['total_price']},
+        extraction_method='alibaba_api_review',value_status='observed',observed_at=raw.observed_at),
+        Evidence(id=key+':e:1',entity_id=key,field_path='currently_offered',source_id=source_id,
+        json_path='plpItems[].selectedAccommodations',raw_value={'selection':bool(data['selection_id']),'expiration':search['expiration']},
+        extraction_method='alibaba_api_review',value_status='derived',observed_at=raw.observed_at)]
+    return NormalizedTourBundle(agency=AGENCY,product=product,departures=[departure],hotels=[hotel_entity],
+        accommodation_options=[accommodation],transport_options=[transport],offers=[offer],sources=[source],evidence=evidence)
+
+
+def normalize(raw,*,now=None):
+    now=now or datetime.now(timezone.utc)
+    data=raw.payload.get('record')
+    if not isinstance(data,dict) or data.get('version')!='alibaba-api-1':raise ValueError('recapture_required')
+    return _group(raw,now) if data.get('family')=='group' else _package(raw,now) if data.get('family')=='package' else (_ for _ in ()).throw(ValueError('alibaba_family_unknown'))
