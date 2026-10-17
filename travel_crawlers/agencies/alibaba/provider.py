@@ -15,8 +15,8 @@ from travel_crawlers.domain import CrawlerCapabilities,RawTourObservation,TourRe
 from .extract import group_record,package_context,package_record
 from .http import Client,SourceError
 from .normalize import AGENCY,VERSION,merge_package_bundles,normalize,package_group_key
-from .scope import (CHUNK,GROUP_API,ORIGIN,PACKAGE_ROUTES,PACKAGE_SEEDS,PACKAGE_WINDOW_LIMIT,
-    RESULT,TIMETABLE,TIMETABLE_DAYS,source_url,timetable_ranges)
+from .scope import (CHUNK,GROUP_API,ORIGIN,PACKAGE_HORIZON_DAYS,PACKAGE_ROUTES,PACKAGE_ROUTE_SHARD_SIZE,
+    PACKAGE_SEEDS,PACKAGE_WINDOW_LIMIT,RESULT,TIMETABLE,TIMETABLE_DAYS,source_url,timetable_ranges)
 from .store import Store
 
 
@@ -59,6 +59,7 @@ class AlibabaCrawler(BaseTravelCrawler):
         self.package_rejection_reasons={}
         self.package_route_counts={'planned':0,'qualified':0,'empty':0,'failed':0}
         self.package_group_rows={}
+        self.package_route_shard={'scheduled':False,'cursor':None,'routes':[],'advanced':False}
 
     @property
     def agency(self):return AGENCY
@@ -155,6 +156,16 @@ class AlibabaCrawler(BaseTravelCrawler):
             'items':len(accepted),'rejected':sum(rejected.values()),'rejection_reasons':rejected,
             'pages':expected_pages,'unit_ids':accepted},utc())
 
+    def _group_refresh_due(self,store):
+        now=self.now or datetime.now(timezone.utc)
+        latest=None
+        for row in store.frontiers('group_listing'):
+            if row['status']!='complete':continue
+            try:checked=datetime.fromisoformat(str(row.get('checked_at')).replace('Z','+00:00'))
+            except (TypeError,ValueError):continue
+            if checked.tzinfo is not None and (latest is None or checked>latest):latest=checked
+        return latest is None or (now-latest).total_seconds()>=18*3600
+
     async def _package_result(self,store,seed,start=None,end=None,rooms='2'):
         origin,destination,origin_name,destination_name=seed
         route=ORIGIN+'/tour/'+origin+'/'+destination
@@ -184,10 +195,10 @@ class AlibabaCrawler(BaseTravelCrawler):
             search_key=available.get('searchKey')
             if not search_key:raise SourceError('package_search_context_missing')
             result=None
-            for _ in range(12):
+            for _ in range(10):
                 result,_=await self._json(RESULT+'?'+urlencode({'searchKey':search_key}))
                 if (result.get('result') or {}).get('isFinished'):break
-                await asyncio.sleep(1.5)
+                await asyncio.sleep(3)
             result_body=(result or {}).get('result') or {}
             if not result_body.get('isFinished'):raise SourceError('package_result_poll_incomplete')
             if result_body.get('isFinished') and result_body.get('hasResult') is False:
@@ -243,14 +254,14 @@ class AlibabaCrawler(BaseTravelCrawler):
             return 'failed',None
 
     async def _timetable(self,store,seed,default):
-        origin,destination,_,_=seed;context=default['context'];route=ORIGIN+'/tour/'+origin+'/'+destination
+        origin,destination,_,_=seed;route=ORIGIN+'/tour/'+origin+'/'+destination
         key=origin+':'+destination
         store.add('package_timetable',key,route)
         try:
-            start=date.fromisoformat(context['start']);end=date.fromisoformat(context['end'])
-            nights=max(1,(end-start).days)
-            price=default.get('timetable_price')
-            if not price:raise SourceError('package_timetable_price_missing')
+            if default:
+                context=default['context'];start=date.fromisoformat(context['start']);end=date.fromisoformat(context['end'])
+                nights=max(1,(end-start).days);price=default.get('timetable_price') or '0'
+            else:nights=4;price='0'
             items={}
             today=(self.now or datetime.now(timezone.utc)).date()
             last=today.fromordinal(today.toordinal()+TIMETABLE_DAYS)
@@ -262,7 +273,7 @@ class AlibabaCrawler(BaseTravelCrawler):
                     checkin=str(row.get('checkin') or '')[:10];checkout=str(row.get('checkout') or '')[:10]
                     try:day=date.fromisoformat(checkin);date.fromisoformat(checkout)
                     except ValueError:continue
-                    if today<=day<=last and (row.get('hasAnyAvailableItem') is True or row.get('isSearchable') is True):
+                    if today<=day<=last:
                         items[checkin]={k:row.get(k) for k in ('checkin','checkout','accommodationNights',
                             'personPrice','isSearchable','hasAnyAvailableItem')}
             ordered=[items[x] for x in sorted(items)]
@@ -274,24 +285,18 @@ class AlibabaCrawler(BaseTravelCrawler):
                 str(exc) if isinstance(exc,SourceError) else type(exc).__name__)
             return None
 
-    def _rotating_dates(self,store,seed,rows,default_start):
-        origin,destination,_,_=seed;key=origin+':'+destination
-        values=[row for row in rows if str(row.get('checkin') or '')[:10]!=default_start]
-        if not values:return [],0
-        today=(self.now or datetime.now(timezone.utc)).date()
-        def offset(row):return (date.fromisoformat(str(row['checkin'])[:10])-today).days
-        near=[row for row in values if 0<=offset(row)<=6]
-        weekly=[]
-        for target in (14,21,28):
-            candidates=[row for row in values if row not in near and row not in weekly]
-            if candidates:weekly.append(min(candidates,key=lambda row:(abs(offset(row)-target),offset(row))))
-        ordered=near+weekly+[row for row in values if row not in near and row not in weekly]
-        state=store.frontier('package_rotation',key)
-        cursor=int(((state or {}).get('payload') or {}).get('cursor') or 0)%len(ordered)
-        return ordered,cursor
+    def _package_seeds(self,store,routes):
+        if routes:
+            return [seed for seed in PACKAGE_SEEDS if ORIGIN+'/tour/'+seed[0]+'/'+seed[1] in routes]
+        state=store.frontier('package_route_shard','scheduled')
+        cursor=int(((state or {}).get('payload') or {}).get('cursor') or 0)%len(PACKAGE_SEEDS)
+        seeds=[PACKAGE_SEEDS[(cursor+index)%len(PACKAGE_SEEDS)] for index in range(PACKAGE_ROUTE_SHARD_SIZE)]
+        self.package_route_shard={'scheduled':True,'cursor':cursor,
+            'routes':[seed[0]+'→'+seed[1] for seed in seeds],'advanced':False}
+        return seeds
 
     async def _packages(self,store,routes):
-        seeds=[seed for seed in PACKAGE_SEEDS if not routes or ORIGIN+'/tour/'+seed[0]+'/'+seed[1] in routes]
+        seeds=self._package_seeds(store,routes)
         self.package_route_counts['planned']=len(seeds)
         route_data=[]
         for seed in seeds:
@@ -300,24 +305,35 @@ class AlibabaCrawler(BaseTravelCrawler):
                 timetable=await self._timetable(store,seed,default)
                 if timetable is None:self.package_route_counts['failed']+=1
                 else:self.package_route_counts['qualified']+=1;route_data.append((seed,default,timetable))
-            elif status=='empty':self.package_route_counts['empty']+=1
-            else:self.package_route_counts['failed']+=1
+            elif status=='empty':
+                timetable=await self._timetable(store,seed,None)
+                if timetable is None:self.package_route_counts['failed']+=1
+                elif any(row.get('hasAnyAvailableItem') is True for row in timetable):
+                    self.package_route_counts['qualified']+=1;route_data.append((seed,None,timetable))
+                else:self.package_route_counts['empty']+=1
+            else:
+                timetable=await self._timetable(store,seed,None)
+                self.package_route_counts['failed']+=1
+                if timetable is not None:route_data.append((seed,None,timetable))
             if self.client.exhausted():break
         capacity=max(0,PACKAGE_WINDOW_LIMIT-self.package_window_counts['planned'])
-        plans=[]
+        plans=[];today=(self.now or datetime.now(timezone.utc)).date()
+        horizon=today.fromordinal(today.toordinal()+PACKAGE_HORIZON_DAYS-1)
         states={}
         for seed,default,rows in route_data:
-            ordered,cursor=self._rotating_dates(store,seed,rows,default['context']['start'])
-            states[(seed[0],seed[1])]={'ordered':ordered,'cursor':cursor,'selected':0,'blocked':False}
-        while len(plans)<capacity:
-            added=False
-            for seed,default,rows in route_data:
-                state=states[(seed[0],seed[1])]
-                if state['blocked'] or not state['ordered'] or state['selected']>=11:continue
-                row=state['ordered'][(state['cursor']+state['selected'])%len(state['ordered'])]
-                plans.append((seed,row,state));state['selected']+=1;added=True
+            default_start=default['context']['start'] if default else None
+            selected=[]
+            for row in rows:
+                try:day=date.fromisoformat(str(row.get('checkin') or '')[:10])
+                except ValueError:continue
+                if (today<=day<=horizon and day.isoformat()!=default_start and
+                        row.get('hasAnyAvailableItem') is True):selected.append(row)
+            states[(seed[0],seed[1])]={'selected':selected,'failures':0,'blocked':False}
+        for seed,default,rows in route_data:
+            state=states[(seed[0],seed[1])]
+            for row in state['selected']:
                 if len(plans)>=capacity:break
-            if not added:break
+                plans.append((seed,row,state))
         attempted=0
         for seed,row,state in plans:
             if state['blocked']:
@@ -326,15 +342,20 @@ class AlibabaCrawler(BaseTravelCrawler):
             attempted+=1
             status,_=await self._package_result(store,seed,start,end,'2')
             key=seed[0]+':'+seed[1]
-            if status in {'complete','empty'}:
-                cursor=(state['cursor']+1)%len(state['ordered'])
-                state['cursor']=cursor
-                store.add('package_rotation',key,ORIGIN+'/tour/'+seed[0]+'/'+seed[1])
-                store.finish('package_rotation',key,{'cursor':cursor,'last_start':start},utc())
-            else:state['blocked']=True
+            if status not in {'complete','empty'}:
+                state['failures']+=1
+                if state['failures']>=2:state['blocked']=True
             if self.client.exhausted():break
-        available=sum(len(rows) for _,_,rows in route_data)
-        self.package_window_counts['deferred']=max(0,available-len(route_data)-attempted)
+        available=sum(sum(row.get('hasAnyAvailableItem') is True for row in rows) for _,_,rows in route_data)
+        selected=sum(len(state['selected']) for state in states.values())
+        self.package_window_counts['deferred']=max(0,available-selected-len(route_data))
+        attempted_routes=sum(self.package_route_counts[x] for x in ('qualified','empty','failed'))
+        if self.package_route_shard['scheduled'] and attempted_routes==len(seeds) and not self.client.exhausted():
+            cursor=(int(self.package_route_shard['cursor'])+PACKAGE_ROUTE_SHARD_SIZE)%len(PACKAGE_SEEDS)
+            store.add('package_route_shard','scheduled',ORIGIN+'/tour')
+            store.finish('package_route_shard','scheduled',{'cursor':cursor,'completed_routes':
+                self.package_route_shard['routes'],'horizon_days':PACKAGE_HORIZON_DAYS},utc())
+            self.package_route_shard['advanced']=True
 
     async def refresh(self,scope,budget):
         if len(scope.urls)>100 or any(source_url(x) is None for x in scope.urls):
@@ -345,7 +366,8 @@ class AlibabaCrawler(BaseTravelCrawler):
         store=self._store()
         await self._discovery_graph(store)
         allowed={source_url(x) for x in scope.urls}
-        if not allowed or any('/gtour/' in x for x in allowed):await self._groups(store)
+        if any('/gtour/' in x for x in allowed) or (not allowed and self._group_refresh_due(store)):
+            await self._groups(store)
         package_routes=allowed&PACKAGE_ROUTES
         if not allowed or package_routes:await self._packages(store,package_routes)
         self.discovery_complete=True
@@ -370,6 +392,9 @@ class AlibabaCrawler(BaseTravelCrawler):
                 checked=datetime.fromisoformat(str(window.get('checked_at')).replace('Z','+00:00'))
             except (TypeError,ValueError):continue
             if checked.tzinfo is None or not 0<=(now-checked).total_seconds()<=86400:continue
+            try:start=date.fromisoformat(str(payload.get('from') or '')[:10])
+            except ValueError:continue
+            if not now.date()<=start<=now.date().fromordinal(now.date().toordinal()+PACKAGE_HORIZON_DAYS-1):continue
             current_package_ids.update(payload.get('unit_ids') or [])
         for row in self._store().rows():
             if requested and row['url'] not in requested:continue
@@ -380,9 +405,6 @@ class AlibabaCrawler(BaseTravelCrawler):
                 continue
             if row['kind']!='package' or row['id'] not in current_package_ids:continue
             record=json.loads(row['payload'])
-            try:expires=datetime.fromisoformat(str(record['search']['expiration']).replace('Z','+00:00'))
-            except (KeyError,TypeError,ValueError):continue
-            if expires.tzinfo is None or expires<=now:continue
             key=package_group_key(record)
             group=groups.setdefault(key,{'url':row['url'],'rows':[]})
             if group['url']!=row['url']:raise ValueError('alibaba_package_group_route_mismatch')
@@ -435,6 +457,7 @@ class AlibabaCrawler(BaseTravelCrawler):
             'discovery_complete':self.discovery_complete,'group_records':self.group_count,'package_records':self.package_count,
             'group_listing':self.group_listing_counts,'group_rejection_reasons':self.group_rejection_reasons,
             'package_routes':self.package_route_counts,'package_windows':self.package_window_counts,
+            'package_route_shard':self.package_route_shard,
             'package_rejection_reasons':self.package_rejection_reasons,
             'incomplete_package_windows':self.package_window_counts['failed']>0 or self.package_route_counts['failed']>0,
             'archive':self._store().summary(),'resource_bounds':self.client.metrics(),'live_quotes':'unsupported'}

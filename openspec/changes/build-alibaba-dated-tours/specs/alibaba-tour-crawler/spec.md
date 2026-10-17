@@ -13,7 +13,9 @@ The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and captur
 
 #### Scenario: Timetable-driven rolling production cohort
 - **WHEN** the enabled scheduled refresh runs
-- **THEN** it qualifies exact source-owned route pairs, reads their next-30-day timetables, collects the bounded nearest/weekly/rotating searchable-date cohort, and persists deferred work within the documented single-flight request/byte/time/pacing bounds
+- **THEN** it selects the next persisted four-route shard, retains those routes' source timetables, and refreshes every `hasAnyAvailableItem=true` check-in in the seven-day publication horizon within the documented single-flight request/byte/time/pacing bounds
+- **AND** a merely searchable date without positive available inventory remains archive evidence rather than a published offer
+- **AND** the six-hour schedule revisits every route within 18 hours while dates not refreshed within 24 hours leave publication
 
 #### Scenario: Forced date is empty but route has availability
 - **WHEN** an arbitrary searched date returns no result but the source default search or timetable lists other searchable available dates
@@ -26,7 +28,7 @@ The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and captur
 #### Scenario: Historical window members cannot re-enter the current catalog
 - **WHEN** a later completed search window no longer contains a previously archived hotel row
 - **THEN** that row SHALL remain available as historical archive evidence
-- **AND** current catalog discovery SHALL use only the exact member identifiers owned by fresh completed windows with unexpired price contexts
+- **AND** current catalog discovery SHALL use only the exact member identifiers owned by completed windows observed within 24 hours and inside the publication horizon
 
 #### Scenario: Public all-group listing membership
 - **WHEN** the provider refreshes Alibaba group tours
@@ -74,14 +76,15 @@ The provider SHALL emit validated NormalizedTourBundles preserving exact origins
 
 #### Scenario: Non-guaranteed momentary hotel price
 - **WHEN** a package result explicitly supplies `isPriceGuaranteed=false`
-- **THEN** its normalized price is indicative, labelled as a changeable momentary per-person observation, retains the observation/expiry provenance and is never described as firm
+- **THEN** its normalized price is indicative, labelled as a changeable momentary per-person observation, retains the observation/result-cache-expiry provenance and is never described as firm
+- **AND** the observed amount may remain visible only within the 24-hour offer-evidence window with its observation time and source confirmation path
 
 #### Scenario: Explicit guaranteed hotel price
 - **WHEN** a package result explicitly supplies `isPriceGuaranteed=true`
 - **THEN** the normalized price may be exact while preserving the source guarantee evidence
 
 ### Requirement: Positive current-offer classification
-Only fresh positively evidenced future dated offers with an enabled matching booking path or verified API availability SHALL qualify. Sold-out, disabled, past, stale, failed and uncertain choices SHALL remain noncurrent with archived reasons. Source expiry SHALL bound normalized validity.
+Only positively evidenced future dated offers observed within 24 hours with an enabled matching booking path or verified API availability SHALL qualify. Sold-out, disabled, past, stale, failed and uncertain choices SHALL remain noncurrent with archived reasons. A short-lived search-result cache expiry SHALL remain price provenance and SHALL NOT shorten the 24-hour offer-evidence lifetime or trigger sub-hour collection.
 
 #### Scenario: Reachable route shell
 - **WHEN** only a route page, sitemap membership or old price exists

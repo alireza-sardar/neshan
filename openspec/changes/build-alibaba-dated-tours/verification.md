@@ -45,7 +45,7 @@ Overlapping rejection reasons were `unknown_exact_origin` 10, `unknown_ordered_s
 
 - The Russia fixture produces two exact departures and preserves adult double components as IRR `589000000` plus USD `1590`; it exposes no comparable IRR-only base.
 - The Kish fixture keeps source `personPrice` `277647000` IRR separate from source `totalPrice` `555293000`, owns one five-star hotel and preserves `BB` meal code.
-- Past group dates, zero source capacity and expired package search contexts remain retained but noncurrent.
+- Past group dates and zero source capacity remain retained but noncurrent. Package search-result cache expiry remains provenance; package publication instead follows the 24-hour completed-window freshness rule.
 - Forced archive normalization replaces the network method with a failing sentinel and still saves successfully, proving zero network requests.
 - Projection supplies the Persian registry label, a fixed date and `group_tour`; the default registry gate remains off.
 
@@ -137,3 +137,44 @@ The fresh group-only HTTP capture used 40 requests (one listing page, 37 details
 The private catalog preview was updated only from this private archive. Alibaba search now contains 869 results; the five newly covered products are searchable, including `قلعه رودخان و مرداب سراوان`. The owned parked CDP pass made 38 successful v2 responses, preserved all operator tabs, and refreshed 20 light/dark screenshots under `var/health/alibaba-front/`, including `group-null-position-390-light.png` and `group-null-position-390-dark.png`. Default top 20 remains Alibaba 9 / Tahagasht 8 / Dalahoo 3; Istanbul remains Alibaba 13 / Tahagasht 7.
 
 Final checks for this correction: 61 focused Alibaba/scheduler/v2 tests passed; the complete baseline passed 554 tests with one optional attached-DOM test skipped; strict validation passed for the active change and all 29 canonical specs. The final UI pass took 17.45 seconds, 0.44 process CPU seconds and 46,988 KiB peak RSS.
+
+## Publication-freshness correction
+
+The original 30-day rotation selected three dates per route per run. With four scheduled runs per day, 31 dates would take about 2.58 days to revisit (`31 / (3 * 4)`), so it could not support the project's 24-hour current-offer rule. The corrected plan publishes only a seven-calendar-day horizon (today through day 6) and shards routes rather than dates: four routes per six-hour run, three shards for all 12 routes, and an 18-hour maximum revisit interval. Each selected route refreshes every timetable row in that horizon whose `hasAnyAvailableItem` is explicitly true. A completed package window leaves current discovery automatically after 24 hours; a timetable flag without a complete positive result never enters publication.
+
+The source's roughly 20-minute result-cache expiration remains raw price provenance only. It neither expires the offer nor starts a sub-hour refresh. Every observed non-guaranteed amount remains `indicative`, is labelled `قیمت لحظه‌ای هر نفر … — قابل تغییر`, shares the card's source-observation freshness timestamp, and links to the Alibaba page for confirmation. The package offer no longer uses the cache timestamp as `valid_until`.
+
+Three consecutive private scheduled shards were run against one resumable archive with concurrency/pool 1, 0 retries, 0.9-second minimum pacing and the production limits of 160 requests, 900 seconds and 96 MiB decoded bytes per run. The measurements include source capture and normalization/catalog work in the crawler process and exclude operator Chrome:
+
+| shard | routes | requests | decoded MB | wall s | CPU s | peak RSS KiB | planned full windows |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 4 | 63 | 11.134 | 254.242 | 70.031 | 92,552 | 18 |
+| B | 4 | 36 | 0.061 | 46.445 | 0.439 | 67,652 | 8 |
+| C | 4 | 30 | 0.505 | 34.486 | 4.120 | 68,840 | 8 |
+| complete 18-hour route cycle | 12 | 129 | 11.700 | 335.173 | 74.590 | — | 34 |
+
+The group cohort has an independent 18-hour cadence. Its measured full refresh adds 40 requests, 2.026 MB and 0.237 crawler CPU seconds. Thus a complete route-plus-group cycle is at most 169 requests, 13.727 MB and 74.827 CPU seconds across three processes/runs. Four scheduler invocations in a 24-hour day repeat one route shard. The conservative observed worst case repeats shard A and includes two group refreshes: 272 requests/day, 26.887 MB/day and 145.095 CPU seconds/day. A day with one group refresh is 232 requests, 24.861 MB and 144.858 CPU seconds. Each individual run stays below 160 requests, 96 MiB and 900 seconds; the heaviest observed run plus a coincident group refresh is about 103 requests, 13.160 MB and 70.268 CPU seconds. These are source-snapshot measurements, not an assertion that future result sizes are fixed.
+
+The 2026-10-17 timetable/full-result reconciliation below covers the seven-day horizon at observation time. “Source dates” means explicit `hasAnyAvailableItem=true` timetable rows. “Published dates” requires a fresh, completed, nonempty full-result window, so the difference is intentional when the full result is empty, fails or contains no qualifying row.
+
+| exact route | source-offered dates | fresh published dates | observed result |
+|---|---|---|---|
+| تهران → آنتالیا | 2026-10-22 | — | timetable positive; full result empty/unqualified |
+| تهران → استانبول | 2026-10-18, 19, 20, 21, 22, 23 | 2026-10-18, 19, 20, 22, 23 | 2026-10-21 did not complete positively |
+| تهران → اصفهان | 2026-10-18, 21, 22 | — | full results empty/unqualified |
+| تهران → کیش | 2026-10-18, 19, 20, 21, 22, 23 | 2026-10-18, 19, 20, 21, 22, 23 | exact |
+| تهران → مسکو | 2026-10-22 | — | timetable positive; full result empty/unqualified |
+| تهران → دبی | 2026-10-22 | — | timetable positive; full result empty/unqualified |
+| تهران → مارماریس | 2026-10-22 | — | timetable positive; full result empty/unqualified |
+| تهران → سنگاپور | 2026-10-22 | — | timetable positive; full result empty/unqualified |
+| تهران → رامسر | 2026-10-22 | — | timetable positive; full result empty/unqualified |
+| تهران → تفلیس | — | — | no positive timetable date in horizon |
+| تهران → نیکوزیا | 2026-10-22 | — | timetable positive; full result empty/unqualified |
+| اصفهان → کیش | 2026-10-19, 22, 23 | 2026-10-19, 22, 23 | exact |
+| **total** | **25 route-dates** | **14 route-dates** | only full positive membership publishes |
+
+Group coverage remains independently reconciled against `/gtours/all`: the page/API exposed 37 active members; all 37 were captured with no listing/detail parse rejection; 25 pass the project source-quality gate and 12 remain archived/noncurrent (`unknown_exact_origin` 10, `unknown_accommodation_ownership` 4, `unknown_ordered_stops` 2, overlapping). The five formerly omitted `position=null` tours are captured and current. The query now has no position/capacity filter, derives the future boundary from `self.now` per run, paginates through `pageCount`, and classifies capacity/past dates after capture. The observed 91 date choices reconcile to 81 eligible and 10 past; no observed choice had zero capacity.
+
+A final offline private preview rebuilt projection `offer-search-9` from a SQLite online backup of the shared catalog plus the freshness archive. Normalization saved 908 grouped Alibaba bundles with 0 failures and 0 network requests in 69.326 wall seconds / 61.632 process CPU seconds / 70,260 KiB process `VmHWM`; `PRAGMA integrity_check` returned `ok`. The projection rebuilt 2,356 products / 3,751 indexed offers with Tahagasht, Dalahoo and Alibaba ready. The generic UI exposed 1,024 current Alibaba results; default top 20 remained Alibaba 9 / Tahagasht 8 / Dalahoo 3, and Istanbul remained Alibaba 13 / Tahagasht 7 in both themes. The owned parked CDP pass made 38 successful v2 responses, preserved every pre-existing operator tab, and refreshed 20 captures under `var/health/alibaba-front/` in 23.34 seconds / 0.48 process CPU seconds / 47,164 KiB process `VmHWM`.
+
+Final verification for this correction: 66 focused Python tests passed, the unified Tours JavaScript suite passed, the complete baseline passed 559 tests with one optional attached-DOM test skipped, the active OpenSpec change validated strictly, and all 29 canonical specs validated strictly.

@@ -9,7 +9,7 @@ from travel_crawlers.domain import (AgencyIdentity,AccommodationOption,DateSpec,
 
 AGENCY=AgencyIdentity(id='alibaba',slug='alibaba',name='Alibaba / علی‌بابا',
     website_url='https://www.alibaba.ir/',names_by_language={'fa':'علی‌بابا'})
-VERSION='alibaba-normalizer-5'
+VERSION='alibaba-normalizer-6'
 FA_DIGITS=str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹')
 
 
@@ -212,8 +212,7 @@ def _package(raw,now):
     duration=Duration(days=nights+1,nights=nights,original_text=f'{nights+1} روز و {nights} شب')
     origin=_location(search['origin_name']);destination=_location(search['destination_name'])
     did=choice+':departure'
-    expires=datetime.fromisoformat(search['expiration'].replace('Z','+00:00')) if search.get('expiration') else None
-    current=bool(start and date.fromisoformat(start.iso_date)>=now.date() and expires and expires>now and
+    current=bool(start and date.fromisoformat(start.iso_date)>=now.date() and
         data['person_price'] and data['selection_id']) and _fresh(raw.observed_at,now)
     departure=DepartureOption(id=did,tour_id=key,source_departure_id=search['start']+':'+search['end'],
         schedule_type='fixed',start=start,end=end,duration=duration,
@@ -240,13 +239,13 @@ def _package(raw,now):
         price_label=f'قیمت لحظه‌ای هر نفر (جستجوی {party} بزرگسال) — قابل تغییر' if party else 'قیمت لحظه‌ای هر نفر — قابل تغییر'
     line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',charge_basis='per_person',components=[money],
         original_label=price_label,source_ids=[source_id])
-    reasons=[] if current else ['expired_or_unverified_search_choice']
+    reasons=[] if current else ['stale_or_unverified_search_choice']
     offer=Offer(id=oid,tour_id=key,source_offer_id=data['selection_id'],departure_scope='specified',departure_ids=[did],
         origin=origin,accommodation_option_id=accommodation_id,transport_option_id=transport_id,
         price_kind='exact' if guaranteed else 'indicative',
         price_completeness='complete',price_lines=[line],advertised_price_text=data['person_price']+' ریال برای هر نفر',
         availability_status='available' if current else 'unknown',availability_checked_at=raw.observed_at,
-        valid_until=search['expiration'],price_observed_at=raw.observed_at,booking_url=raw.reference.source_url if current else None,
+        valid_until=None,price_observed_at=raw.observed_at,booking_url=raw.reference.source_url if current else None,
         booking_method='source_room_selection' if current else None,requires_confirmation=True,
         extra_attributes={'display_label':' · '.join(dict.fromkeys(x for room in data['rooms']
                 for x in (room.get('name'),room.get('board')) if x)),
