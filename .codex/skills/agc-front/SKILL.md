@@ -112,7 +112,8 @@ A new agency must not add work to this boot path.
   `requires_confirmation` facts only when a per-tour CTA and fresh positive product evidence support it. Map
   `on_request` capacity to the shared «ثبت‌نام از طریق تلگرام · نیاز به تأیید ظرفیت» label, with no agency branch,
   contact identifier or confirmed-seat claim. Keep unknown price basis indicative and noncomparable; preserve
-  source price text, currency and separate extras. Verify this behavior through the projection and UI.
+  source price text, currency and separate extras. A fixed departure stays `date.kind=fixed` even when
+  `availability.status=on_request` means capacity needs confirmation. Verify both facts through the projection and UI.
 - Source geographic icons can describe destination context rather than departure. Read the owning label/
   narrative; keep ambiguous city/province meanings unknown. Resolve a meeting point only by an exact reviewed
   same-agency phrase with explicit city evidence, never an address substring or return-city inference.
@@ -164,9 +165,14 @@ In `verification.md`, report each filter with a representative request value and
 origins/associations, strict versus relaxed unknown handling, per-agency failure isolation and v1 unchanged. Do
 not treat unsupported capability as zero known offer facts. Run focused tests, then
 `.venv/bin/python -m unittest discover -s tests -v`.
+In the private preview, inspect each evidenced booking method and distinct source template through a card and
+detail, while also checking unaffected agencies. Verify registration and cart labels without opening a contact
+channel, adding to cart or submitting payment.
 
 Use the existing operator Chrome/CDP lane to capture the unified UI in an **owned tab** at 390 px, light and
-dark; preserve operator tabs and session. Record actual scope/screenshots or keep required live checks pending.
+dark; park any window you create tiny at the lower-left immediately as directed by the parent `$agc` skill,
+independently of the emulated viewport. Preserve operator tabs and session. Record actual scope/screenshots or
+keep required live checks pending.
 For an authorized deployed check, read the current public URL from `var/telegram/public-url.json`; do not reuse
 an old tunnel address or report a private preview as a live check.
 For authorized deploy verification with v2 enabled, also run
@@ -199,7 +205,10 @@ source-owned offers and unaffected agencies before replacement. Configure `TELEG
 agency enablement consistently in the service and recurring refresh path, so new offers remain current. Use the
 guarded [Telegram deploy script](../../../scripts/deploy_telegram_tours.py) when authorized; defer restart while
 active Maps jobs require it. Afterward check the public shell, authenticated or isolated v2 meta/search/detail,
-v1 and capability-gated quote, plus rollback readiness. An unauthenticated v2 401 is expected, not evidence of
+v1 and capability-gated quote, plus rollback readiness. For a scheduled short-lived cohort, inspect the first
+completed timer run's per-agency result and a fresh eligible count, stale flag, warnings and projection version;
+report a pending run rather than assuming that a one-time import will stay current. Attribute controller-supplied
+production observations separately from checks you reproduced. An unauthenticated v2 401 is expected, not evidence of
 v2 search health. The [Arand staged rollout](../../../openspec/changes/archive/2026-10-13-deploy-arand-unified-tours/verification.md)
 is a dated example. Execute deployment when the current work order or prior owner approval authorizes it;
 otherwise hand off the concrete plan and report pending checks.
