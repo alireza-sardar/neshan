@@ -7,10 +7,11 @@ from travel_crawlers.agencies.tahagasht.adapter import AGENCY as TAHAGASHT
 from travel_crawlers.agencies.dalahoo.adapter import AGENCY as DALAHOO
 from travel_crawlers.agencies.arand.adapter import AGENCY as ARAND
 from travel_crawlers.agencies.narvan.adapter import AGENCY as NARVAN
+from travel_crawlers.agencies.alibaba.adapter import AGENCY as ALIBABA
 from travel_crawlers.models import AgencySpec
 
 AGENCIES = {TAHAGASHT.slug: TAHAGASHT, DALAHOO.slug: DALAHOO, ARAND.slug: ARAND,
-            NARVAN.slug: NARVAN}
+            NARVAN.slug: NARVAN, ALIBABA.slug: ALIBABA}
 
 
 def get_agency(slug: str) -> AgencySpec:

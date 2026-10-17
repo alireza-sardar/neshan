@@ -1,0 +1,49 @@
+## ADDED Requirements
+
+### Requirement: Bounded source discovery and capture
+The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and capture public dated hotel-package and group-tour evidence using pooled paced bounded HTTP with resumable private archive checkpoints. It SHALL account for robots-declared and default sitemap graphs, reconcile primary listing seeds and report partial or failed coverage honestly.
+
+#### Scenario: Interrupted discovery
+- **WHEN** a request or time budget interrupts a discovery frontier
+- **THEN** completed observations persist and pending work remains resumable without certifying complete coverage
+
+#### Scenario: Failed or empty search
+- **WHEN** a route search fails or returns zero hotel results for an explicit date window
+- **THEN** the failure remains distinguishable from a successful empty window and neither certifies other dates or routes
+
+### Requirement: Source-owned dated normalization
+The provider SHALL emit validated NormalizedTourBundles preserving exact origins, authored ordered visits, offer-owned hotels and dates, traveler price basis, decimal strings and separate source currencies. Missing or conflicting facts SHALL remain explicit and unsupported live quotes SHALL stay unsupported.
+
+#### Scenario: Mixed-currency group fare
+- **WHEN** a date and occupancy row contains an IRR component and a USD component
+- **THEN** both components remain attached to that same choice without conversion, summation across currencies or a fabricated comparable total
+
+#### Scenario: Hotel result ownership
+- **WHEN** two hotel-result rows share a dated route search
+- **THEN** each rate remains attached to its own hotel and exact date/party scope without copying neighboring flight or room details
+
+#### Scenario: Offline repair
+- **WHEN** archive normalization runs including force mode
+- **THEN** it performs zero network requests and missing required capture blocks report recapture_required
+
+### Requirement: Positive current-offer classification
+Only fresh positively evidenced future dated offers with an enabled matching booking path or verified API availability SHALL qualify. Sold-out, disabled, past, stale, failed and uncertain choices SHALL remain noncurrent with archived reasons. Source expiry SHALL bound normalized validity.
+
+#### Scenario: Reachable route shell
+- **WHEN** only a route page, sitemap membership or old price exists
+- **THEN** no current offer is published from that evidence
+
+#### Scenario: Date-specific negative override
+- **WHEN** one dated choice is sold out or expired and a sibling choice is future and enabled
+- **THEN** only the independently positive sibling can qualify
+
+### Requirement: Gated agency-neutral preview
+The provider SHALL supply a reviewed Persian display name and agency-owned search adapter with honest filter support. ALIBABA_TOURS_ENABLED SHALL default off. Integration verification SHALL use a private staged catalog and the existing generic unified Tours UI without production mutations.
+
+#### Scenario: Default gate
+- **WHEN** the enablement variable is absent
+- **THEN** Alibaba is registered for crawler commands but absent from enabled Tours providers
+
+#### Scenario: Private enabled projection
+- **WHEN** the gate is enabled for a staged catalog containing qualified bundles
+- **THEN** unified search, places and detail expose only eligible offer-owned facts and preserve other agencies' behavior
