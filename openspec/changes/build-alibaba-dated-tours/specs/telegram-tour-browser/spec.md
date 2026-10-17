@@ -74,3 +74,11 @@ The preview SHALL render only evidenced route nodes, compact unknown facts, mean
 #### Scenario: Canonical place presentation
 - **WHEN** an offer retains a source destination label with a parenthetical country suffix
 - **THEN** its title and route show the canonical place name without the suffix while provenance retains the original label
+
+#### Scenario: Long dated package choice list
+- **WHEN** a grouped route + hotel + stay product owns more date choices than fit comfortably in the detail view
+- **THEN** choices are ordered by nearest departure, the initial set stays compact, and an accessible control reveals the remaining dates without discarding them
+
+#### Scenario: Changeable momentary price
+- **WHEN** an offer's source marks its observed package price as not guaranteed
+- **THEN** cards and details describe it as indicative/changeable rather than a firm per-person price

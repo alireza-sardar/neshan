@@ -43,6 +43,19 @@ class Store:
     def get(self,key):
         return self.db.execute('SELECT * FROM units WHERE id=?',(key,)).fetchone()
 
+    def frontier(self,kind,key):
+        row=self.db.execute('SELECT * FROM frontier WHERE kind=? AND key=?',(kind,key)).fetchone()
+        if not row:return None
+        value=dict(row)
+        value['payload']=json.loads(value['payload']) if value['payload'] else None
+        return value
+
+    def frontiers(self,kind):
+        for row in self.db.execute('SELECT * FROM frontier WHERE kind=? ORDER BY key',(kind,)):
+            value=dict(row)
+            value['payload']=json.loads(value['payload']) if value['payload'] else None
+            yield value
+
     def rows(self,keys=()):
         # Cursor streams; no whole-archive list.
         for row in self.db.execute('SELECT * FROM units ORDER BY id'):

@@ -15,7 +15,8 @@ from .provider import AlibabaCrawler
 
 async def run(args):
     started,cpu=time.monotonic(),time.process_time()
-    async with AlibabaCrawler(db=args.db,max_requests=args.max_requests,seconds=args.seconds,delay=args.delay) as crawler:
+    async with AlibabaCrawler(db=args.db,max_requests=args.max_requests,seconds=args.seconds,delay=args.delay,
+            max_total_bytes=args.max_total_bytes) as crawler:
         final=None
         if args.command=='discover':
             await crawler.refresh(CrawlScope(archive_only=False,urls=args.url),CrawlBudget(delay=args.delay))
@@ -45,8 +46,9 @@ def main(argv=None):
     p.add_argument('--catalog',type=Path,default=DEFAULT_CATALOG)
     p.add_argument('--url',action='append',default=[])
     p.add_argument('--max-tours',type=int,default=0)
-    p.add_argument('--max-requests',type=int,default=120)
-    p.add_argument('--seconds',type=float,default=300)
+    p.add_argument('--max-requests',type=int,default=160)
+    p.add_argument('--seconds',type=float,default=900)
+    p.add_argument('--max-total-bytes',type=int,default=96*1024*1024)
     p.add_argument('--delay',type=float,default=.9)
     p.add_argument('--force-normalize',action='store_true')
     args=p.parse_args(argv)

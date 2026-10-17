@@ -34,3 +34,14 @@
 - [x] 6.1 Replace source API field names in customer-facing rates with Persian semantic labels while preserving raw provenance.
 - [x] 6.2 Use canonical normalized place names in package titles and compact routes while retaining the exact source label in archived evidence.
 - [x] 6.3 Add regressions, audit other formatter output, rebuild the private preview, repeat the parked CDP check and record verification.
+
+## 7. Timetable and route coverage correction
+
+- [x] 7.1 Re-observe no-date search, timetable, exact route-selection and package-result contracts in an owned parked CDP context; record sanitized route/date/price evidence.
+- [x] 7.2 Implement sitemap/control-derived exact route qualification, 30-day timetable discovery, bounded near-date/weekly/rotating window planning and resumable checkpoints.
+- [x] 7.3 Enforce total request/byte/time bounds and record every rejected source item with an explicit reason.
+- [x] 7.3a Persist exact completed-window membership and prevent historical rows absent from refreshed results from re-entering current catalog normalization.
+- [x] 7.4 Map non-guaranteed package prices to indicative momentary labels, preserve price observation/expiry, and verify group price semantics.
+- [x] 7.5 Sort expanded date choices nearest-first and keep long option lists behind a generic more-dates control without agency-specific UI logic.
+- [x] 7.6 Add fixture/lifecycle/refresh/UI regressions, run a bounded live crawl, compare Istanbul date/hotel coverage on three source dates, rebuild the private preview and refresh parked screenshots.
+- [x] 7.7 Run focused/baseline tests and strict change/canonical validation; record measured resources and remaining short-expiry limitation.
