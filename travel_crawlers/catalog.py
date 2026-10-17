@@ -6,6 +6,7 @@ import json
 import os
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
 from travel_crawlers.core.paths import agency_data_dir
@@ -53,32 +54,49 @@ CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY,agency_id TEXT NOT NULL 
  title TEXT NOT NULL,canonical_url TEXT,visibility TEXT,nights INTEGER,data_json TEXT NOT NULL,bundle_json TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS products_agency ON products(agency_id,visibility,nights);
 CREATE TABLE IF NOT EXISTS variants(id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,data_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS variants_tour ON variants(tour_id);
 CREATE TABLE IF NOT EXISTS departures(id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
  start_date TEXT,end_date TEXT,schedule_type TEXT,availability TEXT,data_json TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS departures_start ON departures(start_date,tour_id);
+CREATE INDEX IF NOT EXISTS departures_tour ON departures(tour_id);
 CREATE TABLE IF NOT EXISTS hotels(id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
  name TEXT,stars REAL,city TEXT,data_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS hotels_tour ON hotels(tour_id);
 CREATE TABLE IF NOT EXISTS accommodation_options(id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,data_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS accommodation_options_tour ON accommodation_options(tour_id);
 CREATE TABLE IF NOT EXISTS accommodation_stays(accommodation_id TEXT REFERENCES accommodation_options(id) ON DELETE CASCADE,
  ordinal INTEGER,hotel_id TEXT REFERENCES hotels(id),meal_plan TEXT,nights INTEGER,data_json TEXT NOT NULL,PRIMARY KEY(accommodation_id,ordinal));
+CREATE INDEX IF NOT EXISTS accommodation_stays_hotel ON accommodation_stays(hotel_id);
 CREATE TABLE IF NOT EXISTS transport_options(id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,data_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS transport_options_tour ON transport_options(tour_id);
 CREATE TABLE IF NOT EXISTS transport_segments(id TEXT PRIMARY KEY,transport_id TEXT REFERENCES transport_options(id) ON DELETE CASCADE,
  ordinal INTEGER,mode TEXT,data_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS transport_segments_transport ON transport_segments(transport_id);
 CREATE TABLE IF NOT EXISTS offers(id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
  variant_id TEXT REFERENCES variants(id),accommodation_id TEXT REFERENCES accommodation_options(id),
  transport_id TEXT REFERENCES transport_options(id),price_kind TEXT,availability TEXT,observed_at TEXT,data_json TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS offers_tour ON offers(tour_id,price_kind,availability);
+CREATE INDEX IF NOT EXISTS offers_variant ON offers(variant_id);
+CREATE INDEX IF NOT EXISTS offers_accommodation ON offers(accommodation_id);
+CREATE INDEX IF NOT EXISTS offers_transport ON offers(transport_id);
 CREATE TABLE IF NOT EXISTS offer_departures(offer_id TEXT REFERENCES offers(id) ON DELETE CASCADE,
  departure_id TEXT REFERENCES departures(id),PRIMARY KEY(offer_id,departure_id));
+CREATE INDEX IF NOT EXISTS offer_departures_departure ON offer_departures(departure_id);
 CREATE TABLE IF NOT EXISTS price_lines(id TEXT PRIMARY KEY,offer_id TEXT REFERENCES offers(id) ON DELETE CASCADE,
  traveler_category TEXT,room_occupancy INTEGER,age_min REAL,age_max REAL,data_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS price_lines_offer ON price_lines(offer_id);
 CREATE TABLE IF NOT EXISTS price_components(id TEXT PRIMARY KEY,offer_id TEXT REFERENCES offers(id) ON DELETE CASCADE,
  price_line_id TEXT REFERENCES price_lines(id) ON DELETE CASCADE,currency TEXT,amount_decimal TEXT,amount_status TEXT,data_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS price_components_offer ON price_components(offer_id);
+CREATE INDEX IF NOT EXISTS price_components_line ON price_components(price_line_id);
 CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
  url TEXT,observed_at TEXT,content_hash TEXT,data_json TEXT NOT NULL,raw_gzip BLOB NOT NULL);
+CREATE INDEX IF NOT EXISTS sources_tour ON sources(tour_id);
 CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
  entity_id TEXT,field_path TEXT,source_id TEXT NOT NULL REFERENCES sources(id) ON DELETE CASCADE,data_json TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS evidence_field ON evidence(entity_id,field_path);
+CREATE INDEX IF NOT EXISTS evidence_tour ON evidence(tour_id);
+CREATE INDEX IF NOT EXISTS evidence_source ON evidence(source_id);
 CREATE TABLE IF NOT EXISTS bundle_versions(tour_id TEXT,content_hash TEXT,observed_at TEXT,bundle_gzip BLOB NOT NULL,
  PRIMARY KEY(tour_id,content_hash));
 CREATE TABLE IF NOT EXISTS checkpoints(agency_id TEXT,reference_id TEXT,input_hash TEXT,normalizer_version TEXT,
@@ -110,6 +128,9 @@ class TourCatalog:
             self.db.commit()
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
+        self._write_batch_limit = 0
+        self._write_batch_operations = 0
+        self._write_savepoint = 0
         version = self.db.execute("SELECT value FROM catalog_meta WHERE key='schema_version'").fetchone()
         if not version or version[0] != "1.0":
             self.db.close()
@@ -124,6 +145,54 @@ class TourCatalog:
     def close(self):
         self.db.close()
 
+    @contextmanager
+    def write_batch(self, max_operations=100):
+        """Commit rebuildable catalog writes in bounded groups.
+
+        Source archives remain independently incremental.  This only batches
+        normalized catalog writes made through this catalog instance.
+        """
+        if self._write_batch_limit:
+            raise RuntimeError("Nested catalog write batches are unsupported")
+        if max_operations < 1:
+            raise ValueError("max_operations must be positive")
+        self._write_batch_limit = int(max_operations)
+        self._write_batch_operations = 0
+        self.db.execute("BEGIN")
+        try:
+            yield self
+        except BaseException:
+            self.db.rollback()
+            raise
+        else:
+            self.db.commit()
+        finally:
+            self._write_batch_limit = 0
+            self._write_batch_operations = 0
+
+    @contextmanager
+    def _write_transaction(self):
+        if not self._write_batch_limit:
+            with self.db:
+                yield
+            return
+        self._write_savepoint += 1
+        name = f"catalog_write_{self._write_savepoint}"
+        self.db.execute(f"SAVEPOINT {name}")
+        try:
+            yield
+        except BaseException:
+            self.db.execute(f"ROLLBACK TO {name}")
+            self.db.execute(f"RELEASE {name}")
+            raise
+        else:
+            self.db.execute(f"RELEASE {name}")
+            self._write_batch_operations += 1
+            if self._write_batch_operations >= self._write_batch_limit:
+                self.db.commit()
+                self.db.execute("BEGIN")
+                self._write_batch_operations = 0
+
     def save_bundle(self, bundle: NormalizedTourBundle):
         # Revalidate, including models constructed/mutated by provider code.
         bundle = NormalizedTourBundle.model_validate(bundle.model_dump(mode="json"))
@@ -131,7 +200,7 @@ class TourCatalog:
         payload = canonical_json(data)
         sha = hashlib.sha256(payload.encode()).hexdigest()
         product = bundle.product
-        with self.db:
+        with self._write_transaction():
             self.db.execute("INSERT INTO agencies VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data_json=excluded.data_json",
                             (bundle.agency.id, canonical_json(data["agency"])))
             # Remove only the current projection; immutable previous bundles are retained.
@@ -213,7 +282,7 @@ class TourCatalog:
         return self.db.execute("SELECT * FROM checkpoints WHERE agency_id=? AND reference_id=?", (agency_id, reference_id)).fetchone()
 
     def save_checkpoint(self, agency_id, reference_id, input_hash, version, status, tour_id=None, error=None):
-        with self.db:
+        with self._write_transaction():
             self.db.execute("INSERT OR REPLACE INTO checkpoints VALUES(?,?,?,?,?,?,?,?)", (
                 agency_id, reference_id, input_hash, version, status, tour_id, error, utc()))
 

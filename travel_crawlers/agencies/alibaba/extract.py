@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 from html import unescape
 from pathlib import Path
 
-VERSION = 'alibaba-api-2'
+VERSION = 'alibaba-api-3'
 REVIEWS = json.loads(Path(__file__).with_name('route_reviews.json').read_text())
 
 
@@ -91,7 +91,8 @@ def package_context(chunk, result):
     available=first.get('availableSearch') or {}
     detail=available.get('availableSearchDetail') or {}
     body=(result.get('result') or {}) if isinstance(result,dict) else {}
-    if not body.get('isFinished') or not body.get('hasResult'):
+    items=body.get('plpItems') or []
+    if not body.get('isFinished') or not items:
         raise ValueError('alibaba_package_search_not_complete')
     start=str(body.get('from') or available.get('from') or '')[:10]
     end=str(body.get('to') or available.get('to') or '')[:10]
@@ -102,7 +103,9 @@ def package_context(chunk, result):
         origin_name=text(detail.get('originText')),destination_name=text(detail.get('destinationText')),
         start=start,end=end,nights=detail.get('nights'),party=available.get('rooms'),
         expiration=body.get('resultExpiration'),expiration_seconds=body.get('resultExpirationSeconds'),
-        total_count=body.get('totalResultCount'),items=body.get('plpItems') or [])
+        chunk_has_result=available.get('hasResult'),result_has_result=body.get('hasResult'),
+        result_error_code=(body.get('error') or {}).get('errorCode'),
+        total_count=body.get('totalResultCount'),items=items)
 
 
 def package_record(context,item):
@@ -120,7 +123,8 @@ def package_record(context,item):
         rooms.append({k:room.get(k) for k in ('name','room','roomNo','boardCode','board')})
     return dict(version=VERSION,family='package',source_id=str(item['id']),search={k:context.get(k) for k in
         ('origin_slug','destination_slug','origin_name','destination_name','source_origin_name',
-            'source_destination_name','start','end','nights','party','expiration','expiration_seconds')},
+            'source_destination_name','start','end','nights','party','expiration','expiration_seconds',
+            'chunk_has_result','result_has_result','result_error_code')},
         hotel={k:hotel.get(k) for k in ('id','name','englishName','city','star','address','imageURL','category')},
         selection_id=str(selected['id']),provider_id=item.get('providerId'),rooms=rooms,
         person_price=person_price,total_price=decimal(item.get('totalPrice')),

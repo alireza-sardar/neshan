@@ -207,3 +207,46 @@ The 24-hour package plan remains the measured plan in “Publication-freshness c
 The final private preview used a SQLite online backup of the shared catalog, offline-normalized the measured seven-day package archive, then overlaid the fresh 37-product group cohort and rebuilt projection `offer-search-9`; the shared catalog was untouched and `PRAGMA integrity_check` returned `ok`. It exposed 1,087 current Alibaba results. An owned parked 390 px CDP check made 42 successful v2 API responses, preserved every operator tab and refreshed 22 light/dark captures under `var/health/alibaba-front/`, including `group-recovered-origin-390-{light,dark}.png`. The recovered Ramsar card displayed Tehran as its origin. Default top 20 remained Alibaba 9 / Tahagasht 8 / Dalahoo 3 and Istanbul remained Alibaba 13 / Tahagasht 7 in both themes. The check took 23.91 wall seconds / 0.58 Python CPU seconds / 47,756 KiB Python `VmHWM`.
 
 Final verification for the semantic correction: 71 focused Alibaba/scheduler/v2 Python tests passed; the unified Tours JavaScript suite passed; the complete baseline passed 564 tests with one optional attached-DOM test skipped; the active OpenSpec change and all 29 canonical specs validated strictly.
+
+## Thirty-day four-shard coverage correction (2026-10-17)
+
+This section supersedes the earlier seven-day/three-route-shard plan. An owned 390 x 500 Playwright context attached to the existing operator Chrome at `127.0.0.1:9339`, was parked immediately with the project helper, and visited the nine disputed route pages sequentially. Only that owned context was closed; all operator tabs were preserved. The check compared the page's no-date selection, its timetable call, and an exact two-adult (`rooms=2`) four-night chunk/poll. A second anonymous bounded audit repeated the nine exact chunk/polls in 18 requests / 202,947 decoded bytes / 16.283 wall seconds / 0.040 CPU seconds, with pool/concurrency one and no retry.
+
+Two source-contract defects explained the false route availability. Appending `/0` to a timetable URL produced rows marked available with zero nights and zero price on routes whose page actually called the no-price URL and had no positive exact window. Those rows are now rejected. Separately, Tehran–Isfahan returned a finished response containing 75 `plpItems`, `totalResultCount=75`, `filteredResultCount=75` and `errorCode=0` while `hasResult=false`; row/count reconciliation now wins, with the contradictory flag retained as provenance. Exact completed zero-row results still remain empty.
+
+| route | latest qualified timetable dates | fresh positive published dates | exact/CDP result and disposition |
+|---|---:|---:|---|
+| Tehran–Antalya | 0 | 0 | 2026-10-22..26, 4 nights, rooms 2: chunk true; finished poll false/0/error 0. Page showed only nearby 5–7-night alternatives, not this exact stay. |
+| Tehran–Istanbul | 28 | 27 | all four date shards attempted; 2026-10-17..21 finished false/0/error 0 and is not published |
+| Tehran–Isfahan | 3 | 3 | 2026-10-18..22: finished, 75 reconciled rows despite `hasResult=false`; published |
+| Tehran–Kish | 27 | 26 | all four date shards attempted; 2026-10-17..21 finished false/0/error 0 and is not published |
+| Tehran–Moscow | 0 | 0 | exact 2026-10-22..26 finished false/0/error 0 |
+| Tehran–Dubai | 0 | 0 | exact 2026-10-22..26 finished false/0/error 0 |
+| Tehran–Marmaris | 0 | 0 | exact 2026-10-22..26 finished false/0/error 0; rendered page also reported unavailable |
+| Tehran–Singapore | 0 | 0 | exact 2026-10-22..26 finished false/0/error 0 |
+| Tehran–Ramsar | 0 | 0 | exact 2026-10-22..26 finished false/0/error 0; rendered page also reported unavailable |
+| Tehran–Tbilisi | 0 | 0 | exact 2026-11-01..05 finished false/0/error 0 |
+| Tehran–Nicosia | 0 | 0 | exact 2026-10-22..26 finished false/0/error 0 |
+| Isfahan–Kish | 7 | 7 | all qualified timetable dates produced reconciled rows |
+
+Thus the latest source timetable exposed 65 positive exact four-night date rows across the reviewed route pairs; 63 produced current rows and two produced definitive empty exact results. No source-positive date is unexplained or failed. Three earlier Istanbul `package_result_poll_incomplete` checkpoints (2026-10-27, 10-31 and 11-04) recovered on the next matching shard with the widened bounded poll, and the newly observed 10-19 date was captured on that same under-24-hour revisit. Invalid timetable rows remain archived with `timetable_stay_invalid`, `timetable_price_missing` and/or `timetable_inventory_not_positive` rather than entering publication.
+
+The steady schedule assigns a check-in date by ordinal modulo four and runs one shard every six hours across all 12 routes. Timetable refreshes are staggered three routes per run; successful checkpoints for the other nine are reusable only below 24 hours. The measured package-source workload was:
+
+| date shard | requests | decoded MB | positive/empty windows |
+|---:|---:|---:|---:|
+| 0 (corrected revisit) | 72 | 18.036 | 14 / 0 |
+| 1 | 96 | 15.420 | 14 / 0 |
+| 2 | 124 | 18.481 | 17 / 2 |
+| 3 | 81 | 18.878 | 18 / 0 |
+| **package day** | **373** | **70.814** | **63 / 2** |
+
+The original growing-catalog run exposed an SQLite hot path: shard 2 spent 712.367 process CPU seconds and 21:31 wall time because product replacement cascades scanned unindexed child ownership columns. A controlled 20-product populated-catalog profile attributed 11.481 of 13.590 seconds to `TourCatalog.save_bundle`/SQLite execute. Bounded catalog transaction batches plus ownership indexes reduced the same profile to 0.770 seconds in `save_bundle` and 2.674 seconds total. A full 1,027-product populated-catalog forced rewrite then measured 136.625 process CPU seconds, 198.269 wall seconds and 78,576 KiB process `VmHWM`; a fresh final catalog build measured 113.495 CPU seconds, 223.623 wall seconds and 80,112 KiB. Both normalization runs made zero network requests.
+
+Using the measured populated-catalog rewrite plus the largest measured source-only CPU (6.350 seconds), the conservative steady ceiling is 142.975 CPU seconds per package run, 571.900 seconds (9.53 CPU-minutes) per four-run package day, and at most 86,508 KiB process peak RSS. Source-only shard 0 measured 289.287 wall seconds / 5.068 CPU seconds / 85,872 KiB; shard 3 measured 302.660 wall seconds / 6.350 CPU seconds / 86,508 KiB. Sequential source plus populated normalization is therefore about 501 seconds at the measured maximum, within the 900-second cap. The independent group cohort costs 40 requests, 2.026 MB, 0.271 CPU seconds and 66,644 KiB per due refresh. Even the conservative two group refreshes per day produce 453 requests, 74.867 MB and about 572.442 CPU seconds (9.54 minutes) total. The per-run request cap is 200 so the largest measured package shard (124) plus a due 40-request group refresh fits without truncating either freshness cohort.
+
+The private staged catalog passed integrity and foreign-key checks and projected 1,243 current Alibaba results: 1,027 grouped flight+hotel packages plus 216 group-tour offer results from 37 group products. The earlier 37-product group reconciliation remains unchanged: 36 products pass the quality gate, source id 1974 remains archived for unknown exact origin, 81 future choices are eligible and 10 past choices remain rejected. The full 12-record origin/accommodation/stop before/after table immediately above remains the evidence for the 11 repaired false rejections.
+
+The parked 390 px preview check passed 42 v2 API responses with no errors, preserved every operator tab, and refreshed 22 light/dark screenshots under `var/health/alibaba-front/`. Default top 20 remained Alibaba 9 / Tahagasht 8 / Dalahoo 3; Istanbul top 20 remained Alibaba 13 / Tahagasht 7. The check took 23.82 wall seconds / 0.50 Python CPU seconds / 47,828 KiB Python `VmHWM` (browser excluded).
+
+Final verification for this revision: 73 focused tests passed; the full isolated baseline passed 569 tests with one optional attached-DOM test skipped; the active change and all 29 canonical specs validated strictly. The CDP preview check passed as recorded above.

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS offer_search(
  price_irr TEXT,price_sort REAL,price_kind TEXT,stars REAL,availability TEXT,search_text TEXT,
  payload_json TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS offer_search_current ON offer_search(qualified,agency_id,checked,valid_until);
+CREATE INDEX IF NOT EXISTS offer_search_tour ON offer_search(tour_id);
 CREATE INDEX IF NOT EXISTS offer_search_origin ON offer_search(origin_id);
 CREATE INDEX IF NOT EXISTS offer_search_price ON offer_search(price_sort);
 CREATE TABLE IF NOT EXISTS offer_search_values(

@@ -1,6 +1,7 @@
 """Shared abstract provider contract and resumable normalization orchestration."""
 
 from abc import ABC, abstractmethod
+from contextlib import nullcontext
 from collections.abc import AsyncIterator
 
 from travel_crawlers.catalog import TourCatalog, content_hash
@@ -70,40 +71,43 @@ class BaseTravelCrawler(ABC):
         try:
             await self.refresh(scope, budget)
             seen = set()
-            async for reference in self.discover_tours(scope):
-                if reference.id in seen:
-                    continue
-                seen.add(reference.id)
-                if budget.max_tours and counts["discovered"] >= budget.max_tours:
-                    exhausted = True
-                    break
-                counts["discovered"] += 1
-                fingerprint = None
-                try:
-                    if reference.agency_id != self.agency.id:
-                        raise ValueError("Discovery returned another agency's reference")
-                    raw = await self.collect_tour(reference)
-                    if raw.reference != reference:
-                        raise ValueError("Collected observation does not match its discovery reference")
-                    fingerprint = content_hash(raw.model_dump(mode="json"))
-                    previous = catalog.checkpoint(self.agency.id, reference.id)
-                    if (not force and previous and previous["status"] == "complete"
-                            and previous["input_hash"] == fingerprint and previous["normalizer_version"] == self.normalizer_version
-                            and catalog.get_tour(previous["tour_id"]) is not None):
-                        counts["skipped"] += 1
-                        yield CrawlEvent(kind="skipped", run_id=run_id, agency_id=self.agency.id,
-                                         tour_id=previous["tour_id"], **counts)
+            batch_operations = int(getattr(self, "catalog_write_batch_operations", 0) or 0)
+            write_scope = catalog.write_batch(batch_operations) if batch_operations else nullcontext()
+            with write_scope:
+                async for reference in self.discover_tours(scope):
+                    if reference.id in seen:
                         continue
-                    bundle = self.validate(self.normalize_tour(raw))
-                    catalog.save_bundle(bundle)
-                    catalog.save_checkpoint(self.agency.id, reference.id, fingerprint, self.normalizer_version, "complete", bundle.product.id)
-                    counts["saved"] += 1
-                    yield CrawlEvent(kind="saved", run_id=run_id, agency_id=self.agency.id, tour_id=bundle.product.id, **counts)
-                except Exception as exc:  # noqa: BLE001 - provider failure must be checkpointed and reported
-                    error = f"{type(exc).__name__}: {exc}"
-                    catalog.save_checkpoint(self.agency.id, reference.id, fingerprint, self.normalizer_version, "failed", error=error)
-                    counts["failed"] += 1
-                    yield CrawlEvent(kind="failed", run_id=run_id, agency_id=self.agency.id, tour_id=reference.id, error=error, **counts)
+                    seen.add(reference.id)
+                    if budget.max_tours and counts["discovered"] >= budget.max_tours:
+                        exhausted = True
+                        break
+                    counts["discovered"] += 1
+                    fingerprint = None
+                    try:
+                        if reference.agency_id != self.agency.id:
+                            raise ValueError("Discovery returned another agency's reference")
+                        raw = await self.collect_tour(reference)
+                        if raw.reference != reference:
+                            raise ValueError("Collected observation does not match its discovery reference")
+                        fingerprint = content_hash(raw.model_dump(mode="json"))
+                        previous = catalog.checkpoint(self.agency.id, reference.id)
+                        if (not force and previous and previous["status"] == "complete"
+                                and previous["input_hash"] == fingerprint and previous["normalizer_version"] == self.normalizer_version
+                                and catalog.get_tour(previous["tour_id"]) is not None):
+                            counts["skipped"] += 1
+                            yield CrawlEvent(kind="skipped", run_id=run_id, agency_id=self.agency.id,
+                                             tour_id=previous["tour_id"], **counts)
+                            continue
+                        bundle = self.validate(self.normalize_tour(raw))
+                        catalog.save_bundle(bundle)
+                        catalog.save_checkpoint(self.agency.id, reference.id, fingerprint, self.normalizer_version, "complete", bundle.product.id)
+                        counts["saved"] += 1
+                        yield CrawlEvent(kind="saved", run_id=run_id, agency_id=self.agency.id, tour_id=bundle.product.id, **counts)
+                    except Exception as exc:  # noqa: BLE001 - provider failure must be checkpointed and reported
+                        error = f"{type(exc).__name__}: {exc}"
+                        catalog.save_checkpoint(self.agency.id, reference.id, fingerprint, self.normalizer_version, "failed", error=error)
+                        counts["failed"] += 1
+                        yield CrawlEvent(kind="failed", run_id=run_id, agency_id=self.agency.id, tour_id=reference.id, error=error, **counts)
             event = CrawlEvent(kind="finished", run_id=run_id, agency_id=self.agency.id, **counts,
                                coverage={**self.coverage(), "budget_exhausted": exhausted})
             catalog.finish_run(run_id, event.model_dump(mode="json"))
