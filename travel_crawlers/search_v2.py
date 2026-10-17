@@ -23,7 +23,7 @@ from travel_crawlers.normalization import text_key
 from travel_crawlers.search_projection import VERSION
 from travel_crawlers import registry
 
-RANKING_VERSION = 'agency-fair-best-1'
+RANKING_VERSION = 'agency-fair-best-2'
 
 
 def fair_priority(position, count, minimum):
@@ -323,7 +323,10 @@ class UnifiedTours:
         select_args=[now]+[v for _,_,args in ps for v in args]
         where,where_args=self._base(filters,now)
         inner='SELECT '+select+' FROM offer_search o WHERE '+where
-        match=' AND '.join('m'+str(i)+('=1' if filters.match_mode=='strict' else ' IS NOT 0') for i in range(len(ps))) or '1'
+        # A selected destination needs positive place evidence. Relaxed matching
+        # remains useful for secondary facts such as stars, dates and price.
+        match=' AND '.join('m'+str(i)+('=1' if filters.match_mode=='strict' or name=='destination' else ' IS NOT 0')
+                           for i,(name,_,_) in enumerate(ps)) or '1'
         return f'SELECT * FROM ({inner}) WHERE {match}',select_args+where_args,ps
 
     def _facets(self,db,filters,now):
@@ -471,7 +474,11 @@ class UnifiedTours:
                         LIMIT ? OFFSET ?'''
                     rows=db.execute(ranked,args+[filters.limit,offset]).fetchall()
                 else:
-                    rows=db.execute(sql+' ORDER BY '+sort+' LIMIT ? OFFSET ?',args+[filters.limit,offset]).fetchall()
+                    # Keep the explicit sort inside each match tier. Otherwise
+                    # a cheap unknown-field offer can precede a full match.
+                    unknown_count='+'.join(f'(m{i} IS NULL)' for i in range(len(ps))) or 'CAST(0 AS INTEGER)'
+                    rows=db.execute(sql+' ORDER BY ('+unknown_count+') ASC,'+sort+' LIMIT ? OFFSET ?',
+                                    args+[filters.limit,offset]).fetchall()
                 # Index/version binding makes an offset cursor stable; client cannot
                 # reuse it with changed filters. No bundles are loaded during paging.
                 token=base64.urlsafe_b64encode(canonical_json(dict(version=version,request=fingerprint,offset=offset+len(rows))).encode()).decode().rstrip('=') if offset+len(rows)<total else None
