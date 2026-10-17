@@ -18,9 +18,11 @@ class RefreshTimerTests(unittest.TestCase):
         self.assertIn('RandomizedDelaySec=2min', timer)
         self.assertNotIn('OnActiveSec=', timer)
         self.assertNotIn('OnUnitActiveSec=', timer)
-        for agency in ('Tahagasht', 'Arand', 'Dalahoo'):
+        for agency in ('Tahagasht', 'Arand', 'Dalahoo', 'Narvan'):
             self.assertIn(agency, timer)
             self.assertIn(agency, service)
+        self.assertIn('Environment=ARAND_TOURS_ENABLED=1', service)
+        self.assertIn('Environment=NARVAN_TOURS_ENABLED=1', service)
         self.assertIn('scripts/refresh_telegram_tours.py', service)
         self.assertIn('fcntl.LOCK_EX | fcntl.LOCK_NB', script)
 
