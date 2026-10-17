@@ -87,11 +87,13 @@ class Readings(unittest.TestCase):
     def test_persisted_origin_filter_has_only_owned_offers(self):
         with tempfile.TemporaryDirectory() as tmp,TourCatalog(Path(tmp)/'catalog.sqlite3') as c:
             c.save_bundle(bundle(33426))
-            result=TourQueryService(c).search_tours(TourFilters(agency_id='dalahoo',origin='کرج'))
+            # This assertion concerns offer ownership, independent of the
+            # fixture departure's age at the wall clock.
+            result=TourQueryService(c).search_tours(TourFilters(agency_id='dalahoo',origin='کرج',include_expired=True))
             self.assertEqual(result['total'],1)
             self.assertEqual(result['results'][0]['matching_offer_ids'],[bundle(33426).offers[1].id])
             self.assertEqual(result['results'][0]['departure_options'][0]['id'],bundle(33426).departures[1].id)
-            self.assertEqual([o.origin.city for o in TourQueryService(c).get_offers('dalahoo:33426',TourFilters(origin='کرج'))],['کرج'])
+            self.assertEqual([o.origin.city for o in TourQueryService(c).get_offers('dalahoo:33426',TourFilters(origin='کرج',include_expired=True))],['کرج'])
             self.assertEqual(c.get_tour('dalahoo:33426').offers[1].origin.city,'کرج')
             self.assertEqual(len(c.get_tour('dalahoo:33426').offers),2)
 

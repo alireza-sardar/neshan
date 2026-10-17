@@ -48,7 +48,7 @@ class SearchFilters(Model):
     stars_min: float | None = Field(default=None,ge=0,le=5)
     price_max_irr: Decimal | None = Field(default=None,ge=0,le=Decimal('1000000000000000'))
     price_min_irr: Decimal | None = Field(default=None,ge=0,le=Decimal('1000000000000000'))
-    availability: list[Literal['available','limited','sold_out','unknown']] = Field(default_factory=list,max_length=100)
+    availability: list[Literal['available','limited','sold_out','on_request','unknown']] = Field(default_factory=list,max_length=100)
     match_mode: Literal['relaxed','strict'] = 'relaxed'
     sort: Literal['best','price_asc','price_desc','departure','duration'] = 'best'
     cursor: str | None = Field(default=None,max_length=4096)
@@ -362,7 +362,7 @@ class UnifiedTours:
             facets[facet]=rows
         sql,args,_=self._select(filters,now,omit='availability')
         counts=dict(db.execute(f'SELECT availability,COUNT(*) FROM ({sql}) GROUP BY availability',args))
-        facets['availability']=[dict(id=status,count=counts.get(status,0)) for status in ('available','limited','sold_out','unknown')]
+        facets['availability']=[dict(id=status,count=counts.get(status,0)) for status in ('available','limited','sold_out','on_request','unknown')]
         sql,args,_=self._select(filters,now,omit='price')
         row=db.execute(f'SELECT MIN(price_irr COLLATE DECIMAL),MAX(price_irr COLLATE DECIMAL) FROM ({sql})',args).fetchone()
         facets['price_range_irr']=dict(min=row[0],max=row[1])

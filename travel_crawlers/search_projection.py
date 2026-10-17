@@ -9,7 +9,7 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-6'
+VERSION = 'offer-search-7'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -121,6 +121,16 @@ def price_fact(offer, adapter):
                             not p.included_in_displayed_total and p.amount_status == 'known'}
     comparable = totals.get('IRR') if set(totals)=={'IRR'} and not (mandatory_currencies-{'IRR'}) else None
     original = dict(amount=format(next(iter(totals.values())),'f'),currency=next(iter(totals))) if len(totals)==1 else None
+    display_line=line
+    if original is None:
+        # A single source-labelled base can be displayed without pretending it
+        # is a comparable per-person price. Never select among alternative bases.
+        bases=[(l,p) for l in offer.price_lines if l.room_occupancy in (None,2) for p in l.components
+               if p.component_type in ('tour_product','package_base','package') and
+               p.amount_status=='known' and p.amount_decimal is not None and p.currency_code]
+        if len(bases)==1:
+            display_line,part=bases[0]
+            original=dict(amount=part.amount_decimal,currency=part.currency_code)
     kind = offer.price_kind if offer.price_kind in ('exact','from','indicative','quote_required') else 'quote_required'
     extras = [p for p in offer.price_components if p.mandatory is not False and
               not p.included_in_displayed_total]
@@ -133,7 +143,7 @@ def price_fact(offer, adapter):
     if kind == 'exact' and (gaps or offer.price_completeness == 'partial'):
         kind = 'indicative'
     return dict(kind=kind, per_person_irr=format(comparable,'f') if comparable is not None else None,
-                original=original,basis=(line.original_label or 'قیمت هر نفر') if line else offer.advertised_price_text,
+                original=original,basis=(display_line.original_label or 'قیمت هر نفر') if display_line else offer.advertised_price_text,
                 completeness=offer.price_completeness, requires_confirmation=offer.requires_confirmation,
                 additional_costs=gaps,components=[dict(amount=format(a,'f'),currency=c) for c,a in totals.items()])
 
@@ -202,7 +212,7 @@ def offer_fact(bundle, offer):
     if product.return_destination and origin:
         p = places.city(product.return_destination)
         if p:return_to = p['id']==origin['id']
-    status = offer.availability_status if offer.availability_status in ('available','limited','sold_out') else 'unknown'
+    status = offer.availability_status if offer.availability_status in ('available','limited','sold_out','on_request') else 'unknown'
     capabilities = bundle.product.extra_attributes.get('search_configurations')
     fact = dict(result_id=offer.id,tour_id=product.id,offer_id=offer.id,
                 agency=dict(id=bundle.agency.id,name_fa=spec.name_fa),
@@ -220,6 +230,8 @@ def offer_fact(bundle, offer):
                 hotels=[dict(name_fa=h.name,stars=h.star_rating) for h in hotels],
                 meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,price=price,
                 availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None)),
+                booking=dict(method=offer.booking_method,channel=offer.extra_attributes.get('booking_channel'),
+                             requires_confirmation=offer.requires_confirmation),
                 freshness=dict(listing_checked_at=product.listing_checked_at),
                 capabilities=dict(live_quote=bool(adapter.FILTERS.get('live_quote') and any(
                     c.get('tour-package-search')=='1' and c.get('origin-code') and c.get('dest-code')

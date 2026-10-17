@@ -84,6 +84,17 @@ class NarvanCrawler(BaseTravelCrawler):
         self.archive_only=scope.archive_only
         store=self._store()
         if not scope.archive_only:
+            if scope.urls and self.force_refresh:
+                records={}
+                for family,url in SEEDS.items():
+                    body,final=await self.client.get(url)
+                    if canonical(final)!=url:raise ValueError('narvan_listing_redirect_drift')
+                    for row in listing(body,final,family):self._merge_listing(records,row,url)
+                targets={tour_url(url) for url in scope.urls}
+                store.refresh_selected_listings(records,targets,utc())
+                self.discovery_count=len(targets & records.keys())
+                self.discovery_complete=True
+                return
             records={}
             await Inventory(store).refresh(self.client)
             for family,url in SEEDS.items():
@@ -144,12 +155,15 @@ class NarvanCrawler(BaseTravelCrawler):
         cached=Store.raw(row)
         card=json.loads(row['listing_json']) if row['listing_json'] else None
         inactive_card=bool(card and (card['stock']=='outofstock' or card['sold_out']))
-        reusable=bool(cached and (cached.get('version')==EXTRACT_VERSION or
-            row['listing_at'] is None and cached.get('version')=='narvan-dom-1') and not self.force_refresh
-            and (self.archive_only or (row['listing_at'] is None and row['detail_at'])
+        if self.archive_only and cached is None:raise ValueError('no_archived_detail')
+        if self.archive_only and cached and not all(k in cached for k in
+                ('url','family','top','facts','program','services','product_meta')):
+            raise ValueError('recapture_required')
+        reusable=bool(self.archive_only and cached or cached and (cached.get('version')==EXTRACT_VERSION or
+            inactive_card or row['listing_at'] is None and cached.get('version')=='narvan-dom-1') and not self.force_refresh
+            and ((row['listing_at'] is None and row['detail_at'])
                 or inactive_card
                 or fresh(row['detail_at'],datetime.now(timezone.utc))))
-        if self.archive_only and cached is None:raise ValueError('no_archived_detail')
         if reusable:
             data=cached;at=row['detail_at'];self.detail_reused+=1
         else:

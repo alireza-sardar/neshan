@@ -2,13 +2,13 @@
 import hashlib
 import json
 import re
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs,urljoin,urlsplit
 
 from travel_crawlers.core.html import Document, Node
 
 from .scope import canonical, category_url, tour_url
 
-VERSION='narvan-dom-4'
+VERSION='narvan-dom-5'
 
 
 def text(node):
@@ -177,6 +177,43 @@ def _inquiry_action(root):
     return actions[0] if len(actions)==1 else None
 
 
+def _registration(root,doc,url,family,source_id):
+    """Keep the tour/footer relationship, never the public contact identifier."""
+    owned=[]
+    for anchor in root.all('a.elementor-button[href]'):
+        if text(anchor.one('.elementor-button-text'))!='شروع سفر':continue
+        if 'disabled' in _class(anchor) or anchor.attrs.get('aria-disabled')=='true':continue
+        href=anchor.attrs['href'];parts=urlsplit(urljoin(url,href))
+        if (parts.scheme=='https' and parts.hostname in {'t.me','telegram.me'}
+                and parts.path.startswith('/') and not parts.query):
+            owned.append(('telegram',href))
+        elif (source_id and parts.scheme=='https' and parts.hostname=='narvanecotour.com'
+                and parts.path in {'','/',urlsplit(url).path}
+                and parse_qs(parts.query).get('add-to-cart')==[source_id]
+                and set(parse_qs(parts.query))<={'add-to-cart','quantity','e-redirect'}):
+            owned.append(('source_cart',href))
+    if len(owned)!=1:return dict(kind='ambiguous' if owned else 'absent',channel_match=False)
+    kind,href=owned[0]
+    if kind=='source_cart':
+        return dict(kind=kind,channel_match=False,selector='a.elementor-button')
+    label='ثبت نام تور داخلی (تلگرام)' if family=='domestic' else 'ثبت نام تور خارجی (تلگرام)'
+    declarations=[a for a in doc.all('footer a[href]') if label in text(a)]
+    matched=len(declarations)==1 and declarations[0].attrs.get('href')==href
+    return dict(kind='telegram',channel_match=bool(matched),channel='telegram',
+        declaration_label=label if matched else None,
+        selector='a.elementor-button + footer a[href]')
+
+
+def _person_capacity(root):
+    claims=[]
+    for node in root.all('.elementor-widget-text-editor'):
+        value=text(node)
+        hit=re.search(r'حداکثر\s+ظرفیت\s*[:：]?\s*([۰-۹٠-٩\d]+)\s*نفر',value)
+        if hit:claims.append(hit[0][:100])
+    if len(claims)>3:raise ValueError('narvan_capacity_claim_limit')
+    return claims
+
+
 def _hotel_headings(root):
     headings=[]
     for node in root.all('h2,h3,h4,h5'):
@@ -206,6 +243,9 @@ def detail(html,url,family):
     action=canonical(form.attrs.get('action',''),url) if form else None
     cart=bool(form and button and action==canonical(url) and button.attrs.get('name')=='add-to-cart'
         and button.attrs.get('value')==source_id and 'disabled' not in button.attrs)
+    registration=_registration(root,doc,url,family,source_id)
+    if registration['kind']=='source_cart' and family=='domestic' and 'outofstock' not in _class(root):
+        cart=True
     top=[text(n)[:350] for n in root.all('.elementor-image-box-content') if text(n)][:18]
     facts=[text(n)[:500] for n in root.all('.elementor-icon-box-content') if text(n)][:30]
     services=[]
@@ -225,7 +265,10 @@ def detail(html,url,family):
     return dict(version=VERSION,url=canonical(url),family=family,source_id=source_id,title=title[:300],
         page_title=text(doc.one('title'))[:300],top=top,facts=facts,services=services,
         program=days,calendar=_calendar(root),map_places=_map_places(root),
-        inquiry_action=_inquiry_action(root),hotel_headings=_hotel_headings(root),
+        inquiry_action=_inquiry_action(root),registration=registration,
+        person_capacity=_person_capacity(root),
+        product_tags=[tag for tag in ('product-type-simple','virtual','product_tag-not-done','product_tag-salable')
+            if tag in _class(root)],hotel_headings=_hotel_headings(root),
         stock='outofstock' if 'outofstock' in _class(root) else 'instock' if 'instock' in _class(root) else 'unknown',
         purchasable='purchasable' in _class(root),cart_enabled=cart,
         quantity_label=quantity.attrs.get('aria-label') if quantity else None,
