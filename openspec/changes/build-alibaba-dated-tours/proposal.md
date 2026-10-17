@@ -5,7 +5,7 @@ Alibaba's qualification audit found anonymous dated hotel-package search and pub
 ## What Changes
 
 - Add an Alibaba BaseTravelCrawler provider, private raw archive, offline normalization and explicit dated search scopes.
-- Add a default-off scheduled refresh that shards the 12 exact route pairs into four-route runs, reads each selected route's source timetable, and refreshes every positively available date in a seven-day publication horizon at least once within 18 hours.
+- Add a default-off scheduled refresh that reads every reviewed route's source timetable and distributes positively available dates over the four daily runs, covering the complete 30-day publication horizon while removing any date not refreshed within 24 hours.
 - Make shared offer presentation deterministic for mixed currencies and source-distinct rate choices without agency-specific UI branches.
 - Consolidate dated hotel evidence into route + hotel + stay products whose owned date/room rates remain selectable in detail, so raw source rows do not become duplicate search cards.
 - Profile and reduce normalization/catalog CPU before enabling the six-hour production refresh.
@@ -17,6 +17,7 @@ Alibaba's qualification audit found anonymous dated hotel-package search and pub
 - Persist exact fresh result-window membership so historical hotel rows remain auditable without re-entering current publication after they disappear from a refreshed response.
 - Mirror the public all-group-tours future-date query without position/capacity prefilters, paginate every advertised API page, and classify each tour/date locally so zero-capacity and past choices remain archived with explicit reasons.
 - Re-audit every group-tour quality rejection and extract exact origin, accommodation and ordered-route facts from their owning structured table, transport and day-program fields before treating those facts as unknown.
+- Diagnose each route/date where timetable availability did not yield a package result, comparing exact chunk/poll parameters with an owned parked source page and retaining the result state or sanitized error instead of reporting an unexplained empty route.
 - Add an agency-owned search adapter and default-off ALIBABA_TOURS_ENABLED gate; stage a private unified Tours preview only.
 - Record independent parked operator-CDP observations, bounded crawl measurements and source limitations.
 

@@ -13,9 +13,25 @@ The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and captur
 
 #### Scenario: Timetable-driven rolling production cohort
 - **WHEN** the enabled scheduled refresh runs
-- **THEN** it selects the next persisted four-route shard, retains those routes' source timetables, and refreshes every `hasAnyAvailableItem=true` check-in in the seven-day publication horizon within the documented single-flight request/byte/time/pacing bounds
+- **THEN** it selects the next persisted calendar-date shard across every reviewed exact route, refreshes that run's assigned route timetables and uses other successful timetable checkpoints only while they remain under 24 hours old
+- **AND** four six-hour runs attempt every valid `hasAnyAvailableItem=true` check-in in the complete 30-day publication horizon within the documented single-flight request/byte/time/pacing bounds
 - **AND** a merely searchable date without positive available inventory remains archive evidence rather than a published offer
-- **AND** the six-hour schedule revisits every route within 18 hours while dates not refreshed within 24 hours leave publication
+- **AND** dates not refreshed by a completed positive result within 24 hours leave publication
+- **AND** the request cap accommodates a due group refresh plus the largest measured package shard without truncating either cohort
+
+#### Scenario: Invalid timetable placeholder
+- **WHEN** a timetable row claims available inventory but has zero accommodation nights, zero price or an invalid check-in/checkout pair
+- **THEN** it remains archived with an explicit rejection reason and SHALL NOT trigger or publish a hotel-result window
+
+#### Scenario: Date-result diagnostics
+- **WHEN** a positively qualified timetable row is submitted to chunk search and result polling
+- **THEN** its checkpoint records the exact sanitized date/night/room scope, chunk `hasResult`, poll completion/result state and any bounded failure code
+- **AND** an empty or failed result remains attributable to that exact route/date rather than being reported as an unexplained route-wide absence
+
+#### Scenario: Contradictory result flag with owned rows
+- **WHEN** a finished result publishes nonempty `plpItems` and a matching positive result count while `hasResult=false`
+- **THEN** the provider retains the contradictory flag as provenance and processes the reconciled source rows
+- **AND** a finished response with zero rows and zero result count remains an evidenced empty window
 
 #### Scenario: Forced date is empty but route has availability
 - **WHEN** an arbitrary searched date returns no result but the source default search or timetable lists other searchable available dates
@@ -75,6 +91,11 @@ The provider SHALL emit validated NormalizedTourBundles preserving exact origins
 #### Scenario: Bounded normalization work
 - **WHEN** a refresh normalizes a retained multi-date hotel cohort
 - **THEN** it validates and writes one catalog bundle per route + hotel + stay group rather than replacing the same product once per source row
+
+#### Scenario: Bounded catalog transaction batches
+- **WHEN** Alibaba writes a large validated grouped cohort through the shared base orchestration
+- **THEN** catalog mutations commit in bounded batches and use indexed ownership keys for product replacement, avoiding one durable transaction or a full child-table scan per product
+- **AND** a crash can lose at most the configured batch of rebuildable normalized catalog writes while the incrementally persisted source archive remains intact
 
 #### Scenario: Semantic rate label
 - **WHEN** a hotel result supplies a source field such as `personPrice` for an evidenced two-adult search

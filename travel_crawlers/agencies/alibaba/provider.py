@@ -15,7 +15,7 @@ from travel_crawlers.domain import CrawlerCapabilities,RawTourObservation,TourRe
 from .extract import group_record,package_context,package_record
 from .http import Client,SourceError
 from .normalize import AGENCY,VERSION,merge_package_bundles,normalize,package_group_key
-from .scope import (CHUNK,GROUP_API,ORIGIN,PACKAGE_HORIZON_DAYS,PACKAGE_ROUTES,PACKAGE_ROUTE_SHARD_SIZE,
+from .scope import (CHUNK,GROUP_API,ORIGIN,PACKAGE_DATE_SHARDS,PACKAGE_HORIZON_DAYS,PACKAGE_ROUTES,
     PACKAGE_SEEDS,PACKAGE_WINDOW_LIMIT,RESULT,TIMETABLE,TIMETABLE_DAYS,source_url,timetable_ranges)
 from .store import Store
 
@@ -40,8 +40,11 @@ def bind_package_route(context,origin,destination,origin_name,destination_name):
 
 class AlibabaCrawler(BaseTravelCrawler):
     normalizer_version=VERSION
+    # One grouped product uses two catalog write scopes (bundle + checkpoint),
+    # so 100 operations bounds each durable transaction to about 50 products.
+    catalog_write_batch_operations=100
 
-    def __init__(self,*,db=None,archive_db=None,max_requests=120,seconds=300,delay=.9,now=None,
+    def __init__(self,*,db=None,archive_db=None,max_requests=200,seconds=300,delay=.9,now=None,
             max_total_bytes=96*1024*1024):
         if db and archive_db:raise ValueError('Specify db or archive_db, not both')
         self.path=Path(db or archive_db) if (db or archive_db) else agency_data_dir('alibaba')/'archive.sqlite3'
@@ -57,9 +60,10 @@ class AlibabaCrawler(BaseTravelCrawler):
         self.package_window_counts={'planned':0,'complete':0,'empty':0,'failed':0,'deferred':0,
             'source_items':0,'accepted_items':0,'rejected_items':0}
         self.package_rejection_reasons={}
-        self.package_route_counts={'planned':0,'qualified':0,'empty':0,'failed':0}
+        self.package_route_counts={'planned':0,'qualified':0,'empty':0,'failed':0,
+            'timetable_refreshed':0,'timetable_cached':0,'timetable_refresh_failed':0}
         self.package_group_rows={}
-        self.package_route_shard={'scheduled':False,'cursor':None,'routes':[],'advanced':False}
+        self.package_date_shard={'scheduled':False,'cursor':None,'dates':[],'advanced':False}
 
     @property
     def agency(self):return AGENCY
@@ -173,6 +177,9 @@ class AlibabaCrawler(BaseTravelCrawler):
         frontier_key=':'.join((origin,destination,requested_start,requested_end,rooms))
         self.package_window_counts['planned']+=1
         store.add('package_window',frontier_key,route)
+        diagnostic={'route':route,'from':start,'to':end,
+            'nights':((date.fromisoformat(end)-date.fromisoformat(start)).days if start and end else None),
+            'rooms':rooms}
         try:
             params={'origin':origin,'destination':destination}
             if start and end:params.update(from_=start,to=end,rooms=rooms)
@@ -186,27 +193,37 @@ class AlibabaCrawler(BaseTravelCrawler):
             actual_rooms=str(available.get('rooms') or '')
             if start and (actual_start,actual_end,actual_rooms)!=(start,end,rooms):
                 raise SourceError('package_search_scope_drift')
+            diagnostic={'route':route,'from':actual_start or start,'to':actual_end or end,
+                'nights':((date.fromisoformat(actual_end)-date.fromisoformat(actual_start)).days
+                    if actual_start and actual_end else None),
+                'rooms':actual_rooms or rooms,'chunk_has_result':available.get('hasResult')}
             if available.get('hasResult') is False:
-                payload={'state':'empty','route':route,'from':actual_start or start,'to':actual_end or end,
-                    'rooms':actual_rooms or rooms,'source_items':0,'items':0,'rejected':0}
+                payload={'state':'empty',**diagnostic,'poll_attempts':0,'result_is_finished':None,
+                    'result_has_result':None,'result_error_code':None,'source_items':0,'items':0,'rejected':0}
                 store.finish('package_window',frontier_key,payload,utc())
                 self.package_window_counts['empty']+=1
                 return 'empty',None
             search_key=available.get('searchKey')
             if not search_key:raise SourceError('package_search_context_missing')
-            result=None
-            for _ in range(10):
+            result=None;poll_attempts=0
+            for _ in range(12):
+                poll_attempts+=1
                 result,_=await self._json(RESULT+'?'+urlencode({'searchKey':search_key}))
                 if (result.get('result') or {}).get('isFinished'):break
-                await asyncio.sleep(3)
+                await asyncio.sleep(5)
             result_body=(result or {}).get('result') or {}
+            result_items=result_body.get('plpItems') or []
+            result_count=result_body.get('totalResultCount')
+            result_error=(result_body.get('error') or {}).get('errorCode')
+            diagnostic.update(poll_attempts=poll_attempts,result_is_finished=result_body.get('isFinished'),
+                result_has_result=result_body.get('hasResult'),result_error_code=result_error)
             if not result_body.get('isFinished'):raise SourceError('package_result_poll_incomplete')
-            if result_body.get('isFinished') and result_body.get('hasResult') is False:
-                payload={'state':'empty','route':route,'from':actual_start or start,'to':actual_end or end,
-                    'rooms':actual_rooms or rooms,'source_items':0,'items':0,'rejected':0}
+            if not result_items and result_count in {None,0}:
+                payload={'state':'empty',**diagnostic,'source_items':0,'items':0,'rejected':0}
                 store.finish('package_window',frontier_key,payload,utc())
                 self.package_window_counts['empty']+=1
                 return 'empty',None
+            if not result_items:raise SourceError('package_result_incomplete')
             context=bind_package_route(package_context(chunk,result or {}),origin,destination,
                 origin_name,destination_name)
             if context['total_count']!=len(context['items']):raise SourceError('package_result_incomplete')
@@ -231,7 +248,7 @@ class AlibabaCrawler(BaseTravelCrawler):
                 store.save(key,'package',route,record,utc());self.package_count+=1;accepted+=1;accepted_keys.append(key)
             source_items=len(context['items']);rejected_count=sum(rejected.values())
             if accepted+rejected_count!=source_items:raise SourceError('package_result_reconciliation_failed')
-            payload={'state':'complete','route':route,'from':context['start'],'to':context['end'],
+            payload={'state':'complete',**diagnostic,'from':context['start'],'to':context['end'],
                 'rooms':context['party'],'source_items':source_items,'items':accepted,
                 'rejected':rejected_count,'rejection_reasons':rejected,'unit_ids':accepted_keys}
             store.finish('package_window',frontier_key,payload,utc())
@@ -247,7 +264,7 @@ class AlibabaCrawler(BaseTravelCrawler):
                 except (InvalidOperation,TypeError,ValueError):pass
             return 'complete',{'context':context,'timetable_price':format(min(prices),'f') if prices else None}
         except Exception as exc:
-            payload={'state':'failed','route':route,'from':start,'to':end,'rooms':rooms}
+            payload={'state':'failed',**diagnostic}
             store.finish('package_window',frontier_key,payload,utc(),
                 str(exc) if isinstance(exc,(SourceError,ValueError)) and str(exc) else type(exc).__name__)
             self.package_window_counts['failed']+=1
@@ -266,7 +283,10 @@ class AlibabaCrawler(BaseTravelCrawler):
             today=(self.now or datetime.now(timezone.utc)).date()
             last=today.fromordinal(today.toordinal()+TIMETABLE_DAYS)
             for from_date,to_date in timetable_ranges(today,nights):
-                document,_=await self._json('/'.join((TIMETABLE,origin,destination,from_date,to_date,price)))
+                parts=(TIMETABLE,origin,destination,from_date,to_date)
+                try:priced=Decimal(str(price))>0
+                except (InvalidOperation,TypeError,ValueError):priced=False
+                document,_=await self._json('/'.join(parts+((str(price),) if priced else ())))
                 rows=(document.get('result') or {}).get('timeTableCalendarMinPriceItems')
                 if not isinstance(rows,list):raise SourceError('package_timetable_schema_drift')
                 for row in rows:
@@ -276,86 +296,98 @@ class AlibabaCrawler(BaseTravelCrawler):
                     if today<=day<=last:
                         items[checkin]={k:row.get(k) for k in ('checkin','checkout','accommodationNights',
                             'personPrice','isSearchable','hasAnyAvailableItem')}
-            ordered=[items[x] for x in sorted(items)]
+            ordered=[];rejections={}
+            for checkin in sorted(items):
+                row=items[checkin];reasons=[]
+                try:
+                    start=date.fromisoformat(str(row.get('checkin') or '')[:10])
+                    end=date.fromisoformat(str(row.get('checkout') or '')[:10])
+                    nights=int(row.get('accommodationNights'))
+                    price_value=Decimal(str(row.get('personPrice')))
+                except (InvalidOperation,TypeError,ValueError):
+                    reasons.append('timetable_scope_invalid')
+                else:
+                    if end<=start or nights<=0 or (end-start).days!=nights:reasons.append('timetable_stay_invalid')
+                    if price_value<=0:reasons.append('timetable_price_missing')
+                    if row.get('hasAnyAvailableItem') is not True:reasons.append('timetable_inventory_not_positive')
+                row={**row,'qualification':reasons};ordered.append(row)
+                for reason in reasons:rejections[reason]=rejections.get(reason,0)+1
             store.finish('package_timetable',key,{'state':'complete','route':route,'days':TIMETABLE_DAYS,
-                'entries':ordered,'available_count':len(ordered)},utc())
+                'entries':ordered,'source_entries':len(ordered),
+                'qualified_entries':sum(not row['qualification'] for row in ordered),
+                'rejection_reasons':rejections},utc())
             return ordered
         except Exception as exc:
             store.finish('package_timetable',key,{'state':'failed','route':route},utc(),
                 str(exc) if isinstance(exc,SourceError) else type(exc).__name__)
             return None
 
+    def _cached_timetable(self,store,seed):
+        origin,destination,_,_=seed
+        row=store.frontier('package_timetable',origin+':'+destination)
+        if not row or row['status']!='complete' or (row.get('payload') or {}).get('state')!='complete':return None
+        try:checked=datetime.fromisoformat(str(row.get('checked_at')).replace('Z','+00:00'))
+        except (TypeError,ValueError):return None
+        now=self.now or datetime.now(timezone.utc)
+        entries=(row.get('payload') or {}).get('entries')
+        return entries if checked.tzinfo is not None and 0<=(now-checked).total_seconds()<86400 and isinstance(entries,list) else None
+
     def _package_seeds(self,store,routes):
         if routes:
             return [seed for seed in PACKAGE_SEEDS if ORIGIN+'/tour/'+seed[0]+'/'+seed[1] in routes]
-        state=store.frontier('package_route_shard','scheduled')
-        cursor=int(((state or {}).get('payload') or {}).get('cursor') or 0)%len(PACKAGE_SEEDS)
-        seeds=[PACKAGE_SEEDS[(cursor+index)%len(PACKAGE_SEEDS)] for index in range(PACKAGE_ROUTE_SHARD_SIZE)]
-        self.package_route_shard={'scheduled':True,'cursor':cursor,
-            'routes':[seed[0]+'→'+seed[1] for seed in seeds],'advanced':False}
-        return seeds
+        state=store.frontier('package_date_shard','scheduled')
+        cursor=int(((state or {}).get('payload') or {}).get('cursor') or 0)%PACKAGE_DATE_SHARDS
+        self.package_date_shard={'scheduled':True,'cursor':cursor,'dates':[],'advanced':False}
+        return list(PACKAGE_SEEDS)
 
     async def _packages(self,store,routes):
         seeds=self._package_seeds(store,routes)
         self.package_route_counts['planned']=len(seeds)
         route_data=[]
-        for seed in seeds:
-            status,default=await self._package_result(store,seed)
-            if status=='complete':
-                timetable=await self._timetable(store,seed,default)
-                if timetable is None:self.package_route_counts['failed']+=1
-                else:self.package_route_counts['qualified']+=1;route_data.append((seed,default,timetable))
-            elif status=='empty':
-                timetable=await self._timetable(store,seed,None)
-                if timetable is None:self.package_route_counts['failed']+=1
-                elif any(row.get('hasAnyAvailableItem') is True for row in timetable):
-                    self.package_route_counts['qualified']+=1;route_data.append((seed,None,timetable))
-                else:self.package_route_counts['empty']+=1
-            else:
-                timetable=await self._timetable(store,seed,None)
-                self.package_route_counts['failed']+=1
-                if timetable is not None:route_data.append((seed,None,timetable))
+        scheduled=self.package_date_shard['scheduled'];cursor=self.package_date_shard['cursor']
+        for index,seed in enumerate(seeds):
+            cached=self._cached_timetable(store,seed)
+            refresh=not scheduled or cached is None or index%PACKAGE_DATE_SHARDS==cursor
+            timetable=await self._timetable(store,seed,None) if refresh else cached
+            if refresh and timetable is not None:self.package_route_counts['timetable_refreshed']+=1
+            elif not refresh:self.package_route_counts['timetable_cached']+=1
+            elif cached is not None:
+                timetable=cached;self.package_route_counts['timetable_refresh_failed']+=1
+            if timetable is None:self.package_route_counts['failed']+=1
+            elif any(not row.get('qualification') for row in timetable):
+                self.package_route_counts['qualified']+=1;route_data.append((seed,timetable))
+            else:self.package_route_counts['empty']+=1
             if self.client.exhausted():break
-        capacity=max(0,PACKAGE_WINDOW_LIMIT-self.package_window_counts['planned'])
+        capacity=PACKAGE_WINDOW_LIMIT
         plans=[];today=(self.now or datetime.now(timezone.utc)).date()
         horizon=today.fromordinal(today.toordinal()+PACKAGE_HORIZON_DAYS-1)
-        states={}
-        for seed,default,rows in route_data:
-            default_start=default['context']['start'] if default else None
-            selected=[]
+        selected_dates=set()
+        for seed,rows in route_data:
             for row in rows:
                 try:day=date.fromisoformat(str(row.get('checkin') or '')[:10])
                 except ValueError:continue
-                if (today<=day<=horizon and day.isoformat()!=default_start and
-                        row.get('hasAnyAvailableItem') is True):selected.append(row)
-            states[(seed[0],seed[1])]={'selected':selected,'failures':0,'blocked':False}
-        for seed,default,rows in route_data:
-            state=states[(seed[0],seed[1])]
-            for row in state['selected']:
-                if len(plans)>=capacity:break
-                plans.append((seed,row,state))
+                if (today<=day<=horizon and not row.get('qualification') and
+                        (not scheduled or day.toordinal()%PACKAGE_DATE_SHARDS==cursor)):
+                    plans.append((seed,row));selected_dates.add(day.isoformat())
+        plans.sort(key=lambda item:(str(item[1].get('checkin')),item[0][0],item[0][1]))
+        truncated=len(plans)>capacity;plans=plans[:capacity]
+        self.package_date_shard['dates']=sorted(selected_dates)
         attempted=0
-        for seed,row,state in plans:
-            if state['blocked']:
-                continue
+        for seed,row in plans:
             start=str(row['checkin'])[:10];end=str(row['checkout'])[:10]
             attempted+=1
             status,_=await self._package_result(store,seed,start,end,'2')
-            key=seed[0]+':'+seed[1]
-            if status not in {'complete','empty'}:
-                state['failures']+=1
-                if state['failures']>=2:state['blocked']=True
             if self.client.exhausted():break
-        available=sum(sum(row.get('hasAnyAvailableItem') is True for row in rows) for _,_,rows in route_data)
-        selected=sum(len(state['selected']) for state in states.values())
-        self.package_window_counts['deferred']=max(0,available-selected-len(route_data))
-        attempted_routes=sum(self.package_route_counts[x] for x in ('qualified','empty','failed'))
-        if self.package_route_shard['scheduled'] and attempted_routes==len(seeds) and not self.client.exhausted():
-            cursor=(int(self.package_route_shard['cursor'])+PACKAGE_ROUTE_SHARD_SIZE)%len(PACKAGE_SEEDS)
-            store.add('package_route_shard','scheduled',ORIGIN+'/tour')
-            store.finish('package_route_shard','scheduled',{'cursor':cursor,'completed_routes':
-                self.package_route_shard['routes'],'horizon_days':PACKAGE_HORIZON_DAYS},utc())
-            self.package_route_shard['advanced']=True
+        qualified=sum(sum(not row.get('qualification') for row in rows) for _,rows in route_data)
+        self.package_window_counts['deferred']=max(0,qualified-len(plans))
+        if (scheduled and self.package_route_counts['planned']==len(seeds) and attempted==len(plans) and
+                not truncated and not self.client.exhausted()):
+            next_cursor=(int(cursor)+1)%PACKAGE_DATE_SHARDS
+            store.add('package_date_shard','scheduled',ORIGIN+'/tour')
+            store.finish('package_date_shard','scheduled',{'cursor':next_cursor,
+                'completed_shard':cursor,'dates':sorted(selected_dates),
+                'horizon_days':PACKAGE_HORIZON_DAYS},utc())
+            self.package_date_shard['advanced']=True
 
     async def refresh(self,scope,budget):
         if len(scope.urls)>100 or any(source_url(x) is None for x in scope.urls):
@@ -425,14 +457,14 @@ class AlibabaCrawler(BaseTravelCrawler):
                 row=self._store().get(key)
                 if not row or row['url']!=reference.source_url:raise ValueError('alibaba_reference_not_discovered')
                 payload=json.loads(row['payload'])
-                if payload.get('version') not in {'alibaba-api-1','alibaba-api-2'}:raise ValueError('recapture_required')
+                if payload.get('version') not in {'alibaba-api-1','alibaba-api-2','alibaba-api-3'}:raise ValueError('recapture_required')
                 records.append({'source_key':key,'observed_at':row['observed_at'],'record':payload})
             return RawTourObservation(reference=reference,observed_at=max(x['observed_at'] for x in records),
                 payload={'records':records})
         row=self._store().get(reference.source_key)
         if not row or row['url']!=reference.source_url:raise ValueError('alibaba_reference_not_discovered')
         payload=json.loads(row['payload'])
-        if payload.get('version') not in {'alibaba-api-1','alibaba-api-2'}:raise ValueError('recapture_required')
+        if payload.get('version') not in {'alibaba-api-1','alibaba-api-2','alibaba-api-3'}:raise ValueError('recapture_required')
         return RawTourObservation(reference=reference,observed_at=row['observed_at'],payload={'record':payload})
 
     def normalize_tour(self,observation):
@@ -457,7 +489,7 @@ class AlibabaCrawler(BaseTravelCrawler):
             'discovery_complete':self.discovery_complete,'group_records':self.group_count,'package_records':self.package_count,
             'group_listing':self.group_listing_counts,'group_rejection_reasons':self.group_rejection_reasons,
             'package_routes':self.package_route_counts,'package_windows':self.package_window_counts,
-            'package_route_shard':self.package_route_shard,
+                'package_date_shard':self.package_date_shard,
             'package_rejection_reasons':self.package_rejection_reasons,
             'incomplete_package_windows':self.package_window_counts['failed']>0 or self.package_route_counts['failed']>0,
             'archive':self._store().summary(),'resource_bounds':self.client.metrics(),'live_quotes':'unsupported'}

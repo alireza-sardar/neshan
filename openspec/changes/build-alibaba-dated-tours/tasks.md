@@ -68,3 +68,11 @@
 - [x] 10.2 Add deterministic source-scoped origin rules with field-path provenance, and repair accommodation/ordered-stop extraction only where the same tour explicitly owns the fact.
 - [x] 10.3 Add fixtures for `از X`, Tehran airports and closed `X - … - X` transport routes plus unknown/return-only counterexamples and any evidenced stay/route repairs.
 - [x] 10.4 Re-normalize the private 37-tour cohort, record the before/after decision table and group funnel, refresh the private preview, and repeat focused/baseline/strict checks.
+
+## 11. Thirty-day date coverage and route diagnostics
+
+- [x] 11.1 Re-observe the affected route pages in an owned parked CDP context and compare their exact timetable, chunk and poll states with the archived zero-result windows.
+- [x] 11.2 Replace route sharding/seven-day publication with four persisted calendar-date shards spanning all reviewed routes and the complete 30-day horizon.
+- [x] 11.3 Reject invalid zero-night/zero-price timetable placeholders, persist exact per-window chunk/poll diagnostics, and add fixture tests for positive, empty, failed and interrupted states.
+- [x] 11.4 Profile the catalog-write hotspot, add bounded opt-in catalog transaction batches through the shared base orchestration, then run all four private date shards and reconcile source-offered versus fresh published dates with per-run/per-day resources.
+- [x] 11.5 Refresh the private preview, rerun focused/baseline/strict validation, update the 12-group before/after report, and commit without merge or deployment.

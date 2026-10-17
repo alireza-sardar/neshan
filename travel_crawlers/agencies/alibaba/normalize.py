@@ -392,5 +392,5 @@ def merge_package_bundles(bundles):
 def normalize(raw,*,now=None):
     now=now or datetime.now(timezone.utc)
     data=raw.payload.get('record')
-    if not isinstance(data,dict) or data.get('version') not in {'alibaba-api-1','alibaba-api-2'}:raise ValueError('recapture_required')
+    if not isinstance(data,dict) or data.get('version') not in {'alibaba-api-1','alibaba-api-2','alibaba-api-3'}:raise ValueError('recapture_required')
     return _group(raw,now) if data.get('family')=='group' else _package(raw,now) if data.get('family')=='package' else (_ for _ in ()).throw(ValueError('alibaba_family_unknown'))
