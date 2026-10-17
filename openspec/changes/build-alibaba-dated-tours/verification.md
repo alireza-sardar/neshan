@@ -84,3 +84,13 @@ openspec validate --specs --strict --no-interactive
 The first baseline attempt exposed that a temporary `.venv` symlink made an existing `git check-ignore` test reject a path beyond a symlink. The untracked worktree-only symlink was removed, the focused test passed, and the complete baseline then passed. No product code changed for that environment issue.
 
 The OpenSpec change remains active until owner/controller preview approval. Production enablement, recurring scheduling, catalog import, service restart, merge and deployment were not performed.
+
+## Final package-detail label review
+
+The `alibaba-normalizer-3` package normalizer now emits `قیمت هر نفر (جستجوی ۲ بزرگسال)` for the observed two-adult rate instead of exposing `personPrice`. Package titles and route locations share the canonical place-name cleanup, so the source label `استانبول (ترکیه)` displays as `استانبول`; the exact label and raw price fields remain unchanged in `SourceObservation.raw_payload` and field-level evidence. A source-key scan of `unified-tours*.js`, `tours-gate.js` and `search_projection.py` found no Alibaba API keys (`personPrice`, `totalPrice`, `availableSearch`, `searchKey`, `selectedAccommodations`, `roomNo`, `boardCode`, `englishName`, `imageURL`) in runtime customer-facing formatters.
+
+The final private catalog was recreated through a read-only SQLite backup of the shared catalog, then the full 1,505-unit Alibaba archive was normalized offline and projection `offer-search-9` rebuilt. The accepted pass saved all 797 grouped bundles with zero failures and zero HTTP requests; projection returned the prior 2,245 products / 3,615 indexed rows and all three agencies ready. The first fresh-copy pass encountered 31 transient SQLite locks and was rejected rather than reported as success; the clean repeat had no failures.
+
+The owned parked CDP check refreshed all 18 light/dark 390 px captures under `var/health/alibaba-front/`. It asserted the canonical detail title, Persian rate label, absence of `personPrice`, zero API errors, and preservation of all pre-existing operator tabs. Alibaba remained at 890 results; default top 20 remained Alibaba 9 / Tahagasht 8 / Dalahoo 3, and Istanbul remained Alibaba 13 / Tahagasht 7. The final check made 34 successful API responses in 28.63 seconds using 0.45 process CPU seconds and 46,440 KiB peak RSS.
+
+Final verification results were 58 focused Python tests passed, the unified Tours JavaScript formatter/state/adapter check passed, the complete baseline passed 545 tests with one optional attached-DOM test skipped, the active change validated strictly, and all 29 canonical specs validated strictly.

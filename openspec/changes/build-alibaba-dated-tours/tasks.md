@@ -28,3 +28,9 @@
 - [x] 5.2 Project one truthful search representative per grouped package and remove the literal detail price separator.
 - [x] 5.3 Profile the fixed offline cohort, reduce measured normalization/catalog CPU, and record comparable before/after results.
 - [x] 5.4 Rebuild the private preview, record default and Istanbul top-20 agency counts, refresh parked light/dark captures, and rerun focused/baseline/strict checks.
+
+## 6. Package-detail display corrections
+
+- [x] 6.1 Replace source API field names in customer-facing rates with Persian semantic labels while preserving raw provenance.
+- [x] 6.2 Use canonical normalized place names in package titles and compact routes while retaining the exact source label in archived evidence.
+- [x] 6.3 Add regressions, audit other formatter output, rebuild the private preview, repeat the parked CDP check and record verification.

@@ -66,6 +66,11 @@ async def run(url,out):
                     await shot('package-card-390-'+theme,package)
                     await package.locator('.card-open').click()
                     await page.locator('#tour-detail .detail-summary').wait_for()
+                    package_title=await page.locator('#tour-detail-title').inner_text()
+                    package_detail=await page.locator('#tour-detail').inner_text()
+                    assert '(ترکیه)' not in package_title,package_title
+                    assert 'personPrice' not in package_detail,package_detail
+                    assert 'قیمت هر نفر (جستجوی ۲ بزرگسال)' in package_detail,package_detail
                     package_options=await page.locator('#tour-detail .detail-offer-card').all_text_contents()
                     assert len(package_options)==2,package_options
                     await shot('package-detail-390-'+theme)
