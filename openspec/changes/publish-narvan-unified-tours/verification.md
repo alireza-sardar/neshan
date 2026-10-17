@@ -4,7 +4,7 @@ This change remains **active**. The owner approved publication, but the worktree
 
 ## Source and fact scope
 
-- Attached Playwright to the existing operator Chrome at `127.0.0.1:9339` in an owned context. The Khalkhal, Kalardasht and Japan detail URLs each returned HTTP 200 and rendered a tour title and one per-tour «شروع سفر» CTA. Kalardasht's CTA used its product cart action; the other two were registration-channel pages. No operator tab was closed and no source crawl was run for this change.
+- Attached Playwright to the existing operator Chrome at `127.0.0.1:9339` in an owned context. On the 2026-10-17 09:52–09:54 UTC sole-owner repeat, each new window was parked tiny at the lower-left immediately using `cdp_small_window.small_page`. The Khalkhal, Kalardasht and Japan detail URLs each returned HTTP 200 and rendered a tour title and one per-tour «شروع سفر» CTA. Kalardasht's CTA used its product cart action; the other two were registration-channel pages. The rendered DOM parser returned `اردبیل - گیلان` for Khalkhal, `مازندران` for Kalardasht and no map-province claim for Japan; its title explicitly named Japan. No operator tab was closed, no contact URL was retained, and no source crawl was run for this change.
 - The four sanitized normalized examples in `tests/fixtures/narvan/search-bundles.json` represent Khalkhal, Kalardasht, Japan and Alimestan. They are fixed historical test evidence, not refreshed availability. Exact destination/place and rate-basis assertions run against these and source-shaped DOM fixtures. The per-page international title is the evidence for its country; connecting-flight fields do not create visited regions.
 - The source geographic icon conveys a destination region. For domestic pages, only exact reviewed province phrases are mapped; ambiguous names remain unknown. Source-owned origin cities take precedence over a reviewed same-agency meeting-point fallback; the fallback citation is omitted when the source already provides a city.
 
@@ -29,19 +29,56 @@ Narvan coverage from `scripts/benchmark_tour_search.py` on the other staged copy
 
 The matrix uses offer-level filters and the staged reader's `match.matched`/`match.unknown`; “contradicted” is 26 minus relaxed total for each independent request. Strict/relaxed regression and v1 compatibility also ran in the baseline suite.
 
+## Sole-owner file audit
+
+The mixed worktree was reviewed at commit `ba230c2`; “amend” identifies the corrective follow-up. No `.venv` symlink is staged or committed.
+
+| File | Decision | Reason |
+| --- | --- | --- |
+| `.codex/skills/agc-front/SKILL.md` | Keep | Source-owned geography, short-lived freshness and generic UI handoff are covered. |
+| `docs/NARVAN_CRAWLER.md` | Keep | Correct offline/selected-URL behavior and `offer-search-8` rollout dependency. |
+| `docs/TELEGRAM_MINIAPP.md` | Amend | Correct the traffic example to the 26-product publication seed while retaining the 60-URL cap. |
+| `docs/UNIFIED_TOURS_SEARCH.md` | Keep | Narvan is accurately default-off behind its enable flag. |
+| `openspec/changes/publish-narvan-unified-tours/.openspec.yaml` | Keep | Installed schema metadata. |
+| `openspec/changes/publish-narvan-unified-tours/README.md` | Keep | Accurate change scope. |
+| `openspec/changes/publish-narvan-unified-tours/proposal.md` | Amend | Owner-approved preview and active-until-deploy scope, with the generic match-label correction added. |
+| `openspec/changes/publish-narvan-unified-tours/design.md` | Amend | Add mandatory parked CDP window, exact seed traffic and generic match-label correction. |
+| `openspec/changes/publish-narvan-unified-tours/specs/narvan-tour-crawler/spec.md` | Keep | Source-owned adapter, gate and bounded refresh scenarios match implementation. |
+| `openspec/changes/publish-narvan-unified-tours/specs/telegram-tour-browser/spec.md` | Amend | Add Persian match-label requirement and retained scenario. |
+| `openspec/changes/publish-narvan-unified-tours/tasks.md` | Amend | Track sole-owner CDP repeat and the generic label regression; deployment remains open. |
+| `openspec/changes/publish-narvan-unified-tours/verification.md` | Amend | Record the per-file audit and parked-window measurements. |
+| `scripts/check_narvan_front_ui.py` | Rewrite window creation; otherwise keep | `small_page` now parks the owned window immediately; checks the Persian query-match label. |
+| `scripts/refresh_telegram_tours.py` | Keep | Registry-gated, selected-URL HTTP refresh is bounded and failure-isolated. |
+| `scripts/stage_narvan_tours.py` | Keep | Offline SQLite backup/import verifies integrity and unchanged other-agency facts. |
+| `systemd/neshan-tour-refresh.service` | Keep | Narvan and existing Arand enablement remain explicit. |
+| `systemd/neshan-tour-refresh.timer` | Keep | Existing reboot-safe cadence remains; description covers Narvan. |
+| `telegram_web/assets/unified-tours-core.js` | Keep | Generic capacity badge, positive agency count and summary-only adjacent route deduplication. |
+| `telegram_web/assets/unified-tours-place-countries.json` | Keep | Both reviewed city IDs map to IR; aligned with the gazetteer. |
+| `telegram_web/assets/unified-tours.js` | Amend | Generic UI corrections retained; raw `✓ query` chip changed to Persian `✓ نام تور`. |
+| `tests/fixtures/narvan/README.md` | Keep | Fixture scope and fixed-date limitation are explicit. |
+| `tests/fixtures/narvan/search-bundles.json` | Keep | Four public normalized examples; scan found no contact URL, email, opaque URL query or private auth/header string. |
+| `tests/test_narvan_front.py` | Keep | Source-shaped and persisted facts, strict filtering, places and disabled gate covered. |
+| `tests/test_tour_refresh_deployment.py` | Keep | Bounded registry-gated failure isolation and cohort limits covered. |
+| `tests/test_tour_refresh_timer.py` | Keep | Reboot-safe schedule and both enabled agency flags covered. |
+| `tests/unified_tours_ui.test.cjs` | Keep | Generic route, capacity and agency-count regressions covered. |
+| `travel_crawlers/agencies/narvan/adapter.py` | Keep | Lazy default-off registration exposes only the agency-owned search adapter. |
+| `travel_crawlers/agencies/narvan/search_facts.py` | Keep | Exact reviewed locations, explicit title countries and per-person basis preserve unknowns. |
+| `travel_crawlers/core/search_places.json` | Keep | Two sourced city records are scoped to Narvan tour IDs; unstated province remains null. |
+| `travel_crawlers/search_projection.py` | Keep `offer-search-8` | New place IDs change persisted stop/facet facts; the reader and writer share this version and an old projection returns rebuild-needed. |
+
 ## Browser and resource verification
 
-Private preview: `http://127.0.0.1:8796/#tours`, served from this worktree with staged `var/health/narvan-front/catalog.sqlite3`. `scripts/check_narvan_front_ui.py --url http://127.0.0.1:8796 --out var/health/narvan-front` used an owned CDP context at 390 px in light and dark. **23 screenshots**, **25 successful v2 API responses**, **0 API errors**, operator tabs preserved. It checked Narvan agency chip, domestic/cart/international cards and details, خلخال place picker/filter, sort and advanced controls, four-agency mixed results, single-capacity label, and compact versus full stop list. Examples: `narvan-telegram-card-light-390.png`, `cart-detail-390-dark.png`, `international-card-390-light.png`, `mixed-agencies-390-dark.png`. No authenticated production UI check was performed.
+Private preview: `http://127.0.0.1:8796/#tours`, served from this worktree with staged `var/health/narvan-front/catalog.sqlite3`. `scripts/check_narvan_front_ui.py --url http://127.0.0.1:8796 --out var/health/narvan-front` used an owned, immediately parked CDP window with an independent 390 px emulated viewport in light and dark. The final repeat produced **23 screenshots**, **25 successful v2 API responses**, **0 API errors**, operator tabs preserved. It checked Narvan agency chip, domestic/cart/international cards and details, خلخال place picker/filter, sort and advanced controls, four-agency mixed results, single-capacity label, compact versus full stop list, and the Persian `✓ نام تور` match badge. A separate staged-reader request confirmed all 26 Narvan fixed dates sort ascending under `sort=departure`. Examples: `domestic-card-390-light.png`, `cart-detail-390-dark.png`, `international-card-390-light.png`, `mixed-agencies-390-dark.png`. No authenticated production UI check was performed.
 
 - Private staging command: 14.282 s elapsed, 12.899 s Python CPU, 121,892 KiB process peak RSS, one DB worker, zero network requests.
 - Staged HTTP benchmark: 120 samples, search p95 **74.871 ms** (<500 ms target), meta p95 **5.004 ms** (<200 ms), 6.381 s elapsed, 6.373 s CPU, 124,884 KiB process peak RSS. In-process aiohttp/TestClient, isolated fixture auth, zero upstream requests; these are local process measurements, not production latency.
-- CDP UI script: 9.69 s elapsed, 0.17 s Python CPU, 42,400 KiB Python process peak RSS; Chrome memory/CPU is excluded.
+- Final parked CDP UI script: 8.16 s elapsed, 0.17 s Python CPU, 42,356 KiB Python process peak RSS; Chrome memory/CPU is excluded.
 
 ## Tests and limits
 
 - `.venv/bin/python -m unittest tests.test_narvan_front tests.test_tour_refresh_deployment tests.test_tour_refresh_timer -v`: **15 passed** after the final fixture and unit-contract edits.
 - `node tests/unified_tours_ui.test.cjs`: passed.
-- `.venv/bin/python -m unittest discover -s tests -v`: **521 tests, 1 skipped, 0 failures** in 36.439 s on the final implementation and fixture revision. The one existing skip requires `TAHAGASHT_TEST_CDP`; it is not counted as a live check.
+- `.venv/bin/python -m unittest discover -s tests -v`: **521 tests, 1 skipped, 0 failures** in 39.802 s after the sole-owner audit corrections. The one existing skip requires `TAHAGASHT_TEST_CDP`; it is not counted as a live check.
 - `openspec validate publish-narvan-unified-tours --type change --strict --no-interactive`: valid. Relative links in `agc-front/SKILL.md`: 36 checked, 0 missing.
 - `openspec validate --specs --strict --no-interactive`: 29 canonical specs passed. `git diff --check`: passed. `rg` found no agency slug or Persian agency name in `telegram_web/assets/unified-tours*.js/css`. Main remained at `928d065`, identical to this branch's merge base; no rebase was needed.
 - Narvan's recurring selected-cohort refresh was unit-tested with subprocess mocks only. **No production Narvan refresh, shared-catalog write, service restart or deploy** occurred.

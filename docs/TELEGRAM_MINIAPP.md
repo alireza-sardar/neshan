@@ -108,9 +108,10 @@ raw archives remain available internally.
 Narvan's scheduled step is registry-gated and refreshes only the reviewed visible
 catalog cohort (1–60 source URLs), using two aggregate listings and at most 60
 details. It makes at most 80 HTTP requests in 300 seconds with 0.8-second
-pacing. The present 29-URL cohort has a 31-request ceiling per run, or 124
-requests per day at four runs. A missing or oversized cohort reports a Narvan
-failure independently; new tour discovery uses a separately reviewed bounded
+pacing. A 26-current-offer seed has a 28-request ceiling per run, or 112
+requests per day at four runs; the 29-product qualification source would be
+31 requests per run if all of it were seeded. A missing or oversized cohort
+reports a Narvan failure independently; new tour discovery uses a separately reviewed bounded
 inventory run. The installed refresh service must set
 `NARVAN_TOURS_ENABLED=1` when Narvan is published, as the repository unit does;
 the Telegram service also needs that flag in its protected environment.
