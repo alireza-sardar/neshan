@@ -21,6 +21,8 @@ The provider inherits `BaseTravelCrawler` and is registered in the shared regist
 
 Raw evidence, frontier checkpoints and decisions live in `var/alibaba/archive.sqlite3`; normalized development output lives separately in `var/alibaba/catalog.sqlite3`. Both are private and ignored. Archive-only normalization performs zero network requests, including forced renormalization.
 
+Every dated hotel result remains an independent archive row. Normalization groups only rows with the same exact route, source hotel identity and stay duration into one product; each date, searched room party, source room/board label and price remains an owned offer in that product's detail picker. A hotel with a different source identifier remains separate even when its display name matches another row. Search indexes one representative per grouped product, unions its eligible dates and uses a same-currency starting price when option prices differ. This stored shape requires projection `offer-search-9` or later.
+
 ```bash
 .venv/bin/python -m travel_crawlers.agencies.alibaba.cli crawl \
   --db var/alibaba/archive.sqlite3 \

@@ -12,7 +12,7 @@ from urllib.parse import parse_qs,urlsplit
 from travel_crawlers import registry
 from travel_crawlers.agencies.alibaba.extract import group_record,package_context,package_record
 from travel_crawlers.agencies.alibaba.http import Client,public_url
-from travel_crawlers.agencies.alibaba.normalize import normalize
+from travel_crawlers.agencies.alibaba.normalize import merge_package_bundles,normalize,package_group_key
 from travel_crawlers.agencies.alibaba.provider import AlibabaCrawler,bind_package_route
 from travel_crawlers.agencies.alibaba.scope import PACKAGE_ROUTES,package_windows
 from travel_crawlers.catalog import TourCatalog
@@ -88,8 +88,37 @@ class AlibabaTests(unittest.TestCase):
         self.assertEqual(bundle.offers[0].extra_attributes['source_total_price'],'555293000')
         self.assertEqual(bundle.hotels[0].star_rating,5)
         self.assertEqual(bundle.accommodation_options[0].stay_items[0].meal_plan,'BB')
+        self.assertEqual(bundle.offers[0].extra_attributes['display_label'],
+            ' · '.join((record['rooms'][0]['name'],record['rooms'][0]['board'])))
         self.assertEqual(bundle.product.origin_options[0].name,'اصفهان')
         self.assertEqual(bundle.product.destination_stops[0].name,'کیش')
+
+    def test_package_dates_group_by_route_hotel_and_stay_for_one_search_result(self):
+        from travel_crawlers.search_projection import projection_entries
+        payload=json.loads((FIXTURES/'package-kish.json').read_text())
+        context=bind_package_route(package_context(payload['chunk'],payload['result']),
+            'iran-isfahan','iran-kish_island','اصفهان','کیش')
+        first=package_record(context,context['items'][0])
+        second=json.loads(json.dumps(first));second['search']['start']='2026-11-05';second['search']['end']='2026-11-09'
+        second['person_price']='300000000';second['total_price']='600000000'
+        self.assertEqual(package_group_key(first),package_group_key(second))
+        grouped=merge_package_bundles([
+            normalize(observation(first,'package:kish:first','https://www.alibaba.ir/tour/iran-isfahan/iran-kish_island'),now=NOW),
+            normalize(observation(second,'package:kish:second','https://www.alibaba.ir/tour/iran-isfahan/iran-kish_island'),now=NOW)])
+        self.assertEqual((len(grouped.departures),len(grouped.offers),len(grouped.sources)),(2,2,2))
+        self.assertEqual(len(grouped.hotels),1)
+        enabled=replace(registry.AGENCIES['alibaba'],tours_enabled=True)
+        with patch.dict(registry.AGENCIES,{'alibaba':enabled},clear=True):
+            entries=projection_entries(grouped)
+        self.assertEqual(len(entries),1)
+        fact=entries[0][1]
+        self.assertEqual((fact['option_count'],fact['date_count']),(2,2))
+        self.assertEqual(fact['price']['kind'],'from')
+        self.assertEqual(fact['price']['per_person_irr'],'277647000')
+
+    def test_detail_price_summary_uses_no_literal_separator(self):
+        source=(Path(__file__).parents[1]/'telegram_web/assets/unified-tours.js').read_text()
+        self.assertNotIn("priceSummary.append(el('span','·')",source)
 
     def test_past_group_departure_is_not_current(self):
         document=json.loads((FIXTURES/'group-russia.json').read_text())

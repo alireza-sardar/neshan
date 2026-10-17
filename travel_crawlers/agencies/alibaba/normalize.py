@@ -9,7 +9,7 @@ from travel_crawlers.domain import (AgencyIdentity,AccommodationOption,DateSpec,
 
 AGENCY=AgencyIdentity(id='alibaba',slug='alibaba',name='Alibaba / علی‌بابا',
     website_url='https://www.alibaba.ir/',names_by_language={'fa':'علی‌بابا'})
-VERSION='alibaba-normalizer-1'
+VERSION='alibaba-normalizer-2'
 
 
 def _common(at,source_id):
@@ -179,16 +179,16 @@ def _group(raw,now):
 
 def _package(raw,now):
     data=raw.payload['record'];search=data['search'];identity=data['source_id']
-    hotel=data['hotel'];key='alibaba:package:'+':'.join((search['origin_slug'],search['destination_slug'],
-        search['start'],search['end'],str(search.get('party') or 'unknown'),str(hotel['id'])))
-    source_id=key+':source';common=_common(raw.observed_at,source_id)
+    hotel=data['hotel'];nights=(date.fromisoformat(search['end'])-date.fromisoformat(search['start'])).days
+    key='alibaba:package:'+':'.join((search['origin_slug'],search['destination_slug'],str(nights),str(hotel['id'])))
+    choice=key+':choice:'+':'.join((search['start'],search['end'],str(search.get('party') or 'unknown')))
+    source_id=choice+':source';common=_common(raw.observed_at,source_id)
     source=SourceObservation(id=source_id,agency_id='alibaba',source_url=raw.reference.source_url,
         observed_at=raw.observed_at,source_type='api',content_hash=content_hash(data),raw_payload=data)
     start,end=_date(search['start']),_date(search['end'])
-    nights=(date.fromisoformat(search['end'])-date.fromisoformat(search['start'])).days
     duration=Duration(days=nights+1,nights=nights,original_text=f'{nights+1} روز و {nights} شب')
     origin=_location(search['origin_name']);destination=_location(search['destination_name'])
-    did=key+':departure'
+    did=choice+':departure'
     expires=datetime.fromisoformat(search['expiration'].replace('Z','+00:00')) if search.get('expiration') else None
     current=bool(start and date.fromisoformat(start.iso_date)>=now.date() and expires and expires>now and
         data['person_price'] and data['selection_id']) and _fresh(raw.observed_at,now)
@@ -196,17 +196,17 @@ def _package(raw,now):
         schedule_type='fixed',start=start,end=end,duration=duration,
         availability_status='available' if current else 'unknown',**common)
     hid=key+':hotel'
-    rooms=[RoomOption(id=key+':room:'+str(i),name=x.get('name'),room_type=x.get('room')) for i,x in enumerate(data['rooms'])]
+    rooms=[RoomOption(id=choice+':room:'+str(i),name=x.get('name'),room_type=x.get('room')) for i,x in enumerate(data['rooms'])]
     stay=StayItem(hotel_id=hid,nights=nights,room_options=rooms,
         meal_plan=data['rooms'][0].get('boardCode') if len(data['rooms'])==1 else None,
         meal_plan_description=data['rooms'][0].get('board') if len(data['rooms'])==1 else None)
-    accommodation_id=key+':accommodation'
+    accommodation_id=choice+':accommodation'
     accommodation=AccommodationOption(id=accommodation_id,tour_id=key,stay_items=[stay],selection_mode='fixed',**common)
-    transport_id=key+':transport'
+    transport_id=choice+':transport'
     transport=TransportOption(id=transport_id,tour_id=key,name='پرواز',segments=[TransportSegment(
         id=transport_id+':0',sequence=0,mode='flight',origin=origin,destination=destination,
         original_text='انتخاب پرواز در مرحله بعد')],selection_required=True,**common)
-    oid=key+':offer';money=MoneyComponent(id=oid+':money',component_type='package',amount_decimal=data['person_price'],
+    oid=choice+':offer';money=MoneyComponent(id=oid+':money',component_type='package',amount_decimal=data['person_price'],
         currency_code='IRR',original_amount_text=data['person_price']+' ریال',charge_basis='per_person',mandatory=True,
         included_in_displayed_total=False,amount_status='known',source_ids=[source_id])
     line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',charge_basis='per_person',components=[money],
@@ -218,7 +218,9 @@ def _package(raw,now):
         availability_status='available' if current else 'unknown',availability_checked_at=raw.observed_at,
         valid_until=search['expiration'],price_observed_at=raw.observed_at,booking_url=raw.reference.source_url if current else None,
         booking_method='source_room_selection' if current else None,requires_confirmation=True,
-        extra_attributes={'source_total_price':data['total_price'],'source_party':search['party'],
+        extra_attributes={'display_label':' · '.join(dict.fromkeys(x for room in data['rooms']
+                for x in (room.get('name'),room.get('board')) if x)),
+            'source_total_price':data['total_price'],'source_party':search['party'],
             'price_guaranteed':data['price_guaranteed'],'qualification':reasons},**common)
     product=TourProduct(id=key,source_tour_id=identity,canonical_url=raw.reference.source_url,
         source_urls=[raw.reference.source_url],title=f'تور {search["origin_name"]} به {search["destination_name"]} · {hotel["name"]}',
@@ -226,20 +228,62 @@ def _package(raw,now):
         return_destination=origin,duration=duration,publication_status='listed',listing_visibility='visible',currently_offered=current,
         listing_checked_at=raw.observed_at,current_listing_urls=[raw.reference.source_url] if current else [],
         images=[{'url':hotel['imageURL']}] if hotel.get('imageURL') else [],
-        extra_attributes={'qualification':reasons,'source_family':'dated_hotel_package'},**common)
+        extra_attributes={'qualification':reasons,'source_family':'dated_hotel_package',
+            'search_grouping':'product_options'},**common)
     hotel_entity=Hotel(id=hid,source_hotel_id=str(hotel['id']),name=hotel['name'],
         names_by_language={'en':hotel['englishName']} if hotel.get('englishName') else {},
         location=Location(name=hotel.get('city'),city=hotel.get('city'),address=hotel.get('address')),
         property_type=hotel.get('category'),star_rating=hotel.get('star'),star_rating_source='hotel result row',
         images=[{'url':hotel['imageURL']}] if hotel.get('imageURL') else [],**common)
-    evidence=[Evidence(id=key+':e:0',entity_id=oid,field_path='price_lines',source_id=source_id,
+    evidence=[Evidence(id=choice+':e:0',entity_id=oid,field_path='price_lines',source_id=source_id,
         json_path='plpItems[].personPrice',raw_value={'personPrice':data['person_price'],'totalPrice':data['total_price']},
         extraction_method='alibaba_api_review',value_status='observed',observed_at=raw.observed_at),
-        Evidence(id=key+':e:1',entity_id=key,field_path='currently_offered',source_id=source_id,
+        Evidence(id=choice+':e:1',entity_id=key,field_path='currently_offered',source_id=source_id,
         json_path='plpItems[].selectedAccommodations',raw_value={'selection':bool(data['selection_id']),'expiration':search['expiration']},
         extraction_method='alibaba_api_review',value_status='derived',observed_at=raw.observed_at)]
     return NormalizedTourBundle(agency=AGENCY,product=product,departures=[departure],hotels=[hotel_entity],
         accommodation_options=[accommodation],transport_options=[transport],offers=[offer],sources=[source],evidence=evidence)
+
+
+def package_group_key(record):
+    search=record['search'];hotel=record['hotel']
+    nights=(date.fromisoformat(search['end'])-date.fromisoformat(search['start'])).days
+    return ':'.join((search['origin_slug'],search['destination_slug'],str(nights),str(hotel['id'])))
+
+
+def merge_package_bundles(bundles):
+    if not bundles:raise ValueError('empty_alibaba_package_group')
+    if len({bundle.product.id for bundle in bundles})!=1:raise ValueError('alibaba_package_group_mismatch')
+    first=bundles[0];products=[bundle.product for bundle in bundles]
+    source_ids=list(dict.fromkeys(source_id for product in products for source_id in product.source_ids))
+    current=any(product.currently_offered is True for product in products)
+    reasons=[] if current else list(dict.fromkeys(reason for product in products
+        for reason in product.extra_attributes.get('qualification',[])))
+    product=first.product.model_copy(update={
+        'source_ids':source_ids,
+        'observed_at':max((x.observed_at for x in products if x.observed_at),default=None),
+        'currently_offered':current,
+        'listing_checked_at':max((x.listing_checked_at for x in products if x.listing_checked_at),default=None),
+        'current_listing_urls':list(dict.fromkeys(url for x in products for url in x.current_listing_urls)),
+        'extra_attributes':{**first.product.extra_attributes,'qualification':reasons,
+            'source_row_count':len(bundles)},
+    })
+    def entities(name):
+        found={}
+        for bundle in bundles:
+            for entity in getattr(bundle,name):
+                if entity.id not in found:found[entity.id]=entity
+                elif name=='hotels':
+                    previous=found[entity.id]
+                    found[entity.id]=previous.model_copy(update={
+                        'source_ids':list(dict.fromkeys([*previous.source_ids,*entity.source_ids])),
+                        'observed_at':max(x for x in (previous.observed_at,entity.observed_at) if x),
+                    })
+        return list(found.values())
+    return NormalizedTourBundle(agency=first.agency,product=product,
+        departures=entities('departures'),hotels=entities('hotels'),
+        accommodation_options=entities('accommodation_options'),transport_options=entities('transport_options'),
+        offers=entities('offers'),sources=entities('sources'),evidence=entities('evidence'))
 
 
 def normalize(raw,*,now=None):

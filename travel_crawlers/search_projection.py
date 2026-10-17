@@ -9,7 +9,7 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-8'
+VERSION = 'offer-search-9'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -271,11 +271,44 @@ def offer_fact(bundle, offer):
                                 stars=stars,search_text=search_text)
 
 
+def projection_entries(bundle):
+    entries=[(offer,*offer_fact(bundle,offer)) for offer in bundle.offers]
+    if bundle.product.extra_attributes.get('search_grouping')!='product_options' or not entries:
+        return entries
+    eligible=[entry for entry in entries if entry[4]['qualified']]
+    pool=eligible or entries
+    def order(entry):
+        price=entry[1]['price'].get('per_person_irr')
+        starts=[row.get('start') or '' for row in entry[3]]
+        return (price is None,Decimal(price) if price is not None else Decimal(0),min(starts,default=''),entry[0].id)
+    representative=min(pool,key=order)
+    offer,fact,_,_,base_extra=representative
+    values={key:set() for key in ('destinations','transport_modes','meal_plans','origin_cities','trip_kinds','duration_buckets','stars')}
+    dates_by_key={};prices=[]
+    for _,other_fact,other_values,other_dates,_ in pool:
+        for key,items in other_values.items():values.setdefault(key,set()).update(items)
+        for row in other_dates:
+            dates_by_key.setdefault((row.get('kind'),row.get('start'),row.get('end')),row)
+        if other_fact['price'].get('per_person_irr') is not None:prices.append(other_fact['price'])
+    dates=sorted(dates_by_key.values(),key=lambda row:(row.get('start') is None,row.get('start') or '',row.get('end') or ''))
+    public_dates=[{k:v for k,v in row.items() if k!='valid_until'} for row in dates]
+    fact={**fact,'dates':public_dates,'date':public_dates[0] if public_dates else fact['date'],
+        'offer_ids':[entry[0].id for entry in pool],'option_count':len(pool),'date_count':len(public_dates)}
+    if prices:
+        cheapest=min(prices,key=lambda value:Decimal(value['per_person_irr']))
+        amounts={value['per_person_irr'] for value in prices}
+        fact['price']={**cheapest,'kind':'from' if len(amounts)>1 else cheapest['kind']}
+    valid=[entry[4]['valid_until'] for entry in pool if entry[4]['valid_until'] is not None]
+    checked=[entry[4]['checked'] for entry in pool if entry[4]['checked'] is not None]
+    extra={**base_extra,'qualified':int(bool(eligible)),
+        'valid_until':max(valid,default=None),'checked':max(checked,default=None)}
+    return [(offer,fact,values,dates,extra)]
+
+
 def replace_product(db,bundle):
     if bundle.agency.id not in {spec.slug for spec in registry.tours_agencies()}:return
     db.execute('DELETE FROM offer_search WHERE tour_id=?',(bundle.product.id,))
-    for offer in bundle.offers:
-        fact,values,dates,extra=offer_fact(bundle,offer)
+    for offer,fact,values,dates,extra in projection_entries(bundle):
         price=fact['price']['per_person_irr']
         db.execute('INSERT INTO offer_search VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(
             offer.id,bundle.product.id,bundle.agency.id,extra['qualified'],extra['checked'],extra['valid_until'],
