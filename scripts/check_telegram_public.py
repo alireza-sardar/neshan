@@ -5,17 +5,13 @@ not a substitute for a human opening the Mini App in their Telegram client.
 """
 
 import asyncio
-import hashlib
-import hmac
 import json
-import os
 import sys
-import time
 from pathlib import Path
-from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from aiohttp import ClientSession, ClientTimeout, WSMsgType
+from scripts.telegram_deploy_identity import load_deploy_config, sign_deployment_init_data
 
 from telegram_app import CRAWL_TIMEOUT
 from telegram_bot import TelegramAPI
@@ -24,30 +20,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 async def main():
-    config = dict(
-        line.split("=", 1)
-        for line in (Path.home() / ".config/neshan-telegram/bot.env")
-        .read_text()
-        .splitlines()
-        if "=" in line
-    )
+    config = load_deploy_config()
+    init_data = sign_deployment_init_data(config)
     token = config["TELEGRAM_BOT_TOKEN"]
     url = json.loads((ROOT / "var/telegram/public-url.json").read_text())["url"]
-    data = {
-        "auth_date": str(int(time.time())),
-        "user": json.dumps(
-            {
-                "id": int(os.environ.get("MINIAPP_TEST_USER_ID", "8694201882")),
-                "first_name": "Deployment test",
-            }
-        ),
-    }
-    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
-    data["hash"] = hmac.new(
-        secret,
-        "\n".join(f"{k}={v}" for k, v in sorted(data.items())).encode(),
-        hashlib.sha256,
-    ).hexdigest()
     async with ClientSession(timeout=ClientTimeout(total=35), trust_env=True) as s:
         api = TelegramAPI(s, token)
         me = await api.call("getMe")
@@ -56,7 +32,7 @@ async def main():
         assert me["username"] == "Naghshehbot"
         async with s.post(
             url + "/api/session",
-            json={"init_data": urlencode(data)},
+            json={"init_data": init_data},
             headers={"Origin": url},
         ) as r:
             assert r.status == 200

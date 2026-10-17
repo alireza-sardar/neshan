@@ -5,6 +5,25 @@
 Every new feature or system change must create or update its OpenSpec artifacts
 before implementation.
 
+## Repository
+
+The private GitHub remote is [alireza-sardar/neshan](https://github.com/alireza-sardar/neshan).
+Clone with `git clone git@github.com:alireza-sardar/neshan.git` or
+`git clone https://github.com/alireza-sardar/neshan.git` using authorized GitHub access.
+
+Local `.worktrees/`, `.venv/`, `.env*` and `var/` are ignored. Runtime archives,
+normalized catalogs and other databases belong in private `var/` and are never
+committed. The deployment environment file stays outside the repository at
+`~/.config/neshan-telegram/bot.env`; never commit that file or its contents.
+Deployment checks require this controller-configured entry (placeholder only):
+
+```text
+TELEGRAM_DEPLOY_TEST_USER_ID=<deployment-test-user-id>
+```
+
+There is no source-code or `MINIAPP_TEST_USER_ID` fallback. Missing or invalid
+configuration stops the checks before live work; the configured value is never printed.
+
 **Google Maps connector:** see [Google Maps usage](docs/GOOGLE_MAPS.md) for the
 new `google-maps-search` CLI and local API. It uses the same operator Chrome,
 with separate Google checkpoints and a provider-specific UI transport.
