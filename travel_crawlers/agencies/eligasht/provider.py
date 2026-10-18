@@ -29,6 +29,8 @@ SHARDS = 4
 PAGE_SIZE = 500
 MAX_ROOM_EXPANSIONS_PER_WINDOW = 40
 MAX_ROOM_EXPANSIONS_PER_RUN = 320
+MAX_FLIGHT_EXPANSIONS_PER_WINDOW = 10
+MAX_FLIGHT_EXPANSIONS_PER_RUN = 80
 
 
 def window_key(q):
@@ -167,6 +169,9 @@ class EligashtCrawler(BaseTravelCrawler):
                 seen.add(ident)
             self._store().save_capture_page(key,generation,page,more)
         if total and len(seen) != total: raise SourceError('missing_hotel_rows')
+        # Install a capturing manifest before promotion.  Promotion then changes
+        # only the active generation, never relies on a later refresh write.
+        self._store().save(key,query,{'capture_generation':generation},utc(),'capturing',generation=generation)
         # Base search pages are independently promotable; rooms enrich later.
         self._store().promote_capture(key,generation,max(1,pages))
         manifest={**result,'hotels':{**hotels,'items':[],'pagination':{**pagination,'pageCount':pages,'totalCount':total}},'streamed_pages':pages,'room_expansions':0}
@@ -191,6 +196,32 @@ class EligashtCrawler(BaseTravelCrawler):
             self._store().save_room_expansion(key,search_key,flight_ids,hid,utc(),rooms); added+=1
         self._store().set_room_cursor(key,cursor+limit); return added
 
+    async def _expand_flights(self, key, data, remaining):
+        """Cache the observed public flight-alternative response without gating base rows."""
+        result=data.get('result') or {}; search_key=((result.get('search') or {}).get('searchKey'))
+        flight_ids=self._flight_ids(result)
+        if not search_key or not all(flight_ids): return 0
+        hotels=[]
+        for page in self._store().page_payloads(key):
+            hotels.extend(((page.get('result') or {}).get('hotels') or {}).get('items') or [])
+        if not hotels: return 0
+        cursor=self._store().flight_cursor(key)%len(hotels)
+        limit=min(MAX_FLIGHT_EXPANSIONS_PER_WINDOW, remaining, len(hotels)); added=0
+        for offset in range(limit):
+            hotel=hotels[(cursor+offset)%len(hotels)]; room=hotel.get('room') or {}
+            hotel_id=str(hotel.get('id') or '')
+            # CDP proved the source get-tour-price/search-flights offerId equals
+            # the search row's default roomId.  Do not use a hotel id here.
+            offer_id=str(room.get('roomId') or '')
+            if not hotel_id or not offer_id: continue
+            body={'hotelId': hotel_id, 'offerId': offer_id, 'searchKey': search_key,
+                  'departureFlightId': flight_ids[0], 'getArrivalFlights': False,
+                  'filters': {'page': 1, 'sortType': 0, 'isAscending': False, 'filterGroups': {}}}
+            alternative=await self.client.search_flights(body)
+            self._store().save_flight_expansion(key,search_key,flight_ids,hotel_id,offer_id,utc(),alternative)
+            added+=1
+        self._store().set_flight_cursor(key,cursor+limit); return added
+
     async def refresh(self, scope, budget):
         self.archive_only = scope.archive_only
         if scope.archive_only:
@@ -202,6 +233,7 @@ class EligashtCrawler(BaseTravelCrawler):
         if not 0 <= shard < SHARDS:
             raise ValueError('invalid_eligasht_refresh_shard')
         room_remaining=MAX_ROOM_EXPANSIONS_PER_RUN
+        flight_remaining=MAX_FLIGHT_EXPANSIONS_PER_RUN
         for _slug, _assigned, query in planned_windows(self.today, shard):
             key = window_key(query)
             if not self.force_refresh and self._store().fresh_terminal(key, datetime.now(timezone.utc)):
@@ -214,7 +246,17 @@ class EligashtCrawler(BaseTravelCrawler):
                     self.counts['finished'] += 1
                 self._store().save(key, query, data, utc(), status, reason, generation=data.get('capture_generation'))
                 if status == 'positive' and room_remaining:
-                    added=await self._expand_rooms(key,query,data,room_remaining); room_remaining-=added; self.counts['room_expansions']=self.counts.get('room_expansions',0)+added
+                    try:
+                        added=await self._expand_rooms(key,query,data,room_remaining)
+                        room_remaining-=added; self.counts['room_expansions']=self.counts.get('room_expansions',0)+added
+                    except Exception as exc:
+                        self.counts['room_expansion_failures']=self.counts.get('room_expansion_failures',0)+1
+                if status == 'positive' and flight_remaining:
+                    try:
+                        added=await self._expand_flights(key,data,flight_remaining)
+                        flight_remaining-=added; self.counts['flight_expansions']=self.counts.get('flight_expansions',0)+added
+                    except Exception as exc:
+                        self.counts['flight_expansion_failures']=self.counts.get('flight_expansion_failures',0)+1
             except Exception as exc:  # persist every source failure; never erase coverage gaps
                 self.counts['failed'] += 1
                 self._store().save(key, query, None, utc(), 'failed', type(exc).__name__)
@@ -240,12 +282,19 @@ class EligashtCrawler(BaseTravelCrawler):
             raise ValueError('recapture_required_incomplete_pages')
         # Raw observations must remain serializable for base checkpoints. The collector
         # streams pages into SQLite; this bounded window materialization is offline only.
-        pages=list(self._store().page_payloads(ref.source_key))
         source_result=result.get('result') or {}; search_key=((source_result.get('search') or {}).get('searchKey') or '')
-        room_pages=self._store().room_expansion_map(ref.source_key,search_key,self._flight_ids(source_result),datetime.now(timezone.utc))
-        return RawTourObservation(reference=ref,observed_at=row['observed_at'],payload={'query':json.loads(row['query_json']),'result':result,'pages':pages,'room_pages':room_pages})
+        # Checkpoints carry references rather than a duplicate all-page object.
+        # The normalizer consumes archived pages one at a time.
+        return RawTourObservation(reference=ref,observed_at=row['observed_at'],payload={'query':json.loads(row['query_json']),'result':result,'archive_window_id':ref.source_key,'search_key':search_key})
 
     def normalize_tour(self, observation):
+        payload=dict(observation.payload); result=payload.get('result') or {}; source_result=result.get('result') or {}
+        key=payload.get('archive_window_id'); search_key=payload.get('search_key') or ((source_result.get('search') or {}).get('searchKey') or '')
+        if key:
+            payload['pages']=self._store().page_payloads(key)
+            payload['room_pages']=self._store().room_expansion_map(key,search_key,self._flight_ids(source_result),datetime.now(timezone.utc))
+            payload['flight_pages']=self._store().flight_expansion_map(key,search_key,self._flight_ids(source_result),datetime.now(timezone.utc))
+            observation=RawTourObservation(reference=observation.reference,observed_at=observation.observed_at,payload=payload)
         return self.validate(normalize(observation))
 
     def coverage(self):

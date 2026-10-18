@@ -42,6 +42,7 @@ class Client:
   raise last or SourceError('request_failed')
  async def search(self,body):return await self.post('/api/tour/search',body)
  async def rooms(self,body):return await self.post('/api/tour/rooms',body)
+ async def search_flights(self,body):return await self.post('/api/tour/search-flights',body)
  async def close(self):
   if self.session:await self.session.close();self.session=None
  def metrics(self):return {'requests':self.requests,'response_bytes':self.response_bytes,'retry_attempts':self.retry_attempts,'peak_active_requests':self.peak_active_requests,'pool_limit':1,'delay_seconds':self.delay,'response_byte_cap':self.max_bytes,'request_budget':self.max_requests,'seconds_budget':self.seconds}

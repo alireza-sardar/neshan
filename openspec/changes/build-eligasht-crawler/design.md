@@ -122,22 +122,43 @@ endpoint is assumed unless that observation exposes one. `robots.txt` returned
 403 in the independent audit and remains unverified; this design infers no
 permission from that response.
 
-### Cached dynamic choices and bounded room expansion (2026-10-18 audit correction)
+### Raw-generation retention and cached flight alternatives (2026-10-18 correction)
 
-Each completed search generation is written page by page and promoted only after its page indices, source total, selected flight ids and hotel ids validate. The previous active generation remains readable during a failed replacement. For every promoted hotel row, the crawler calls the observed public room endpoint with the completed search key, hotel id and selected flight ids, persists the response in the same generation, and emits each source room/board/price as a cached offer. The Mini App reads only the catalog/projection; it never requests Eligasht during selection or party calculations.
+`348aebf` wrote every completed search page to `window_pages`, but its
+`reset_pages()` deleted the only complete set *before* a replacement search had
+validated.  The current archive at
+`var/eligasht-live-fixed-20261018/archive.sqlite3` has 181 window manifests and
+zero `window_pages`; its manifests intentionally omit hotel rows, so its
+historic offers cannot be rebuilt offline.  The remaining three-page legacy
+archive proves the legacy page schema is readable.  There is no pre-14:02
+snapshot, so this investigation cannot attribute that loss to one later command.
+It is an evidence-retention defect and requires recapture.
 
-The current room expansion ceiling is 500 hotels per source window. A window that exceeds this bound is retained as an unpromoted capture failure rather than publishing incomplete selectable choices. This is intentionally fail-closed pending an observed bulk-room endpoint or a larger measured shard budget. Source `remainRoom=0` means unknown inventory when its priced room CTA is enabled; it is not sold out. Positive stock is retained. Search results use the exact two-adult package total as a fixed-party price, plus a clearly flagged indicative split solely for existing catalog comparison; no child or infant rate is inferred.
+Each base capture is now an immutable generation.  The crawler promotes it only
+when every page validates.  It retains the active complete generation and its
+immediately preceding complete generation; it never deletes either before the
+new generation is valid.  Raw room and flight-alternative responses are retained
+with their source keys and observation time, bounded to those same two base
+search generations.  Failed and incomplete generations are not promoted.
 
-Desktop observation on 2026-10-18 exposed a `تغییر پرواز` control but the re-rendering page did not expose an alternative-flight API in the bounded, no-login probe. Selected flight-pair facts are cached; alternatives remain unsupported until observed. `robots.txt` returned 403, so permission is unverified.
+The owned desktop CDP observation found `POST /api/tour/search-flights` after
+`get-tour-price`.  Its public request shape contains `hotelId`, `offerId`,
+`searchKey`, `departureFlightId`, `getArrivalFlights`, and `filters` (`page`, `sortType`, `isAscending`, `filterGroups`); a second
+owned observation proved that `offerId` equals the selected search row's
+`room.roomId`, never the hotel id.  It is an
+additive source layer: base search pages promote without it.  A rotating cursor
+fetches at most 10 alternatives per window and 80 per six-hour run, after rooms.
+At the required 0.9-second pace this adds at most 9 seconds per window and 72
+seconds per run, plus response transfer.  Responses are cached against the
+completed search key, selected flight ids and hotel/offer identity.  A returned
+pair becomes a distinct cached flight option only when its response contains the
+pair and a source-owned price; otherwise the default pair remains the only
+cached selectable price and the card says «قیمت با پرواز دیگر در سایت».  No
+Mini App action calls this endpoint.
 
-### Nonblocking room enrichment (review correction, 2026-10-18)
-
-Search-page capture is the base generation. Once every source page validates, it is promoted and every accepted hotel’s embedded default room remains publishable immediately. Room expansion is a separate additive generation keyed by `(window, completed_search_key, selected flight ids, hotel id)`. It cannot change base visibility or erase an old expansion. A missing or expired expansion falls back to the embedded source room and carries `room_options_status: "partial_source_site"`, which the generic card renders as «سایر اتاق‌ها در سایت».
-
-At 0.9-second pacing, a 1,201-hotel Istanbul window costs about 1,081 seconds (18.0 minutes) and roughly 1,201 room requests for a complete expansion. The default per-window expansion budget is 40 hotels; the per-run budget is 320 room requests, adding at most 288 seconds (4.8 minutes) before response time. Source-rank order is rotated by a persisted cursor. At 320 requests per six-hour run, a 1,201-hotel window completes in at most four refreshes (24 hours), which exceeds the 20-hour room-data freshness target; stale expansion is discarded and the cached default room remains published. This is an explicit partial-options contract, not a false complete room list. A later bulk-room endpoint observation is required to improve the cycle.
-
-A second owned desktop CDP observation on 2026-10-18, after a settled render, clicked the visible «تغییر پرواز» control and observed `POST /api/tour/search-flights` after `get-tour-price`. The public request has the source fields `hotelId`, `offerId`, `searchKey`, `departureFlightId`, `getArrivalFlights`, and `filters`. It establishes that alternatives exist, but the crawler does not yet expand them because doing so adds a request family per hotel; selected source flight pair remains the cached published option. This is recorded as an incomplete capability rather than fabricated alternatives.
-
-Offline re-normalization of the legacy 99-positive-window archive made zero upstream requests but found no retained `window_pages` rows; it processed 177 references without offers. Those older manifests cannot be repaired offline and require bounded recapture.
-
-Legacy archive finding: `eligasht-live-fixed-20261018/archive.sqlite3` presently has 181 `windows` rows but zero `window_pages` rows, including its 99 positive windows. The raw stored manifest also has no hotel items, so it cannot rebuild the historical 35,990 offers. The three-page `eligasht-stream-measure` archive proves the legacy schema itself was readable; a migration now sets legacy `generation=''` pages as active. There is no before-image of the fixed archive, so this audit cannot attribute the missing rows to a particular historical operation. It is a required bounded recapture, not an offline repair.
+Normalization reads promoted pages one at a time from the archive, avoiding a
+second all-page payload copy in the crawler checkpoint.  The stored raw source
+record remains a compact window manifest plus page generation references; every
+page is decompressed only while it is normalized.  The target representative
+Istanbul-window normalizer peak is about 100 MiB and the measured value is
+reported with each recapture.

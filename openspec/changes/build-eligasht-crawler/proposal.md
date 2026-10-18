@@ -30,3 +30,10 @@ complete selected-flight facts. Make refresh generations atomic and retry only
 safe transient HTTP failures within the existing resource budget. Cached
 two-adult package totals remain fixed-party facts; no user-time source calls or
 traveller-rate extrapolation are permitted.
+
+## Raw retention and flight-options correction
+
+Retain two complete raw search generations per window and cache room and
+flight-alternative responses as bounded, additive layers.  A failed enrichment
+must never remove a valid base offer.  The periodic collector remains the only
+Eligasht network client; the Mini App reads cached options only.
