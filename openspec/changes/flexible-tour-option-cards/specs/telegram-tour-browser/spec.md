@@ -136,6 +136,7 @@ Offer cards SHALL identify agency, trip kind, ordered route or meeting point, da
 - **WHEN** a progressive option detail opens at a 320 or 390 pixel viewport
 - **THEN** the sheet covers the page, locks background scrolling and has no horizontal overflow
 - **AND** long RTL, Latin and numeric facts wrap within the sheet rather than shifting or clipping it
+- **AND** automated light and dark checks observe the document scroll width equal to its client width with the traveler calculator populated
 
 #### Scenario: Compact option summary
 - **WHEN** a card has multiple dates and accommodations

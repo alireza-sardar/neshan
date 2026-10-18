@@ -55,3 +55,8 @@
 - [x] 8.3 Localize board codes, suppress empty transport sections, and compact the sticky price/CTA layout.
 - [x] 8.4 Add shared UI regression tests and refresh the required light/dark parked-CDP captures.
 - [x] 8.5 Re-run the projection benchmark, explain the fair-ranking mix, run focused/baseline validation, and commit without merge or deployment.
+
+## 9. Calculator viewport regression
+
+- [x] 9.1 Capture the calculator as a viewport, constrain every calculator child to the dialog inline size, and assert exact root width equality at 320/390 pixels in light and dark.
+- [x] 9.2 Refresh calculator screenshots, run UI and strict OpenSpec checks, and commit without merge or deployment.

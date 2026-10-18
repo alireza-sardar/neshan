@@ -46,12 +46,21 @@ async def run(url,out):
                     await page.locator('.unified-card').first.wait_for(timeout=30000)
                     await page.evaluate('mode => document.documentElement.dataset.uiTheme=mode',theme)
                     assert await page.locator('html').get_attribute('data-ui-theme')==theme
-                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    await assert_document_width()
 
                 async def shot(name,locator=None):
                     target=out/(name+'.png')
                     await (locator or page).screenshot(path=str(target))
                     shots.append(target.name)
+
+                async def assert_document_width():
+                    widths=await page.evaluate("""() => ({
+                      inner:innerWidth,rootScroll:document.documentElement.scrollWidth,
+                      rootClient:document.documentElement.clientWidth,
+                      bodyScroll:document.body.scrollWidth,bodyClient:document.body.clientWidth})""")
+                    assert widths['rootScroll']==widths['rootClient'],widths
+                    assert widths['bodyScroll']<=widths['bodyClient'],widths
+                    return widths
 
                 for theme in ('light','dark'):
                     await visit({'agency_ids':['alibaba']},theme)
@@ -163,7 +172,9 @@ async def run(url,out):
                     breakdown=await calculator.locator('.party-breakdown p').all_text_contents()
                     assert all('دلار' not in item or 'تومان' not in item or item.index('تومان')<item.index('دلار')
                         for item in breakdown),breakdown
-                    await shot('vietnam-party-calculator-390-'+theme,calculator)
+                    await calculator.scroll_into_view_if_needed()
+                    await assert_document_width()
+                    await shot('vietnam-party-calculator-390-'+theme)
                     observations.append({'theme':theme,'vietnam_total':total,'party_interaction_api_requests':0})
                     await page.locator('#tour-close').click()
 
@@ -225,6 +236,27 @@ async def run(url,out):
                   document.querySelector('#tour-dialog').scrollWidth<=document.querySelector('#tour-dialog').getBoundingClientRect().width+1 &&
                   document.documentElement.classList.contains('tour-dialog-open')""")
                 await shot('option-hotel-list-320-light')
+
+                for theme in ('light','dark'):
+                    await page.set_viewport_size({'width':320,'height':844})
+                    await visit({'agency_ids':['alibaba'],'query':'ویتنام'},theme)
+                    vietnam=page.locator('.unified-card').filter(has_text='ویتنام').first
+                    await vietnam.locator('.card-open').click()
+                    await page.locator('#tour-detail .option-browser').wait_for()
+                    target_date=page.locator('#tour-detail .option-date').filter(has_text='۳ آبان').first
+                    if await target_date.count():await target_date.click()
+                    calculator=page.locator('#tour-detail .party-calculator')
+                    await calculator.wait_for(timeout=30000)
+                    await calculator.get_by_text('بزرگسال در اتاق دوتخته',exact=True).wait_for()
+                    for label in ('بزرگسال در اتاق دوتخته','بزرگسال در اتاق سینگل',
+                            'کودک با تخت (۶ تا ۱۲ سال)','کودک بدون تخت (۲ تا ۶ سال)','نوزاد'):
+                        await calculator.locator('.party-row').filter(has_text=label).first.locator('.party-plus').click()
+                    total=await calculator.locator('.party-total').inner_text()
+                    assert '۶۴۵٬۰۰۰٬۰۰۰ تومان' in total and '۷٬۸۴۰ دلار' in total,total
+                    await calculator.scroll_into_view_if_needed()
+                    await assert_document_width()
+                    await shot('vietnam-party-calculator-320-'+theme)
+                    await page.locator('#tour-close').click()
 
                 assert statuses and all(item['status']==200 for item in statuses),statuses
                 assert not any(item['path'].endswith('/quote') for item in statuses),statuses
