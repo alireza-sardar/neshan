@@ -18,3 +18,10 @@
 ## 5. Cached interaction contract
 - [x] 5.1 Retain source-returned price rows, capacity and selected-flight seats in normalized cached facts with their observation time.
 - [x] 5.2 Expose cached observation and confirmation-link facts generically in v2 results and verify that user interaction performs no agency request.
+
+
+## 6. Independent audit corrections
+- [x] 6.1 Re-observe room and desktop flight-alternative source calls through an owned parked CDP context.
+- [x] 6.2 Capture room alternatives, detailed selected-flight facts, fixed-party pricing and CTA provenance in cached normalized bundles.
+- [x] 6.3 Make page generations atomic/resumable and add bounded transient retry/backoff with attempt evidence.
+- [ ] 6.4 Add source fixtures, rerun a bounded shard plus offline normalization, and report option/funnel/resource measurements.

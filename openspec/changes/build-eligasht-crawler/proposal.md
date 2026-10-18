@@ -21,3 +21,12 @@ price and stock data that can provide a bounded live Packages scope.
 New `eligasht` agency package, registry entry, refresh wiring and source
 fixtures. `ELIGASHT_TOURS_ENABLED` remains off by default. No production
 catalog, deployment, service or UI rollout is in scope.
+
+
+## Audit correction
+
+Extend the cached periodic collection to capture source-owned room choices and
+complete selected-flight facts. Make refresh generations atomic and retry only
+safe transient HTTP failures within the existing resource budget. Cached
+two-adult package totals remain fixed-party facts; no user-time source calls or
+traveller-rate extrapolation are permitted.
