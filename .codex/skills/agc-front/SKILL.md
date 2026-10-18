@@ -139,6 +139,14 @@ A new agency must not add work to this boot path.
   rates as option axes. The shared options API supports date-first and hotel-first queries, paginates at most 20
   accommodation/rate rows, and loads the exact selected product/offer for final detail. Test that no date, hotel,
   stars, meal or price can be borrowed across offers, and keep runtime UI code free of agency branches.
+- When a selected date and accommodation publish multiple source-owned per-traveler `PriceLine`s, expose a
+  bounded generic `party_pricing` block from those exact compatible offers. Preserve the source labels, traveler
+  categories, age ranges, bed/occupancy semantics, coherent capacity, price kind, observation time and known
+  currency components. The browser may sum counts locally with exact decimal arithmetic, but must require an
+  adult, enforce known capacity, keep currencies separate and display a per-line breakdown. Passenger steppers
+  never call the agency. If a price line owns a fixed search party such as two adults, expose that constraint and
+  disable extrapolation with an explanation. Test mixed currencies and the relationship from date to traveler
+  rows; implement this without an agency slug, name or source-field branch in runtime UI assets.
 - Increment `search_projection.VERSION` when facts or place resolution change, landing writer and reader
   together. Backfill offline with [rebuild_tour_search.py](../../../scripts/rebuild_tour_search.py); never on a request. Incompatible projections yield 503
   `projection_rebuild_needed`. Check the stored version before HTTP/benchmark checks; report a mismatch rather

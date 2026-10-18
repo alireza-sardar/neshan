@@ -36,6 +36,30 @@ async function main(){
   assert.equal(core.priceLabel({kind:'indicative',basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'قیمت لحظه‌ای هر نفر — قابل تغییر');
   assert.equal(core.priceLabel({kind:'indicative',family_price_from:true,basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'از قیمت لحظه‌ای هر نفر — قابل تغییر');
   assert.equal(core.extraCostText(mixed),'هزینهٔ جدا: ۴۵ دلار ویزا');
+  const sourceRows=require('./fixtures/alibaba/group-vietnam-prices.json');
+  const category=key=>key==='infant'?'infant':key.startsWith('child')?'child':'adult';
+  const vietnam={supported:true,capacity:20,price_kind:'indicative',lines:sourceRows.map(row=>({
+    id:row.key.toLowerCase(),label:row.title,traveler_category:category(row.key),age_min:row.startRange,age_max:row.endRange,
+    room_occupancy:row.title.includes('دوتخته')?2:row.title.includes('سینگل')?1:null,
+    bed_requirement:row.title.includes('بدون تخت')?'without_bed':row.title.includes('با تخت')?'with_bed':'unknown',
+    quantity_constraints:{source_position:row.position},components:row.priceItem.map(part=>({
+      amount:part.price,currency:part.currency==='rial'?'IRR':'USD'}))}))};
+  const totalText=counts=>core.partyTotals(vietnam,counts).components.map(core.amountText).join(' + ');
+  assert.equal(totalText({adult:2}),'۲۵۸٬۰۰۰٬۰۰۰ تومان + ۲٬۹۸۰ دلار');
+  assert.equal(totalText({adult:2,adult2:1}),'۳۸۷٬۰۰۰٬۰۰۰ تومان + ۵٬۱۷۰ دلار');
+  assert.equal(totalText({adult:2,adult2:1,child:1}),'۵۱۶٬۰۰۰٬۰۰۰ تومان + ۶٬۳۶۰ دلار');
+  assert.equal(totalText({adult:2,adult2:1,child:1,child2:1}),'۶۴۵٬۰۰۰٬۰۰۰ تومان + ۷٬۲۵۰ دلار');
+  assert.equal(totalText({adult:2,adult2:1,child:1,child2:1,infant:1}),'۶۴۵٬۰۰۰٬۰۰۰ تومان + ۷٬۸۴۰ دلار');
+  assert.equal(core.partyTotals(vietnam,{child:1}).reason,'adult_required');
+  assert.equal(core.partyTotals({...vietnam,capacity:2},{adult:2,infant:1}).reason,'capacity_exceeded');
+  assert.equal(core.startPartyLine(vietnam).id,'adult');
+  assert.equal(core.partyTotals({supported:false,reason:'fixed_party',fixed_count:2,lines:[]},{}).reason,'fixed_party');
+  assert.deepEqual(core.partyCountChange(vietnam,{adult:1},'adult',-1),
+    {changed:false,reason:'adult_required',counts:{adult:1}});
+  assert.deepEqual(core.partyCountChange({...vietnam,capacity:2},{adult:1,child:1},'infant',1),
+    {changed:false,reason:'capacity_exceeded',counts:{adult:1,child:1}});
+  assert.deepEqual(core.partyCountChange(vietnam,{adult:1},'child',1),
+    {changed:true,reason:null,counts:{adult:1,child:1}});
   assert.deepEqual(core.detailChoiceFacts({date:{kind:'unknown'},price:mixed}).amount,core.money(mixed));
   assert.equal(core.money({kind:'from',original:null,components:[{amount:'bad',currency:'IRR'}]}),'نیاز به استعلام');
   assert.equal(core.money({kind:'from',original:null,components:{amount:'123',currency:'IRR'}}),'نیاز به استعلام');

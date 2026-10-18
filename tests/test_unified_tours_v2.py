@@ -133,6 +133,48 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
                 agency_ids=['tahagasht'],direction='hotel_first',limit=1,option_cursor=paged['next_cursor']))
         self.assertLess(options['payload_bytes'],256*1024)
 
+    async def test_options_expose_owned_party_price_relationships(self):
+        bundle=self.a.model_copy(deep=True);base=bundle.offers[0]
+        specs=[
+            ('adult','بزرگسال در اتاق دوتخته',12,70,'unknown',2,'1290000000','1490'),
+            ('adult2','بزرگسال در اتاق سینگل',12,70,'unknown',1,'1290000000','2190'),
+            ('child','کودک با تخت',6,12,'with_bed',None,'1290000000','1190'),
+            ('child2','کودک بدون تخت',2,6,'without_bed',None,'1290000000','890'),
+            ('infant','نوزاد',0,2,'unknown',None,'0','590')]
+        offers=[]
+        for position,(key,label,age_min,age_max,bed,occupancy,rial,dollar) in enumerate(specs,1):
+            offer=base.model_copy(deep=True);offer.id=base.id if position==1 else base.id+':'+key;offer.capacity=25
+            line=offer.price_lines[0]
+            if position!=1:line.id=offer.id+':line';line.offer_id=offer.id
+            line.original_label=label
+            line.traveler_category='adult' if key.startswith('adult') else 'child' if key.startswith('child') else 'infant'
+            line.age_min=age_min;line.age_max=age_max;line.bed_requirement=bed;line.room_occupancy=occupancy
+            line.quantity_constraints={'source_position':position}
+            if position!=1:line.components[0].id=line.id+':irr'
+            line.components[0].amount_decimal=rial
+            usd=line.components[0].model_copy(deep=True);usd.id=line.id+':usd';usd.amount_decimal=dollar;usd.currency_code='USD'
+            line.components.append(usd);offers.append(offer)
+        bundle.offers=offers;self.catalog.save_bundle(bundle)
+        result=await self.search(agency_ids=['tahagasht']);selected=result['results'][0]
+        options=await self.service.options(bundle.product.id,OptionFilters(offer_id=selected['offer_id'],
+            agency_ids=['tahagasht'],option_date='2099-01-01'))
+        pricing=options['party_pricing']
+        self.assertTrue(pricing['supported']);self.assertEqual(pricing['capacity'],25)
+        self.assertEqual([line['traveler_category'] for line in pricing['lines']],
+            ['adult','adult','child','child','infant'])
+        self.assertEqual(pricing['lines'][2]['bed_requirement'],'with_bed')
+        self.assertEqual(pricing['lines'][1]['room_occupancy'],1)
+        self.assertLess(options['payload_bytes'],256*1024)
+
+    async def test_options_do_not_extrapolate_fixed_party_price(self):
+        self.a.offers[0].price_lines[0].quantity_constraints={'fixed_count':2}
+        self.catalog.save_bundle(self.a)
+        result=await self.search(agency_ids=['tahagasht']);selected=result['results'][0]
+        options=await self.service.options(self.a.product.id,OptionFilters(offer_id=selected['offer_id'],
+            agency_ids=['tahagasht'],option_date='2099-01-01'))
+        self.assertFalse(options['party_pricing']['supported'])
+        self.assertEqual((options['party_pricing']['reason'],options['party_pricing']['fixed_count']),('fixed_party',2))
+
     async def test_originless_single_and_multiple_fallback(self):
         self.a.offers[0].origin=None;self.catalog.save_bundle(self.a)
         self.assertEqual((await self.search(origin_city_id='place:thr',match_mode='strict'))['total'],2)

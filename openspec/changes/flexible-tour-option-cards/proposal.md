@@ -9,6 +9,7 @@ Large dynamic-package inventories cannot be understood as thousands of flat hote
 - Add an authenticated bounded options endpoint for departure-first or hotel-first exploration, contextual axis counts/minimum prices, sorted paginated hotel choices and exact offer summaries.
 - Replace the provisional family selects with an RTL date strip, lazy hotel/rate list, reverse hotel-first path, selected-offer summary and sticky source CTA.
 - Preserve selection in the URL hash and gracefully reduce single-value axes to facts.
+- Add a generic, offline party-price calculator for dates that publish traveler-specific `PriceLine` rows, including source age, bed and occupancy labels, capacity bounds, mixed-currency totals and a fixed-party disabled state.
 - Update Alibaba package grouping to route + destination + nights while leaving its raw archive and bounded normalized products unchanged.
 
 ## Capabilities
@@ -24,4 +25,4 @@ None.
 
 ## Impact
 
-This changes the v2 search projection version, response summaries, detail/options routes, shared frontend adapter/renderer, Alibaba package family metadata, tests, preview checks and integration documentation. V1 routes, normalized bundles, source archives, live quote payloads, authentication and the default-off Alibaba rollout remain unchanged. An explicit private projection rebuild is required before preview or deployment.
+This changes the v2 search projection version, response summaries, detail/options routes, shared frontend adapter/renderer, Alibaba package family and traveler-rate metadata, tests, preview checks and integration documentation. V1 routes, source archives, live quote payloads, authentication and the default-off Alibaba rollout remain unchanged. An explicit private projection rebuild is required before preview or deployment.

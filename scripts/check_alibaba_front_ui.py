@@ -81,6 +81,7 @@ async def run(url,out):
                     await page.locator('#tour-detail .option-browser').wait_for()
                     await page.locator('#tour-detail .option-date').first.wait_for(timeout=30000)
                     await page.locator('#tour-detail .option-hotel').first.wait_for(timeout=30000)
+                    assert 'قیمت فقط برای جستجوی ۲ بزرگسال اعلام شده' in await page.locator('#tour-detail .party-calculator').inner_text()
                     date_options=await page.locator('#tour-detail .option-date').count()
                     hotel_options=await page.locator('#tour-detail .option-hotel').count()
                     assert date_options>=2 and 1<=hotel_options<=20,(date_options,hotel_options)
@@ -125,6 +126,32 @@ async def run(url,out):
                     summary=(await page.locator('#tour-detail .summary-price').inner_text()).strip()
                     assert not summary.endswith('·'),summary
                     await shot('group-detail-390-'+theme)
+                    await page.locator('#tour-close').click()
+
+                    await visit({'agency_ids':['alibaba'],'query':'ویتنام'},theme)
+                    vietnam=page.locator('.unified-card').filter(has_text='ویتنام').first
+                    await vietnam.locator('.card-open').click()
+                    await page.locator('#tour-detail .option-browser').wait_for()
+                    target_date=page.locator('#tour-detail .option-date').filter(has_text='۳ آبان').first
+                    if await target_date.count():await target_date.click()
+                    calculator=page.locator('#tour-detail .party-calculator')
+                    await calculator.wait_for(timeout=30000)
+                    await calculator.get_by_text('بزرگسال در اتاق دوتخته',exact=True).wait_for()
+                    api_before=len(statuses)
+                    for label in ('بزرگسال در اتاق دوتخته','بزرگسال در اتاق سینگل',
+                            'کودک با تخت (۶ تا ۱۲ سال)','کودک بدون تخت (۲ تا ۶ سال)','نوزاد'):
+                        row=calculator.locator('.party-row').filter(has_text=label).first
+                        await row.locator('.party-plus').click()
+                    total=await calculator.locator('.party-total').inner_text()
+                    assert '۶۴۵٬۰۰۰٬۰۰۰ تومان' in total,total
+                    assert '۷٬۸۴۰ دلار' in total,total
+                    assert len(statuses)==api_before,'party steppers made an API request'
+                    await calculator.locator('summary').click()
+                    breakdown=await calculator.locator('.party-breakdown p').all_text_contents()
+                    assert all('دلار' not in item or 'تومان' not in item or item.index('تومان')<item.index('دلار')
+                        for item in breakdown),breakdown
+                    await shot('vietnam-party-calculator-390-'+theme,calculator)
+                    observations.append({'theme':theme,'vietnam_total':total,'party_interaction_api_requests':0})
                     await page.locator('#tour-close').click()
 
                     await visit({'agency_ids':['alibaba'],'query':'قلعه رودخان'},theme)
