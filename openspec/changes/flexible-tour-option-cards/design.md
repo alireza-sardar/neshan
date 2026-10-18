@@ -67,6 +67,8 @@ Changing date keeps the accommodation only when the next response reports it as 
 
 The mobile detail dialog owns the viewport while open: background scrolling is locked, every child may shrink below its intrinsic content width, long mixed-direction values wrap inside the sheet, and the dialog never exceeds the viewport width or height. Card summaries use separate date and accommodation chips. Date ranges omit the year only when both endpoints are in the current Jalali year; star ranges ignore unrated/zero-star stays and name their presence separately. A matched-option count appears only when an active search predicate narrowed that card.
 
+Visual verification captures the entire browser viewport while a detail sheet is open. It does not use an element screenshot for tall calculator or option content because element bounds can exceed the viewport and create a misleading offset/crop. At both 320 and 390 pixels, in both themes, the checker requires the root document scroll width to equal its client width while the calculator is populated.
+
 Board codes are display metadata rather than user copy. The shared formatter maps `RO`, `BB`, `HB`, `FB`, `AI` and `UAI` to Persian labels and keeps raw codes in provenance. Zero or unknown stars are omitted. Transport sections render only when at least one direction, operator, service number or departure time is present. The sticky selection bar has a fixed-width CTA and a two-line price block that can shrink and wrap without widening the dialog.
 
 ### Performance and compatibility
