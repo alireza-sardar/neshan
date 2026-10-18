@@ -41,12 +41,30 @@ class EligashtCrawler(BaseTravelCrawler):
   windows=json.loads(manifest.read_text())
   for row in windows:
    slug,codes=route_for(row['url'])
-   q={'searchKey':str(uuid.uuid4()),'departure':row.get('departure',codes[0]),'arrival':row.get('arrival',codes[1]),'departureDate':row['departureDate'],'arrivalDate':row['arrivalDate'],'flightClass':1,'passengers':[{'adultCount':2,'childAges':[0,0,0,0,0]}],'filters':{'pagination':{'pageIndex':1,'pageSize':20},'sortType':0,'isAscending':False,'text':'','filterGroups':{}}}
+   q={'searchKey':'','departure':row.get('departure',codes[0]),'arrival':row.get('arrival',codes[1]),'departureDate':row['departureDate'],'arrivalDate':row['arrivalDate'],'flightClass':1,'passengers':[{'adultCount':2,'childAges':[0,0,0,0,0]}],'filters':{'pagination':{'pageIndex':1,'pageSize':500},'sortType':0,'isAscending':False,'text':'','filterGroups':{}}}
    try:
-    data=await self.client.search(q); result=data.get('result') or {}; hotels=(result.get('hotels') or {}).get('items') or []
+    data=await self.client.search(q)
+    # The page itself polls this endpoint until the response is finished.
+    # Retain an unfinished terminal state rather than treating it as empty.
+    for _ in range(3):
+     if (data.get('result') or {}).get('isFinished'): break
+     data=await self.client.search(q)
+    result=data.get('result') or {}; hotels=(result.get('hotels') or {}).get('items') or []
     status='finished' if result.get('isFinished') and hotels else 'empty' if result.get('isFinished') else 'pending';self.counts[status]+=1
-    pages=((result.get('hotels') or {}).get('pagination') or {}).get('pageCount')
-    if pages is not None and pages != 1: raise ValueError('unimplemented_source_pagination')
+    pagination=((result.get('hotels') or {}).get('pagination') or {})
+    total=int(pagination.get('totalCount') or 0); pages=(total+499)//500
+    # Full pagination is explicit: rows from every observed page are merged
+    # under this search window before normalization.
+    for page in range(2,pages+1):
+     q2={**q,'filters':{**q['filters'],'pagination':{'pageIndex':page,'pageSize':500}}}
+     more=await self.client.search(q2)
+     for _ in range(3):
+      if (more.get('result') or {}).get('isFinished'): break
+      more=await self.client.search(q2)
+     if not (more.get('result') or {}).get('isFinished'): raise ValueError('source_page_unfinished')
+     hotels.extend(((more.get('result') or {}).get('hotels') or {}).get('items') or [])
+    if result.get('isFinished'):
+     result={**result,'hotels':{**(result.get('hotels') or {}),'items':hotels,'pagination':{**pagination,'pageCount':pages}}};data={**data,'result':result}
     self._store().save(window_key(q),q,data,utc(),status)
    except Exception as e:self.counts['failed']+=1;self._store().save(window_key(q),q,None,utc(),'failed',type(e).__name__)
  async def discover_tours(self,scope):
