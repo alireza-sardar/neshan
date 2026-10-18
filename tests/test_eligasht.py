@@ -10,13 +10,13 @@ class EligashtTests(unittest.TestCase):
  def test_positive_room_and_flights_become_one_owned_offer(self):
   d=json.loads(ROOT.read_text()); ref=TourReference(id='eligasht:x',agency_id='eligasht',source_url='https://www.eligasht.com/tours/istanbul',source_kind='api_search',source_key='x')
   b=normalize(RawTourObservation(reference=ref,observed_at=datetime.now(timezone.utc).isoformat(),payload=d))
-  self.assertTrue(b.product.currently_offered);self.assertEqual(len(b.offers),2);self.assertEqual(b.offers[0].price_lines[0].components[0].amount_decimal,'100000000');self.assertEqual(b.offers[1].extra_attributes['room_stock_status'],'unknown_confirm_on_source')
+  self.assertTrue(b.product.currently_offered);self.assertEqual(len(b.offers),2);self.assertEqual(b.offers[0].price_lines[0].components[0].amount_decimal,'200000000');self.assertEqual(b.offers[1].extra_attributes['room_stock_status'],'unknown_confirm_on_source')
   self.assertEqual(b.offers[0].accommodation_option_id,b.accommodation_options[0].id)
   self.assertEqual(b.offers[0].capacity,2);self.assertIsNone(b.offers[1].capacity)
   self.assertEqual(b.transport_options[0].extra_attributes['selected_flight_seats'],{'outbound':5,'inbound':5})
   self.assertEqual(b.offers[0].extra_attributes['cached_party'][0]['adultCount'],2)
   self.assertEqual(b.product.extra_attributes['card_family_id'], 'eligasht:package-family:THR:IST:3')
-  self.assertEqual(b.product.extra_attributes['card_family_axes'], ['date', 'hotel', 'price'])
+  self.assertEqual(b.product.extra_attributes['card_family_axes'], ['date', 'hotel', 'room', 'flight', 'price'])
  def test_offline_refresh_does_not_open_network(self):
   import asyncio,tempfile
   async def run():
@@ -87,3 +87,27 @@ class ArchiveStreamingTests(unittest.TestCase):
     store.save_page(key, 1, {'result': {'hotels': {'items': [{'id': 1}]}}})
     self.assertEqual([p['result']['hotels']['items'][0]['id'] for p in store.page_payloads(key)], [1, 2])
    finally: store.close()
+
+class AuditRegressionTests(unittest.TestCase):
+ def _raw(self, data):
+  return RawTourObservation(reference=TourReference(id='eligasht:a',agency_id='eligasht',source_url='https://www.eligasht.com/tours/istanbul',source_kind='api_search',source_key='audit'),observed_at=datetime.now(timezone.utc).isoformat(),payload=data)
+ def test_cached_room_page_expands_distinct_choices_and_preserves_party_total(self):
+  d=json.loads(ROOT.read_text()); hotel=d['result']['result']['hotels']['items'][0];hotel['location']='Taksim'
+  rooms={'success':True,'result':{'rooms':{'items':[{'roomId':'r1','title':'  Standard   Double ','boardTitle':'صبحانه','remainRoom':0,'price':{'currencyCode':'Toman','amount':20000000}}, {'roomId':'r2','title':'Twin','boardTitle':'صبحانه','remainRoom':7,'price':{'currencyCode':'Toman','amount':22000000}}]}}}
+  d['pages']=iter([d['result']]);d['room_lookup']=lambda key,h: rooms if str(h)==str(hotel['id']) else None
+  b=normalize(self._raw(d)); selected=[o for o in b.offers if o.source_offer_id.startswith(str(hotel['id']))]
+  self.assertEqual(len(selected),2);self.assertEqual(selected[0].price_lines[0].charge_basis,'per_booking');self.assertEqual(selected[0].price_lines[0].components[0].amount_decimal,'200000000')
+  self.assertIn('derived_from_fixed_party_total',selected[0].price_lines[1].quality_flags);self.assertEqual(selected[0].availability_status,'available')
+  self.assertEqual(b.hotels[0].location.district, 'Taksim')
+ def test_flight_keeps_iata_city_times_baggage_and_ids(self):
+  d=json.loads(ROOT.read_text()); r=d['result']['result'];r['departureFlight']={'id':'go','remainSeat':4,'isCharter':True,'flightTypeTitle':'چارتری','segment':{'departureAirportCode':'IKA','arrivalAirportCode':'IST','departureTime':'08:45','arrivalTime':'11:15','airlineCode':'QB','airlineName':'قشم ایر','flightNumber':' 2213. ','allowedBaggageWeight':30}}
+  r['arrivalFlight']={'id':'back','remainSeat':4,'segment':{'departureAirportCode':'IST','arrivalAirportCode':'IKA','departureTime':'10:50','arrivalTime':'14:15'}}
+  b=normalize(self._raw(d));s=b.transport_options[0].segments[0]
+  self.assertEqual((s.origin.code,s.origin.city),('IKA','تهران'));self.assertEqual(s.departure_datetime,'2026-10-20T08:45:00');self.assertEqual(s.baggage_allowance['allowedBaggageWeight'],30);self.assertEqual(b.transport_options[0].extra_attributes['selected_flight_ids']['outbound'],'go')
+ def test_store_preserves_previous_generation_until_complete_replacement(self):
+  import tempfile
+  from travel_crawlers.agencies.eligasht.store import Store
+  with tempfile.TemporaryDirectory() as td:
+   st=Store(Path(td)/'x.sqlite3'); key='k';old=st.begin_capture(key);st.save_capture_page(key,old,1,{'old':1});st.save(key,{}, {'x':1},'2026-01-01T00:00:00Z','positive',generation=old);st.promote_capture(key,old,1)
+   new=st.begin_capture(key);st.save_capture_page(key,new,1,{'new':1})
+   self.assertEqual(list(st.page_payloads(key))[0],{'old':1});st.close()

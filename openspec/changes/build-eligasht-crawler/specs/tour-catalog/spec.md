@@ -20,3 +20,19 @@ MUST NOT call the agency site or API.
 #### Scenario: Unavailable traveller category
 - **WHEN** a source refresh did not return a price row for a requested traveller category or occupancy
 - **THEN** the application reports that cached rate as unavailable and does not query the agency during the interaction
+
+
+### Requirement: Cached source-owned dynamic choices
+A dynamic package crawler SHALL cache every source-returned selected-flight and
+room choice it publishes, including room/board/price/stock ownership, source
+flight identifiers and material flight facts. A fixed-party source total SHALL
+remain fixed-party; the catalog MUST NOT represent it as a traveller-rate
+matrix without source traveller rows.
+
+#### Scenario: Distinct room alternatives
+- **WHEN** a completed search option has several source room choices with distinct board, price or stock
+- **THEN** the cached catalog retains distinct owned options without a user-time agency request
+
+#### Scenario: Two-adult search total
+- **WHEN** the source supplies only a two-adult package total
+- **THEN** the catalog retains its fixed party basis and does not calculate child or infant prices

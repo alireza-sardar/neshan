@@ -27,6 +27,7 @@ NIGHTS = (3, 4, 5, 6, 7)
 HORIZON_DAYS = 30
 SHARDS = 4
 PAGE_SIZE = 500
+MAX_ROOM_EXPANSIONS_PER_WINDOW = 500  # hard resource ceiling; incomplete generations never publish
 
 
 def window_key(q):
@@ -100,7 +101,7 @@ class EligashtCrawler(BaseTravelCrawler):
     def capabilities(self):
         return CrawlerCapabilities(
             fixed_departures=True, transport_details=True, availability=True,
-            hotel_options=True, room_rates=True, traveler_rates=True,
+            hotel_options=True, room_rates=True, traveler_rates=False,
             search_filters={'origin_city': 'exact', 'destination': 'exact',
                             'dates': 'exact', 'duration': 'exact', 'price': 'partial',
                             'transport': 'exact', 'availability': 'exact', 'stars': 'partial',
@@ -127,40 +128,57 @@ class EligashtCrawler(BaseTravelCrawler):
             poll = {**poll, 'searchKey': key}
         return data
 
-    async def _collect_window(self, query):
-        """Persist each source page before requesting the next one.
+    @staticmethod
+    def _flight_ids(result):
+        return tuple(str((result.get(key) or {}).get('id') or '') for key in ('departureFlight', 'arrivalFlight'))
 
-        A completed window stores only compact search metadata in ``windows``;
-        page payloads live separately in ``window_pages``. This bounds online
-        collection memory to one API response, while offline normalization may
-        deliberately materialize a single source window for contract output.
-        """
-        key = window_key(query)
-        self._store().reset_pages(key)
-        data = await self._finished_page(query)
-        result = data.get('result') or {}
-        if not result.get('isFinished'):
-            return data, 'pending', 'search_not_finished'
-        hotels_container = result.get('hotels') or {}
-        pagination = hotels_container.get('pagination') or {}
-        total = int(pagination.get('totalCount') or 0)
-        pages = (total + PAGE_SIZE - 1) // PAGE_SIZE
-        self.counts['pages'] += pages
-        self._store().save_page(key, 1, data)
-        for page in range(2, pages + 1):
-            page_query = {**query, 'filters': {**query['filters'],
-                'pagination': {'pageIndex': page, 'pageSize': PAGE_SIZE}}}
-            more = await self._finished_page(page_query)
-            next_result = more.get('result') or {}
-            if not next_result.get('isFinished'):
-                raise SourceError('source_page_unfinished')
-            self._store().save_page(key, page, more)
-        # Do not retain all hotel rows in the manifest. The page count and
-        # source total make any later collection gap auditable.
-        manifest_result = {**result, 'hotels': {**hotels_container, 'items': [],
-            'pagination': {**pagination, 'pageCount': pages, 'totalCount': total}},
-            'streamed_pages': pages}
-        return {**data, 'result': manifest_result}, ('positive' if total else 'empty'), None
+    def _assert_page(self, data, page, total, flight_ids):
+        result = data.get('result') or {}; hotels = result.get('hotels') or {}; pagination = hotels.get('pagination') or {}
+        if not result.get('isFinished'): raise SourceError('source_page_unfinished')
+        # Empty completed searches may omit pagination fields; there is no page snapshot to mix.
+        if total == 0: return
+        if int(pagination.get('pageIndex') or page) != page or int(pagination.get('pageSize') or PAGE_SIZE) != PAGE_SIZE:
+            raise SourceError('source_page_contract_changed')
+        if int(pagination.get('totalCount') or 0) != total or self._flight_ids(result) != flight_ids:
+            raise SourceError('source_page_snapshot_mismatch')
+
+    async def _collect_window(self, query):
+        """Capture a complete replacement generation, then promote atomically."""
+        key = window_key(query); generation = self._store().begin_capture(key)
+        data = await self._finished_page(query); result = data.get('result') or {}
+        if not result.get('isFinished'): return data, 'pending', 'search_not_finished'
+        hotels = result.get('hotels') or {}; pagination = hotels.get('pagination') or {}; total=int(pagination.get('totalCount') or 0)
+        pages=(total + PAGE_SIZE - 1)//PAGE_SIZE; self.counts['pages'] += pages
+        flight_ids=self._flight_ids(result); completed_key=((result.get('search') or {}).get('searchKey'))
+        if not completed_key and total: raise SourceError('missing_completed_search_key')
+        seen=set(); self._assert_page(data,1,total,flight_ids)
+        for item in hotels.get('items') or []:
+            ident=str(item.get('id') or '')
+            if ident and ident in seen: raise SourceError('duplicate_hotel_row')
+            seen.add(ident)
+        self._store().save_capture_page(key,generation,1,data)
+        for page in range(2,pages+1):
+            page_query={**query,'searchKey':completed_key,'filters':{**query['filters'],'pagination':{'pageIndex':page,'pageSize':PAGE_SIZE}}}
+            more=await self._finished_page(page_query); self._assert_page(more,page,total,flight_ids)
+            for item in ((more.get('result') or {}).get('hotels') or {}).get('items') or []:
+                ident=str(item.get('id') or '')
+                if ident and ident in seen: raise SourceError('duplicate_hotel_row')
+                seen.add(ident)
+            self._store().save_capture_page(key,generation,page,more)
+        if total and len(seen) != total: raise SourceError('missing_hotel_rows')
+        # Each accepted hotel must have cached room options. A budget-limited generation is
+        # deliberately not promoted, so UI choices never require a source request.
+        expanded=0
+        for page_data in self._store().page_payloads_for_generation(key,generation):
+            for hotel in ((page_data.get('result') or {}).get('hotels') or {}).get('items') or []:
+                if expanded >= MAX_ROOM_EXPANSIONS_PER_WINDOW: raise SourceError('room_expansion_budget_exhausted')
+                hid=hotel.get('id')
+                if not hid: continue
+                body={'searchKey':completed_key,'hotelId':hid,'departureFlightId':flight_ids[0],'arrivalFlightId':flight_ids[1]}
+                rooms=await self.client.rooms(body); self._store().save_room_page(key,generation,hid,rooms); expanded+=1
+        self._store().promote_capture(key,generation,max(1,pages))
+        manifest={**result,'hotels':{**hotels,'items':[],'pagination':{**pagination,'pageCount':pages,'totalCount':total}},'streamed_pages':pages,'room_expansions':expanded}
+        return {**data,'result':manifest},('positive' if total else 'empty'),None
 
     async def refresh(self, scope, budget):
         self.archive_only = scope.archive_only
@@ -182,7 +200,7 @@ class EligashtCrawler(BaseTravelCrawler):
                 self.counts[status] += 1
                 if status == 'positive':
                     self.counts['finished'] += 1
-                self._store().save(key, query, data, utc(), status, reason)
+                self._store().save(key, query, data, utc(), status, reason, generation=data.get('capture_generation'))
             except Exception as exc:  # persist every source failure; never erase coverage gaps
                 self.counts['failed'] += 1
                 self._store().save(key, query, None, utc(), 'failed', type(exc).__name__)
@@ -200,21 +218,14 @@ class EligashtCrawler(BaseTravelCrawler):
                 source_kind='api_search', source_key=row['id'])
 
     async def collect_tour(self, ref):
-        row = self._store().db.execute('SELECT * FROM windows WHERE id=?', (ref.source_key,)).fetchone()
-        if not row or not row['result_gzip']:
-            raise ValueError('recapture_required')
+        row=self._store().db.execute('SELECT * FROM windows WHERE id=?',(ref.source_key,)).fetchone()
+        if not row or not row['result_gzip']: raise ValueError('recapture_required')
         import gzip
-        result = json.loads(gzip.decompress(row['result_gzip']))
-        if result.get('streamed_pages'):
-            pages = list(self._store().page_payloads(ref.source_key))
-            if len(pages) != result['streamed_pages']:
-                raise ValueError('recapture_required_incomplete_pages')
-            items = []
-            for page in pages:
-                items.extend(((page.get('result') or {}).get('hotels') or {}).get('items') or [])
-            result = {**result, 'hotels': {**(result.get('hotels') or {}), 'items': items}}
-        return RawTourObservation(reference=ref, observed_at=row['observed_at'],
-            payload={'query': json.loads(row['query_json']), 'result': result})
+        result=json.loads(gzip.decompress(row['result_gzip']))
+        if result.get('streamed_pages') and len(list(self._store().page_payloads(ref.source_key))) != result['streamed_pages']:
+            raise ValueError('recapture_required_incomplete_pages')
+        # Preserve streaming storage: normalizer receives page iterator-like cached payloads, never network.
+        return RawTourObservation(reference=ref,observed_at=row['observed_at'],payload={'query':json.loads(row['query_json']),'result':result,'pages':self._store().page_payloads(ref.source_key),'room_lookup':self._store().room_payload})
 
     def normalize_tour(self, observation):
         return self.validate(normalize(observation))

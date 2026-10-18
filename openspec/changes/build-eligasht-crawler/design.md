@@ -89,3 +89,43 @@ displayed as a count; zero is retained as unknown-count availability with a
 confirmation label. Missing price, disabled/missing CTA, explicit `ناموجود` or
 `تکمیل`, sold-out reservation state, or unavailable/offline booking remains
 rejected with its exact archived reason.
+
+
+## Audit correction: options, flights, and atomic generations
+
+The observed room-selection request is a public `POST /api/tour/rooms` made
+after an enabled `انتخاب اتاق و ادامه رزرو` row CTA. Periodic refresh will use
+the completed search key, selected flight IDs and hotel ID from the same
+finished search generation. It stores each returned room page in the archive
+and normalizes each distinct room/board/price as a cached offer option. Room
+expansion has its own bounded request and byte share inside the shard budget;
+missing/failed room data never becomes a made-up rate.
+
+Search pages are captured into an unpromoted generation. The crawler checks
+page index/size, source total, search key, selected flight IDs and duplicate
+hotel IDs before atomically promoting that generation; a failed refresh leaves
+the prior complete generation readable. A resumed collection reuses completed
+pages in its unpromoted generation. Safe transient HTTP failures (429, 5xx,
+timeout and connection errors) retry with bounded exponential backoff, jitter
+and Retry-After within the same request/time budget; attempts are retained.
+
+The current search request represents exactly two adults. Its source amount is
+retained as a fixed-party package total. A derived equal share may be shown only
+as indicative, and `traveler_rates` remains unsupported: no child/infant or
+other-party price is inferred. Flight segments retain airport IATA, city,
+datetimes, airline code/name, flight ID, charter/scheduled state and baggage.
+Hotel source area remains separate from its city. Display keys trim/collapse
+whitespace while raw source values remain in archived evidence.
+
+The `تغییر پرواز` panel needs a separate desktop CDP observation. No alternative
+endpoint is assumed unless that observation exposes one. `robots.txt` returned
+403 in the independent audit and remains unverified; this design infers no
+permission from that response.
+
+### Cached dynamic choices and bounded room expansion (2026-10-18 audit correction)
+
+Each completed search generation is written page by page and promoted only after its page indices, source total, selected flight ids and hotel ids validate. The previous active generation remains readable during a failed replacement. For every promoted hotel row, the crawler calls the observed public room endpoint with the completed search key, hotel id and selected flight ids, persists the response in the same generation, and emits each source room/board/price as a cached offer. The Mini App reads only the catalog/projection; it never requests Eligasht during selection or party calculations.
+
+The current room expansion ceiling is 500 hotels per source window. A window that exceeds this bound is retained as an unpromoted capture failure rather than publishing incomplete selectable choices. This is intentionally fail-closed pending an observed bulk-room endpoint or a larger measured shard budget. Source `remainRoom=0` means unknown inventory when its priced room CTA is enabled; it is not sold out. Positive stock is retained. Search results use the exact two-adult package total as a fixed-party price, plus a clearly flagged indicative split solely for existing catalog comparison; no child or infant rate is inferred.
+
+Desktop observation on 2026-10-18 exposed a `تغییر پرواز` control but the re-rendering page did not expose an alternative-flight API in the bounded, no-login probe. Selected flight-pair facts are cached; alternatives remain unsupported until observed. `robots.txt` returned 403, so permission is unverified.
