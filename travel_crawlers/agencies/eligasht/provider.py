@@ -263,6 +263,10 @@ class EligashtCrawler(BaseTravelCrawler):
                 if isinstance(exc, SourceError) and str(exc) == 'operation_budget_exhausted':
                     self.budget_exhausted = True
                     break
+        # The transport can reach its hard cap while an additive layer absorbs
+        # the final exception.  Report that incompleteness explicitly.
+        if self.client.requests >= self.client.max_requests:
+            self.budget_exhausted = True
 
     async def discover_tours(self, scope):
         for row in self._store().rows():
