@@ -127,3 +127,16 @@ class NonblockingRoomTests(unittest.TestCase):
     self.assertEqual(status,'positive');self.assertEqual(c._store().page_count(key),1);self.assertIsNone(c._store().room_expansion(key,'k',('go','back'),'h',datetime.now(timezone.utc)))
     await c.aclose()
   asyncio.run(run())
+
+class LegacyArchiveTests(unittest.TestCase):
+ def test_legacy_generation_is_read_as_active_without_network(self):
+  import gzip,sqlite3,tempfile,json
+  from travel_crawlers.agencies.eligasht.store import Store
+  with tempfile.TemporaryDirectory() as td:
+   p=Path(td)/'legacy.sqlite3'; db=sqlite3.connect(p)
+   db.executescript('CREATE TABLE windows(id TEXT PRIMARY KEY,query_json TEXT NOT NULL,result_gzip BLOB,observed_at TEXT,status TEXT NOT NULL,reason TEXT); CREATE TABLE window_pages(window_id TEXT NOT NULL,page_index INTEGER NOT NULL,result_gzip BLOB NOT NULL,PRIMARY KEY(window_id,page_index));')
+   db.execute('INSERT INTO windows VALUES(?,?,?,?,?,?)',('w','{}',gzip.compress(b'{}'),'2026-10-18T00:00:00Z','positive',None))
+   payload={'result':{'hotels':{'items':[{'id':'h'}]}}}
+   db.execute('INSERT INTO window_pages VALUES(?,?,?)',('w',1,gzip.compress(json.dumps(payload).encode())))
+   db.commit();db.close()
+   st=Store(p); row=next(st.rows());self.assertEqual(row['active_generation'],'');self.assertEqual(st.page_count('w'),1);self.assertEqual(list(st.page_payloads('w'))[0]['result']['hotels']['items'][0]['id'],'h');st.close()

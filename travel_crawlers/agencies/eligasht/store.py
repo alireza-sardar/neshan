@@ -45,6 +45,11 @@ class Store:
                 self.db.execute('INSERT INTO window_pages(window_id,generation,page_index,result_gzip) SELECT window_id,\'\',page_index,result_gzip FROM window_pages_legacy')
                 self.db.execute('DROP TABLE window_pages_legacy')
 
+        # A 348aebf archive used pages without a generation. Treat its complete
+        # page set as the active legacy generation, never as an empty window.
+        with self.db:
+            self.db.execute("UPDATE windows SET active_generation='' WHERE active_generation IS NULL AND id IN (SELECT DISTINCT window_id FROM window_pages WHERE generation='')")
+
     @staticmethod
     def _pack(result): return gzip.compress(json.dumps(result,ensure_ascii=False,separators=(',',':')).encode())
     @staticmethod
