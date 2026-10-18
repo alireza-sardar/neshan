@@ -60,3 +60,9 @@
 
 - [x] 9.1 Capture the calculator as a viewport, constrain every calculator child to the dialog inline size, and assert exact root width equality at 320/390 pixels in light and dark.
 - [x] 9.2 Refresh calculator screenshots, run UI and strict OpenSpec checks, and commit without merge or deployment.
+
+## 10. Date-axis and sheet polish
+
+- [x] 10.1 Render month years without numeric grouping and omit the current Jalali year.
+- [x] 10.2 Return and render the owned representative display price for each date, including indicative fixed-party amounts.
+- [x] 10.3 Remove nested vertical scrolling, assert root width equality before every capture, refresh screenshots, and run focused/baseline validation.

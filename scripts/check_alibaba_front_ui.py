@@ -49,8 +49,11 @@ async def run(url,out):
                     await assert_document_width()
 
                 async def shot(name,locator=None):
+                    await assert_document_width()
+                    if locator is not None:
+                        await locator.scroll_into_view_if_needed()
                     target=out/(name+'.png')
-                    await (locator or page).screenshot(path=str(target))
+                    await page.screenshot(path=str(target))
                     shots.append(target.name)
 
                 async def assert_document_width():
@@ -61,6 +64,13 @@ async def run(url,out):
                     assert widths['rootScroll']==widths['rootClient'],widths
                     assert widths['bodyScroll']<=widths['bodyClient'],widths
                     return widths
+
+                async def assert_dialog_scroll_owner():
+                    owners=await page.evaluate("""() => [...document.querySelectorAll('#tour-dialog, #tour-dialog *')]
+                      .filter(node => { const style=getComputedStyle(node); return node.scrollHeight>node.clientHeight+1 &&
+                        ['auto','scroll'].includes(style.overflowY); })
+                      .map(node => node.id || node.className || node.tagName)""")
+                    assert owners==['tour-dialog'],owners
 
                 for theme in ('light','dark'):
                     await visit({'agency_ids':['alibaba']},theme)
@@ -90,6 +100,7 @@ async def run(url,out):
                     await page.locator('#tour-detail .option-browser').wait_for()
                     await page.locator('#tour-detail .option-date').first.wait_for(timeout=30000)
                     await page.locator('#tour-detail .option-hotel').first.wait_for(timeout=30000)
+                    await assert_dialog_scroll_owner()
                     layout=await page.evaluate("""() => { const d=document.querySelector('#tour-dialog'); return {
                       viewport:innerWidth, pageWidth:document.documentElement.scrollWidth,
                       dialogWidth:d.getBoundingClientRect().width, dialogScrollWidth:d.scrollWidth,
@@ -173,7 +184,7 @@ async def run(url,out):
                     assert all('دلار' not in item or 'تومان' not in item or item.index('تومان')<item.index('دلار')
                         for item in breakdown),breakdown
                     await calculator.scroll_into_view_if_needed()
-                    await assert_document_width()
+                    await assert_dialog_scroll_owner()
                     await shot('vietnam-party-calculator-390-'+theme)
                     observations.append({'theme':theme,'vietnam_total':total,'party_interaction_api_requests':0})
                     await page.locator('#tour-close').click()
@@ -254,7 +265,7 @@ async def run(url,out):
                     total=await calculator.locator('.party-total').inner_text()
                     assert '۶۴۵٬۰۰۰٬۰۰۰ تومان' in total and '۷٬۸۴۰ دلار' in total,total
                     await calculator.scroll_into_view_if_needed()
-                    await assert_document_width()
+                    await assert_dialog_scroll_owner()
                     await shot('vietnam-party-calculator-320-'+theme)
                     await page.locator('#tour-close').click()
 

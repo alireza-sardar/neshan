@@ -26,6 +26,9 @@ async function main(){
   assert.equal(core.money({kind:'exact',original:{amount:'35000000',currency:'IRR'}}),'۳٬۵۰۰٬۰۰۰ تومان');
   assert.equal(core.money({kind:'quote_required',original:null}),'نیاز به استعلام');
   assert.equal(core.money({kind:'indicative',original:{amount:'1750',currency:'USD'}}),'۱٬۷۵۰ دلار');
+  assert.equal(core.compactDatePrice({kind:'indicative',per_person_irr:'189000000',original:{amount:'189000000',currency:'IRR'}}),'از ۱۸٫۹ م تومان');
+  assert.equal(core.compactDatePrice({kind:'indicative',original:{amount:'1750',currency:'USD'}}),'از ۱٬۷۵۰ دلار');
+  assert.equal(core.compactDatePrice({kind:'quote_required',original:null}),'نیاز به استعلام');
   assert.equal(core.money({kind:'exact',original:{amount:'90071992547409930',currency:'IRR'}}),'۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳ تومان');
   assert.equal(core.money({kind:'exact',original:{amount:'123',currency:'IRR'}}),'۱۲٫۳ تومان');
   const mixed={kind:'from',original:null,components:[{amount:'2050000000',currency:'IRR'},{amount:'1295',currency:'USD'}],additional_costs:[{type:'visa',amount:'45',currency:'USD',status:'known'}]};
@@ -117,6 +120,8 @@ async function main(){
   }
   assert.equal(core.placeRegion({id:'place:unreviewed'},countries),null);
   assert.deepEqual(core.jalali('2026-10-16'),{y:1405,m:7,d:24});
+  assert.equal(core.jalaliMonthLabel({y:1405,m:7,month_name:'مهر'},'2026-10-18'),'مهر');
+  assert.equal(core.jalaliMonthLabel({y:1406,m:1,month_name:'فروردین'},'2026-10-18'),'فروردین ۱۴۰۶');
   assert.deepEqual(core.jalali('2025-03-20'),{y:1403,m:12,d:30});
   assert.deepEqual(core.jalali('2025-03-21'),{y:1404,m:1,d:1});
   assert.equal(core.jalaliDateLabel('2099-01-01'),'۱۲ دی ۱۴۷۷');

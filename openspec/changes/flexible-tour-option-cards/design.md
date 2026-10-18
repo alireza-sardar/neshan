@@ -71,6 +71,8 @@ Visual verification captures the entire browser viewport while a detail sheet is
 
 Board codes are display metadata rather than user copy. The shared formatter maps `RO`, `BB`, `HB`, `FB`, `AI` and `UAI` to Persian labels and keeps raw codes in provenance. Zero or unknown stars are omitted. Transport sections render only when at least one direction, operator, service number or departure time is present. The sticky selection bar has a fixed-width CTA and a two-line price block that can shrink and wrap without widening the dialog.
 
+Month tabs render the Persian year as plain digits without grouping and omit it for the current Jalali year. Date-axis aggregates carry the selected representative offer's complete safe display price in addition to the comparable IRR minimum. The client uses a compact `از …` label for an evidenced amount, including indicative fixed-party prices, and uses `نیاز به استعلام` only when the representative has no displayable amount. The option browser itself never becomes a vertical scroll container; the dialog is the single vertical scroll owner, while month and date strips retain intentional horizontal scrolling.
+
 ### Performance and compatibility
 
 Projection `offer-search-14` adds two rebuild-only read models beside the evidence rows:

@@ -113,6 +113,8 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         options=await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
             agency_ids=['tahagasht'],option_date='2099-01-02'))
         self.assertEqual([d['start'] for d in options['dates']],['2099-01-01','2099-01-02'])
+        self.assertEqual([d['price']['per_person_irr'] for d in options['dates']],['10000000','20000000'])
+        self.assertTrue(all(d['price']['kind']=='exact' for d in options['dates']))
         self.assertEqual(options['total'],1)
         self.assertEqual(options['accommodations'][0]['name_fa'],'هتل سه')
         key=options['accommodations'][0]['key']
@@ -138,6 +140,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         fast_options=await fast.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
             agency_ids=['tahagasht'],direction='hotel_first',limit=1))
         self.assertEqual((len(fast_options['accommodations']),fast_options['total']),(1,2))
+        self.assertTrue(all(d['price']['per_person_irr'] in {'10000000','20000000'} for d in fast_options['dates']))
         plan=' '.join(row[3] for row in self.catalog.db.execute('''EXPLAIN QUERY PLAN
             SELECT * FROM offer_search_option_axes WHERE agency_id=? AND family_id=? AND start_scope=?
             ORDER BY price_sort LIMIT 20''',('tahagasht','family:thr:dxb:4','')))

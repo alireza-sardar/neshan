@@ -55,7 +55,7 @@
 html.tour-dialog-open,html.tour-dialog-open body{overflow:hidden;overscroll-behavior:none}
 #tour-dialog[open]{box-sizing:border-box;overflow-x:hidden}
 #tour-detail,.selected-option-content,.option-browser-host,.option-browser,.option-heading,.option-local-filters,.option-hotel-list,.option-hotel,.option-hotel>*{box-sizing:border-box;min-width:0;max-width:100%}
-.option-browser-host,.option-browser,.option-hotel-list,.selected-option-content{overflow-x:hidden}
+.option-browser-host,.option-browser,.option-hotel-list,.selected-option-content{overflow-x:clip;overflow-y:visible}
 .option-hotel span,.option-hotel strong,.option-hotel-price,.detail-item bdi{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
 .option-sticky-price{display:grid;gap:2px;line-height:1.35;min-width:0}.option-sticky-price strong{font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.option-sticky-price small{font-size:11px;color:var(--muted)}.option-sticky a{flex:0 0 154px;width:154px}
 .party-calculator,.party-calculator>*{box-sizing:border-box;min-width:0;max-width:100%}.party-row,.party-total,.party-breakdown,.party-breakdown p,.party-breakdown bdi{min-width:0;max-width:100%}.party-total strong,.party-breakdown p,.party-breakdown bdi{overflow-wrap:anywhere;word-break:break-word;white-space:normal}.party-label{flex:1 1 auto}.party-stepper{max-width:122px}
