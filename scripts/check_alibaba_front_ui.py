@@ -66,8 +66,10 @@ async def run(url,out):
                     assert ('علی‌بابا' in package_text and 'کیش' in package_text and
                         re.search(r'[۱-۹][۰-۹]*\s+تاریخ',package_text) and
                         re.search(r'[۱-۹][۰-۹]*\s+هتل',package_text) and
-                        re.search(r'[۱-۹][۰-۹]*\s+نرخ',package_text)),package_text
-                    await shot('package-family-card-390-'+theme,package)
+                        'گزینه مطابق فیلتر شما' in package_text),package_text
+                    hotel_count=int(''.join('0123456789'['۰۱۲۳۴۵۶۷۸۹'.index(c)] if c in '۰۱۲۳۴۵۶۷۸۹' else c for c in re.search(r'([۱-۹][۰-۹]*)\s+هتل',package_text).group(1)))
+                    assert hotel_count>=70,hotel_count
+                    await shot('isfahan-kish-card-390-'+theme,package)
                     await package.locator('.card-open').click()
                     await page.locator('#tour-detail .detail-summary').wait_for()
                     package_title=await page.locator('#tour-detail-title').inner_text()
@@ -76,19 +78,32 @@ async def run(url,out):
                     assert 'personPrice' not in package_detail,package_detail
                     assert 'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر' in package_detail,package_detail
                     assert 'قیمت قطعی هر نفر' not in package_detail,package_detail
-                    selectors=page.locator('#tour-detail .family-option-browser select')
-                    assert await selectors.count()==2
-                    date_options=await selectors.nth(0).locator('option').count()
-                    hotel_options=await selectors.nth(1).locator('option').count()
-                    assert date_options>=2 and hotel_options>=2,(date_options,hotel_options)
-                    assert 'هتل و نرخ همین تاریخ' in package_detail
-                    await shot('package-family-detail-390-'+theme)
-                    before=await selectors.nth(1).locator('option').all_text_contents()
-                    await selectors.nth(0).select_option(index=1)
-                    await page.locator('#tour-detail .family-option-browser').wait_for()
-                    after=await page.locator('#tour-detail .family-option-browser select').nth(1).locator('option').all_text_contents()
-                    assert before!=after,(before[:3],after[:3])
-                    await shot('package-family-date-changed-390-'+theme)
+                    await page.locator('#tour-detail .option-browser').wait_for()
+                    await page.locator('#tour-detail .option-date').first.wait_for(timeout=30000)
+                    await page.locator('#tour-detail .option-hotel').first.wait_for(timeout=30000)
+                    date_options=await page.locator('#tour-detail .option-date').count()
+                    hotel_options=await page.locator('#tour-detail .option-hotel').count()
+                    assert date_options>=2 and 1<=hotel_options<=20,(date_options,hotel_options)
+                    assert await page.locator('#tour-detail .option-more').is_visible()
+                    await shot('option-date-strip-390-'+theme)
+                    await shot('option-hotel-list-390-'+theme,page.locator('#tour-detail .option-browser'))
+                    next_date=page.locator('#tour-detail .option-date').nth(1)
+                    next_date_text=await next_date.inner_text()
+                    await next_date.click()
+                    await page.wait_for_function("text => [...document.querySelectorAll('#tour-detail .option-date')].some(x => x.getAttribute('aria-selected') === 'true' && x.textContent === text)",arg=next_date_text)
+                    assert 1<=await page.locator('#tour-detail .option-hotel').count()<=20
+                    await shot('option-date-changed-390-'+theme)
+                    await page.locator('#tour-detail .option-direction').click()
+                    await page.locator('#tour-detail .option-skeleton').wait_for(state='hidden',timeout=30000)
+                    assert await page.locator('#tour-detail .option-direction').get_attribute('aria-pressed')=='true'
+                    await shot('option-hotel-first-390-'+theme)
+                    await page.locator('#tour-detail .option-hotel').first.click()
+                    await page.locator('#tour-detail .option-date').first.wait_for(timeout=30000)
+                    await page.locator('#tour-detail .option-date').first.click()
+                    await page.locator('#tour-detail .option-sticky').wait_for()
+                    await page.locator('#tour-detail .option-skeleton').wait_for(state='hidden',timeout=30000)
+                    await page.locator('#tour-detail .option-sticky').scroll_into_view_if_needed()
+                    await shot('option-offer-summary-390-'+theme)
                     await page.locator('#tour-close').click()
 
                     await visit({'agency_ids':['alibaba'],'query':'روسیه'},theme)
@@ -101,10 +116,10 @@ async def run(url,out):
                     detail_text=await page.locator('#tour-detail').inner_text()
                     assert 'مورمانسک' in detail_text and 'دلار' in detail_text
                     assert 'قیمت قطعی هر نفر' not in detail_text,detail_text
-                    options=await page.locator('#tour-detail .detail-offer-card').all_text_contents()
-                    assert len(options)==4,options
-                    assert sum('بزرگسال در اتاق دوتخته' in item for item in options)==2,options
-                    assert sum('بزرگسال در اتاق یک تخته' in item for item in options)==2,options
+                    await page.locator('#tour-detail .option-browser').wait_for()
+                    await page.locator('#tour-detail .option-hotel').first.wait_for(timeout=30000)
+                    options=await page.locator('#tour-detail .option-hotel').all_text_contents()
+                    assert len(options)>=1,options
                     mixed=[item for item in options if 'تومان' in item and 'دلار' in item]
                     assert mixed and all(item.index('تومان')<item.index('دلار') for item in mixed),mixed
                     summary=(await page.locator('#tour-detail .summary-price').inner_text()).strip()
@@ -142,17 +157,32 @@ async def run(url,out):
                     await page.locator('[data-close=u-filters]').click()
 
                     await visit({},theme)
+                    tahagasht=page.locator('.unified-card').filter(has_text='طاهاگشت').first
+                    if await tahagasht.count():
+                        await shot('tahagasht-shared-card-390-'+theme,tahagasht)
                     labels=await page.locator('.unified-card .offer-top>span:first-child').all_text_contents()
                     default_counts=dict(Counter(labels))
                     assert 'علی‌بابا' in default_counts and len(default_counts)>=3,default_counts
                     await shot('mixed-agencies-390-'+theme)
                     await visit({'query':'استانبول'},theme)
+                    istanbul=page.locator('.unified-card').filter(has_text='علی‌بابا').first
+                    await shot('alibaba-istanbul-card-390-'+theme,istanbul)
                     istanbul_labels=await page.locator('.unified-card .offer-top>span:first-child').all_text_contents()
                     istanbul_counts=dict(Counter(istanbul_labels))
                     assert 'علی‌بابا' in istanbul_counts and len(istanbul_counts)>=2,istanbul_counts
                     await shot('istanbul-top20-390-'+theme)
                     observations.append({'theme':theme,'alibaba_count':count,
                         'default_top20':default_counts,'istanbul_top20':istanbul_counts})
+
+                await page.set_viewport_size({'width':320,'height':844})
+                await visit({'agency_ids':['alibaba'],'origin_city_id':'place:ifn','destination_ids':['place:kih'],'match_mode':'strict'},'light')
+                narrow=page.locator('.unified-card').filter(has_text='۳ شب').first
+                await shot('isfahan-kish-card-320-light',narrow)
+                await narrow.locator('.card-open').click()
+                await page.locator('#tour-detail .option-date').first.wait_for(timeout=30000)
+                await page.locator('#tour-detail .option-hotel').first.wait_for(timeout=30000)
+                assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                await shot('option-hotel-list-320-light')
 
                 assert statuses and all(item['status']==200 for item in statuses),statuses
                 return {'passed':True,'url':url,'screenshots':shots,'observations':observations,

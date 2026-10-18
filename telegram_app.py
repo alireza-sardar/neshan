@@ -687,7 +687,7 @@ def create_app(
     from travel_crawlers.agencies.tahagasht.quotes import LiveQuotes
     quote_service = tour_quote_service or LiveQuotes()
     tours = MiniAppTours(catalog_db, quotes=quote_service)
-    from travel_crawlers.search_v2 import UnifiedTours, SearchFilters, DetailFilters, CatalogChanged, ProjectionRebuildNeeded
+    from travel_crawlers.search_v2 import UnifiedTours, SearchFilters, DetailFilters, OptionFilters, CatalogChanged, ProjectionRebuildNeeded
     unified_tours = UnifiedTours(catalog_db, quotes=quote_service)
     app = web.Application(client_max_size=20 * 1024)
     state = {
@@ -992,6 +992,9 @@ def create_app(
             body = await request.json()
             tour_id = request.match_info.get('tour_id')
             if tour_id:
+                if request.match_info.get('operation') == 'options':
+                    data = await unified_tours.options(tour_id, OptionFilters.model_validate(body))
+                    return response(data, 200) if data else response({'message': 'تور فعالی پیدا نشد.'}, 404)
                 data = await unified_tours.detail(tour_id, DetailFilters.model_validate(body))
                 return response(data, 200) if data else response({'message': 'تور فعالی پیدا نشد.'}, 404)
             return response(await unified_tours.search(SearchFilters.model_validate(body)))
@@ -1060,6 +1063,7 @@ def create_app(
     app.router.add_get("/api/tours/meta", tour_catalog)
     app.router.add_get('/api/tours/v2/{endpoint:meta|places}', tour_catalog_v2)
     app.router.add_post('/api/tours/v2/search', tour_catalog_v2)
+    app.router.add_post('/api/tours/v2/{tour_id}/{operation:options}', tour_catalog_v2)
     app.router.add_post('/api/tours/v2/{tour_id}', tour_catalog_v2)
     app.router.add_post("/api/tours/search", tour_catalog)
     app.router.add_post("/api/tours/{id}/quote", tour_quote)

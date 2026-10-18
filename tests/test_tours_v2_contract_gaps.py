@@ -122,7 +122,9 @@ class ContractGaps(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(detail['offers'][0]['offer_ids']),{original.id,duplicate.id})
         self.assertEqual(detail['preselected_offer_id'],original.id)
         self.assertIn('quote_inputs',detail['offers'][0])
-        self.assertEqual(len((await self.service.search(SearchFilters()))['results']),2)
+        search=await self.service.search(SearchFilters())
+        self.assertEqual(len(search['results']),1)
+        self.assertEqual(search['results'][0]['option_summary']['option_count'],2)
         # An identical source key does not merge a different price.
         duplicate.price_lines[0].components[0].amount_decimal='20000000';self.catalog.save_bundle(self.b)
         detail=await self.service.detail(self.b.product.id,DetailFilters())
