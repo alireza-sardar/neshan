@@ -145,6 +145,7 @@ def price_fact(offer, adapter):
     return dict(kind=kind, per_person_irr=format(comparable,'f') if comparable is not None else None,
                 original=original,basis=(display_line.original_label or 'قیمت هر نفر') if display_line else offer.advertised_price_text,
                 completeness=offer.price_completeness, requires_confirmation=offer.requires_confirmation,
+                observed_at=offer.price_observed_at,
                 additional_costs=gaps,components=[dict(amount=format(a,'f'),currency=c) for c,a in totals.items()])
 
 
@@ -229,7 +230,7 @@ def offer_fact(bundle, offer):
                 hotel=dict(name_fa=hotels[0].name,stars=hotels[0].star_rating) if len(hotels)==1 else None,
                 hotels=[dict(name_fa=h.name,stars=h.star_rating) for h in hotels],
                 meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,price=price,
-                availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None),note=offer.extra_attributes.get('room_stock_label')),
+                availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None),capacity=offer.capacity,note=offer.extra_attributes.get('room_stock_label')),
                 booking=dict(method=offer.booking_method,channel=offer.extra_attributes.get('booking_channel'),
                              requires_confirmation=offer.requires_confirmation),
                 freshness=dict(listing_checked_at=product.listing_checked_at),

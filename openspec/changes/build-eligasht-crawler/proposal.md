@@ -12,6 +12,9 @@ price and stock data that can provide a bounded live Packages scope.
   sold-out or nonsensical rows with explicit reasons.
 - Register an off-by-default unified-Tours adapter and refresh hook, then stage
   a private unified UI preview only.
+- Make periodic collection the sole source interaction boundary: Mini App
+  searches, option choices and displayed rates use only normalized cached data,
+  while cards disclose the observed time and a public source-confirmation link.
 
 ## Impact
 

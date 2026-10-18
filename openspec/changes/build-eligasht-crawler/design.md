@@ -47,6 +47,22 @@ Airport codes map only to reviewed city records. Nested source `segment` fields
 own airport, airline, flight number and times; connection legs never create
 stops.
 
+## Cached interaction boundary
+
+Periodic refresh is the only agency-network boundary. Each completed source
+window is archived with its observation time and normalized into its owned
+fixed dates, hotel and room option, outbound and inbound flights, flight-seat
+counts, room capacity when published, availability state, and every
+source-returned per-traveler price line. Party arithmetic shown by the app uses
+those stored per-traveler lines only; a category or occupancy absent from the
+source response stays unavailable rather than triggering a user-time lookup.
+
+The v2 search and detail endpoints read the catalog/projection only. They never
+call an agency URL or API. Cards and detail expose the cached observation time
+and a sanitized public source URL so the traveller can confirm a dynamic rate
+on the source themselves. Raw API payloads and source credentials never enter
+the response.
+
 ## Unified Tours preview
 
 The adapter exposes only evidence-supported filters, a Persian name and an

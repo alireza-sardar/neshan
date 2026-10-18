@@ -133,3 +133,10 @@ card is added here.
 - Owned parked CDP page: the Istanbul card CTA was enabled and activated the room/flight selection state; operator tabs remained intact. A zero room count is therefore not a sold-out flag.
 - The classifier now accepts `remainRoom=0` only with finished result, numeric price, positive two-leg seats and no explicit offline/sold-out state.
 - Bounded streamed-page measurement: 3 requests, 2,326,305 response bytes, 3 pages, 67,080 KiB max RSS, 3.08 s elapsed.
+
+
+## Cached interaction boundary (2026-10-18)
+
+- Periodic source responses are the sole Eligasht network input. Normalized offers retain the selected two-leg seat counts, room capacity where the source publishes a positive count, unknown-count note otherwise, cached request party, adult per-person price row, and `price_observed_at`.
+- Search projection returns the cached price observation and availability note/capacity; detail retains normalized offer, rate, accommodation and transport facts. Card UI shows the cached observation age and a sanitized confirmation link.
+- `telegram_web/` has no Eligasht/API-source URL or request path; option choice uses `/api/tours/v2/*` only. Opening the explicit confirmation link is the traveller's separate navigation to the public source.

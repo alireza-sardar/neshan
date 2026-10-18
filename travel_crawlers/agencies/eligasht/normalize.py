@@ -3,7 +3,7 @@ from travel_crawlers.catalog import content_hash
 from travel_crawlers.domain import *
 from .adapter import AGENCY as SPEC
 AGENCY=AgencyIdentity(id='eligasht',slug='eligasht',name='Eligasht / الی گشت',website_url=SPEC.origin,names_by_language={'fa':'الی گشت'})
-VERSION='eligasht-normalizer-2'
+VERSION='eligasht-normalizer-3'
 AIRPORTS={'THR':('تهران','IR'),'IKA':('تهران','IR'),'IST':('استانبول','TR'),'AYT':('آنتالیا','TR'),'ANK':('آنکارا','TR'),'DXB':('دبی','AE'),'KIH':('کیش','IR'),'MHD':('مشهد','IR')}
 def loc(code):
  name,country=AIRPORTS.get(code,(code,None));return Location(name=name,city=name,country_code=country,code=code,code_system='IATA')
@@ -22,7 +22,10 @@ def normalize(raw):
   o=loc(segment.get('departureAirportCode') or f.get('departureAirportCode') or q['departure']); d=loc(segment.get('arrivalAirportCode') or f.get('arrivalAirportCode') or q['arrival'])
   airline=segment.get('airlineName') or f.get('airlineName'); number=segment.get('flightNumber') or f.get('flightNumber')
   flight.append(TransportSegment(id=f'{base}:flight:{ix}',sequence=ix,direction=direction,mode='flight',origin=o,destination=d,operator=airline,service_number=str(number) if number else None,original_text=airline))
- trans=TransportOption(id=base+':transport',tour_id=base,segments=flight,included_in_package=True,**common)
+ seat_counts={direction: (result.get(key) or {}).get('remainSeat') for direction,key in
+              (('outbound','departureFlight'),('inbound','arrivalFlight'))}
+ trans=TransportOption(id=base+':transport',tour_id=base,segments=flight,included_in_package=True,
+                       extra_attributes={'selected_flight_seats': seat_counts},**common)
  evidence=[Evidence(id=base+':availability', entity_id=base, field_path='availability.flight_seats', source_id=sid, json_path='result.departureFlight.remainSeat', raw_value=[(result.get(k) or {}).get('remainSeat') for k in ('departureFlight','arrivalFlight')], extraction_method='api_field', confidence=1.0, observed_at=raw.observed_at)]
  sources=[SourceObservation(id=sid,agency_id='eligasht',source_url=raw.reference.source_url,observed_at=raw.observed_at,source_type='api',content_hash=content_hash(data),raw_payload={'query':q,'result':result})]
  hs=[]; acc=[]; offers=[]; rejected={'no_positive_flight_seats': 0, 'offline_reservation': 0, 'sold_out_reservation_state': 0, 'invalid_price': 0}
@@ -48,7 +51,7 @@ def normalize(raw):
   code='IRR' if price.get('currencyCode') in {'Toman','IRR'} else price.get('currencyCode'); factor='10' if price.get('currencyCode')=='Toman' else '1'; per=str(int(amount)//max(1,q.get('passengers',[{'adultCount':1}])[0].get('adultCount',1))*(10 if factor=='10' else 1))
   comp=MoneyComponent(id=oid+':price',component_type='package',amount_decimal=per,currency_code=code,original_amount_text=str(amount)+' '+str(price.get('currencyCode')),original_unit=price.get('currencyCode'),canonical_unit_factor=factor,charge_basis='per_person',mandatory=True,included_in_displayed_total=True,amount_status='known',source_ids=[sid])
   line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',room_occupancy=q['passengers'][0].get('adultCount'),charge_basis='per_person',components=[comp],original_label=room.get('title'),source_ids=[sid])
-  offers.append(Offer(id=oid,tour_id=base,source_offer_id=f'{h.get("id")}:{room.get("roomId")}',origin=origin,departure_scope='specified',departure_ids=[depid],accommodation_option_id=aid,transport_option_id=trans.id,price_kind='from',price_completeness='partial',price_lines=[line],advertised_price_text=comp.original_amount_text,availability_status='available',availability_checked_at=raw.observed_at,price_observed_at=raw.observed_at,booking_url=raw.reference.source_url,booking_method='source_online_booking',requires_confirmation=True,pricing_conditions='قیمت لحظه‌ای هر نفر — قابل تغییر', extra_attributes={'room_stock': stock, 'room_stock_status': 'counted' if isinstance(stock, int) and stock > 0 else 'unknown_confirm_on_source', 'room_stock_label': (f'{stock} اتاق باقی مانده' if isinstance(stock, int) and stock > 0 else 'تعداد اتاق اعلام نشده — موجودی در سایت تأیید شود')}, **common))
+  offers.append(Offer(id=oid,tour_id=base,source_offer_id=f'{h.get("id")}:{room.get("roomId")}',origin=origin,departure_scope='specified',departure_ids=[depid],accommodation_option_id=aid,transport_option_id=trans.id,price_kind='from',price_completeness='partial',price_lines=[line],advertised_price_text=comp.original_amount_text,availability_status='available',capacity=stock if isinstance(stock, int) and stock > 0 else None,availability_checked_at=raw.observed_at,price_observed_at=raw.observed_at,booking_url=raw.reference.source_url,booking_method='source_online_booking',requires_confirmation=True,pricing_conditions='قیمت لحظه‌ای هر نفر — قابل تغییر', extra_attributes={'room_stock': stock, 'room_stock_status': 'counted' if isinstance(stock, int) and stock > 0 else 'unknown_confirm_on_source', 'room_stock_label': (f'{stock} اتاق باقی مانده' if isinstance(stock, int) and stock > 0 else 'تعداد اتاق اعلام نشده — موجودی در سایت تأیید شود'), 'cached_party': q.get('passengers', [])}, **common))
  product.currently_offered=bool(offers)
  product.extra_attributes={'qualification':[] if offers else ['no_bookable_price_and_flight_evidence'],
   'rejected_row_counts': {reason: count for reason, count in rejected.items() if count},
