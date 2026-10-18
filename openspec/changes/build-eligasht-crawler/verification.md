@@ -116,3 +116,14 @@ verified in one parked owned CDP page at 390px light and dark; screenshots are
 ignored evidence under `var/health/eligasht-preview/eligasht-390-{light,dark}.png`.
 The preview server was stopped afterwards. No service, shared catalog, env
 file, systemd unit, login, booking, payment or operator tab was changed.
+
+### Funnel audit
+
+The staged catalog did not lose Istanbul pages: all **36,046** archived Istanbul
+hotel rows were accounted for. 35,728 had `remainRoom=0`; 318 had both flight
+seats and positive room stock and became the 318 accepted offers. KIH had 807
+source rows, all zero-room. MHD had 7,281 source rows: 6,618 zero-room and 663
+with unavailable flight seats. The 177 products represent completed search
+windows (including zero-offer windows), not 177 accepted hotels. Current
+product identity is still date-bound and must be reshaped to the shared
+route+nights flexible-card model before production enablement.
