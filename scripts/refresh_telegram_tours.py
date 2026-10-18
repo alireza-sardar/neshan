@@ -78,7 +78,7 @@ def main():
             # One deterministic quarter of the 30-day, 3--7-night source
             # search scope per six-hour run.  Every window is recorded.
             eligasht = subprocess.run([sys.executable, '-m', 'travel_crawlers.agencies.eligasht.cli', 'crawl',
-                                       '--max-requests', '1300', '--seconds', '1800', '--delay', '0.9'], cwd=ROOT)
+                                       '--max-requests', '1800', '--seconds', '1800', '--delay', '0.9'], cwd=ROOT)
             results['eligasht'] = 'refreshed' if eligasht.returncode == 0 else 'source_failed'
         complete = all(status == "refreshed" for status in results.values())
         print(json.dumps({"status": "refreshed" if complete else "partial_failure", "agencies": results}), flush=True)

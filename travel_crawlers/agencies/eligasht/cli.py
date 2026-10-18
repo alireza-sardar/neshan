@@ -43,7 +43,7 @@ def main(argv=None):
     parser.add_argument('--db', type=Path, default=agency_data_dir('eligasht')/'archive.sqlite3')
     parser.add_argument('--catalog', type=Path, default=DEFAULT_CATALOG)
     parser.add_argument('--max-tours', type=int, default=0)
-    parser.add_argument('--max-requests', type=int, default=1300)
+    parser.add_argument('--max-requests', type=int, default=1800)
     parser.add_argument('--seconds', type=int, default=1800)
     parser.add_argument('--delay', type=float, default=.9)
     parser.add_argument('--shard', type=int, choices=range(4))

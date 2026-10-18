@@ -183,3 +183,85 @@ an iterator, one 1,200-row product still constructs and revalidates a complete
 `NormalizedTourBundle` before the catalog transaction. The change remains
 active; a follow-up must batch bundle validation/catalog persistence without
 changing the route+stay product relationship.
+
+### Base-first refresh budget and normalization memory correction (2026-10-18)
+
+A six-hour refresh has two ordered phases. **Phase A** spends the entire shared
+transport budget on every due source search window and all of its validated
+pagination pages. It performs no rooms or flight-alternative requests. A hard
+cap during this phase is a visible incomplete base cohort; Phase B is never
+entered. **Phase B** runs only after Phase A has visited all planned windows,
+and consumes only the remaining requests/time for rotating room then flight
+expansion. Per-phase request count, bytes and elapsed time are recorded.
+
+The 1,300-request Phase-A-only recapture on 2026-10-18 visited 140 of 181
+windows (59 positive, 73 confirmed-empty, 8 pending) before the request cap.
+It used 1,300 requests / 71,727,433 bytes / 1,300.127 seconds. Therefore the
+base reserve is **1,800 requests and 1,800 seconds per six-hour shard**, with
+0.9-second pacing and one connection. The observed 140-window rate projects to
+about 1,681 requests for the complete 181-window shard; the 119-request margin
+covers polling/retries without borrowing from Phase B. Four shards bound daily
+base traffic at 7,200 requests and 7,200 paced seconds. On a worst-case base
+run Phase B has no capacity, intentionally: searchable base offers take priority
+over optional room and alternate-flight depth.
+
+The current shared `BaseTravelCrawler` expects one complete
+`NormalizedTourBundle` per source reference and `TourCatalog.save_bundle()`
+serializes, validates and writes that complete bundle atomically. A 1,200-row
+Istanbul window therefore retains the provider bundle, its JSON validation copy,
+the catalog JSON copy, and SQLite-bound payloads simultaneously. The measured
+329,048 KiB offline peak is evidence that merely making the source-page input
+an iterator does not solve that contract-level accumulation. This change will
+measure the retained layers and avoids new all-page collections in Phase B.
+The smallest safe next shared change, if page-sized chunks are required, is a
+batch-capable catalog transaction keyed by the stable route+stay product and a
+reference-to-chunk membership manifest so a later smaller source page count
+can retire orphan chunks. It must preserve one logical product/card family and
+cannot be guessed in this provider-only change.
+
+#### Memory profile, 2026-10-18
+
+A clean-process profile of the largest retained Istanbul base window in the
+private run-5 archive (three pages, 1,424 hotel records, 1,423 normalized
+offers) measured: 57,936 KiB initial RSS; 58,056 KiB after `collect_tour`
+(reference-only raw observation); 91,184 KiB after provider normalization;
+143,220 KiB after the single shared `BaseTravelCrawler.validate()` copy; and
+271,744 KiB VmHWM / 225,380 KiB RSS after `TourCatalog.save_bundle()` performs
+its required second `NormalizedTourBundle.model_validate(bundle.model_dump())`
+and serializes the catalog payload. Removing the provider-local redundant
+validation avoids the former third large model copy, but catalog persistence
+still exceeds the 100--150 MiB target.
+
+The retained source-page iterator is therefore no longer the dominant memory
+cost. The smallest safe shared follow-up is an explicitly trusted,
+already-validated `TourCatalog.save_validated_bundle()` path for the base
+orchestrator, retaining the agency-id invariant but avoiding its duplicate
+model clone. If that remains above the target, add a catalog transaction API
+that accepts deterministic product chunks and atomically publishes their
+membership manifest only when all chunks are present. That shared API needs
+its own OpenSpec change because it changes catalog persistence guarantees; this
+provider change does not bypass validation or invent partial publication.
+
+#### Fresh shard-0 base-first recapture (2026-10-18)
+
+Private archive/copy only: `var/eligasht-shard0-recapture/run8/`. Phase A
+visited all 181 planned windows before Phase B: 96 positive, 77
+confirmed-empty, 8 pending, and 0 failed. It used 1,568 requests, 84,420,283
+bytes and 1,446.918 seconds. Phase B then used the remaining 232 requests,
+2,777,290 bytes and 285.489 seconds for 160 newly fetched room payloads and
+40 flight-alternative payloads. The capped run ended cleanly at 1,800 requests
+/ 87,197,573 bytes / 1,792.396 seconds, with one active pooled connection,
+0 retries, 66.077 CPU seconds and a 311,280 KiB process VmHWM. The collection
+RSS stayed about 74 MiB through Phase A; the final VmHWM again includes offline
+normalization/catalog persistence.
+
+The promoted base archive contains 41,643 hotel rows. Its source classifier
+accepted 41,348 default room offers; it rejected 246 rows for a source flight
+with no positive seat and 49 implausible-price rows. Cache expansion replaced
+189 defaults with 2,497 room-option offers (2,308 options beyond those
+replaced defaults); 41,159 published offers retain only the source default
+room. Total published offers are therefore 43,656. The cache holds 192 room
+response rows (160 requests were newly performed in this run; prior/fresh
+rows can be reused) and 40 cached flight-alternative response payloads. The
+private catalog contains 173 source-window products (96 positive plus 77
+empty) and 43,656 offers; only source-positive products carry offers.

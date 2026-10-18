@@ -141,6 +141,9 @@ class Store:
         row=self.db.execute('SELECT active_generation FROM windows WHERE id=?',(key,)).fetchone(); generation=(row['active_generation'] if row and row['active_generation'] else '')
         row=self.db.execute('SELECT result_gzip FROM room_pages WHERE window_id=? AND generation=? AND hotel_id=?',(key,generation,str(hotel_id))).fetchone()
         return self._unpack(row['result_gzip']) if row else None
+    def window_payload(self,key):
+        row=self.db.execute('SELECT result_gzip FROM windows WHERE id=?',(key,)).fetchone()
+        return self._unpack(row['result_gzip']) if row and row['result_gzip'] else None
     def rows(self): return self.db.execute('SELECT * FROM windows WHERE result_gzip IS NOT NULL ORDER BY id')
     def fresh_terminal(self,key,now,max_age_seconds=20*3600):
         row=self.db.execute('SELECT observed_at,status FROM windows WHERE id=?',(key,)).fetchone()

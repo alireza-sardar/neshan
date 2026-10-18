@@ -3,8 +3,8 @@ import asyncio,json,random,time
 import aiohttp
 class SourceError(ValueError): pass
 class Client:
- def __init__(self,*,max_requests=1300,seconds=1800,delay=.9,max_bytes=3*1024*1024,retries=2):
-  if not(1<=max_requests<=1300 and 1<=seconds<=1800 and .9<=delay<=60 and 0<=retries<=3): raise ValueError('invalid_eligasht_transport_bounds')
+ def __init__(self,*,max_requests=1800,seconds=1800,delay=.9,max_bytes=3*1024*1024,retries=2):
+  if not(1<=max_requests<=1800 and 1<=seconds<=1800 and .9<=delay<=60 and 0<=retries<=3): raise ValueError('invalid_eligasht_transport_bounds')
   self.max_requests,self.seconds,self.delay,self.max_bytes,self.retries=max_requests,seconds,delay,max_bytes,retries;self.session=None;self.requests=self.response_bytes=self.active_requests=self.peak_active_requests=self.retry_attempts=0;self.started=None;self.next_at=0;self.lock=asyncio.Lock()
  async def _permit(self):
   if self.started is None:self.started=time.monotonic()
@@ -45,4 +45,5 @@ class Client:
  async def search_flights(self,body):return await self.post('/api/tour/search-flights',body)
  async def close(self):
   if self.session:await self.session.close();self.session=None
+ def snapshot(self): return {'requests':self.requests,'response_bytes':self.response_bytes,'elapsed_seconds':round(time.monotonic()-self.started,3) if self.started else 0}
  def metrics(self):return {'requests':self.requests,'response_bytes':self.response_bytes,'retry_attempts':self.retry_attempts,'peak_active_requests':self.peak_active_requests,'pool_limit':1,'delay_seconds':self.delay,'response_byte_cap':self.max_bytes,'request_budget':self.max_requests,'seconds_budget':self.seconds}

@@ -160,3 +160,40 @@ class FlightAlternativeTests(unittest.TestCase):
   b=normalize(AuditRegressionTests()._raw(d))
   self.assertEqual(b.transport_options[0].extra_attributes['cached_flight_alternative_count'],1)
   self.assertEqual(b.product.extra_attributes['card_family_axes'][-2],'flight')
+
+class PhaseBudgetTests(unittest.TestCase):
+ def test_base_windows_finish_before_optional_enrichment(self):
+  import asyncio, tempfile
+  from datetime import date
+  from unittest.mock import patch
+  from travel_crawlers.domain import CrawlBudget, CrawlScope
+  from travel_crawlers.agencies.eligasht.provider import window_key
+  async def run():
+   with tempfile.TemporaryDirectory() as td:
+    crawler=EligashtCrawler(db=Path(td)/'archive.sqlite3', today=date(2026,10,18))
+    queries=[]
+    for arrival in ('IST','AYT'):
+     queries.append(('x',0,{'searchKey':'','departure':'THR','arrival':arrival,
+       'departureDate':'2026-10-20','arrivalDate':'2026-10-23',
+       'filters':{'pagination':{'pageIndex':1,'pageSize':500}}}))
+    order=[]; payloads={}
+    async def collect(query):
+     key=window_key(query); order.append('base:'+query['arrival'])
+     payload={'result':{'search':{'searchKey':'source-'+query['arrival']},
+       'departureFlight':{'id':'go'},'arrivalFlight':{'id':'back'},
+       'hotels':{'pagination':{'totalCount':1},'items':[]}}}
+     payloads[key]=payload
+     return payload, 'positive', None
+    async def rooms(key, query, data, remaining):
+     order.append('room:'+query['arrival']); return 0
+    async def flights(key, data, remaining):
+     order.append('flight:'+data['result']['search']['searchKey'][-3:]); return 0
+    crawler._collect_window=collect; crawler._expand_rooms=rooms; crawler._expand_flights=flights
+    crawler._store().window_payload=lambda key: payloads[key]
+    with patch('travel_crawlers.agencies.eligasht.provider.planned_windows', return_value=queries):
+     await crawler.refresh(CrawlScope(archive_only=False), CrawlBudget())
+    self.assertEqual(order[:2], ['base:IST','base:AYT'])
+    self.assertEqual(order[2:], ['room:IST','flight:IST','room:AYT','flight:AYT'])
+    self.assertEqual(crawler.counts['phase_metrics']['base']['requests'], 0)
+    await crawler.aclose()
+  asyncio.run(run())
