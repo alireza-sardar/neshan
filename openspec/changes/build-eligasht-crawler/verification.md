@@ -73,3 +73,46 @@ preview environment. This is a fixture preview, not a live catalog crawl.
 4. Run a bounded live crawl against a completed manifest, report every
    published/empty/pending row and resource measurements, then stage a real
    private catalog/UI preview.
+
+## Dynamic search correction — 2026-10-18
+
+A parked, owned CDP page on `/tours/istanbul` made only the public
+`/api/tour/search` request. No `تغییر پرواز` control or alternative-flight/date
+endpoint appeared in that rendered state. The API's unfinished response carried
+`result.search.searchKey`; carrying it in the follow-up poll is required. The
+original `seed_windows.json` gate therefore explained the earlier **0
+published** Istanbul result: no live window had been collected at all.
+
+For 2026-10-20 → 2026-10-23, completed source pagination was 1,201 hotel rows
+in three pages; both legs had `remainSeat=6`; 15 rows had positive
+`remainRoom`, while 1,186 had zero room stock. The observed card explicitly
+shows both «به ازای هر مسافر از 68,803,000» and «مجموع 2 مسافر از
+137,606,000»، supporting the retained adult per-person normalization for this
+two-adult query.
+
+Bounded private shard-0 collection (`var/eligasht-live-fixed-20261018`, never
+the shared catalog) covered all 181 planned route/date/night windows:
+
+| Arrival | source-positive | confirmed-empty | pending | failed |
+| --- | ---: | ---: | ---: | ---: |
+| IST | 28 | 0 | 0 | 0 |
+| AYT | 0 | 32 | 0 | 0 |
+| DXB | 0 | 42 | 0 | 0 |
+| KIH | 32 | 4 | 0 | 0 |
+| MHD | 39 | 0 | 4 | 0 |
+| **total** | **99** | **78** | **4** | **0** |
+
+The initial pass used 650 requests / 72,052,722 bytes / 659.587 seconds /
+25.945 CPU seconds / 148,124 KiB VmHWM. The resumable completion used 554
+requests / 16,767,751 bytes / 515.964 seconds / 8.445 CPU seconds / 112,592
+KiB VmHWM; offline normalization made 0 requests and took 30.334 seconds,
+28.707 CPU seconds and 142,856 KiB VmHWM. The 24-hour four-shard design now
+permits 1,300 requests and 1,800 seconds per shard, one connection, at least
+0.9 seconds between attempts and a 3 MiB response cap.
+
+A private catalog rebuilt with `ELIGASHT_TOURS_ENABLED=1` reported 177
+products and 318 indexed Eligasht offers. Its loopback preview at port 8798 was
+verified in one parked owned CDP page at 390px light and dark; screenshots are
+ignored evidence under `var/health/eligasht-preview/eligasht-390-{light,dark}.png`.
+The preview server was stopped afterwards. No service, shared catalog, env
+file, systemd unit, login, booking, payment or operator tab was changed.
