@@ -14,7 +14,7 @@ from tests.test_telegram_app import TOKEN,signed
 from tests.test_telegram_tours import tour
 from travel_crawlers.catalog import TourCatalog
 from travel_crawlers.domain import Location,Duration,DateSpec,MoneyComponent
-from travel_crawlers.search_projection import rebuild,price_fact,offer_fact
+from travel_crawlers.search_projection import rebuild,rebuild_materialized,price_fact,offer_fact
 from travel_crawlers.search_v2 import UnifiedTours,SearchFilters,DetailFilters,OptionFilters,CatalogChanged,SearchBusy
 from travel_crawlers.core import places
 
@@ -127,6 +127,18 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
             await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
                 agency_ids=['tahagasht'],direction='hotel_first',option_sort='name',limit=1,
                 option_cursor=paged['next_cursor']))
+        with self.catalog.db:rebuild_materialized(self.catalog.db,self.clock)
+        fast=UnifiedTours(self.path,clock=lambda:self.clock)
+        fast_result=await fast.search(SearchFilters(agency_ids=['tahagasht']))
+        self.assertEqual(fast_result['results'][0]['option_summary']['date_count'],2)
+        self.assertEqual(fast_result['facets'],result['facets'])
+        fast_options=await fast.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],direction='hotel_first',limit=1))
+        self.assertEqual((len(fast_options['accommodations']),fast_options['total']),(1,2))
+        plan=' '.join(row[3] for row in self.catalog.db.execute('''EXPLAIN QUERY PLAN
+            SELECT * FROM offer_search_option_axes WHERE agency_id=? AND family_id=? AND start_scope=?
+            ORDER BY price_sort LIMIT 20''',('tahagasht','family:thr:dxb:4','')))
+        self.assertIn('offer_option_axis_page',plan)
         first.product.summary='نسخهٔ تازه';self.catalog.save_bundle(first)
         with self.assertRaises(CatalogChanged):
             await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,

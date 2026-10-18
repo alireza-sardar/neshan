@@ -11,6 +11,7 @@ Large dynamic-package inventories cannot be understood as thousands of flat hote
 - Preserve selection in the URL hash and gracefully reduce single-value axes to facts.
 - Add a generic, offline party-price calculator for dates that publish traveler-specific `PriceLine` rows, including source age, bed and occupancy labels, capacity bounds, mixed-currency totals and a fixed-party disabled state.
 - Make every Mini App option, passenger and price interaction read only the periodically refreshed catalog/projection. The Mini App no longer initiates live agency quote traffic; it shows observation time and a public source link for confirmation.
+- Precompute card summaries and contextual date/accommodation axes in a version-bumped projection so a 100,000-offer catalog searches in under 1 second and pages options in under 300 milliseconds.
 - Update Alibaba package grouping to route + destination + nights while leaving its raw archive and bounded normalized products unchanged.
 
 ## Capabilities

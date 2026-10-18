@@ -152,6 +152,15 @@ A new agency must not add work to this boot path.
   `projection_rebuild_needed`. Check the stored version before HTTP/benchmark checks; report a mismatch rather
   than altering a shared catalog during a read-only audit. One agency's failed rebuild must not erase another's eligible rows. Verify
   the exact meta/places/search/detail routes above, warnings, zero-count facets, versioned cursors and v1 compatibility.
+- Treat large option families as an indexed read-model problem. At roughly 100,000 owned offers, never group,
+  sort or deserialize an entire date × hotel family during a search or option-page request. Precompute compact
+  per-card summaries and contextual date/accommodation axes in the versioned offline projection, add composite
+  relationship/page indexes, and retain the evidence rows as the authority. Mark aggregates dirty during
+  incremental imports and publish one transactionally complete rebuild after the periodic refresh. Benchmark a
+  read-only catalog with at least 100,000 offers and a 36,000-row family using
+  [benchmark_tour_option_scale.py](../../../scripts/benchmark_tour_option_scale.py); require search below 1 s,
+  a 20-row option page below 300 ms and the existing 256 KiB response bound. Report cold/max latency, payload,
+  CPU and peak RSS, and identify synthetic scale evidence separately from source coverage.
 - The UI treats agency as a filter chip, using **meta `name_fa` only** and capabilities. Inspect
   `telegram_web/assets/unified-tours.js`, `unified-tours-core.js`, `unified-tours-adapter.js`,
   `unified-tours.css` and `tours-gate.js` in the current checkout. Runtime assets must contain zero agency

@@ -105,7 +105,7 @@ class NarvanFrontTests(unittest.IsolatedAsyncioTestCase):
             with TourCatalog(path) as catalog:
                 catalog.save_bundle(bundle)
             reader = UnifiedTours(path, clock=lambda: NOW.timestamp())
-            self.assertEqual(VERSION, 'offer-search-12')
+            self.assertEqual(VERSION, 'offer-search-13')
             meta = await reader.meta()
             narvan = next(row for row in meta['agencies'] if row['id'] == 'narvan')
             self.assertEqual((narvan['name_fa'], narvan['current_count']), ('نارون اکوتور', 1))

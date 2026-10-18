@@ -39,3 +39,11 @@
 - [x] 6.1 Specify the periodic-crawl/catalog boundary and remove live source quotation from both Mini App Tours renderers while retaining observed time and source confirmation.
 - [x] 6.2 Add regression checks that runtime Tours assets contain no quote submission path and that option/party behavior is served entirely from cached projection data.
 - [x] 6.3 Run focused and baseline tests plus strict OpenSpec validation; commit on `alibaba-crawler` without merge or deployment.
+
+## 7. Hundred-thousand-offer projection performance
+
+- [x] 7.1 Record the pre-change 48k/100k search and largest-card option timings and identify the full-family aggregation/sort bottlenecks.
+- [x] 7.2 Add version-bumped precomputed card aggregates and an indexed offer/date/accommodation option table with transactional rebuild behavior.
+- [x] 7.3 Route common search summaries and option-axis paging through the materialized tables without changing filter, relationship, freshness or agency-fair semantics.
+- [x] 7.4 Add migration, query-plan and semantic regression tests, then benchmark at least 100,000 offers against search <1 s and option page <300 ms.
+- [x] 7.5 Run focused and baseline tests plus strict validation, commit on `alibaba-crawler`, and keep the change active without merge or deployment.

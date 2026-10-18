@@ -43,14 +43,14 @@ class TourRefreshDeploymentTests(unittest.TestCase):
                  contextlib.redirect_stdout(output):
                 with self.assertRaises(SystemExit):
                     refresh.main()
-            self.assertEqual(len(calls),3)  # Tahagasht, import, Narvan
-            command=calls[-1]
+            self.assertEqual(len(calls),4)  # Tahagasht, import, Narvan, projection
+            command=calls[-2]
             self.assertIn('--force-refresh',command)
             self.assertEqual(command.count('--url'),2)
             self.assertEqual(command[command.index('--max-requests')+1],'80')
             self.assertEqual(command[command.index('--seconds')+1],'300')
             self.assertEqual(json.loads(output.getvalue())['agencies'],
-                             {'tahagasht':'refreshed','narvan':'source_failed'})
+                             {'tahagasht':'refreshed','narvan':'source_failed','projection':'refreshed'})
 
     def test_narvan_missing_or_oversized_cohort_fails_without_partial_collection(self):
         for count in (0,61):
@@ -84,10 +84,10 @@ class TourRefreshDeploymentTests(unittest.TestCase):
                 with self.assertRaises(SystemExit) as stopped:
                     refresh.main()
             self.assertEqual(stopped.exception.code, 1)
-            self.assertEqual(len(calls), 4)
+            self.assertEqual(len(calls), 5)
             self.assertEqual(json.loads(output.getvalue()), {
                 "status": "partial_failure", "agencies": {"tahagasht": "refreshed", "arand": "source_failed",
-                                                     "dalahoo": "refreshed"}})
+                                                     "dalahoo": "refreshed", "projection": "refreshed"}})
             self.assertEqual(calls[2][-8:], ["--max-tours", "150", "--max-requests", "180",
                                               "--seconds", "360", "--delay", "0.8"])
             self.assertEqual(calls[3][-9:], ["--listed-only", "--max-tours", "180", "--max-requests", "200",
@@ -100,7 +100,7 @@ class TourRefreshDeploymentTests(unittest.TestCase):
                  patch.object(refresh.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run, \
                  contextlib.redirect_stdout(io.StringIO()):
                 refresh.main()
-            self.assertEqual(run.call_count, 2)
+            self.assertEqual(run.call_count, 3)
 
     def test_dalahoo_failure_is_independent_and_registry_gated(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -118,9 +118,10 @@ class TourRefreshDeploymentTests(unittest.TestCase):
                 with self.assertRaises(SystemExit) as stopped:
                     refresh.main()
             self.assertEqual(stopped.exception.code, 1)
-            self.assertEqual(len(calls), 3)
+            self.assertEqual(len(calls), 4)
             self.assertEqual(json.loads(output.getvalue()), {
-                "status": "partial_failure", "agencies": {"tahagasht": "refreshed", "dalahoo": "source_failed"}})
+                "status": "partial_failure", "agencies": {"tahagasht": "refreshed", "dalahoo": "source_failed",
+                                                              "projection": "refreshed"}})
 
     def test_alibaba_refresh_is_default_off_and_uses_reviewed_bounds(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -132,8 +133,8 @@ class TourRefreshDeploymentTests(unittest.TestCase):
                  patch.object(refresh.subprocess,'run',side_effect=lambda command,**_kwargs:(calls.append(command) or SimpleNamespace(returncode=0))), \
                  contextlib.redirect_stdout(io.StringIO()):
                 refresh.main()
-            self.assertEqual(len(calls),3)
-            command=calls[-1]
+            self.assertEqual(len(calls),4)
+            command=calls[-2]
             self.assertIn('travel_crawlers.agencies.alibaba.cli',command)
             self.assertEqual(command[command.index('--max-requests')+1],'300')
             self.assertEqual(command[command.index('--seconds')+1],'1200')
@@ -149,7 +150,7 @@ class TourRefreshDeploymentTests(unittest.TestCase):
                  patch.object(refresh.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run, \
                  contextlib.redirect_stdout(io.StringIO()):
                 refresh.main()
-            self.assertEqual(run.call_count, 3)
+            self.assertEqual(run.call_count, 4)
             self.assertEqual(run.call_args_list[2].args[0][-8:], ["--max-tours", "150", "--max-requests", "180",
                                                                "--seconds", "360", "--delay", "0.8"])
 
