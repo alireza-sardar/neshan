@@ -128,16 +128,25 @@ class EligashtCrawler(BaseTravelCrawler):
         return data
 
     async def _collect_window(self, query):
+        """Persist each source page before requesting the next one.
+
+        A completed window stores only compact search metadata in ``windows``;
+        page payloads live separately in ``window_pages``. This bounds online
+        collection memory to one API response, while offline normalization may
+        deliberately materialize a single source window for contract output.
+        """
+        key = window_key(query)
+        self._store().reset_pages(key)
         data = await self._finished_page(query)
         result = data.get('result') or {}
         if not result.get('isFinished'):
             return data, 'pending', 'search_not_finished'
         hotels_container = result.get('hotels') or {}
-        hotels = list(hotels_container.get('items') or [])
         pagination = hotels_container.get('pagination') or {}
         total = int(pagination.get('totalCount') or 0)
         pages = (total + PAGE_SIZE - 1) // PAGE_SIZE
         self.counts['pages'] += pages
+        self._store().save_page(key, 1, data)
         for page in range(2, pages + 1):
             page_query = {**query, 'filters': {**query['filters'],
                 'pagination': {'pageIndex': page, 'pageSize': PAGE_SIZE}}}
@@ -145,13 +154,13 @@ class EligashtCrawler(BaseTravelCrawler):
             next_result = more.get('result') or {}
             if not next_result.get('isFinished'):
                 raise SourceError('source_page_unfinished')
-            hotels.extend(((next_result.get('hotels') or {}).get('items') or []))
-        result = {**result, 'hotels': {**hotels_container, 'items': hotels,
-                  'pagination': {**pagination, 'pageCount': pages, 'totalCount': total}}}
-        data = {**data, 'result': result}
-        # "empty" is a completed source answer without any bookable room/flight
-        # row; normalize retains the exact diagnostic counts in product evidence.
-        return data, ('positive' if hotels else 'empty'), None
+            self._store().save_page(key, page, more)
+        # Do not retain all hotel rows in the manifest. The page count and
+        # source total make any later collection gap auditable.
+        manifest_result = {**result, 'hotels': {**hotels_container, 'items': [],
+            'pagination': {**pagination, 'pageCount': pages, 'totalCount': total}},
+            'streamed_pages': pages}
+        return {**data, 'result': manifest_result}, ('positive' if total else 'empty'), None
 
     async def refresh(self, scope, budget):
         self.archive_only = scope.archive_only
@@ -195,9 +204,17 @@ class EligashtCrawler(BaseTravelCrawler):
         if not row or not row['result_gzip']:
             raise ValueError('recapture_required')
         import gzip
+        result = json.loads(gzip.decompress(row['result_gzip']))
+        if result.get('streamed_pages'):
+            pages = list(self._store().page_payloads(ref.source_key))
+            if len(pages) != result['streamed_pages']:
+                raise ValueError('recapture_required_incomplete_pages')
+            items = []
+            for page in pages:
+                items.extend(((page.get('result') or {}).get('hotels') or {}).get('items') or [])
+            result = {**result, 'hotels': {**(result.get('hotels') or {}), 'items': items}}
         return RawTourObservation(reference=ref, observed_at=row['observed_at'],
-            payload={'query': json.loads(row['query_json']),
-                     'result': json.loads(gzip.decompress(row['result_gzip']))})
+            payload={'query': json.loads(row['query_json']), 'result': result})
 
     def normalize_tour(self, observation):
         return self.validate(normalize(observation))

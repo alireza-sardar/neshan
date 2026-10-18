@@ -127,3 +127,10 @@ with unavailable flight seats. The 177 products represent completed search
 windows (including zero-offer windows), not 177 accepted hotels. Current
 product identity is still date-bound and must be reshaped to the shared
 route+nights flexible-card model before production enablement.
+
+
+## Availability correction (2026-10-18)
+
+- Owned parked CDP page: the Istanbul card CTA was enabled and activated the room/flight selection state; operator tabs remained intact. A zero room count is therefore not a sold-out flag.
+- The classifier now accepts `remainRoom=0` only with finished result, numeric price, positive two-leg seats and no explicit offline/sold-out state.
+- Bounded streamed-page measurement: 3 requests, 2,326,305 response bytes, 3 pages, 67,080 KiB max RSS, 3.08 s elapsed.

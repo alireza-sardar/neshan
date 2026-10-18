@@ -12,5 +12,5 @@
 - [ ] 3.2 Strictly validate OpenSpec and retain this change active for preview approval.
 
 ## 4. Availability correction
-- [ ] 4.1 Re-observe room selection and sold-out signals in a parked owned browser page.
-- [ ] 4.2 Correct zero-count availability handling and add fixtures/tests.
+- [x] 4.1 Re-observe room selection and sold-out signals in a parked owned browser page. (Observed enabled CTA and selection state for a zero-count source card; operator tabs preserved.)
+- [x] 4.2 Correct zero-count availability handling and add fixtures/tests; stream each API page to the archive during collection.

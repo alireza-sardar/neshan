@@ -27,15 +27,20 @@ def normalize(raw):
  hs=[]; acc=[]; offers=[]
  seats=all(isinstance((result.get(k) or {}).get('remainSeat'), (int, float)) and (result.get(k) or {}).get('remainSeat') > 0 for k in ('departureFlight','arrivalFlight'))
  for i,h in enumerate(hotels):
-  room=h.get('room') or {}; price=room.get('price') or h.get('price') or {}; amount=price.get('amount'); stock=room.get('remainRoom',0)
-  if not (seats and isinstance(stock,int) and stock>0 and isinstance(amount,(int,float)) and 0<amount<10**10): continue
+  room=h.get('room') or {}; price=room.get('price') or h.get('price') or {}; amount=price.get('amount'); stock=room.get('remainRoom')
+  state=str(room.get('reservationState') or '').casefold()
+  explicit_sold = room.get('isOfflineReservation') is True or any(x in state for x in ('sold', 'unavailable', 'ناموجود', 'تکمیل'))
+  # A zero count is source-unknown inventory: the observed page still enables
+  # its priced room-selection CTA. Only explicit sold-out evidence rejects it.
+  if not (seats and not explicit_sold and isinstance(amount,(int,float)) and 0<amount<10**10): continue
   hid=f'{base}:hotel:{h.get("id",i)}'; aid=f'{base}:acc:{i}'; oid=f'{base}:offer:{i}'
-  hotel=Hotel(id=hid,source_hotel_id=str(h.get('id')),name=h.get('name') or 'هتل نامشخص',location=Location(name=h.get('city'),city=h.get('city')) if h.get('city') else None,star_rating=h.get('rating'),**common);hs.append(hotel)
+  rating=h.get('rating'); rating = rating if isinstance(rating, (int, float)) and rating >= 0 else None
+  hotel=Hotel(id=hid,source_hotel_id=str(h.get('id')),name=h.get('name') or 'هتل نامشخص',location=Location(name=h.get('city'),city=h.get('city')) if h.get('city') else None,star_rating=rating,**common);hs.append(hotel)
   acc.append(AccommodationOption(id=aid,tour_id=base,selection_mode='fixed',stay_items=[StayItem(hotel_id=hid,nights=nights,meal_plan=room.get('boardTitle'))],**common))
   code='IRR' if price.get('currencyCode') in {'Toman','IRR'} else price.get('currencyCode'); factor='10' if price.get('currencyCode')=='Toman' else '1'; per=str(int(amount)//max(1,q.get('passengers',[{'adultCount':1}])[0].get('adultCount',1))*(10 if factor=='10' else 1))
   comp=MoneyComponent(id=oid+':price',component_type='package',amount_decimal=per,currency_code=code,original_amount_text=str(amount)+' '+str(price.get('currencyCode')),original_unit=price.get('currencyCode'),canonical_unit_factor=factor,charge_basis='per_person',mandatory=True,included_in_displayed_total=True,amount_status='known',source_ids=[sid])
   line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',room_occupancy=q['passengers'][0].get('adultCount'),charge_basis='per_person',components=[comp],original_label=room.get('title'),source_ids=[sid])
-  offers.append(Offer(id=oid,tour_id=base,source_offer_id=f'{h.get("id")}:{room.get("roomId")}',origin=origin,departure_scope='specified',departure_ids=[depid],accommodation_option_id=aid,transport_option_id=trans.id,price_kind='from',price_completeness='partial',price_lines=[line],advertised_price_text=comp.original_amount_text,availability_status='available',availability_checked_at=raw.observed_at,price_observed_at=raw.observed_at,booking_url=raw.reference.source_url,booking_method='source_online_booking',requires_confirmation=True,pricing_conditions='قیمت لحظه‌ای هر نفر — قابل تغییر',**common))
+  offers.append(Offer(id=oid,tour_id=base,source_offer_id=f'{h.get("id")}:{room.get("roomId")}',origin=origin,departure_scope='specified',departure_ids=[depid],accommodation_option_id=aid,transport_option_id=trans.id,price_kind='from',price_completeness='partial',price_lines=[line],advertised_price_text=comp.original_amount_text,availability_status='available',availability_checked_at=raw.observed_at,price_observed_at=raw.observed_at,booking_url=raw.reference.source_url,booking_method='source_online_booking',requires_confirmation=True,pricing_conditions='قیمت لحظه‌ای هر نفر — قابل تغییر', extra_attributes={'room_stock': stock, 'room_stock_status': 'counted' if isinstance(stock, int) and stock > 0 else 'unknown_confirm_on_source', 'room_stock_label': (f'{stock} اتاق باقی مانده' if isinstance(stock, int) and stock > 0 else 'تعداد اتاق اعلام نشده — موجودی در سایت تأیید شود')}, **common))
  product.currently_offered=bool(offers)
- product.extra_attributes={'qualification':[] if offers else ['no_positive_room_and_flight_stock'],'source_query':{k:v for k,v in q.items() if k!='searchKey'}}
+ product.extra_attributes={'qualification':[] if offers else ['no_bookable_price_and_flight_evidence'],'source_query':{k:v for k,v in q.items() if k!='searchKey'}}
  return NormalizedTourBundle(agency=AGENCY,product=product,departures=[dep],hotels=hs,accommodation_options=acc,transport_options=[trans],offers=offers,sources=sources,evidence=evidence)
