@@ -9,7 +9,7 @@ from travel_crawlers.domain import (AgencyIdentity,AccommodationOption,DateSpec,
 
 AGENCY=AgencyIdentity(id='alibaba',slug='alibaba',name='Alibaba / علی‌بابا',
     website_url='https://www.alibaba.ir/',names_by_language={'fa':'علی‌بابا'})
-VERSION='alibaba-normalizer-7'
+VERSION='alibaba-normalizer-8'
 FA_DIGITS=str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹')
 ASCII_DIGITS=str.maketrans('۰۱۲۳۴۵۶۷۸۹','0123456789')
 NUMBER_WORDS={'یک':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'هفت':7,'هشت':8,'نه':9,'ده':10}
@@ -59,7 +59,13 @@ def _traveler(row):
 
 
 def _occupancy(label):
-    return 1 if 'یک تخته' in label else 2 if any(x in label for x in ('دو تخته','دوتخته')) else 3 if '3 تخته' in label or 'سه تخته' in label else None
+    return 1 if any(x in label for x in ('یک تخته','سینگل')) else 2 if any(x in label for x in ('دو تخته','دوتخته')) else 3 if '3 تخته' in label or 'سه تخته' in label else None
+
+
+def _bed(label):
+    if 'بدون تخت' in label:return 'without_bed'
+    if 'با تخت' in label:return 'with_bed'
+    return 'unknown'
 
 
 def _tehran_claim(value):
@@ -193,20 +199,27 @@ def _group(raw,now):
                 mandatory=True,included_in_displayed_total=False,amount_status='known',source_ids=[source_id])
                 for part in rate['components']]
             line=PriceLine(id=oid+':line',offer_id=oid,traveler_category=_traveler(rate),
-                age_min=rate['age_min'],age_max=rate['age_max'],room_occupancy=_occupancy(rate['label']),
-                charge_basis='per_person',components=components,original_label=rate['label'],source_ids=[source_id])
+                age_min=rate['age_min'],age_max=rate['age_max'],bed_requirement=_bed(rate['label']),
+                room_occupancy=_occupancy(rate['label']),
+                charge_basis='per_person',quantity_constraints={'source_position':rate['position']} if rate['position'] is not None else {},
+                components=components,original_label=rate['label'],source_ids=[source_id])
             current=status=='available' and bool(components)
             offers.append(Offer(id=oid,tour_id=key,source_offer_id=rate['id'],departure_scope='specified',
                 departure_ids=[did],price_kind='indicative' if components else 'unknown',
                 price_completeness='complete' if components else 'unknown',price_lines=[line],
                 advertised_price_text=' + '.join(x.original_amount_text for x in components),
                 availability_status='on_request' if current else status,availability_checked_at=raw.observed_at,
+                capacity=capacity if isinstance(capacity,int) and capacity>0 else None,
                 valid_until=departure['end'],price_observed_at=raw.observed_at,booking_url=source_url if current else None,
                 booking_method='source_passenger_selection' if current else None,requires_confirmation=True,
                 extra_attributes={'display_label':rate['label'],
                     'booking_signal':'future populated rate and positive source capacity; remaining seats not published',
                     'qualification':date_reasons},**common))
             ev(oid,'price_lines',rate,f'group_tour_dates[{departure["id"]}].prices[{rate["id"]}]')
+            ev(oid,'price_lines[0].bed_requirement',rate['label'],
+                f'group_tour_dates[{departure["id"]}].prices[{rate["id"]}].title','derived')
+            ev(oid,'price_lines[0].room_occupancy',rate['label'],
+                f'group_tour_dates[{departure["id"]}].prices[{rate["id"]}].title','derived')
     # Product duration follows the longest exact departure; source_duration is nights in observed API.
     exact=[x.duration for x in departures if x.duration.days is not None]
     duration=exact[0] if exact and all((x.days,x.nights)==(exact[0].days,exact[0].nights) for x in exact) else Duration(original_text=data['card_description'])
@@ -309,7 +322,10 @@ def _package(raw,now):
         price_label=f'قیمت قطعی هر نفر (جستجوی {party} بزرگسال)' if party else 'قیمت قطعی هر نفر'
     else:
         price_label=f'قیمت لحظه‌ای هر نفر (جستجوی {party} بزرگسال) — قابل تغییر' if party else 'قیمت لحظه‌ای هر نفر — قابل تغییر'
+    fixed_party=str(search.get('party') or '').translate(ASCII_DIGITS)
+    fixed_count=int(fixed_party) if fixed_party.isdigit() and int(fixed_party)>0 else None
     line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',charge_basis='per_person',components=[money],
+        quantity_constraints={'fixed_count':fixed_count} if fixed_count else {},
         original_label=price_label,source_ids=[source_id])
     reasons=[] if current else ['stale_or_unverified_search_choice']
     offer=Offer(id=oid,tour_id=key,source_offer_id=data['selection_id'],departure_scope='specified',departure_ids=[did],

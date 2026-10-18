@@ -102,6 +102,29 @@ class AlibabaTests(unittest.TestCase):
         self.assertTrue(all(offer.price_kind=='indicative' for offer in bundle.offers))
         bundle.model_dump_json()
 
+    def test_group_traveler_labels_preserve_bed_occupancy_and_age_semantics(self):
+        document=json.loads((FIXTURES/'group-russia.json').read_text())
+        rows=json.loads((FIXTURES/'group-vietnam-prices.json').read_text())
+        document['data'][0]['attributes']['capacity']=25
+        for departure_index,departure in enumerate(document['data'][0]['attributes']['group_tour_dates']['data']):
+            departure['attributes']['prices']=json.loads(json.dumps(rows))
+            for row in departure['attributes']['prices']:
+                row['id']+=departure_index*100
+        bundle=normalize(observation(group_record(document),'group:2124',
+            'https://www.alibaba.ir/gtour/international/asia/pdp/gti003-vietnam'),now=NOW)
+        lines=[offer.price_lines[0] for offer in bundle.offers[:5]]
+        self.assertEqual([line.traveler_category for line in lines],['adult','adult','child','child','infant'])
+        self.assertEqual([(line.age_min,line.age_max) for line in lines],[(12,70),(12,70),(6,12),(2,6),(0,2)])
+        self.assertEqual([line.bed_requirement for line in lines],
+            ['unknown','unknown','with_bed','without_bed','unknown'])
+        self.assertEqual([line.room_occupancy for line in lines],[2,1,None,None,None])
+        self.assertTrue(all(offer.capacity==25 for offer in bundle.offers[:5]))
+        bed_evidence=[x for x in bundle.evidence if x.field_path=='price_lines[0].bed_requirement']
+        occupancy_evidence=[x for x in bundle.evidence if x.field_path=='price_lines[0].room_occupancy']
+        self.assertEqual(len(bed_evidence),10)
+        self.assertEqual(len(occupancy_evidence),10)
+        self.assertTrue(all(x.json_path.endswith('.title') for x in bed_evidence+occupancy_evidence))
+
     def test_group_query_uses_run_clock_without_position_or_capacity_filters(self):
         params=group_params(NOW,3)
         self.assertEqual(params['filters[$and][0][filters[group_tour_dates][start][$gt]]'],'2026-10-17')
@@ -305,6 +328,7 @@ class AlibabaTests(unittest.TestCase):
         self.assertEqual(bundle.offers[0].extra_attributes['source_total_price'],'555293000')
         self.assertEqual(bundle.offers[0].price_lines[0].original_label,
             'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر')
+        self.assertEqual(bundle.offers[0].price_lines[0].quantity_constraints,{'fixed_count':2})
         self.assertEqual(bundle.offers[0].price_kind,'indicative')
         self.assertEqual(bundle.hotels[0].star_rating,5)
         self.assertEqual(bundle.accommodation_options[0].stay_items[0].meal_plan,'BB')

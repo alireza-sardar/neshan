@@ -29,7 +29,7 @@ Projection stores `card_id`. For products with reviewed `card_family_id`, `card_
 
 ### Indexed option facts
 
-Projection `offer-search-11` retains one row per eligible offer plus its card identity. Its safe JSON contains stable accommodation keys and display facts derived from the owned accommodation option, hotel stays, room/board labels, transport facts, all price components, observation time and source link. The projection remains additive and rebuild-only when incompatible. It does not copy raw payloads, credentials or private identifiers.
+Projection `offer-search-12` retains one row per eligible offer plus its card identity. Its safe JSON contains stable accommodation keys and display facts derived from the owned accommodation option, hotel stays, room/board labels, transport facts, public normalized traveler price lines, observation time and source link. The projection remains additive and rebuild-only when incompatible. It does not copy raw payloads, credentials or private identifiers.
 
 Search card summaries aggregate from the complete filtered offer relation for each returned card: matched offer count, distinct departure count/range, distinct accommodation count/star range, and the cheapest comparable current price. The chosen preview row is the row that owns that minimum where possible. Foreign/mixed/quote-only prices remain separate and are never converted into the comparable minimum.
 
@@ -44,6 +44,14 @@ Add `POST /api/tours/v2/{tour_id}/options`, using the existing authenticated/CSR
 - total, truncation, catalog version and safe selected-offer detail link facts.
 
 All relationship predicates run against one indexed offer. Date-first accommodation values come only from offers applicable to that date; hotel-first dates come only from that accommodation. Response JSON is capped by page size and a 256 KiB serialized ceiling. Invalid card membership, cursor/request mismatch and catalog change fail explicitly.
+
+### Traveler-party prices
+
+The options response returns a bounded `party_pricing` block for the selected date and accommodation. It is assembled only from current offers in the same card that own that exact date and accommodation. Public line facts are limited to source label, traveler category, age bounds, bed requirement, room occupancy, quantity constraints and known normalized currency components. The response also carries coherent departure capacity, price kind and observation time. Conflicting capacities become unknown rather than choosing one.
+
+The browser calculates totals locally with decimal-string arithmetic: for each currency, it sums each selected traveler count multiplied by that line's unit component. IRR is formatted as toman only after summing; currencies remain separate and currency-rate endpoints are never used. The adult row with the lowest stable component ordering provides the source start-price display. At least one adult is required, and known departure capacity caps the sum of all traveler counts.
+
+A line carrying `quantity_constraints.fixed_count` describes a fixed-party source search and disables extrapolation. The UI explains the published party size and links to the agency for another composition. The calculator appears for any agency whose normalized offers publish coherent per-traveler lines; no agency identifier or source label parser exists in the runtime UI.
 
 ### Shared progressive UI
 
@@ -65,7 +73,7 @@ SQL uses the existing eligibility predicate and indexed `card_id`, date and valu
 
 ## Migration Plan
 
-1. Land writer, reader, API and frontend together with projection `offer-search-11`.
+1. Land writer, reader, API and frontend together with projection `offer-search-12`.
 2. Rebuild only the private preview catalog and validate integrity.
 3. Run focused/baseline tests and attached-CDP preview checks.
 4. Keep both OpenSpec changes active and stop before merge/deployment.

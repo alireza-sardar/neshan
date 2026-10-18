@@ -64,3 +64,26 @@ The shared RTL Mini App SHALL render a scrollable Jalali date strip, a lazy acco
 #### Scenario: Share and back restoration
 - **WHEN** a product, date and hotel selection is encoded in the hash and the detail is reopened or restored
 - **THEN** the UI requests and restores only valid current selections and preserves the result-list scroll position
+
+### Requirement: Source-owned traveler party calculator
+After a departure is selected, the shared option detail SHALL show exactly the traveler price rows owned by current offers for that departure and selected accommodation. Each row SHALL retain its source label, traveler category, age range, bed and occupancy facts and known per-person currency components. The client SHALL calculate each currency total as the sum of selected count multiplied by its owned unit component, without conversion or a source request. It SHALL require at least one adult, enforce coherent known date capacity, show the price kind and observation time, and offer an expandable per-type calculation breakdown.
+
+#### Scenario: Mixed-currency party total
+- **WHEN** selected traveler rows contain IRR and USD unit components
+- **THEN** the live total shows summed toman and dollar parts separately in a stable order and never reads a currency-rate endpoint
+
+#### Scenario: Source traveler semantics
+- **WHEN** child, infant, twin-room and single-room rows publish age, bed or occupancy facts
+- **THEN** the steppers show those source-owned labels and facts without merging distinct traveler rows
+
+#### Scenario: Adult and capacity validation
+- **WHEN** the party has no adult or its total count would exceed a coherent known date capacity
+- **THEN** the calculator marks the party invalid and prevents that increment from becoming the displayed valid total
+
+#### Scenario: Fixed-party package price
+- **WHEN** a source price line is explicitly tied to a fixed two-adult search and has no independently priced traveler rows
+- **THEN** the calculator is disabled and explains that another party composition must be confirmed on the agency site
+
+#### Scenario: No interaction-time source request
+- **WHEN** a traveler count changes
+- **THEN** the total is recomputed from the authenticated catalog response without calling the source website or any currency-rate endpoint

@@ -18,3 +18,18 @@ The versioned search projection SHALL retain every eligible offer with its norma
 #### Scenario: Incompatible projection version
 - **WHEN** the stored projection predates the option relationship fields
 - **THEN** v2 returns the typed rebuild-needed response until an explicit offline rebuild completes
+
+### Requirement: Projected traveler price relationships
+The versioned search projection SHALL retain public normalized `PriceLine` relationship facts needed for a party total: source label, traveler category, age bounds, bed requirement, room occupancy, quantity constraints, known currency components and observation time. The options query SHALL return a bounded deduplicated set from current offers that own the selected card, departure and accommodation. It SHALL report capacity only when the applicable offers agree and SHALL never derive a traveler rate from a fixed-party package amount.
+
+#### Scenario: One row per traveler type
+- **WHEN** a departure publishes adult twin, adult single, child with-bed, child without-bed and infant rows
+- **THEN** the option response preserves all five distinct rows and their currency components
+
+#### Scenario: Conflicting capacity
+- **WHEN** applicable offer rows disagree on departure capacity
+- **THEN** the party response reports capacity as unknown instead of choosing a bound
+
+#### Scenario: Fixed search constraint
+- **WHEN** a normalized line records a fixed traveler count in its quantity constraints
+- **THEN** the projection exposes the constraint so the generic client disables extrapolation

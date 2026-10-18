@@ -848,6 +848,41 @@ class UnifiedTours:
                 chosen=db.execute(f'''SELECT * FROM ({card_sql}) r WHERE {' AND '.join(chosen_conditions)}
                     ORDER BY price_irr IS NULL,price_irr COLLATE DECIMAL,result_id LIMIT 1''',card_args+chosen_args).fetchone()
                 if chosen:selected_offer=self._public_result(chosen,ps,now,search)
+            party_pricing=dict(supported=False,reason='select_date',date=option_date,capacity=None,
+                price_kind=None,observed_at=None,lines=[])
+            if option_date:
+                party_base,party_args=self._base(SearchFilters(agency_ids=[selected['agency_id']]),now)
+                party_base+=' AND o.agency_id=? AND o.family_id=? AND EXISTS(SELECT 1 FROM offer_search_dates pd WHERE pd.result_id=o.result_id AND pd.start=? AND (pd.valid_until IS NULL OR pd.valid_until>?))'
+                party_args += [selected['agency_id'],selected['family_id'],option_date,now]
+                party_accommodation=filters.accommodation_key or selected['accommodation_key']
+                if party_accommodation:
+                    party_base+=' AND o.accommodation_key=?';party_args.append(party_accommodation)
+                party_rows=db.execute('SELECT payload_json FROM offer_search o WHERE '+party_base+
+                    ' ORDER BY result_id LIMIT 101',party_args).fetchall()
+                lines=[];capacities=set();kinds=set();observed=[];seen=set()
+                for party_row in party_rows[:100]:
+                    payload=json.loads(party_row['payload_json'])
+                    capacity=payload.get('availability',{}).get('remaining_capacity')
+                    if isinstance(capacity,int) and capacity>0:capacities.add(capacity)
+                    kind=payload.get('price',{}).get('kind')
+                    if kind:kinds.add(kind)
+                    stamp=payload.get('price',{}).get('observed_at')
+                    if stamp:observed.append(stamp)
+                    for line in payload.get('party_price_lines') or []:
+                        identity=canonical_json({k:v for k,v in line.items() if k!='id'})
+                        if identity in seen:continue
+                        seen.add(identity);lines.append(line)
+                lines.sort(key=lambda line:(line.get('quantity_constraints',{}).get('source_position') is None,
+                    line.get('quantity_constraints',{}).get('source_position') or 0,line.get('label') or '',line.get('id') or ''))
+                fixed=next((line.get('quantity_constraints',{}).get('fixed_count') for line in lines
+                    if line.get('quantity_constraints',{}).get('fixed_count')),None)
+                reason=('too_many_price_rows' if len(party_rows)>100 else 'fixed_party' if fixed else
+                    'adult_price_missing' if lines and not any(line.get('traveler_category')=='adult' for line in lines) else
+                    None if lines else 'no_per_traveler_prices')
+                party_pricing=dict(supported=reason is None,reason=reason,date=option_date,
+                    accommodation_key=party_accommodation,capacity=next(iter(capacities)) if len(capacities)==1 else None,
+                    price_kind=next(iter(kinds)) if len(kinds)==1 else 'unknown',observed_at=min(observed) if observed else None,
+                    fixed_count=fixed,lines=lines)
             star_counts={};meal_counts={}
             for group in groups:
                 if group['stars'] is not None:
@@ -861,7 +896,8 @@ class UnifiedTours:
             response=dict(card_id=selected['family_id'],tour_id=tour_id,direction=filters.direction,
                 selected_date=option_date,selected_accommodation_key=filters.accommodation_key,
                 dates=dates,accommodations=accommodations,offers=offers,selected_offer=selected_offer,total=total,next_cursor=token,
-                facets=dict(stars=stars,meal_plans=meal_plans),catalog_version=version,applied=normalized)
+                facets=dict(stars=stars,meal_plans=meal_plans),party_pricing=party_pricing,
+                catalog_version=version,applied=normalized)
             # Defensive serialized ceiling; normal 20-row pages are far smaller.
             while len(canonical_json(response).encode())>256*1024 and accommodations:
                 accommodations.pop();offers.pop();response['next_cursor']=token or 'truncated'

@@ -1,7 +1,7 @@
 ## 1. Projection and card semantics
 
 - [x] 1.1 Replace the provisional family fallback with normalized-product card identity and retain explicit dynamic package families by exact route and stay length.
-- [x] 1.2 Materialize safe accommodation, room/board, transport, price and observation relationship facts in projection `offer-search-11` with compatible migration/rebuild behavior.
+- [x] 1.2 Materialize safe accommodation, room/board, transport, price and observation relationship facts in projection `offer-search-12` with compatible migration/rebuild behavior.
 - [x] 1.3 Aggregate filtered card summaries and representative minimum prices without cross-offer borrowing; preserve fair agency ranking and cursors.
 
 ## 2. Bounded options API
@@ -24,3 +24,12 @@
 - [x] 4.3 Rebuild the private catalog, run focused and baseline suites, and strictly validate the active change and canonical specs.
 - [x] 4.4 Run the owned parked CDP preview in light/dark at mobile widths for Alibaba package/group and existing agencies; record top-20 mix, largest-card endpoint latency/payload and process resources.
 - [x] 4.5 Commit on `alibaba-crawler` without merge, deployment, service restart or production catalog changes; keep the change active for owner approval.
+
+## 5. Traveler party calculator follow-up
+
+- [x] 5.1 Preserve Alibaba traveler bed, occupancy and fixed-party constraints with field-level provenance and fixture tests.
+- [x] 5.2 Project bounded normalized traveler price lines and return the selected date/accommodation party model with coherent capacity.
+- [x] 5.3 Add the agency-neutral steppers, mixed-currency totals, start price, breakdown, adult/capacity validation and fixed-party disabled state.
+- [x] 5.4 Reproduce the five owner-verified Vietnam totals and cover the shared calculator against every enabled agency fixture with eligible traveler lines.
+- [x] 5.5 Rebuild the private projection, run focused/baseline tests and strict validation, and capture parked light/dark Vietnam calculator screenshots.
+- [x] 5.6 Commit on `alibaba-crawler`; keep the change active and stop before merge or deployment.

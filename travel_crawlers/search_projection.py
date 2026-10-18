@@ -9,7 +9,7 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-11'
+VERSION = 'offer-search-12'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -232,6 +232,17 @@ def offer_fact(bundle, offer):
     transport_details=[dict(direction=s.direction,mode=s.mode,operator=s.operator or s.marketing_carrier,
         service_number=s.service_number,departure_datetime=s.departure_datetime,arrival_datetime=s.arrival_datetime)
         for s in (selected_transport.segments if selected_transport else [])]
+    party_price_lines=[]
+    for line in offer.price_lines:
+        if line.charge_basis!='per_person':continue
+        components=[dict(amount=p.amount_decimal,currency=p.currency_code) for p in line.components
+            if p.amount_status=='known' and p.amount_decimal is not None and p.currency_code in ('IRR','USD','EUR')
+            and p.mandatory is not False and not p.included_in_displayed_total and p.component_type!='discount']
+        if components:
+            party_price_lines.append(dict(id=line.id,label=line.original_label,traveler_category=line.traveler_category,
+                age_min=line.age_min,age_max=line.age_max,bed_requirement=line.bed_requirement,
+                room_occupancy=line.room_occupancy,quantity_constraints=line.quantity_constraints,
+                components=components))
     fact = dict(result_id=offer.id,tour_id=product.id,offer_id=offer.id,
                 agency=dict(id=bundle.agency.id,name_fa=spec.name_fa),
                 title=product.title,image=safe_image(product.images),
@@ -246,7 +257,7 @@ def offer_fact(bundle, offer):
                 duration=dur,transport_modes=modes,
                 hotel=dict(name_fa=hotels[0].name,stars=hotels[0].star_rating) if len(hotels)==1 else None,
                 hotels=[dict(name_fa=h.name,stars=h.star_rating) for h in hotels],
-                accommodation=accommodation,transport_details=transport_details,
+                accommodation=accommodation,transport_details=transport_details,party_price_lines=party_price_lines,
                 meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,
                 price={**price,'observed_at':offer.price_observed_at or offer.observed_at},
                 availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None),
