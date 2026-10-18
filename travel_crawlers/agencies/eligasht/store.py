@@ -26,6 +26,12 @@ CREATE TABLE IF NOT EXISTS room_expansions(
  PRIMARY KEY(window_id, search_key, flight_ids, hotel_id)
 );
 CREATE TABLE IF NOT EXISTS room_cursors(window_id TEXT PRIMARY KEY, cursor INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS flight_expansions(
+ window_id TEXT NOT NULL, search_key TEXT NOT NULL, flight_ids TEXT NOT NULL, hotel_id TEXT NOT NULL, offer_id TEXT NOT NULL,
+ observed_at TEXT NOT NULL, result_gzip BLOB NOT NULL,
+ PRIMARY KEY(window_id, search_key, flight_ids, hotel_id, offer_id)
+);
+CREATE TABLE IF NOT EXISTS flight_cursors(window_id TEXT PRIMARY KEY, cursor INTEGER NOT NULL DEFAULT 0);
 
 '''
 
@@ -80,6 +86,20 @@ class Store:
         try: age=(now-datetime.fromisoformat(row['observed_at'].replace('Z','+00:00'))).total_seconds()
         except ValueError: return None
         return self._unpack(row['result_gzip']) if 0<=age<max_age_seconds else None
+    def flight_cursor(self, key):
+        row=self.db.execute('SELECT cursor FROM flight_cursors WHERE window_id=?',(key,)).fetchone(); return int(row['cursor']) if row else 0
+    def set_flight_cursor(self,key,cursor):
+        with self.db: self.db.execute('INSERT INTO flight_cursors(window_id,cursor) VALUES(?,?) ON CONFLICT(window_id) DO UPDATE SET cursor=excluded.cursor',(key,cursor))
+    def save_flight_expansion(self,key,search_key,flight_ids,hotel_id,offer_id,at,result):
+        with self.db: self.db.execute('INSERT OR REPLACE INTO flight_expansions VALUES(?,?,?,?,?,?,?)',(key,search_key,'|'.join(flight_ids),str(hotel_id),str(offer_id),at,self._pack(result)))
+    def flight_expansion_map(self,key,search_key,flight_ids,now,max_age_seconds=20*3600):
+        from datetime import datetime
+        result={}
+        for row in self.db.execute('SELECT hotel_id,offer_id,observed_at,result_gzip FROM flight_expansions WHERE window_id=? AND search_key=? AND flight_ids=?',(key,search_key,'|'.join(flight_ids))):
+            try: age=(now-datetime.fromisoformat(row['observed_at'].replace('Z','+00:00'))).total_seconds()
+            except ValueError: continue
+            if 0 <= age < max_age_seconds: result[(str(row['hotel_id']),str(row['offer_id']))]=self._unpack(row['result_gzip'])
+        return result
     def save_room_page(self,key,generation,hotel_id,result):
         with self.db: self.db.execute('INSERT OR REPLACE INTO room_pages VALUES(?,?,?,?)',(key,generation,str(hotel_id),self._pack(result)))
     def capture_page_indices(self,key,generation):
@@ -88,10 +108,16 @@ class Store:
         actual=self.capture_page_indices(key,generation)
         if actual != list(range(1,expected_pages+1)): raise ValueError('incomplete_capture_generation')
         with self.db:
+            prior=self.db.execute('SELECT active_generation FROM windows WHERE id=?',(key,)).fetchone()
+            if prior is None: raise ValueError('capture_manifest_missing')
+            prior_generation=(prior['active_generation'] if prior and prior['active_generation'] is not None else '')
             self.db.execute('UPDATE windows SET active_generation=? WHERE id=?',(generation,key))
-            # only retire generations after new complete one is visible
-            self.db.execute('DELETE FROM window_pages WHERE window_id=? AND generation NOT IN (?,\'\')',(key,generation))
-            self.db.execute('DELETE FROM room_pages WHERE window_id=? AND generation<>?',(key,generation))
+            # Keep the current and immediately prior complete base snapshots.  A
+            # legacy generation remains the previous snapshot until replaced.
+            keep=(generation, prior_generation)
+            marks=','.join('?' for _ in keep)
+            self.db.execute(f'DELETE FROM window_pages WHERE window_id=? AND generation NOT IN ({marks})',(key,*keep))
+            self.db.execute(f'DELETE FROM room_pages WHERE window_id=? AND generation NOT IN ({marks})',(key,*keep))
     def save_page(self,key,page_index,result): self.save_capture_page(key,'',page_index,result)  # legacy fixture helper
     def page_payloads(self,key):
         row=self.db.execute('SELECT active_generation FROM windows WHERE id=?',(key,)).fetchone(); generation=(row['active_generation'] if row and row['active_generation'] else '')

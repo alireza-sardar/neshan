@@ -29,4 +29,4 @@
 ## 7. Nonblocking room enrichment review
 - [x] 7.1 Promote validated base search generations independently of room enrichment.
 - [x] 7.2 Add rotating additive room cache/cursors and fallback display facts.
-- [ ] 7.3 Measure one Kish and one Istanbul collection and offline normalization.
+- [ ] 7.3 Retain active plus previous complete raw page generations; cache bounded rotating flight alternatives and measure a shard-0 recapture plus offline normalization.

@@ -140,3 +140,23 @@ class LegacyArchiveTests(unittest.TestCase):
    db.execute('INSERT INTO window_pages VALUES(?,?,?)',('w',1,gzip.compress(json.dumps(payload).encode())))
    db.commit();db.close()
    st=Store(p); row=next(st.rows());self.assertEqual(row['active_generation'],'');self.assertEqual(st.page_count('w'),1);self.assertEqual(list(st.page_payloads('w'))[0]['result']['hotels']['items'][0]['id'],'h');st.close()
+
+class GenerationRetentionTests(unittest.TestCase):
+ def test_current_and_previous_complete_generations_are_retained(self):
+  import tempfile
+  from travel_crawlers.agencies.eligasht.store import Store
+  with tempfile.TemporaryDirectory() as td:
+   st=Store(Path(td)/'archive.sqlite3'); key='w'
+   st.save(key,{}, {'capturing': True}, '2026-01-01T00:00:00Z', 'capturing')
+   for label in ('one','two','three'):
+    gen=st.begin_capture(key);st.save_capture_page(key,gen,1,{'generation':label});st.promote_capture(key,gen,1)
+   generations=[r[0] for r in st.db.execute('SELECT DISTINCT generation FROM window_pages WHERE window_id=?',(key,))]
+   self.assertEqual(len(generations),2);self.assertEqual(list(st.page_payloads(key))[0]['generation'],'three');st.close()
+
+class FlightAlternativeTests(unittest.TestCase):
+ def test_cached_flight_alternatives_are_exposed_as_cached_axis_facts(self):
+  d=json.loads(ROOT.read_text());d['flight_pages']={('h','offer'):{'result':{'items':[]}}
+  }
+  b=normalize(AuditRegressionTests()._raw(d))
+  self.assertEqual(b.transport_options[0].extra_attributes['cached_flight_alternative_count'],1)
+  self.assertEqual(b.product.extra_attributes['card_family_axes'][-2],'flight')
