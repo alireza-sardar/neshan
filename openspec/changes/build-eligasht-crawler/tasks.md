@@ -14,3 +14,7 @@
 ## 4. Availability correction
 - [x] 4.1 Re-observe room selection and sold-out signals in a parked owned browser page. (Observed enabled CTA and selection state for a zero-count source card; operator tabs preserved.)
 - [x] 4.2 Correct zero-count availability handling and add fixtures/tests; stream each API page to the archive during collection.
+
+## 5. Cached interaction contract
+- [x] 5.1 Retain source-returned price rows, capacity and selected-flight seats in normalized cached facts with their observation time.
+- [x] 5.2 Expose cached observation and confirmation-link facts generically in v2 results and verify that user interaction performs no agency request.

@@ -12,6 +12,9 @@ class EligashtTests(unittest.TestCase):
   b=normalize(RawTourObservation(reference=ref,observed_at=datetime.now(timezone.utc).isoformat(),payload=d))
   self.assertTrue(b.product.currently_offered);self.assertEqual(len(b.offers),2);self.assertEqual(b.offers[0].price_lines[0].components[0].amount_decimal,'100000000');self.assertEqual(b.offers[1].extra_attributes['room_stock_status'],'unknown_confirm_on_source')
   self.assertEqual(b.offers[0].accommodation_option_id,b.accommodation_options[0].id)
+  self.assertEqual(b.offers[0].capacity,2);self.assertIsNone(b.offers[1].capacity)
+  self.assertEqual(b.transport_options[0].extra_attributes['selected_flight_seats'],{'outbound':5,'inbound':5})
+  self.assertEqual(b.offers[0].extra_attributes['cached_party'][0]['adultCount'],2)
   self.assertEqual(b.product.extra_attributes['card_family_id'], 'eligasht:package-family:THR:IST:3')
   self.assertEqual(b.product.extra_attributes['card_family_axes'], ['date', 'hotel', 'price'])
  def test_offline_refresh_does_not_open_network(self):
