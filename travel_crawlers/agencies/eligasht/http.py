@@ -5,8 +5,8 @@ import aiohttp
 class SourceError(ValueError): pass
 
 class Client:
-    def __init__(self, *, max_requests=300, seconds=1200, delay=.9, max_bytes=2*1024*1024):
-        if not (1 <= max_requests <= 300 and 1 <= seconds <= 1200 and .9 <= delay <= 60):
+    def __init__(self, *, max_requests=1300, seconds=1800, delay=.9, max_bytes=3*1024*1024):
+        if not (1 <= max_requests <= 1300 and 1 <= seconds <= 1800 and .9 <= delay <= 60):
             raise ValueError('invalid_eligasht_transport_bounds')
         self.max_requests,self.seconds,self.delay,self.max_bytes=max_requests,seconds,delay,max_bytes
         self.session=None; self.requests=self.response_bytes=self.active_requests=self.peak_active_requests=0
