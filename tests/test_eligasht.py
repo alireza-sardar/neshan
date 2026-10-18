@@ -94,7 +94,7 @@ class AuditRegressionTests(unittest.TestCase):
  def test_cached_room_page_expands_distinct_choices_and_preserves_party_total(self):
   d=json.loads(ROOT.read_text()); hotel=d['result']['result']['hotels']['items'][0];hotel['location']='Taksim'
   rooms={'success':True,'result':{'rooms':{'items':[{'roomId':'r1','title':'  Standard   Double ','boardTitle':'صبحانه','remainRoom':0,'price':{'currencyCode':'Toman','amount':20000000}}, {'roomId':'r2','title':'Twin','boardTitle':'صبحانه','remainRoom':7,'price':{'currencyCode':'Toman','amount':22000000}}]}}}
-  d['pages']=iter([d['result']]);d['room_lookup']=lambda key,h: rooms if str(h)==str(hotel['id']) else None
+  d['pages']=[d['result']];d['room_pages']={str(hotel['id']):rooms}
   b=normalize(self._raw(d)); selected=[o for o in b.offers if o.source_offer_id.startswith(str(hotel['id']))]
   self.assertEqual(len(selected),2);self.assertEqual(selected[0].price_lines[0].charge_basis,'per_booking');self.assertEqual(selected[0].price_lines[0].components[0].amount_decimal,'200000000')
   self.assertIn('derived_from_fixed_party_total',selected[0].price_lines[1].quality_flags);self.assertEqual(selected[0].availability_status,'available')
@@ -111,3 +111,19 @@ class AuditRegressionTests(unittest.TestCase):
    st=Store(Path(td)/'x.sqlite3'); key='k';old=st.begin_capture(key);st.save_capture_page(key,old,1,{'old':1});st.save(key,{}, {'x':1},'2026-01-01T00:00:00Z','positive',generation=old);st.promote_capture(key,old,1)
    new=st.begin_capture(key);st.save_capture_page(key,new,1,{'new':1})
    self.assertEqual(list(st.page_payloads(key))[0],{'old':1});st.close()
+
+class NonblockingRoomTests(unittest.TestCase):
+ def test_base_generation_promotes_without_room_expansion(self):
+  import asyncio,tempfile
+  from travel_crawlers.agencies.eligasht.provider import EligashtCrawler
+  async def run():
+   with tempfile.TemporaryDirectory() as td:
+    c=EligashtCrawler(db=Path(td)/'x.sqlite3')
+    q={'searchKey':'','departure':'THR','arrival':'IST','departureDate':'2026-10-20','arrivalDate':'2026-10-23','filters':{'pagination':{'pageIndex':1,'pageSize':500}}}
+    async def page(query):
+     return {'success':True,'result':{'isFinished':True,'search':{'searchKey':'k'},'departureFlight':{'id':'go','remainSeat':2},'arrivalFlight':{'id':'back','remainSeat':2},'hotels':{'items':[{'id':'h'}],'pagination':{'pageIndex':1,'pageSize':500,'totalCount':1}}}}
+    c._finished_page=page
+    data,status,_=await c._collect_window(q); key='THR:IST:2026-10-20:2026-10-23:1';c._store().save(key,q,data,'2026-10-18T00:00:00Z',status,generation=data['capture_generation'])
+    self.assertEqual(status,'positive');self.assertEqual(c._store().page_count(key),1);self.assertIsNone(c._store().room_expansion(key,'k',('go','back'),'h',datetime.now(timezone.utc)))
+    await c.aclose()
+  asyncio.run(run())

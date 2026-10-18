@@ -22,6 +22,11 @@
 
 ## 6. Independent audit corrections
 - [x] 6.1 Re-observe room and desktop flight-alternative source calls through an owned parked CDP context.
-- [x] 6.2 Capture room alternatives, detailed selected-flight facts, fixed-party pricing and CTA provenance in cached normalized bundles.
-- [x] 6.3 Make page generations atomic/resumable and add bounded transient retry/backoff with attempt evidence.
+- [ ] 6.2 Capture room alternatives, detailed selected-flight facts, fixed-party pricing and CTA provenance in cached normalized bundles.
+- [ ] 6.3 Make page generations atomic/resumable and add bounded transient retry/backoff with attempt evidence.
 - [ ] 6.4 Add source fixtures, rerun a bounded shard plus offline normalization, and report option/funnel/resource measurements.
+
+## 7. Nonblocking room enrichment review
+- [x] 7.1 Promote validated base search generations independently of room enrichment.
+- [x] 7.2 Add rotating additive room cache/cursors and fallback display facts.
+- [ ] 7.3 Measure one Kish and one Istanbul collection and offline normalization.
