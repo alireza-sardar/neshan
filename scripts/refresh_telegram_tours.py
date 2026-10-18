@@ -74,6 +74,12 @@ def main():
                 results['narvan'] = 'refreshed' if narvan.returncode == 0 else 'source_failed'
             except (ValueError, sqlite3.Error):
                 results['narvan'] = 'source_failed'
+        if get_agency('eligasht').tours_enabled:
+            # The provider refuses to invent dates: its source-reviewed manifest
+            # is required and each six-hour run refreshes its assigned shard.
+            eligasht = subprocess.run([sys.executable, '-m', 'travel_crawlers.agencies.eligasht.cli', 'crawl',
+                                       '--max-tours', '150', '--max-requests', '75', '--seconds', '900', '--delay', '0.9'], cwd=ROOT)
+            results['eligasht'] = 'refreshed' if eligasht.returncode == 0 else 'source_failed'
         complete = all(status == "refreshed" for status in results.values())
         print(json.dumps({"status": "refreshed" if complete else "partial_failure", "agencies": results}), flush=True)
         if not complete:
