@@ -10,6 +10,10 @@ CREATE TABLE IF NOT EXISTS windows(
  observed_at TEXT, status TEXT NOT NULL, reason TEXT
 );
 CREATE INDEX IF NOT EXISTS windows_status ON windows(status);
+CREATE TABLE IF NOT EXISTS window_pages(
+ window_id TEXT NOT NULL, page_index INTEGER NOT NULL, result_gzip BLOB NOT NULL,
+ PRIMARY KEY(window_id, page_index)
+);
 '''
 
 class Store:
@@ -27,6 +31,20 @@ class Store:
             self.db.execute('INSERT OR REPLACE INTO windows VALUES(?,?,?,?,?,?)',
                 (key, json.dumps(query, ensure_ascii=False, separators=(',', ':')),
                  gzip.compress(raw) if raw else None, at, status, reason))
+
+    def reset_pages(self, key):
+        with self.db:
+            self.db.execute('DELETE FROM window_pages WHERE window_id=?', (key,))
+
+    def save_page(self, key, page_index, result):
+        raw = json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode()
+        with self.db:
+            self.db.execute('INSERT OR REPLACE INTO window_pages VALUES(?,?,?)',
+                (key, page_index, gzip.compress(raw)))
+
+    def page_payloads(self, key):
+        for row in self.db.execute('SELECT result_gzip FROM window_pages WHERE window_id=? ORDER BY page_index', (key,)):
+            yield json.loads(gzip.decompress(row['result_gzip']))
 
     def rows(self):
         return self.db.execute('SELECT * FROM windows WHERE result_gzip IS NOT NULL ORDER BY id')

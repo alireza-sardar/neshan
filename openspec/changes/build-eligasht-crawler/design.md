@@ -19,8 +19,9 @@ only source-returned dates, flight segments, seats, room stock and price.
 Every query is persisted as `positive`, `empty`, `pending`, or `failed`.
 
 A source window qualifies only when the response is finished, both selected
-flight legs have positive `remainSeat`, a room has positive `remainRoom`, and
-route/date/hotel/room/price ownership is complete. Source prices are observed
+flight legs have positive `remainSeat`, a room has a numeric source price and no
+explicit source sold-out signal, and route/date/hotel/room/price ownership is
+complete. `remainRoom=0` means supplier count unknown, not sold out. Source prices are observed
 for the two-adult request and divided only to form an adult `per_person` amount;
 they remain `from`, `partial`, time-sensitive and `requires_confirmation`.
 No booking, login or payment request is issued.
@@ -37,8 +38,10 @@ worst-case ceiling of 564 API requests/shard and 2,256/day. The runtime cap is
 0.9-second pacing, 20-second request timeout and 3 MiB streamed response cap.
 Measured response bytes, CPU and VmHWM are recorded with the bounded live run.
 
-The archive is separate from catalog writes and stores query, finished response
-and terminal status incrementally. A budget stop is persisted as a failure;
+The archive is separate from catalog writes and stores query, a compact finished-search manifest
+and terminal status incrementally; each API page is compressed into its own
+archive row as soon as it arrives, so the collector never retains a full
+hotel pagination set in memory. A budget stop is persisted as a failure;
 it is never treated as empty. Offline normalization opens no HTTP connection.
 Airport codes map only to reviewed city records. Nested source `segment` fields
 own airport, airline, flight number and times; connection legs never create
