@@ -51,3 +51,15 @@ environment gate `ELIGASHT_TOURS_ENABLED=1` (default off). Refresh is wired
 behind that gate. A staged catalog copy and preview server use a port other
 than 8797; no shared catalog write is permitted. Any new stored projection
 semantics will bump writer and reader together.
+
+## Availability correction
+
+`remainRoom=0` is not itself a sold-out signal. The source can render an enabled
+room-selection CTA and a priced card for that value, so it means the supplier
+does not publish a room count. Current classification requires a completed
+search, a numeric price, enabled source booking action, both positive flight
+seat counts, and no explicit source sold-out signal. Positive `remainRoom` is
+displayed as a count; zero is retained as unknown-count availability with a
+confirmation label. Missing price, disabled/missing CTA, explicit `ناموجود` or
+`تکمیل`, sold-out reservation state, or unavailable/offline booking remains
+rejected with its exact archived reason.
