@@ -52,13 +52,13 @@ start a crawler. `/api/tours/meta` provides available filter choices;
 returns structured details. Both POST endpoints require the session CSRF token.
 Raw archives, source payloads, filesystem paths and downloads are not exposed.
 
-Current online packages also support `POST /api/tours/{id}/quote` with the same
-session/CSRF protection. The detail form accepts explicit future dates, exact
-origin and room travelers; live hotel/room/meal and flight results retain their
-price bases, observation time and short expiry. This makes bounded source HTTP
-requests without spending Maps quota or changing published offers. Static/group
-packages remain explicitly unsupported for live quotes. See
-[live quote scope, collection bounds and measurements](TAHAGASHT_LIVE_QUOTES_AND_EFFICIENCY.md).
+The authenticated `POST /api/tours/{id}/quote` endpoint remains as a legacy
+backend compatibility contract, but the Mini App does not call it. Every date,
+hotel, room, flight, traveler price row, capacity and availability choice shown
+in Tours comes from the periodic crawler and saved catalog/projection. User
+selection and party totals are computed from that cached evidence, with its
+observation time and a source link for confirmation. Missing combinations wait
+for a later scheduled refresh and remain unknown meanwhile.
 
 The Mini App only exposes tours with positive evidence from a successful current
 category check (`currently_offered`, `listing_checked_at`, `current_listing_urls`).

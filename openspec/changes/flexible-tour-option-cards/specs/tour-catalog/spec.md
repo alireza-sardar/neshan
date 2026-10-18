@@ -33,3 +33,14 @@ The versioned search projection SHALL retain public normalized `PriceLine` relat
 #### Scenario: Fixed search constraint
 - **WHEN** a normalized line records a fixed traveler count in its quantity constraints
 - **THEN** the projection exposes the constraint so the generic client disables extrapolation
+
+### Requirement: Periodic cached interaction facts
+The periodic agency refresh SHALL collect and normalize every source fact exposed through interactive tour selection, including departures, accommodation and room choices, transport facts, traveler price rows, capacity, availability and observation time. Search, detail and option projection readers SHALL operate only on the local catalog and projection and SHALL NOT invoke an agency provider, browser, source API, currency service or live-quote engine. Missing relationships SHALL remain unknown until a later refresh.
+
+#### Scenario: Option selection uses the catalog
+- **WHEN** a user changes a date, hotel, room, transport or traveler count
+- **THEN** the response and calculation use only saved owned facts and initiate no source request
+
+#### Scenario: Cached fact is unavailable
+- **WHEN** the latest periodic refresh did not capture a requested relationship
+- **THEN** the app reports it as unknown or unsupported and links to the public source instead of fetching it interactively

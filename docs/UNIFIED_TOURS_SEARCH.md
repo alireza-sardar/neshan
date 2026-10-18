@@ -1,6 +1,6 @@
 # Unified Tours backend v2
 
-The backend searches saved offers from all **Tours-enabled registered agencies** together. Tahagasht and Dalahoo are enabled by default; Arand is enabled by `ARAND_TOURS_ENABLED=1` in the production app and refresh service, or `ARAND_TOURS_PREVIEW=1` in an isolated preview. Narvan is disabled by default and joins only with `NARVAN_TOURS_ENABLED=1` after source-qualified bundles are imported and the matching projection is rebuilt. Hipersia is excluded. Agency is a filter. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Existing v1 and `/api/tours/{id}/quote` are unchanged. Rollout is opt-in; frontend integration consumes the feature flag described below.
+The backend searches saved offers from all **Tours-enabled registered agencies** together. Tahagasht and Dalahoo are enabled by default; Arand is enabled by `ARAND_TOURS_ENABLED=1` in the production app and refresh service, or `ARAND_TOURS_PREVIEW=1` in an isolated preview. Narvan is disabled by default and joins only with `NARVAN_TOURS_ENABLED=1` after source-qualified bundles are imported and the matching projection is rebuilt. Hipersia is excluded. Agency is a filter. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Mini App interactions use only periodically cached catalog/projection data; the legacy authenticated `/api/tours/{id}/quote` backend contract remains available outside the Mini App. Rollout is opt-in; frontend integration consumes the feature flag described below.
 
 ## Prepare the catalog
 
@@ -339,77 +339,18 @@ The backend environment flag is **`TELEGRAM_TOURS_V2_ENABLED`**, default **false
 
 The frontend chooses v2 only when this bootstrap value is true; otherwise it uses v1. Authenticated v2 calls while disabled return HTTP 503, `code:"tours_v2_disabled"`; missing authentication/CSRF still returns 401/403 first. Enabled v2 with an unprepared projection returns 503, `code:"catalog_unavailable"`. V1 and the quote endpoint are not gated. Do not enable the flag until code, successful backfill, smoke checks and the frontend are ready. Disabling the flag is the immediate route rollback. This change does not modify a deployed environment.
 
-### Per-offer live quote inputs
+### Cached-only Mini App interactions
 
-Detail `offers[].quote_inputs` is authoritative for building the form. Supported Tahagasht offers expose `origins[]` (actual source `Location` objects), `request_defaults`, `required`, `constraints`, `selection_fields`, and `unsupported_fields`. Unsupported offers return `{supported:false,origins:[],reason:...}`. Only show the form when the selected offer's `capabilities.live_quote` **and** `quote_inputs.supported` are true. Dalahoo is unsupported.
+The periodic crawler is the interaction boundary for Tours. Dates, hotels, rooms, flights, traveler price rows,
+capacity, availability and observation times must be persisted in the catalog and projection before the Mini App
+can show or calculate with them. Search, detail option selection and party totals use those cached facts only and
+never contact an agency site, source API, browser transport or the legacy quote endpoint.
 
-| Form value | Quote request input |
-|---|---|
-| Detail tour identity | `tour_id` from `quote_inputs.request_defaults` / endpoint path |
-| Agency | `agency_id:"tahagasht"` from defaults (endpoint enforces it) |
-| Offer-owned source origin | One complete `quote_inputs.origins[]` object as `origin`; do not construct it from canonical city id |
-| User-selected outbound/return ISO dates | `start_date`, `end_date`; optional `nights` must equal their difference |
-| Stable local traveler ids, category, age | `party.travelers[]`; categories adult/child/infant |
-| Allocation of each traveler exactly once | `party.rooms:[{traveler_ids:[...]}]` |
-| Defaults nationality/currency | `nationality:"IR"`, `requested_currency:"IRR"` |
-| Subsequent live hotel/flight choices | `accommodation_option_id = quote.hotels[].id`, `transport_option_id = quote.flights[].id` |
-
-**Do not submit `offer_id`, a published accommodation id, `variant_id`, or `residency`.** The selected published offer owns the route/form context, not live inventory ids. The first request omits accommodation/transport selection ids; the result supplies valid live choices. No booked inventory or upstream request is produced by detail.
-
-Limits mirror the existing provider: 1–3 rooms, at most 9 travelers; each room 1–4 adults and at most 3 non-adults; adult age at least 12 if supplied, child integer age 3–11, infant integer age 1–2. Age zero is currently unsupported. All traveler ids must be unique and allocated exactly once. Departure must be after the current **UTC date**, no more than 365 days ahead, and the stay 1–30 nights. Currency IRR, nationality IR, cabin Economy only. These are implemented quote constraints, not newly inferred booking capabilities.
-
-Real request defaults came from `tahagasht:tour:445122d8781d88b124baa9dfcf5b` with its THR source origin. A first request derived from that detail is:
-
-```json
-{
-  "agency_id": "tahagasht",
-  "tour_id": "tahagasht:tour:445122d8781d88b124baa9dfcf5b",
-  "origin": {
-    "name": "تهران",
-    "names_by_language": {
-      "fa": "تهران",
-      "en": "Tehran"
-    },
-    "aliases": [
-      "ایران - تهران - همه فرودگاه ها",
-      "تهران",
-      "Tehran",
-      "THR"
-    ],
-    "country_code": "IR",
-    "city": "Tehran",
-    "code": "THR",
-    "code_system": "IATA",
-    "external_ids": {}
-  },
-  "nationality": "IR",
-  "requested_currency": "IRR",
-  "start_date": "2026-10-23",
-  "end_date": "2026-10-26",
-  "party": {
-    "travelers": [
-      {
-        "id": "adult-1",
-        "category": "adult"
-      },
-      {
-        "id": "adult-2",
-        "category": "adult"
-      }
-    ],
-    "rooms": [
-      {
-        "traveler_ids": [
-          "adult-1",
-          "adult-2"
-        ]
-      }
-    ]
-  }
-}
-```
-
-Dates and traveler identifiers above are illustrative form selections, not a collected live quote. Keep the source origin unchanged; the backend revalidates availability and configuration at quote time.
+Detail and option responses expose the cached observation time and public source URL. The UI shows both so the
+traveler can confirm price and capacity at the source. Missing combinations remain unknown until the next
+scheduled refresh; the client does not extrapolate or fetch them on demand. `quote_inputs` and the authenticated
+`POST /api/tours/{id}/quote` endpoint remain legacy backend compatibility fields/contracts and are ignored by the
+Mini App renderers.
 
 ## Projection lifecycle and deployment preparation
 

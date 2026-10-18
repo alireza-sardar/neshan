@@ -19,11 +19,7 @@
     async detail(tourId,offerId,filters={},optionDate=null){if(preview){const data=await fixture();const result=data.details[tourId];if(!result)throw Error('جزئیات این تور در نمونه موجود نیست.');return {...result,preselected_offer_id:offerId,option_date:optionDate||result.option_date||null};}
       return request('/'+encodeURIComponent(tourId),{...core.state(filters),offer_id:offerId||null,option_date:optionDate||null});},
     async options(tourId,body){if(preview){const data=await fixture();return data.options?.[tourId]||{dates:[],accommodations:[],offers:[],total:0,next_cursor:null};}
-      return request('/'+encodeURIComponent(tourId)+'/options',body);},
-    async quote(tourId,body){return requestLegacy('/'+encodeURIComponent(tourId)+'/quote',body);}
+      return request('/'+encodeURIComponent(tourId)+'/options',body);}
   };
-  async function requestLegacy(path,body){const response=await fetch('/api/tours'+path,{method:'POST',credentials:'same-origin',
-    headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)});
-    const data=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(data.message||'استعلام موقتاً در دسترس نیست.');e.status=response.status;throw e;}return data;}
   root.UnifiedToursAdapter=adapter;
 })(window);

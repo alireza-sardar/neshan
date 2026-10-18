@@ -87,3 +87,109 @@ After a departure is selected, the shared option detail SHALL show exactly the t
 #### Scenario: No interaction-time source request
 - **WHEN** a traveler count changes
 - **THEN** the total is recomputed from the authenticated catalog response without calling the source website or any currency-rate endpoint
+
+### Requirement: Cached-only Mini App tour interactions
+Every Maps/Tours Mini App interaction SHALL use only facts already written by the periodic crawler to the normalized catalog and versioned projection. The Mini App SHALL NOT initiate an agency website/API, browser, currency-rate or live-quote request when a user opens detail or changes a departure, hotel, room, transport or traveler count. Detail SHALL show the cached observation time and a public source link for confirmation. Missing cached facts SHALL remain unknown or unsupported until a later scheduled refresh.
+
+#### Scenario: Cached option interaction
+- **WHEN** a user changes any option or passenger count
+- **THEN** only first-party catalog/search/detail/options requests and local arithmetic occur, with no agency request
+
+#### Scenario: Confirm at source
+- **WHEN** cached price or capacity can change after its observation time
+- **THEN** detail shows when it was observed and provides the public agency link for confirmation
+
+#### Scenario: Missing cached combination
+- **WHEN** the periodic crawler has not captured a requested combination
+- **THEN** the Mini App reports it as unavailable or unknown and does not attempt a live source lookup
+
+## MODIFIED Requirements
+
+### Requirement: Explainable offer cards and details
+Offer cards SHALL identify agency, trip kind, ordered route or meeting point, date kind, duration, transport, price kind/basis, availability, match/unknown reasons and freshness. Details SHALL preserve applicable cached offer choices, itinerary, hotels and services when supplied, SHALL show observation time and a public source-confirmation link, and SHALL NOT expose interaction-time agency quotation. Itinerary descriptions SHALL show source-preserved line breaks without flattening separate day fragments into a single sentence. Image visibility SHALL be based only on image presence and `image.generic`, regardless of agency identity. A current offer with agency-declared registration-channel evidence SHALL display a channel-kind confirmation label from generic offer data; no agency-specific UI branch or private contact identifier SHALL be required.
+
+#### Scenario: Relaxed match with unknown stars
+- **WHEN** a relaxed result has unknown stars
+- **THEN** its card explains that the agency did not publish that filter fact
+
+#### Scenario: Long route
+- **WHEN** a route has more than the compact card can show
+- **THEN** the complete evidenced source order remains available through an expansion control
+
+#### Scenario: Generic or missing image
+- **WHEN** an offer image is missing or explicitly marked generic
+- **THEN** the card omits the image region; otherwise a lazy-loaded 16:9 thumbnail no taller than 140 px is shown
+
+#### Scenario: Image policy independent of agency
+- **WHEN** two offers from different agencies have image URLs with the same `image.generic` value
+- **THEN** both cards apply the same image visibility rule without inspecting agency IDs
+
+#### Scenario: Indistinguishable detail choices
+- **WHEN** multiple offers of a tour have the same displayed distinguishing facts
+- **THEN** the detail shows one choice and explains that the similar options need inquiry, while distinct offers remain separately selectable
+
+#### Scenario: Cached source confirmation
+- **WHEN** a detail has a cached price, capacity or unknown fact
+- **THEN** it shows the observation time when available and directs the user to the public source link for confirmation without offering an immediate quote
+
+#### Scenario: Multi-line daily description
+- **WHEN** a detail response provides newline-separated evidenced daily fragments
+- **THEN** the detail shows those fragments on separate lines in their original order
+
+#### Scenario: Telegram registration needs confirmation
+- **WHEN** an offer states `booking.method=agency_registration_channel`, `channel=telegram` and `requires_confirmation=true`
+- **THEN** the card and detail show «ثبت‌نام از طریق تلگرام · نیاز به تأیید ظرفیت» without claiming confirmed inventory or exposing a contact identifier
+
+### Requirement: Authenticated date-selected live quotes
+The legacy authenticated CSRF-protected quote route MAY remain available for non-Mini-App compatibility, with its existing eligibility, bounds, evidence and response semantics. The Mini App SHALL NOT expose, preload or invoke this route. Its Tours details SHALL use periodically cached normalized facts, observation time and the public source link instead. Unsupported or uncaptured combinations SHALL remain explicit rather than triggering source collection.
+
+#### Scenario: Request live rooms and flights
+- **WHEN** an authorized non-Mini-App API client explicitly calls the legacy quote route for a current supported tour
+- **THEN** the route retains its bounded response contract and Maps quota remains unchanged
+
+#### Scenario: Stale or unauthorized quote request
+- **WHEN** a caller lacks authentication/CSRF or requests an inactive tour
+- **THEN** live collection is not started
+
+#### Scenario: Incomplete price or unavailable room
+- **WHEN** a legacy quote result contains only partial price components or no rooms
+- **THEN** its response does not fabricate a payable package total
+
+#### Scenario: RTL quote facts
+- **WHEN** a legacy quote response mixes Persian, Latin hotel/flight names, codes, times and amounts
+- **THEN** its logical order and numeric expressions remain available for compatible non-Mini-App clients
+
+#### Scenario: Source civil flight times
+- **WHEN** the legacy source returns offset-free departure 2026-10-14T18:00:00 and arrival 2026-10-14T20:25:00
+- **THEN** the response retains the civil values and timezone uncertainty without browser-timezone reinterpretation
+
+#### Scenario: Offset and expiry clocks
+- **WHEN** legacy flight values carry explicit offsets and quote expiry is an offset-bearing instant
+- **THEN** the response retains those source offsets and expiry instant
+
+#### Scenario: Unranked repeated rooms
+- **WHEN** one legacy quote offer contains two identical named room/meal occurrences and an empty room fact
+- **THEN** the response preserves room multiplicity and distinct offers while omitting empty facts
+
+#### Scenario: Missing or invalid datetime
+- **WHEN** a legacy live flight lacks a valid departure or arrival datetime
+- **THEN** that time is omitted without raw invalid values while other evidenced response facts remain available
+
+### Requirement: Authenticated real-v2 preview integration
+The isolated preview SHALL use the committed v2 meta, places, search, detail and options HTTP responses for normal viewing, with sanitized mocks reserved for tests and failure demonstrations. It SHALL preserve opaque cursors and respond to catalog-version 409 by restarting search. Its local runner SHALL use only loopback, a disposable synthetic session, and read-only catalog access without changing production authentication. It SHALL NOT invoke the legacy quote route or any agency endpoint.
+
+#### Scenario: Partial or unknown real facts
+- **WHEN** a current offer has unknown origin, unresolved stops or no comparable per-person IRR amount
+- **THEN** the preview displays only its evidenced cached values, explains active unknown matches, and leaves noncomparable prices unconverted
+
+#### Scenario: Formerly quote-capable offer
+- **WHEN** a selected offer advertises a legacy `capabilities.live_quote` value
+- **THEN** the Mini App ignores that interactive capability and shows cached facts, observation time and source confirmation
+
+#### Scenario: Feature flag disabled
+- **WHEN** `/api/me.features.tours_v2_enabled` is false or absent
+- **THEN** the existing v1 Tahagasht Tours UI remains the default and the unified UI does not initialize
+
+#### Scenario: Feature flag enabled
+- **WHEN** the authenticated bootstrap reports `tours_v2_enabled=true`
+- **THEN** the unified multi-agency Tours UI initializes and uses v2 cached search/detail/options without the v1 controller also binding to the tab

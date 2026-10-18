@@ -13,11 +13,11 @@ The normalized catalog and source archives already preserve offer/departure/acco
 - Expose bounded contextual departure and accommodation axes, lazy matching offers, exact prices and source provenance.
 - Support date-first and hotel-first exploration with the same agency-neutral component.
 - Keep the relationship query fast, paginated and independent of full bundle deserialization except for the selected offer's final detail.
-- Preserve existing simple-detail and live-quote behavior for single-choice products.
+- Preserve simple-detail behavior while replacing interaction-time agency quotation in the Mini App with cached facts and source confirmation.
 
 **Non-Goals:**
 
-- Changing crawler source evidence, availability classification, normalized bundle ownership, live quote requests or v1 APIs.
+- Changing crawler source evidence, availability classification, normalized bundle ownership or the legacy authenticated quote API contract outside the Mini App.
 - Combining different stay lengths, origins, destinations, currencies or unsupported alternatives.
 - Inferring equivalence for products from different agencies or for dynamic products lacking explicit family metadata.
 
@@ -53,11 +53,17 @@ The browser calculates totals locally with decimal-string arithmetic: for each c
 
 A line carrying `quantity_constraints.fixed_count` describes a fixed-party source search and disables extrapolation. The UI explains the published party size and links to the agency for another composition. The calculator appears for any agency whose normalized offers publish coherent per-traveler lines; no agency identifier or source label parser exists in the runtime UI.
 
+### Periodic refresh is the interaction boundary
+
+Every fact used after the Tours screen opens—departures, hotels, rooms, boards, transport/flight facts, traveler price rows, capacity, availability and observation time—comes from a normalized bundle saved by the bounded periodic crawler and copied into the versioned projection. Search, detail, option-axis requests and passenger arithmetic query only that local catalog/projection. They never invoke a provider, browser, agency HTTP client, currency service or live-quote engine.
+
+The Mini App no longer renders or submits the legacy live-quote form in either v1 or unified Tours. That authenticated backend contract may remain for compatibility outside this UI, but it is not part of the Mini App interaction path. Detail instead shows the cached observation age and a public agency source link with wording that asks the user to confirm price and capacity there. A missing cached relationship stays unknown or unsupported until a later periodic refresh; an interaction never fills the gap by calling the source.
+
 ### Shared progressive UI
 
 Cards show compact range/count chips and matched-choice count. Detail loads option axes after opening and renders a horizontally scrollable Jalali date strip. Accommodation rows are sorted and paginated 20 at a time, with name/stars/board controls. A reverse-path toggle changes only query direction. A single-value axis renders as a fact.
 
-Changing date keeps the accommodation only when the next response reports it as compatible; otherwise the UI clears it and announces the reason. Selecting an offer renders its exact transport, room/board, price components, observation time and source CTA. The sticky bottom bar reflects only that selected offer. Product, date, accommodation and direction are stored in the hash while the dialog is open and removed when it closes.
+Changing date keeps the accommodation only when the next response reports it as compatible; otherwise the UI clears it and announces the reason. Selecting an offer renders its exact cached transport, room/board, price components, observation time and source CTA. The sticky bottom bar reflects only that selected offer. Product, date, accommodation and direction are stored in the hash while the dialog is open and removed when it closes.
 
 ### Performance and compatibility
 
