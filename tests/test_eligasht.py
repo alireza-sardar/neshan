@@ -68,6 +68,7 @@ class AvailabilityTests(unittest.TestCase):
   ref=TourReference(id='eligasht:o',agency_id='eligasht',source_url='https://www.eligasht.com/tours/istanbul',source_kind='api_search',source_key='o')
   bundle=normalize(RawTourObservation(reference=ref,observed_at=datetime.now(timezone.utc).isoformat(),payload=d))
   self.assertEqual(len(bundle.offers),1)
+  self.assertEqual(bundle.product.extra_attributes['rejected_row_counts'], {'offline_reservation': 1})
 
 class ArchiveStreamingTests(unittest.TestCase):
  def test_page_payloads_are_persisted_separately(self):

@@ -13,6 +13,7 @@ def normalize(raw):
  start,end=q['departureDate'],q['arrivalDate']; base='eligasht:'+q['departure']+':'+q['arrival']+':'+start+':'+end
  sid=base+':api:'+content_hash(data)[:12]; common={'agency_id':'eligasht','source_ids':[sid],'observed_at':raw.observed_at,'extraction_version':VERSION}
  origin,dest=loc(q['departure']),loc(q['arrival']); nights=max(0,(datetime.fromisoformat(end)-datetime.fromisoformat(start)).days)
+ family=f'eligasht:package-family:{q["departure"]}:{q["arrival"]}:{nights}'
  product=TourProduct(id=base,source_tour_id=base,title=f'تور {dest.name} از {origin.name}',canonical_url=f'https://www.eligasht.com/tours/{q["arrival"].lower()}',source_urls=[raw.reference.source_url],origin_options=[origin],destination_stops=[dest],route_order_known=True,duration=Duration(days=nights+1,nights=nights,original_text=f'{nights} شب'),publication_status='listed',listing_visibility='visible',currently_offered=False,listing_checked_at=raw.observed_at,current_listing_urls=[raw.reference.source_url],**common)
  depid=base+':departure'; dep=DepartureOption(id=depid,tour_id=base,source_departure_id=start,schedule_type='fixed',start=iso(start),end=iso(end),duration=product.duration,availability_status='available',**common)
  flight=[]
@@ -24,7 +25,7 @@ def normalize(raw):
  trans=TransportOption(id=base+':transport',tour_id=base,segments=flight,included_in_package=True,**common)
  evidence=[Evidence(id=base+':availability', entity_id=base, field_path='availability.flight_seats', source_id=sid, json_path='result.departureFlight.remainSeat', raw_value=[(result.get(k) or {}).get('remainSeat') for k in ('departureFlight','arrivalFlight')], extraction_method='api_field', confidence=1.0, observed_at=raw.observed_at)]
  sources=[SourceObservation(id=sid,agency_id='eligasht',source_url=raw.reference.source_url,observed_at=raw.observed_at,source_type='api',content_hash=content_hash(data),raw_payload={'query':q,'result':result})]
- hs=[]; acc=[]; offers=[]
+ hs=[]; acc=[]; offers=[]; rejected={'no_positive_flight_seats': 0, 'offline_reservation': 0, 'sold_out_reservation_state': 0, 'invalid_price': 0}
  seats=all(isinstance((result.get(k) or {}).get('remainSeat'), (int, float)) and (result.get(k) or {}).get('remainSeat') > 0 for k in ('departureFlight','arrivalFlight'))
  for i,h in enumerate(hotels):
   room=h.get('room') or {}; price=room.get('price') or h.get('price') or {}; amount=price.get('amount'); stock=room.get('remainRoom')
@@ -32,7 +33,14 @@ def normalize(raw):
   explicit_sold = room.get('isOfflineReservation') is True or any(x in state for x in ('sold', 'unavailable', 'ناموجود', 'تکمیل'))
   # A zero count is source-unknown inventory: the observed page still enables
   # its priced room-selection CTA. Only explicit sold-out evidence rejects it.
-  if not (seats and not explicit_sold and isinstance(amount,(int,float)) and 0<amount<10**10): continue
+  if not seats:
+   rejected['no_positive_flight_seats'] += 1; continue
+  if room.get('isOfflineReservation') is True:
+   rejected['offline_reservation'] += 1; continue
+  if any(x in state for x in ('sold', 'unavailable', 'ناموجود', 'تکمیل')):
+   rejected['sold_out_reservation_state'] += 1; continue
+  if not (isinstance(amount,(int,float)) and 0<amount<10**10):
+   rejected['invalid_price'] += 1; continue
   hid=f'{base}:hotel:{h.get("id",i)}'; aid=f'{base}:acc:{i}'; oid=f'{base}:offer:{i}'
   rating=h.get('rating'); rating = rating if isinstance(rating, (int, float)) and rating >= 0 else None
   hotel=Hotel(id=hid,source_hotel_id=str(h.get('id')),name=h.get('name') or 'هتل نامشخص',location=Location(name=h.get('city'),city=h.get('city')) if h.get('city') else None,star_rating=rating,**common);hs.append(hotel)
@@ -42,5 +50,12 @@ def normalize(raw):
   line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',room_occupancy=q['passengers'][0].get('adultCount'),charge_basis='per_person',components=[comp],original_label=room.get('title'),source_ids=[sid])
   offers.append(Offer(id=oid,tour_id=base,source_offer_id=f'{h.get("id")}:{room.get("roomId")}',origin=origin,departure_scope='specified',departure_ids=[depid],accommodation_option_id=aid,transport_option_id=trans.id,price_kind='from',price_completeness='partial',price_lines=[line],advertised_price_text=comp.original_amount_text,availability_status='available',availability_checked_at=raw.observed_at,price_observed_at=raw.observed_at,booking_url=raw.reference.source_url,booking_method='source_online_booking',requires_confirmation=True,pricing_conditions='قیمت لحظه‌ای هر نفر — قابل تغییر', extra_attributes={'room_stock': stock, 'room_stock_status': 'counted' if isinstance(stock, int) and stock > 0 else 'unknown_confirm_on_source', 'room_stock_label': (f'{stock} اتاق باقی مانده' if isinstance(stock, int) and stock > 0 else 'تعداد اتاق اعلام نشده — موجودی در سایت تأیید شود')}, **common))
  product.currently_offered=bool(offers)
- product.extra_attributes={'qualification':[] if offers else ['no_bookable_price_and_flight_evidence'],'source_query':{k:v for k,v in q.items() if k!='searchKey'}}
+ product.extra_attributes={'qualification':[] if offers else ['no_bookable_price_and_flight_evidence'],
+  'rejected_row_counts': {reason: count for reason, count in rejected.items() if count},
+  # The family is the source-owned route plus stay length. Today each source
+  # window remains an independently normalized product; the shared family-card
+  # projection can join its date × hotel × room × flight offers without mixing.
+  'card_family_id': family, 'card_family_title': f'تور {dest.name} از {origin.name} · {nights} شب',
+  'card_family_axes': ['date', 'hotel', 'price'],
+  'source_query':{k:v for k,v in q.items() if k!='searchKey'}}
  return NormalizedTourBundle(agency=AGENCY,product=product,departures=[dep],hotels=hs,accommodation_options=acc,transport_options=[trans],offers=offers,sources=sources,evidence=evidence)
