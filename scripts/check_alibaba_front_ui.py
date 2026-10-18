@@ -82,6 +82,8 @@ async def run(url,out):
                     await page.locator('#tour-detail .option-date').first.wait_for(timeout=30000)
                     await page.locator('#tour-detail .option-hotel').first.wait_for(timeout=30000)
                     assert 'قیمت فقط برای جستجوی ۲ بزرگسال اعلام شده' in await page.locator('#tour-detail .party-calculator').inner_text()
+                    assert await page.locator('#tour-detail .cached-confirmation').count()==1
+                    assert await page.locator('#tour-detail a',has_text='مشاهده و رزرو در سایت آژانس').count()>=1
                     date_options=await page.locator('#tour-detail .option-date').count()
                     hotel_options=await page.locator('#tour-detail .option-hotel').count()
                     assert date_options>=2 and 1<=hotel_options<=20,(date_options,hotel_options)
@@ -212,6 +214,7 @@ async def run(url,out):
                 await shot('option-hotel-list-320-light')
 
                 assert statuses and all(item['status']==200 for item in statuses),statuses
+                assert not any(item['path'].endswith('/quote') for item in statuses),statuses
                 return {'passed':True,'url':url,'screenshots':shots,'observations':observations,
                     'api_responses':len(statuses),'api_errors':0,
                     'operator_tabs_preserved':all(not item.is_closed() for item in existing),

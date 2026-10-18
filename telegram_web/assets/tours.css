@@ -46,14 +46,3 @@
 @media(max-width:560px){.tour-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tour-filter-grid>label:last-child:nth-child(odd){grid-column:1/-1}.tour-results-heading{align-items:flex-start;flex-direction:column}.tour-results-heading label{width:100%;justify-content:space-between}.tour-results-heading select{max-width:190px;flex:1}.app-tabs button{font-size:12px}.tour-form{padding:17px}.tour-dialog-header{padding:14px}#tour-detail{padding:14px}.tour-facts{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.tour-spinner{animation:none}}
 [hidden]{display:none!important}
-.tour-quote-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.tour-quote-form label{display:flex;flex-direction:column;gap:5px;font-size:11px;min-width:0}.tour-quote-form input,.tour-quote-form select{width:100%;min-width:0;max-width:100%;font:inherit}.tour-quote-form input[type=date],.tour-quote-form input[type=number]{direction:ltr;text-align:start}.tour-quote-rooms,.tour-quote-choices{grid-column:1/-1;display:grid;gap:12px}.tour-quote-rooms fieldset{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:1px solid var(--line);border-radius:10px;min-width:0}.tour-quote-rooms legend{font-size:12px}.tour-quote-form button{grid-column:1/-1}.tour-quote-form select{overflow:hidden;text-overflow:ellipsis}
-@media(max-width:560px){.tour-quote-form{grid-template-columns:1fr}.tour-quote-rooms fieldset{grid-template-columns:1fr}}
-.tour-choice .tour-quote-room-list{list-style-type:disc;list-style-position:outside;padding-inline-start:20px;padding-inline-end:0;margin-block:10px;direction:rtl}
-.tour-quote-room-list li{margin-block:6px;white-space:normal}
-.tour-quote-room-list p{margin:0;white-space:normal}
-.tour-choice bdi,.tour-quote-airport{unicode-bidi:isolate}
-.tour-quote-flight{border-top:1px solid var(--line);margin-block-start:12px;padding-block-start:10px}
-.tour-quote-flight p{white-space:normal;margin-block:4px;line-height:1.9}
-.tour-quote-flight-title,.tour-quote-total{font-weight:700}
-.tour-quote-route{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;direction:rtl}
-.tour-quote-arrow{flex:none;unicode-bidi:isolate;direction:rtl}

@@ -38,7 +38,7 @@ Check the route registrations in [telegram_app.py](../../../telegram_app.py) and
 | `GET /api/tours/v2/places?q=…&limit=…` | **Object** `{items, catalog_version}`, not a bare array. Items include `id`, `kind`, reviewed `name_fa`, Persian/null `parent_name_fa` and `count`; `include_empty=1` is explicit. |
 | `POST /api/tours/v2/search` | Filter body, family-level `results`, `option_summary`, `total`, `next_cursor`, `agency_counts`, `facets`, `applied`, `warnings`, `catalog_version`. Filters still match one indexed offer before grouping. IRR price bounds stay decimal strings; cursor is opaque and request/version-bound. |
 | `POST /api/tours/v2/{tour_id}` | Detail plus current `offers[]`, offer-owned `quote_inputs`, and optional family `option_dates`/date-compatible `family_options`; body may include `offer_id`, ISO `option_date` and the active filter context. Consolidated choices retain their offer IDs. |
-| `POST /api/tours/{id}/quote` | Existing capability-gated instant quote. Use selected-offer defaults, a complete allowed source origin, ISO dates and party/room allocation; returned live hotel/flight IDs own subsequent selections. |
+| `POST /api/tours/{id}/quote` | Legacy authenticated backend compatibility endpoint. The Mini App must not call it; interactive Tours data comes from the periodic catalog/projection refresh. |
 
 Tour GETs require the session; protected POSTs also require same-origin and `X-CSRF-Token`. Preserve v1
 `GET /api/tours/meta`, `POST /api/tours/search`, `POST /api/tours/{id}` and quote compatibility. Do not fetch v1
@@ -172,12 +172,13 @@ A new agency must not add work to this boot path.
   the complete source order and nonconsecutive returns. Suppress an on-request badge only when its confirmation
   message already appears in the generic booking line; distinct limited/sold-out statuses remain visible.
   Result agency totals come from positive filtered `agency_counts`, including later pages, rather than meta size.
-- Quote controls appear only when the selected offer has both `capabilities.live_quote` and
-  `quote_inputs.supported`. The label is «استعلام آنی». Use one Jalali outbound/return range, ISO request values,
-  offer-owned date/night bounds and Persian displayed digits accepting Persian/Arabic/Latin input. Keep the
-  payload unchanged and live choice IDs separate from published IDs. Quote expiry is a readable Jalali/Tehran
-  timestamp. The Maps source badge is hidden on unified Tours and retained on Map. Any needed UI change must
-  be generic and specified before implementation.
+- Treat the periodic crawler as the interaction boundary. Dates, hotels, rooms, flights, traveler price rows,
+  capacity, availability and observation times used by the Mini App must already exist in the saved catalog and
+  projection. Search, option selection and party arithmetic must never call an agency site, browser transport or
+  the legacy quote endpoint. Keep mixed currencies separate, show the cached observation time and provide the
+  public source link for confirmation. Missing combinations remain unknown until the next scheduled refresh.
+  The Maps source badge is hidden on unified Tours and retained on Map. Any needed UI change must be generic and
+  specified before implementation.
 
 ## Evidence and deploy handoff
 
@@ -210,8 +211,8 @@ commits. The existing [preview runner](../../../scripts/serve_unified_tours_prev
 session; never add a production auth bypass. For startup changes, use [boot checks](../../../scripts/check_boot_loading_ui.py)
 and [loopback boot preview](../../../scripts/serve_boot_loading_preview.py), including loading, slow/error retry,
 light/dark and flag-off/guest. Separate throttled browser first-paint/tab-ready/results timings from API compute
-benchmarks. Synthetic SDK/Maps workloads are diagnostic fixtures, never live user observations. Request a live
-quote only within the work order and source guardrails; never submit a booking.
+benchmarks. Synthetic SDK/Maps workloads are diagnostic fixtures, never live user observations. Do not request a live
+agency quote from Mini App verification; never submit a booking.
 Benchmark with [benchmark_tour_search.py](../../../scripts/benchmark_tour_search.py): search p95 < 500 ms, meta < 200 ms on a representative current catalog. Record
 workload, catalog version, CPU, peak RSS, requests, concurrency and limitations. This local benchmark does not
 crawl. Never mark skipped or stale-projection checks passed.

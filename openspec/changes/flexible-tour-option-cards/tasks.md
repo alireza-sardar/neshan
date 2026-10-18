@@ -14,7 +14,7 @@
 
 - [x] 3.1 Render compact card date/hotel/star/matched-option summaries and a source-owned representative thumbnail.
 - [x] 3.2 Build the RTL progressive date strip, lazy hotel/rate list, sort/filter controls, hotel-first path, compatibility reset notice and loading/empty/error states.
-- [x] 3.3 Render the exact offer summary and sticky source CTA; retain product/date/hotel/direction state in the hash and preserve simple/live-quote paths.
+- [x] 3.3 Render the exact cached offer summary and sticky source CTA; retain product/date/hotel/direction state in the hash and preserve simple-detail paths.
 - [x] 3.4 Keep the runtime component agency-neutral and update `$agc-front`/`$agc-init` handoff documentation.
 
 ## 4. Verification
@@ -33,3 +33,9 @@
 - [x] 5.4 Reproduce the five owner-verified Vietnam totals and cover the shared calculator against every enabled agency fixture with eligible traveler lines.
 - [x] 5.5 Rebuild the private projection, run focused/baseline tests and strict validation, and capture parked light/dark Vietnam calculator screenshots.
 - [x] 5.6 Commit on `alibaba-crawler`; keep the change active and stop before merge or deployment.
+
+## 6. Cached-only Mini App interactions
+
+- [x] 6.1 Specify the periodic-crawl/catalog boundary and remove live source quotation from both Mini App Tours renderers while retaining observed time and source confirmation.
+- [x] 6.2 Add regression checks that runtime Tours assets contain no quote submission path and that option/party behavior is served entirely from cached projection data.
+- [x] 6.3 Run focused and baseline tests plus strict OpenSpec validation; commit on `alibaba-crawler` without merge or deployment.
