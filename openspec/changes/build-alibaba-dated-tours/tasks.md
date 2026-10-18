@@ -84,3 +84,11 @@
 - [x] 12.3 Add regressions for default-night extraction, multiple timetable durations on one date, four-shard daily coverage, exact request scopes and stale-scope removal.
 - [x] 12.4 Run all four private shards, report per-route source versus fresh published date + night pairs and measured per-run/per-day requests, bytes, CPU and peak RSS.
 - [x] 12.5 Rebuild the private preview, repeat the owned parked UI captures, rerun focused/baseline/strict checks and commit without merge or deployment.
+
+## 13. Generic related-option cards
+
+- [x] 13.1 Specify an agency-neutral travel-family projection and same-offer date/hotel/rate relationship contract; retain bounded catalog products and update the Alibaba adapter with source-owned route + stay family facts.
+- [x] 13.2 Index every eligible owned offer with its family identity, paginate/count distinct families after same-offer filtering, and expose compact option counts plus a current date axis and exact-date hotel/rate options.
+- [x] 13.3 Replace the flat detail choice list with accessible dependent date and hotel/rate controls; keep single-option, no-hotel and live-quote paths unchanged.
+- [x] 13.4 Add crawler/projection/API/UI regressions proving that incompatible date/hotel/price facts never combine and that pagination does not let one large family crowd out other agencies.
+- [x] 13.5 Rebuild the private projection, verify Isfahan–Kish and a high-volume route in light/dark parked CDP, measure API/UI resources, run focused/baseline/strict checks and commit without merge or deployment.

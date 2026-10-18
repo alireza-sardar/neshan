@@ -7,7 +7,7 @@ Alibaba's qualification audit found anonymous dated hotel-package search and pub
 - Add an Alibaba BaseTravelCrawler provider, private raw archive, offline normalization and explicit dated search scopes.
 - Add a default-off scheduled refresh that derives each reviewed route's offered stay lengths from its no-date search and no-price timetable, then distributes positively available date + stay-length scopes over the four daily runs, covering the complete 30-day publication horizon while removing any scope not refreshed within 24 hours.
 - Make shared offer presentation deterministic for mixed currencies and source-distinct rate choices without agency-specific UI branches.
-- Consolidate dated hotel evidence into route + hotel + stay products whose owned date/room rates remain selectable in detail, so raw source rows do not become duplicate search cards.
+- Keep bounded route + hotel + stay catalog products, but project them into agency-neutral travel-family cards that can summarize multiple dates, hotels and prices without losing the offer-owned date + hotel + room + price relationships.
 - Profile and reduce normalization/catalog CPU before enabling the six-hour production refresh.
 - Preserve offer-owned hotels, routes, dates, traveler basis and separate currency components; exclude uncertain, stale and closed choices.
 - Present canonical place names and Persian semantic price labels while retaining exact source labels and field provenance outside the customer-facing UI.
@@ -18,7 +18,8 @@ Alibaba's qualification audit found anonymous dated hotel-package search and pub
 - Mirror the public all-group-tours future-date query without position/capacity prefilters, paginate every advertised API page, and classify each tour/date locally so zero-capacity and past choices remain archived with explicit reasons.
 - Re-audit every group-tour quality rejection and extract exact origin, accommodation and ordered-route facts from their owning structured table, transport and day-program fields before treating those facts as unknown.
 - Diagnose each route/date where timetable availability did not yield a package result, comparing exact chunk/poll parameters with an owned parked source page and retaining the result state or sanitized error instead of reporting an unexplained empty route.
-- Replace the false cross-route four-night assumption with source-owned stay lengths while keeping the reviewed two-adult party; preserve each route + hotel + stay length as a separate product.
+- Replace the false cross-route four-night assumption with source-owned stay lengths while keeping the reviewed two-adult party; preserve each route + hotel + stay length as a separate catalog product while allowing compatible products to share a route + stay UI family.
+- Add a generic staged option browser: cards disclose available option counts compactly; detail selects a date first, then shows only hotels/rates available for that date, and finally renders the selected offer's owned room and price facts.
 - Add an agency-owned search adapter and default-off ALIBABA_TOURS_ENABLED gate; stage a private unified Tours preview only.
 - Record independent parked operator-CDP observations, bounded crawl measurements and source limitations.
 
@@ -28,7 +29,8 @@ Alibaba's qualification audit found anonymous dated hotel-package search and pub
 - `alibaba-tour-crawler`: bounded discovery, dated collection, source-faithful normalization and gated search integration.
 
 ### Modified Capabilities
-None. Existing shared normalization, availability, registry and agency-neutral UI contracts are preserved.
+- `telegram-tour-browser`: compact travel-family cards and dependent date/hotel/rate selection.
+- `tour-catalog`: indexed family grouping and same-offer option relationship queries.
 
 ## Impact
 

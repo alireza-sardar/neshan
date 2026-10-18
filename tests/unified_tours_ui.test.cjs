@@ -33,6 +33,8 @@ async function main(){
   assert.deepEqual(core.priceParts({...mixed,components:[...mixed.components].reverse()}),['۲۰۵٬۰۰۰٬۰۰۰ تومان','۱٬۲۹۵ دلار']);
   assert.equal(core.money(mixed),'\u2067۲۰۵٬۰۰۰٬۰۰۰ تومان\u2069 + \u2067۱٬۲۹۵ دلار\u2069');
   assert.equal(core.priceLabel(mixed),'از');
+  assert.equal(core.priceLabel({kind:'indicative',basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'قیمت لحظه‌ای هر نفر — قابل تغییر');
+  assert.equal(core.priceLabel({kind:'indicative',family_price_from:true,basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'از قیمت لحظه‌ای هر نفر — قابل تغییر');
   assert.equal(core.extraCostText(mixed),'هزینهٔ جدا: ۴۵ دلار ویزا');
   assert.deepEqual(core.detailChoiceFacts({date:{kind:'unknown'},price:mixed}).amount,core.money(mixed));
   assert.equal(core.money({kind:'from',original:null,components:[{amount:'bad',currency:'IRR'}]}),'نیاز به استعلام');
@@ -139,6 +141,8 @@ async function main(){
   assert.equal(core.showAvailabilityBadge({availability:{status:'unknown'}}),false);
   assert.equal(core.resultAgencyCount({agency_counts:{one:26,two:0,three:0}}),1);
   assert.equal(core.resultAgencyCount({agency_counts:{one:20,two:4},results:[{}]}),2);
+  assert.deepEqual(core.familySummary({option_summary:{date_count:3,product_count:79,option_count:158,duration_count:1}}),{dates:3,hotels:79,options:158,durations:1});
+  assert.equal(core.familyOptionLabel({hotel:{name_fa:'هتل نمونه'},offer_label:'اتاق 2 تخته',date:{kind:'fixed',start:'2026-10-23'},price:{kind:'indicative',original:{amount:'277647000',currency:'IRR'}}}),'هتل نمونه · اتاق ۲ تخته · قیمت تقریبی · ۲۷٬۷۶۴٬۷۰۰ تومان');
   assert.equal(core.resultAgencyCount({agency_counts:{one:0}}),0);
   assert.deepEqual(core.routeNodes({origin:{city:null,meeting_point:'پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)'},stops:[{name_fa:'پردیس سینمایی هدیش مال'}]}),[]);
   const repeated={origin:{city:{name_fa:'تهران'},meeting_point:'میدان آرژانتین'},stops:[{name_fa:'خلخال'},{name_fa:'خلخال'},{name_fa:'اسالم'}],return_to_origin:true};
@@ -158,6 +162,7 @@ async function main(){
   assert.equal(core.groupOffers([groupSeed,{...otherDate,route:{...otherDate.route,origin:{city:{id:'other-city',name_fa:'شهر دیگر'},meeting_point:null}}}]).length,2);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,hotel:{name_fa:'هتل دیگر',stars:4}}]).length,2);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,tour_id:'another-departure-id'}]).length,2);
+  assert.equal(core.groupOffers([{...groupSeed,family_id:'family:one'},{...otherDate,tour_id:'another-product',hotel:{name_fa:'هتل دیگر'},family_id:'family:one'}]).length,1);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,agency:{...otherDate.agency,id:'another-agency'}}]).length,2);
   const twin={...groupSeed,offer_id:'another-identical-offer'};
   assert.deepEqual(core.distinctDetailChoices([groupSeed,twin],twin.offer_id),{choices:[twin],similar:true});
