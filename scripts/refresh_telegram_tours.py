@@ -60,7 +60,7 @@ def main():
         if get_agency("dalahoo").tours_enabled:
             dalahoo = subprocess.run([sys.executable, "-m", "travel_crawlers.agencies.dalahoo.cli", "crawl",
                                       "--listed-only", "--max-tours", "180", "--max-requests", "200",
-                                      "--seconds", "1200", "--delay", "0.8"], cwd=ROOT)
+                                      "--seconds", "1800", "--delay", "0.8"], cwd=ROOT)
             results["dalahoo"] = "refreshed" if dalahoo.returncode == 0 else "source_failed"
         if get_agency("narvan").tours_enabled:
             try:

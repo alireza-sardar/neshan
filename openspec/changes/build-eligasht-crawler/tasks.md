@@ -10,3 +10,7 @@
 ## 3. Verification and handoff
 - [x] 3.1 Run focused tests, baseline, bounded live crawl and measurements. (Tests passed; bounded live crawl blocked on source manifest.)
 - [ ] 3.2 Strictly validate OpenSpec and retain this change active for preview approval.
+
+## 4. Availability correction
+- [ ] 4.1 Re-observe room selection and sold-out signals in a parked owned browser page.
+- [ ] 4.2 Correct zero-count availability handling and add fixtures/tests.
