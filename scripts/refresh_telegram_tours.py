@@ -79,6 +79,12 @@ def main():
                 results['narvan'] = 'refreshed' if narvan.returncode == 0 else 'source_failed'
             except (ValueError, sqlite3.Error):
                 results['narvan'] = 'source_failed'
+        # Publish card aggregates and option indexes only after all agency
+        # imports finish. During imports the reader uses the correct offer-row
+        # fallback; this one bounded rebuild makes the fast snapshot atomic.
+        projection = subprocess.run([sys.executable, str(ROOT / 'scripts/rebuild_tour_search.py'),
+                                     '--catalog', str(ROOT / 'var/travel-catalog/catalog.sqlite3')], cwd=ROOT)
+        results['projection'] = 'refreshed' if projection.returncode == 0 else 'rebuild_failed'
         complete = all(status == "refreshed" for status in results.values())
         print(json.dumps({"status": "refreshed" if complete else "partial_failure", "agencies": results}), flush=True)
         if not complete:

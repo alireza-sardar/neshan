@@ -67,11 +67,18 @@ Changing date keeps the accommodation only when the next response reports it as 
 
 ### Performance and compatibility
 
-SQL uses the existing eligibility predicate and indexed `card_id`, date and value tables. Accommodation facts are materialized per offer to avoid bundle reads. Axis queries group only within one selected card and apply limit/cursor before serialization. Search facet behavior and fair agency ranking remain intact. The old detail fields remain during migration so existing callers continue to work; the shared frontend switches to the options endpoint when a card has multiple axes.
+Projection `offer-search-13` adds two rebuild-only read models beside the evidence rows:
+
+- `offer_search_cards` contains one row per agency + card with its representative result, precomputed unfiltered date/hotel/stars/price/count summary and freshness bounds. The common no-filter search path ranks and pages this small table instead of grouping every evidence row.
+- `offer_search_options` denormalizes each offer × current departure relationship with the card, accommodation, price, availability and date keys needed by the option browser. `offer_search_option_dates` and `offer_search_option_axes` precompute the contextual date and accommodation groups, including their representative minimum-price row. Composite card/date/accommodation/sort indexes page a selected card without scanning or sorting the whole family in Python.
+
+Filtered search still proves a match against one complete offer row. It selects matching card keys first, joins their precomputed representative/summary facts where the filter does not narrow an axis, and computes only the filtered aggregates that can actually change. Contextual facets retain their existing meaning and fair agency ranking remains intact. The materialized tables are rebuilt transactionally once after the periodic agency imports. Incremental product writes mark the snapshot dirty; readers then use the authoritative offer-row path until the bounded refresh publishes a complete replacement, so they never use partially updated summaries.
+
+The performance acceptance workload is a private synthetic or read-only-derived catalog with at least 100,000 projected offers and one Istanbul family comparable to the Eligasht (~36,000 rows) and Alibaba families. Warm and cold representative searches must finish below 1 second, and a 20-row date-first or hotel-first option page on the largest card must finish below 300 ms. Measurements report catalog rows, card size, payload bytes, wall time, CPU and peak RSS. Accommodation facts remain materialized to avoid bundle reads, page size stays 20 and serialized responses stay under 256 KiB. The old detail fields remain during migration so existing callers continue to work.
 
 ## Risks / Trade-offs
 
-- **Large cards can still have tens of thousands of offers** → query one indexed card, paginate 20 rows, cap response size, and measure the largest Istanbul card.
+- **Large cards can still have tens of thousands of offers** → query the indexed option table, paginate in SQL, cap response size, and measure both a ~36,000-row Istanbul card and the complete 100,000-offer catalog.
 - **A product may contain choices that are not truly alternatives** → fixed tours use their existing product identity; cross-product grouping remains opt-in through source-owned family metadata and never crosses stay length.
 - **The cheapest comparable row can hide mixed-currency choices** → show the comparable “from” amount only when eligible and preserve every selected offer's original currency parts.
 - **Hash state can become stale after refresh** → validate selected values against the current options response and clear only incompatible selections.
@@ -79,7 +86,7 @@ SQL uses the existing eligibility predicate and indexed `card_id`, date and valu
 
 ## Migration Plan
 
-1. Land writer, reader, API and frontend together with projection `offer-search-12`.
+1. Land writer, reader, API and frontend together with projection `offer-search-13`.
 2. Rebuild only the private preview catalog and validate integrity.
 3. Run focused/baseline tests and attached-CDP preview checks.
 4. Keep both OpenSpec changes active and stop before merge/deployment.

@@ -44,3 +44,25 @@ The periodic agency refresh SHALL collect and normalize every source fact expose
 #### Scenario: Cached fact is unavailable
 - **WHEN** the latest periodic refresh did not capture a requested relationship
 - **THEN** the app reports it as unknown or unsupported and links to the public source instead of fetching it interactively
+
+### Requirement: Large-catalog card and option projection
+The catalog SHALL materialize versioned per-card aggregates and indexed offer/departure/accommodation relationships during offline projection so interactive search and option paging remain bounded as enabled agencies exceed 100,000 offers.
+
+#### Scenario: Hundred-thousand-offer interaction budget
+- **GIVEN** a representative projection with at least 100,000 current offers and a card with at least 36,000 option rows
+- **WHEN** representative card searches and 20-row option pages are measured locally against the saved catalog
+- **THEN** each search SHALL complete in under 1 second
+- **AND** each option page SHALL complete in under 300 milliseconds
+- **AND** the measurement SHALL report row counts, workload, response bytes, CPU, wall time and peak RSS
+
+#### Scenario: Atomic aggregate publication
+- **WHEN** the offline projection rebuild completes after the periodic agency refresh
+- **THEN** its evidence rows, card aggregates and indexed option relationships SHALL become readable together
+- **AND** an incremental product save SHALL mark materialized aggregates dirty
+- **AND** while dirty, readers SHALL use authoritative offer rows instead of partially updated summaries
+- **AND** a reader SHALL reject an incompatible projection rather than serve mismatched facts
+
+#### Scenario: Relationship fidelity survives materialization
+- **WHEN** a card contains multiple dates, accommodations, rooms, flights or price rows
+- **THEN** every option relationship SHALL remain traceable to one complete normalized offer and its owned departure
+- **AND** precomputation SHALL NOT combine facts from different offers or stay lengths
