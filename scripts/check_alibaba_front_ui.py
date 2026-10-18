@@ -66,7 +66,7 @@ async def run(url,out):
                     assert ('علی‌بابا' in package_text and 'کیش' in package_text and
                         re.search(r'[۱-۹][۰-۹]*\s+تاریخ',package_text) and
                         re.search(r'[۱-۹][۰-۹]*\s+هتل',package_text) and
-                        'گزینه مطابق فیلتر شما' in package_text),package_text
+                        'گزینه مطابق فیلتر شما' not in package_text and '۰ ستاره' not in package_text),package_text
                     hotel_count=int(''.join('0123456789'['۰۱۲۳۴۵۶۷۸۹'.index(c)] if c in '۰۱۲۳۴۵۶۷۸۹' else c for c in re.search(r'([۱-۹][۰-۹]*)\s+هتل',package_text).group(1)))
                     assert hotel_count>=70,hotel_count
                     await shot('isfahan-kish-card-390-'+theme,package)
@@ -81,6 +81,17 @@ async def run(url,out):
                     await page.locator('#tour-detail .option-browser').wait_for()
                     await page.locator('#tour-detail .option-date').first.wait_for(timeout=30000)
                     await page.locator('#tour-detail .option-hotel').first.wait_for(timeout=30000)
+                    layout=await page.evaluate("""() => { const d=document.querySelector('#tour-dialog'); return {
+                      viewport:innerWidth, pageWidth:document.documentElement.scrollWidth,
+                      dialogWidth:d.getBoundingClientRect().width, dialogScrollWidth:d.scrollWidth,
+                      locked:document.documentElement.classList.contains('tour-dialog-open') && getComputedStyle(document.body).overflow==='hidden'} }""")
+                    assert layout['pageWidth']<=layout['viewport'] and layout['dialogWidth']<=layout['viewport'] and layout['dialogScrollWidth']<=layout['dialogWidth']+1,layout
+                    assert layout['locked'],layout
+                    hotel_text=' '.join(await page.locator('#tour-detail .option-hotel').all_text_contents())
+                    assert '، RO' not in hotel_text and ' ۰ ستاره' not in hotel_text,hotel_text
+                    transport=page.locator('#tour-detail .detail-section').filter(has_text='رفت و برگشت')
+                    if await transport.count():
+                        assert (await transport.inner_text()).strip()!='رفت و برگشت'
                     assert 'قیمت فقط برای جستجوی ۲ بزرگسال اعلام شده' in await page.locator('#tour-detail .party-calculator').inner_text()
                     assert await page.locator('#tour-detail .cached-confirmation').count()==1
                     assert await page.locator('#tour-detail a',has_text='مشاهده و رزرو در سایت آژانس').count()>=1
@@ -89,7 +100,7 @@ async def run(url,out):
                     assert date_options>=2 and 1<=hotel_options<=20,(date_options,hotel_options)
                     assert await page.locator('#tour-detail .option-more').is_visible()
                     await shot('option-date-strip-390-'+theme)
-                    await shot('option-hotel-list-390-'+theme,page.locator('#tour-detail .option-browser'))
+                    await shot('option-hotel-list-390-'+theme)
                     next_date=page.locator('#tour-detail .option-date').nth(1)
                     next_date_text=await next_date.inner_text()
                     await next_date.click()
@@ -210,7 +221,9 @@ async def run(url,out):
                 await narrow.locator('.card-open').click()
                 await page.locator('#tour-detail .option-date').first.wait_for(timeout=30000)
                 await page.locator('#tour-detail .option-hotel').first.wait_for(timeout=30000)
-                assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                assert await page.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
+                  document.querySelector('#tour-dialog').scrollWidth<=document.querySelector('#tour-dialog').getBoundingClientRect().width+1 &&
+                  document.documentElement.classList.contains('tour-dialog-open')""")
                 await shot('option-hotel-list-320-light')
 
                 assert statuses and all(item['status']==200 for item in statuses),statuses

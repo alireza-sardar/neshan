@@ -52,3 +52,11 @@
 .calendar-day:disabled{opacity:.35;cursor:not-allowed}
 .price-components,.summary-price{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 .25em;direction:rtl;unicode-bidi:isolate}.price-components bdi{white-space:nowrap;unicode-bidi:isolate}.price-plus{direction:ltr}
 .booking-confirmation{display:block;flex-basis:100%;font-size:13px;line-height:1.6;color:var(--muted);direction:rtl;unicode-bidi:isolate}
+html.tour-dialog-open,html.tour-dialog-open body{overflow:hidden;overscroll-behavior:none}
+#tour-dialog[open]{box-sizing:border-box;overflow-x:hidden}
+#tour-detail,.selected-option-content,.option-browser-host,.option-browser,.option-heading,.option-local-filters,.option-hotel-list,.option-hotel,.option-hotel>*{box-sizing:border-box;min-width:0;max-width:100%}
+.option-browser-host,.option-browser,.option-hotel-list,.selected-option-content{overflow-x:hidden}
+.option-hotel span,.option-hotel strong,.option-hotel-price,.detail-item bdi{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+.option-sticky-price{display:grid;gap:2px;line-height:1.35;min-width:0}.option-sticky-price strong{font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.option-sticky-price small{font-size:11px;color:var(--muted)}.option-sticky a{flex:0 0 154px;width:154px}
+@media(max-width:600px){#tour-dialog[open]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border-inline:0}#tour-detail{padding-inline:12px}.tour-dialog-header{padding-inline:12px}.option-browser{margin-inline:0;padding-inline:10px}.option-dates,.option-months{max-width:100%;min-width:0}.option-sticky{margin-inline:-4px}.option-sticky a{flex-basis:146px;width:146px;padding-inline:8px}}
+@media(max-width:360px){.option-sticky{align-items:center;flex-direction:row}.option-sticky a{width:138px;flex-basis:138px}.option-sticky-price strong{font-size:14px}}

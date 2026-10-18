@@ -47,3 +47,11 @@
 - [x] 7.3 Route common search summaries and option-axis paging through the materialized tables without changing filter, relationship, freshness or agency-fair semantics.
 - [x] 7.4 Add migration, query-plan and semantic regression tests, then benchmark at least 100,000 offers against search <1 s and option page <300 ms.
 - [x] 7.5 Run focused and baseline tests plus strict validation, commit on `alibaba-crawler`, and keep the change active without merge or deployment.
+
+## 8. Controller option-card polish
+
+- [x] 8.1 Constrain and lock the mobile detail sheet, remove horizontal overflow, and make viewport screenshots deterministic at 320/390 pixels.
+- [x] 8.2 Split date/hotel summary chips, omit zero-star ranges and redundant duration/matched-option copy.
+- [x] 8.3 Localize board codes, suppress empty transport sections, and compact the sticky price/CTA layout.
+- [x] 8.4 Add shared UI regression tests and refresh the required light/dark parked-CDP captures.
+- [x] 8.5 Re-run the projection benchmark, explain the fair-ranking mix, run focused/baseline validation, and commit without merge or deployment.
