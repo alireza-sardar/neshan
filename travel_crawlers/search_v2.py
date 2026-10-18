@@ -951,24 +951,40 @@ class UnifiedTours:
                                 ROW_NUMBER() OVER(PARTITION BY x.kind,x.start,x.end
                                     ORDER BY x.price_sort IS NULL,x.price_sort,x.result_id) position
                             FROM offer_search_options x WHERE {' AND '.join(date_where)})
-                        SELECT kind,start,end,option_count,price_irr AS price_min_irr FROM scoped
+                        SELECT kind,start,end,option_count,price_irr AS price_min_irr,result_id FROM scoped
                         WHERE position=1 ORDER BY start,end''',date_args).fetchall()
                 else:
-                    date_rows=db.execute('''SELECT kind,start,NULLIF(end,'') AS end,option_count,price_irr AS price_min_irr
+                    date_rows=db.execute('''SELECT kind,start,NULLIF(end,'') AS end,option_count,price_irr AS price_min_irr,result_id
                         FROM offer_search_option_dates WHERE agency_id=? AND family_id=? ORDER BY start,end''',
                         (selected['agency_id'],selected['family_id'])).fetchall()
             else:
                 date_conditions=['(d.valid_until IS NULL OR d.valid_until>?)','d.start IS NOT NULL'];date_args=[now]
                 if filters.direction=='hotel_first' and filters.accommodation_key:
                     date_conditions.append('r.accommodation_key=?');date_args.append(filters.accommodation_key)
-                date_rows=db.execute(f'''SELECT d.kind,d.start,d.end,COUNT(DISTINCT r.result_id) option_count,
-                        MIN(r.price_irr COLLATE DECIMAL) price_min_irr
-                    FROM ({card_sql}) r JOIN offer_search_dates d ON d.result_id=r.result_id
-                    WHERE {' AND '.join(date_conditions)} GROUP BY d.kind,d.start,d.end ORDER BY d.start,d.end''',
+                date_rows=db.execute(f'''WITH distinct_options AS (
+                        SELECT DISTINCT d.kind,d.start,d.end,r.result_id,r.price_irr,r.price_sort
+                        FROM ({card_sql}) r JOIN offer_search_dates d ON d.result_id=r.result_id
+                        WHERE {' AND '.join(date_conditions)}
+                    ), ranked AS (
+                        SELECT distinct_options.*,
+                            COUNT(*) OVER(PARTITION BY kind,start,end) option_count,
+                            ROW_NUMBER() OVER(PARTITION BY kind,start,end
+                                ORDER BY price_sort IS NULL,price_sort,result_id) position
+                        FROM distinct_options)
+                    SELECT kind,start,end,option_count,price_irr AS price_min_irr,result_id
+                    FROM ranked WHERE position=1 ORDER BY start,end''',
                     card_args+date_args).fetchall()
             from travel_crawlers.search_projection import jalali
+            representative_ids=[r['result_id'] for r in date_rows]
+            representative_prices={}
+            if representative_ids:
+                marks=','.join('?' for _ in representative_ids)
+                for row in db.execute(f'SELECT result_id,payload_json FROM offer_search WHERE result_id IN ({marks})',
+                                      representative_ids):
+                    representative_prices[row['result_id']]=json.loads(row['payload_json']).get('price')
             dates=[dict(kind=r['kind'],start=r['start'],end=r['end'],start_jalali=jalali(r['start']),
-                        option_count=r['option_count'],price_min_irr=r['price_min_irr']) for r in date_rows]
+                        option_count=r['option_count'],price_min_irr=r['price_min_irr'],
+                        price=representative_prices.get(r['result_id'])) for r in date_rows]
             option_date=filters.option_date
             if not option_date and filters.direction=='date_first':
                 option_date=next((d['start'] for d in dates),None)

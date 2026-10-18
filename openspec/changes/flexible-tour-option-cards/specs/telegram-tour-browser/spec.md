@@ -153,6 +153,12 @@ Offer cards SHALL identify agency, trip kind, ordered route or meeting point, da
 - **WHEN** the selected option bar is shown on a narrow viewport
 - **THEN** its price and price-kind use a compact two-line block while the source CTA retains a stable usable width
 
+#### Scenario: Date-axis labels and scrolling
+- **WHEN** the option browser shows month and departure choices
+- **THEN** the current Jalali year is omitted from month chips and any other year uses ungrouped Persian digits
+- **AND** each date with an evidenced display price shows its compact minimum indicative/from amount instead of quote-required copy
+- **AND** the dialog is the only vertical scroll area while date and month strips may scroll horizontally
+
 #### Scenario: Multi-line daily description
 - **WHEN** a detail response provides newline-separated evidenced daily fragments
 - **THEN** the detail shows those fragments on separate lines in their original order
