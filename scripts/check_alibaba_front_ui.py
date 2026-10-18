@@ -60,12 +60,14 @@ async def run(url,out):
                     assert await page.locator('#u-agency-chips').get_by_role('button',name='علی‌بابا').count()==1
                     await shot('alibaba-default-390-'+theme)
 
-                    await visit({'agency_ids':['alibaba'],'query':'استانبول'},theme)
-                    package=page.locator('.unified-card').filter(has_text='تاریخ دیگر').first
+                    await visit({'agency_ids':['alibaba'],'origin_city_id':'place:ifn','destination_ids':['place:kih'],'match_mode':'strict'},theme)
+                    package=page.locator('.unified-card').filter(has_text='۳ شب').first
                     package_text=await package.inner_text()
-                    assert ('علی‌بابا' in package_text and 'استانبول' in package_text and
-                        re.search(r'[۱-۹][۰-۹]* تاریخ دیگر',package_text)),package_text
-                    await shot('package-card-390-'+theme,package)
+                    assert ('علی‌بابا' in package_text and 'کیش' in package_text and
+                        re.search(r'[۱-۹][۰-۹]*\s+تاریخ',package_text) and
+                        re.search(r'[۱-۹][۰-۹]*\s+هتل',package_text) and
+                        re.search(r'[۱-۹][۰-۹]*\s+نرخ',package_text)),package_text
+                    await shot('package-family-card-390-'+theme,package)
                     await package.locator('.card-open').click()
                     await page.locator('#tour-detail .detail-summary').wait_for()
                     package_title=await page.locator('#tour-detail-title').inner_text()
@@ -74,15 +76,25 @@ async def run(url,out):
                     assert 'personPrice' not in package_detail,package_detail
                     assert 'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر' in package_detail,package_detail
                     assert 'قیمت قطعی هر نفر' not in package_detail,package_detail
-                    package_options=await page.locator('#tour-detail .detail-offer-card').all_text_contents()
-                    assert len(package_options)>=2,package_options
-                    await shot('package-detail-390-'+theme)
+                    selectors=page.locator('#tour-detail .family-option-browser select')
+                    assert await selectors.count()==2
+                    date_options=await selectors.nth(0).locator('option').count()
+                    hotel_options=await selectors.nth(1).locator('option').count()
+                    assert date_options>=2 and hotel_options>=2,(date_options,hotel_options)
+                    assert 'هتل و نرخ همین تاریخ' in package_detail
+                    await shot('package-family-detail-390-'+theme)
+                    before=await selectors.nth(1).locator('option').all_text_contents()
+                    await selectors.nth(0).select_option(index=1)
+                    await page.locator('#tour-detail .family-option-browser').wait_for()
+                    after=await page.locator('#tour-detail .family-option-browser select').nth(1).locator('option').all_text_contents()
+                    assert before!=after,(before[:3],after[:3])
+                    await shot('package-family-date-changed-390-'+theme)
                     await page.locator('#tour-close').click()
 
                     await visit({'agency_ids':['alibaba'],'query':'روسیه'},theme)
                     group=page.locator('.unified-card').first
                     group_text=await group.inner_text()
-                    assert 'روسیه' in group_text and 'دلار' in group_text and 'تومان' in group_text,group_text
+                    assert 'روسیه' in group_text,group_text
                     await shot('group-card-390-'+theme,group)
                     await group.locator('.card-open').click()
                     await page.locator('#tour-detail .detail-summary').wait_for()

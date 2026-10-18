@@ -84,6 +84,30 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([r['offer_id'] for r in detail['offers']],[o.id])
         self.assertEqual(detail['product']['origin_options'][0]['city'],'تبریز')
 
+    async def test_family_filters_one_offer_and_detail_narrows_date_hotel_price(self):
+        first=self.a
+        second=item('family-second')
+        for bundle,title in ((first,'تور تهران به دبی · ۴ شب'),(second,'تور تهران به دبی · ۴ شب')):
+            bundle.product.extra_attributes.update(card_family_id='family:thr:dxb:4',card_family_title=title,
+                card_family_axes=['date','hotel','price'])
+        first.departures[0].start.iso_date='2099-01-01';first.hotels[0].name='هتل پنج';first.hotels[0].star_rating=5
+        second.departures[0].start.iso_date='2099-01-02';second.hotels[0].name='هتل سه';second.hotels[0].star_rating=3
+        second.offers[0].price_lines[0].components[0].amount_decimal='20000000'
+        self.catalog.save_bundle(first);self.catalog.save_bundle(second)
+        result=await self.search(agency_ids=['tahagasht'])
+        self.assertEqual(result['total'],1)
+        self.assertEqual(result['results'][0]['option_summary']['product_count'],2)
+        self.assertEqual(result['results'][0]['option_summary']['date_count'],2)
+        self.assertEqual(result['results'][0]['price']['kind'],'from')
+        self.assertEqual((await self.search(agency_ids=['tahagasht'],date_from='2099-01-02',date_to='2099-01-02',stars_min=5,match_mode='strict'))['total'],0)
+        detail=await self.service.detail(first.product.id,DetailFilters(offer_id=first.offers[0].id,option_date='2099-01-02'))
+        self.assertEqual([d['start'] for d in detail['option_dates']],['2099-01-01','2099-01-02'])
+        self.assertEqual(detail['option_dates'][0]['start_jalali']['month_name'],'دی')
+        self.assertEqual(detail['family_option_total'],1)
+        self.assertEqual(detail['family_options'][0]['tour_id'],second.product.id)
+        self.assertEqual(detail['family_options'][0]['hotel']['name_fa'],'هتل سه')
+        self.assertEqual(detail['family_options'][0]['price']['per_person_irr'],'20000000')
+
     async def test_originless_single_and_multiple_fallback(self):
         self.a.offers[0].origin=None;self.catalog.save_bundle(self.a)
         self.assertEqual((await self.search(origin_city_id='place:thr',match_mode='strict'))['total'],2)

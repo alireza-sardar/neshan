@@ -357,11 +357,12 @@ class AlibabaTests(unittest.TestCase):
         enabled=replace(registry.AGENCIES['alibaba'],tours_enabled=True)
         with patch.dict(registry.AGENCIES,{'alibaba':enabled},clear=True):
             entries=projection_entries(grouped)
-        self.assertEqual(len(entries),1)
-        fact=entries[0][1]
-        self.assertEqual((fact['option_count'],fact['date_count']),(2,2))
-        self.assertEqual(fact['price']['kind'],'from')
-        self.assertEqual(fact['price']['per_person_irr'],'277647000')
+        self.assertEqual(len(entries),2)
+        facts=[entry[1] for entry in entries]
+        self.assertEqual(grouped.product.extra_attributes['card_family_id'],'alibaba:package-family:iran-isfahan:iran-kish_island:4')
+        self.assertEqual(grouped.product.extra_attributes['card_family_axes'],['date','hotel','price'])
+        self.assertEqual({fact['date']['start'] for fact in facts},{'2026-10-22','2026-11-05'})
+        self.assertEqual({fact['price']['per_person_irr'] for fact in facts},{'277647000','300000000'})
 
     def test_detail_price_summary_uses_no_literal_separator(self):
         source=(Path(__file__).parents[1]/'telegram_web/assets/unified-tours.js').read_text()

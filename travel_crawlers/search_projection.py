@@ -9,14 +9,15 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-9'
+VERSION = 'offer-search-10'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+ family_id TEXT NOT NULL,
  agency_id TEXT NOT NULL,qualified INTEGER NOT NULL,checked REAL,valid_until REAL,
  origin_id TEXT,route_complete INTEGER,nights INTEGER,days INTEGER,bucket TEXT,trip_kind TEXT,
  price_irr TEXT,price_sort REAL,price_kind TEXT,stars REAL,availability TEXT,search_text TEXT,
- payload_json TEXT NOT NULL);
+ departure_sort TEXT,payload_json TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS offer_search_current ON offer_search(qualified,agency_id,checked,valid_until);
 CREATE INDEX IF NOT EXISTS offer_search_tour ON offer_search(tour_id);
 CREATE INDEX IF NOT EXISTS offer_search_origin ON offer_search(origin_id);
@@ -273,49 +274,33 @@ def offer_fact(bundle, offer):
 
 
 def projection_entries(bundle):
-    entries=[(offer,*offer_fact(bundle,offer)) for offer in bundle.offers]
-    if bundle.product.extra_attributes.get('search_grouping')!='product_options' or not entries:
-        return entries
-    eligible=[entry for entry in entries if entry[4]['qualified']]
-    pool=eligible or entries
-    def order(entry):
-        price=entry[1]['price'].get('per_person_irr')
-        starts=[row.get('start') or '' for row in entry[3]]
-        return (price is None,Decimal(price) if price is not None else Decimal(0),min(starts,default=''),entry[0].id)
-    representative=min(pool,key=order)
-    offer,fact,_,_,base_extra=representative
-    values={key:set() for key in ('destinations','transport_modes','meal_plans','origin_cities','trip_kinds','duration_buckets','stars')}
-    dates_by_key={};prices=[]
-    for _,other_fact,other_values,other_dates,_ in pool:
-        for key,items in other_values.items():values.setdefault(key,set()).update(items)
-        for row in other_dates:
-            dates_by_key.setdefault((row.get('kind'),row.get('start'),row.get('end')),row)
-        if other_fact['price'].get('per_person_irr') is not None:prices.append(other_fact['price'])
-    dates=sorted(dates_by_key.values(),key=lambda row:(row.get('start') is None,row.get('start') or '',row.get('end') or ''))
-    public_dates=[{k:v for k,v in row.items() if k!='valid_until'} for row in dates]
-    fact={**fact,'dates':public_dates,'date':public_dates[0] if public_dates else fact['date'],
-        'offer_ids':[entry[0].id for entry in pool],'option_count':len(pool),'date_count':len(public_dates)}
-    if prices:
-        cheapest=min(prices,key=lambda value:Decimal(value['per_person_irr']))
-        amounts={value['per_person_irr'] for value in prices}
-        fact['price']={**cheapest,'kind':'from' if len(amounts)>1 else cheapest['kind']}
-    valid=[entry[4]['valid_until'] for entry in pool if entry[4]['valid_until'] is not None]
-    checked=[entry[4]['checked'] for entry in pool if entry[4]['checked'] is not None]
-    extra={**base_extra,'qualified':int(bool(eligible)),
-        'valid_until':max(valid,default=None),'checked':max(checked,default=None)}
-    return [(offer,fact,values,dates,extra)]
+    # Keep each offer row so filters can never combine a date, hotel or price
+    # from different choices. Search groups matching rows into family cards.
+    return [(offer,*offer_fact(bundle,offer)) for offer in bundle.offers]
 
 
 def replace_product(db,bundle):
     if bundle.agency.id not in {spec.slug for spec in registry.tours_agencies()}:return
     db.execute('DELETE FROM offer_search WHERE tour_id=?',(bundle.product.id,))
+    declared_family_id=bundle.product.extra_attributes.get('card_family_id')
+    family_title=bundle.product.extra_attributes.get('card_family_title')
+    family_axes=list(bundle.product.extra_attributes.get('card_family_axes') or [])
     for offer,fact,values,dates,extra in projection_entries(bundle):
+        # Family grouping is opt-in. The offer fallback preserves distinct
+        # choices for providers without a reviewed relationship model.
+        family_id=str(declared_family_id or offer.id)
+        fact['family_id']=family_id
+        if family_title:fact['family_title']=str(family_title)
+        if family_axes:fact['family_axes']=family_axes
         price=fact['price']['per_person_irr']
-        db.execute('INSERT INTO offer_search VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(
-            offer.id,bundle.product.id,bundle.agency.id,extra['qualified'],extra['checked'],extra['valid_until'],
+        departure_sort=min((d['start'] for d in dates if d['kind'] in ('fixed','window') and d['start']),default=None)
+        db.execute('''INSERT INTO offer_search(result_id,tour_id,family_id,agency_id,qualified,checked,valid_until,
+            origin_id,route_complete,nights,days,bucket,trip_kind,price_irr,price_sort,price_kind,stars,
+            availability,search_text,departure_sort,payload_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
+            offer.id,bundle.product.id,family_id,bundle.agency.id,extra['qualified'],extra['checked'],extra['valid_until'],
             extra['origin_id'],extra['route_complete'],fact['duration']['nights'],fact['duration']['days'],fact['duration']['bucket'],
             fact['trip_kind'],price,float(price) if price is not None else None,fact['price']['kind'],extra['stars'],
-            fact['availability']['status'],extra['search_text'],json.dumps(fact,ensure_ascii=False,separators=(',',':'))))
+            fact['availability']['status'],extra['search_text'],departure_sort,json.dumps(fact,ensure_ascii=False,separators=(',',':'))))
         db.executemany('INSERT INTO offer_search_values VALUES(?,?,?)',((offer.id,facet,str(v)) for facet,vals in values.items() for v in set(vals)))
         db.executemany('INSERT INTO offer_search_dates VALUES(?,?,?,?,?,?)',((offer.id,i,d['kind'],d['start'],d['end'],d['valid_until']) for i,d in enumerate(dates)))
     db.execute("INSERT INTO catalog_meta VALUES('search_revision','1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1")
@@ -326,6 +311,17 @@ def rebuild(catalog):
     count=0
     previous=catalog.db.execute("SELECT value FROM catalog_meta WHERE key='search_projection_version'").fetchone()
     incompatible=not previous or previous[0]!=VERSION
+    columns={row[1] for row in catalog.db.execute('PRAGMA table_info(offer_search)')}
+    if 'family_id' not in columns:
+        with catalog.db:
+            catalog.db.execute('ALTER TABLE offer_search ADD COLUMN family_id TEXT')
+            catalog.db.execute('UPDATE offer_search SET family_id=tour_id WHERE family_id IS NULL')
+    if 'departure_sort' not in columns:
+        with catalog.db:
+            catalog.db.execute('ALTER TABLE offer_search ADD COLUMN departure_sort TEXT')
+    with catalog.db:
+        catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family ON offer_search(agency_id,family_id)')
+        catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family_order ON offer_search(agency_id,family_id,checked DESC,departure_sort)')
     # One bundle retained at a time; each agency commits independently. A failed
     # agency keeps its previous projection and cannot roll back another agency.
     for agency in (spec.slug for spec in registry.tours_agencies()):

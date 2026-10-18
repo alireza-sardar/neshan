@@ -332,7 +332,10 @@ def _package(raw,now):
         listing_checked_at=raw.observed_at,current_listing_urls=[raw.reference.source_url] if current else [],
         images=[{'url':hotel['imageURL']}] if hotel.get('imageURL') else [],
         extra_attributes={'qualification':reasons,'source_family':'dated_hotel_package',
-            'search_grouping':'product_options'},**common)
+            'search_grouping':'product_options',
+            'card_family_id':'alibaba:package-family:'+':'.join((search['origin_slug'],search['destination_slug'],str(nights))),
+            'card_family_title':f'تور {_place_name(search["origin_name"])} به {_place_name(search["destination_name"])} · {nights} شب',
+            'card_family_axes':['date','hotel','price']},**common)
     hotel_entity=Hotel(id=hid,source_hotel_id=str(hotel['id']),name=hotel['name'],
         names_by_language={'en':hotel['englishName']} if hotel.get('englishName') else {},
         location=Location(name=hotel.get('city'),city=hotel.get('city'),address=hotel.get('address')),

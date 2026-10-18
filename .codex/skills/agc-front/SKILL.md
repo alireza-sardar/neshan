@@ -16,7 +16,8 @@ Read [unified search](../../../docs/UNIFIED_TOURS_SEARCH.md) and the [agency fra
 Trace the current [projection](../../../travel_crawlers/search_projection.py), [v2 reader](../../../travel_crawlers/search_v2.py), [places](../../../travel_crawlers/core/places.py), [catalog save path](../../../travel_crawlers/catalog.py) and [registry](../../../travel_crawlers/registry.py). Current code
 and specs win over this checklist.
 
-The UI consumes **one result per owned offer**: origin city and separate verbatim meeting point; every evidenced
+The projection retains **one row per owned offer**, while search may return one compact card per source-owned
+travel family after every active filter has matched the same offer row: origin city and separate verbatim meeting point; every evidenced
 stop in order and place resolution; `date.kind` (`fixed`, `window`, `on_request`, `unknown`);
 nights/days/flexible and duration bucket; trip kind; comparable adult per-person IRR amount apart from price
 kind/basis/original currency; availability status/checked time; `capabilities`; offer-owned `quote_inputs`; and
@@ -35,8 +36,8 @@ Check the route registrations in [telegram_app.py](../../../telegram_app.py) and
 | `GET /api/me` | Authenticated bootstrap, CSRF and `features.tours_v2_enabled`. V2 requires authenticated + Tours enabled + this flag true; false/absent and guests use the existing v1 path. |
 | `GET /api/tours/v2/meta` | `agencies[]`, names/capabilities/counts/freshness, aggregate facets and warnings. |
 | `GET /api/tours/v2/places?q=…&limit=…` | **Object** `{items, catalog_version}`, not a bare array. Items include `id`, `kind`, reviewed `name_fa`, Persian/null `parent_name_fa` and `count`; `include_empty=1` is explicit. |
-| `POST /api/tours/v2/search` | Filter body, offer-level `results`, `total`, `next_cursor`, `agency_counts`, `facets`, `applied`, `warnings`, `catalog_version`. IRR price bounds stay decimal strings; cursor is opaque and request/version-bound. |
-| `POST /api/tours/v2/{tour_id}` | Detail plus current `offers[]` and offer-owned `quote_inputs`; body may include `offer_id` and the active filter context. Consolidated choices retain their offer IDs. |
+| `POST /api/tours/v2/search` | Filter body, family-level `results`, `option_summary`, `total`, `next_cursor`, `agency_counts`, `facets`, `applied`, `warnings`, `catalog_version`. Filters still match one indexed offer before grouping. IRR price bounds stay decimal strings; cursor is opaque and request/version-bound. |
+| `POST /api/tours/v2/{tour_id}` | Detail plus current `offers[]`, offer-owned `quote_inputs`, and optional family `option_dates`/date-compatible `family_options`; body may include `offer_id`, ISO `option_date` and the active filter context. Consolidated choices retain their offer IDs. |
 | `POST /api/tours/{id}/quote` | Existing capability-gated instant quote. Use selected-offer defaults, a complete allowed source origin, ISO dates and party/room allocation; returned live hotel/flight IDs own subsequent selections. |
 
 Tour GETs require the session; protected POSTs also require same-origin and `X-CSRF-Token`. Preserve v1
@@ -127,6 +128,16 @@ A new agency must not add work to this boot path.
   prices, keep mixed-currency extras separate, omit unavailable amounts and unknown hotel facts, and retain
   readable RTL labels and digits. Compare offer counts and identities at each layer; do not merge alternatives
   just because tour/date match. Include single-option and no-hotel cases. A product count is not an offer count.
+- When a source publishes many related date + hotel + rate combinations, keep each normalized product/offer
+  bounded and lossless, then expose a stable source-owned `card_family_id`, a neutral `card_family_title`, and
+  explicit `card_family_axes` such as `date`, `hotel`, `price`. Never create a giant normalized product merely
+  for display. Search must apply every active predicate to one offer before grouping by agency + family. The
+  compact card reports option counts; detail first selects a date, returns only hotels/rates compatible with
+  that date, and then loads the selected product for full owned facts. Different stay lengths remain separate
+  families unless the source itself defines them as one choice set. Providers without explicit family metadata
+  keep offer identities so the shared UI cannot merge choices whose equivalence has not been established.
+  Test that no date, hotel, stars, meal or price can be borrowed across offers, and keep runtime UI code free of
+  agency branches.
 - Increment `search_projection.VERSION` when facts or place resolution change, landing writer and reader
   together. Backfill offline with [rebuild_tour_search.py](../../../scripts/rebuild_tour_search.py); never on a request. Incompatible projections yield 503
   `projection_rebuild_needed`. Check the stored version before HTTP/benchmark checks; report a mismatch rather
@@ -144,8 +155,9 @@ A new agency must not add work to this boot path.
 - Keep meeting points separate from route nodes; never render empty arrows or a stop identical to the meeting
   point. Display unknown dates as «تاریخ نامشخص» with «؟ تاریخ», not on-request dates. Unknown transport/filtered
   availability use compact unknown chips. A zero-night one-day trip reads «یک‌روزه», never «۰ شب». Group cards
-  only within agency + tour when their displayed origin/price/hotel facts agree; date variants remain selectable,
-  while genuinely different offers stay separate. Detail radio cards for fewer than eight choices retain full
+  only within agency + source-owned family; providers without explicit family metadata fall back to the product.
+  Date variants remain selectable, while genuinely different offers stay separate unless the family contract
+  exposes their exact dependent relationship. Detail radio cards for fewer than eight choices retain full
   price-kind labels; consolidate identical choices with an explanatory note and preserve backend offer IDs.
 - Compact only consecutive repeated display names in the route summary; expanded stops and grouping data retain
   the complete source order and nonconsecutive returns. Suppress an on-request badge only when its confirmation
