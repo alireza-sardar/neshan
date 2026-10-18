@@ -81,7 +81,7 @@ def planned_windows(today=None, shard=None):
 class EligashtCrawler(BaseTravelCrawler):
     normalizer_version = VERSION
 
-    def __init__(self, *, db=None, archive_db=None, max_requests=650, seconds=1200,
+    def __init__(self, *, db=None, archive_db=None, max_requests=1800, seconds=1800,
                  delay=.9, force_refresh=False, shard=None, today=None):
         if db and archive_db:
             raise ValueError('Specify db or archive_db, not both')
@@ -177,18 +177,41 @@ class EligashtCrawler(BaseTravelCrawler):
         manifest={**result,'hotels':{**hotels,'items':[],'pagination':{**pagination,'pageCount':pages,'totalCount':total}},'streamed_pages':pages,'room_expansions':0}
         return {**data,'result':manifest,'capture_generation':generation},('positive' if total else 'empty'),None
 
+    def _window_hotels(self, key, start, limit, total):
+        """Yield a rotating bounded slice without materializing paginated rows."""
+        if not total or not limit:
+            return
+        def rows():
+            for page in self._store().page_payloads(key):
+                yield from (((page.get('result') or {}).get('hotels') or {}).get('items') or [])
+        emitted=0
+        for lower, upper in ((start, total), (0, start)):
+            if emitted >= limit:
+                break
+            for index, hotel in enumerate(rows()):
+                if index < lower or index >= upper:
+                    continue
+                yield hotel
+                emitted += 1
+                if emitted >= limit:
+                    break
+
+    @staticmethod
+    def _phase_delta(before, after):
+        return {'requests': after['requests']-before['requests'],
+                'response_bytes': after['response_bytes']-before['response_bytes'],
+                'elapsed_seconds': round(after['elapsed_seconds']-before['elapsed_seconds'],3)}
+
     async def _expand_rooms(self, key, query, data, remaining):
         """Add cached room choices without changing the promoted base search."""
         result=data.get('result') or {}; search_key=((result.get('search') or {}).get('searchKey'))
         flight_ids=self._flight_ids(result)
         if not search_key or not all(flight_ids): return 0
-        hotels=[]
-        for page in self._store().page_payloads(key):
-            hotels.extend(((page.get('result') or {}).get('hotels') or {}).get('items') or [])
-        if not hotels: return 0
-        cursor=self._store().room_cursor(key)%len(hotels); limit=min(MAX_ROOM_EXPANSIONS_PER_WINDOW,remaining,len(hotels)); added=0
-        for offset in range(limit):
-            hotel=hotels[(cursor+offset)%len(hotels)]; hid=hotel.get('id')
+        total=int((((result.get('hotels') or {}).get('pagination') or {}).get('totalCount') or 0))
+        if not total: return 0
+        cursor=self._store().room_cursor(key)%total; limit=min(MAX_ROOM_EXPANSIONS_PER_WINDOW,remaining,total); added=0
+        for hotel in self._window_hotels(key,cursor,limit,total):
+            hid=hotel.get('id')
             if not hid: continue
             # Existing fresh expansion is reused; the cursor still advances fairly.
             if self._store().room_expansion(key,search_key,flight_ids,hid,datetime.now(timezone.utc)): continue
@@ -201,14 +224,12 @@ class EligashtCrawler(BaseTravelCrawler):
         result=data.get('result') or {}; search_key=((result.get('search') or {}).get('searchKey'))
         flight_ids=self._flight_ids(result)
         if not search_key or not all(flight_ids): return 0
-        hotels=[]
-        for page in self._store().page_payloads(key):
-            hotels.extend(((page.get('result') or {}).get('hotels') or {}).get('items') or [])
-        if not hotels: return 0
-        cursor=self._store().flight_cursor(key)%len(hotels)
-        limit=min(MAX_FLIGHT_EXPANSIONS_PER_WINDOW, remaining, len(hotels)); added=0
-        for offset in range(limit):
-            hotel=hotels[(cursor+offset)%len(hotels)]; room=hotel.get('room') or {}
+        total=int((((result.get('hotels') or {}).get('pagination') or {}).get('totalCount') or 0))
+        if not total: return 0
+        cursor=self._store().flight_cursor(key)%total
+        limit=min(MAX_FLIGHT_EXPANSIONS_PER_WINDOW, remaining, total); added=0
+        for hotel in self._window_hotels(key,cursor,limit,total):
+            room=hotel.get('room') or {}
             hotel_id=str(hotel.get('id') or '')
             # CDP proved the source get-tour-price/search-flights offerId equals
             # the search row's default roomId.  Do not use a hotel id here.
@@ -226,47 +247,71 @@ class EligashtCrawler(BaseTravelCrawler):
         self.archive_only = scope.archive_only
         if scope.archive_only:
             return
-        shard = self.shard
-        if shard is None:
-            # A six-hour refresh run owns one deterministic quarter of the scope.
-            shard = (datetime.now(timezone.utc).hour // 6) % SHARDS
+        shard=self.shard if self.shard is not None else (datetime.now(timezone.utc).hour // 6) % SHARDS
         if not 0 <= shard < SHARDS:
             raise ValueError('invalid_eligasht_refresh_shard')
-        room_remaining=MAX_ROOM_EXPANSIONS_PER_RUN
-        flight_remaining=MAX_FLIGHT_EXPANSIONS_PER_RUN
-        for _slug, _assigned, query in planned_windows(self.today, shard):
-            key = window_key(query)
-            if not self.force_refresh and self._store().fresh_terminal(key, datetime.now(timezone.utc)):
-                self.counts['skipped_fresh'] += 1
-                continue
+        planned=planned_windows(self.today, shard)
+        self.counts['phase_metrics']={}
+        base_before=self.client.snapshot(); visited=[]; base_complete=True
+        # Phase A: every due base window and all of its pages.  No optional API
+        # family can consume capacity before source search coverage is known.
+        for _slug, _assigned, query in planned:
+            key=window_key(query)
+            if not self.force_refresh and self._store().fresh_terminal(key,datetime.now(timezone.utc)):
+                self.counts['skipped_fresh'] += 1; visited.append(key); continue
             try:
-                data, status, reason = await self._collect_window(query)
-                self.counts[status] += 1
-                if status == 'positive':
-                    self.counts['finished'] += 1
-                self._store().save(key, query, data, utc(), status, reason, generation=data.get('capture_generation'))
-                if status == 'positive' and room_remaining:
-                    try:
-                        added=await self._expand_rooms(key,query,data,room_remaining)
-                        room_remaining-=added; self.counts['room_expansions']=self.counts.get('room_expansions',0)+added
-                    except Exception as exc:
-                        self.counts['room_expansion_failures']=self.counts.get('room_expansion_failures',0)+1
-                if status == 'positive' and flight_remaining:
-                    try:
-                        added=await self._expand_flights(key,data,flight_remaining)
-                        flight_remaining-=added; self.counts['flight_expansions']=self.counts.get('flight_expansions',0)+added
-                    except Exception as exc:
-                        self.counts['flight_expansion_failures']=self.counts.get('flight_expansion_failures',0)+1
-            except Exception as exc:  # persist every source failure; never erase coverage gaps
-                self.counts['failed'] += 1
-                self._store().save(key, query, None, utc(), 'failed', type(exc).__name__)
-                if isinstance(exc, SourceError) and str(exc) == 'operation_budget_exhausted':
-                    self.budget_exhausted = True
-                    break
-        # The transport can reach its hard cap while an additive layer absorbs
-        # the final exception.  Report that incompleteness explicitly.
-        if self.client.requests >= self.client.max_requests:
+                data,status,reason=await self._collect_window(query)
+                self.counts[status]+=1
+                if status=='positive': self.counts['finished']+=1
+                self._store().save(key,query,data,utc(),status,reason,generation=data.get('capture_generation'))
+                visited.append(key)
+            except Exception as exc:
+                self.counts['failed']+=1
+                self._store().save(key,query,None,utc(),'failed',type(exc).__name__)
+                if isinstance(exc,SourceError) and str(exc)=='operation_budget_exhausted':
+                    self.budget_exhausted=True; base_complete=False; break
+                visited.append(key)
+        self.counts['phase_metrics']['base']=self._phase_delta(base_before,self.client.snapshot())
+        self.counts['base_windows_visited']=len(visited)
+        self.counts['base_windows_planned']=len(planned)
+        if len(visited) != len(planned):
+            base_complete=False
+        if not base_complete:
+            # A partial Phase A is an explicit budget failure: optional
+            # enrichment must never conceal a missing base window.
             self.budget_exhausted = True
+            self.counts['phase_metrics']['enrichment']={'requests':0,'response_bytes':0,'elapsed_seconds':0}
+            return
+        # Phase B: use only the leftover transport capacity, and rotate stored
+        # positive windows. It cannot affect base generation promotion.
+        enrich_before=self.client.snapshot(); room_remaining=MAX_ROOM_EXPANSIONS_PER_RUN; flight_remaining=MAX_FLIGHT_EXPANSIONS_PER_RUN
+        for key in visited:
+            if not (room_remaining or flight_remaining): break
+            row=self._store().db.execute('SELECT query_json,status FROM windows WHERE id=?',(key,)).fetchone()
+            if not row or row['status']!='positive': continue
+            query=json.loads(row['query_json']); data=self._store().window_payload(key)
+            if not data: continue
+            if room_remaining:
+                try:
+                    added=await self._expand_rooms(key,query,data,room_remaining)
+                    room_remaining-=added;self.counts['room_expansions']=self.counts.get('room_expansions',0)+added
+                except SourceError as exc:
+                    if str(exc)=='operation_budget_exhausted': self.budget_exhausted=True;break
+                    self.counts['room_expansion_failures']=self.counts.get('room_expansion_failures',0)+1
+                except Exception:
+                    self.counts['room_expansion_failures']=self.counts.get('room_expansion_failures',0)+1
+            if flight_remaining:
+                try:
+                    added=await self._expand_flights(key,data,flight_remaining)
+                    flight_remaining-=added;self.counts['flight_expansions']=self.counts.get('flight_expansions',0)+added
+                except SourceError as exc:
+                    if str(exc)=='operation_budget_exhausted': self.budget_exhausted=True;break
+                    self.counts['flight_expansion_failures']=self.counts.get('flight_expansion_failures',0)+1
+                except Exception:
+                    self.counts['flight_expansion_failures']=self.counts.get('flight_expansion_failures',0)+1
+        self.counts['phase_metrics']['enrichment']=self._phase_delta(enrich_before,self.client.snapshot())
+        if self.client.requests >= self.client.max_requests:
+            self.budget_exhausted=True
 
     async def discover_tours(self, scope):
         for row in self._store().rows():
@@ -299,7 +344,9 @@ class EligashtCrawler(BaseTravelCrawler):
             payload['room_pages']=self._store().room_expansion_map(key,search_key,self._flight_ids(source_result),datetime.now(timezone.utc))
             payload['flight_pages']=self._store().flight_expansion_map(key,search_key,self._flight_ids(source_result),datetime.now(timezone.utc))
             observation=RawTourObservation(reference=observation.reference,observed_at=observation.observed_at,payload=payload)
-        return self.validate(normalize(observation))
+        # BaseTravelCrawler validates once before persistence; validating here
+        # would clone a large dynamic-package bundle a second time.
+        return normalize(observation)
 
     def coverage(self):
         rows = self._store().coverage() if self.store else {}

@@ -30,3 +30,9 @@
 - [x] 7.1 Promote validated base search generations independently of room enrichment.
 - [x] 7.2 Add rotating additive room cache/cursors and fallback display facts.
 - [x] 7.3 Retain active plus previous complete raw page generations; cache bounded rotating flight alternatives and measure a shard-0 recapture plus offline normalization. (Measured; the ~100 MiB normalizer target remains unmet and is recorded in design.)
+
+
+## 8. Base-first budget and memory regression
+- [x] 8.1 Reserve Phase A for every due search window and pages before any additive room or flight expansion; record phase metrics.
+- [x] 8.2 Remove all-page enrichment materialization and profile one large window; documented the remaining shared validation/persistence memory boundary and smallest safe follow-up.
+- [x] 8.3 Run a fresh shard-0 capture and offline normalize; recorded coverage, offer funnel and phase metrics. The catalog persistence memory target remains a documented shared-contract follow-up.
