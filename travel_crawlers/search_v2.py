@@ -694,11 +694,17 @@ class UnifiedTours:
                     family_scope=' OR '.join('(agency_id=? AND family_id=?)' for _ in family_keys)
                     family_sql='SELECT * FROM ('+sql+') WHERE '+family_scope
                     family_args=args+[value for key in family_keys for value in key]
-                    summaries={(r['agency_id'],r['family_id']):dict(option_count=r['option_count'],matched_option_count=r['option_count'],
+                    card_totals={(r['agency_id'],r['family_id']):r['option_count'] for r in db.execute(
+                        '''SELECT agency_id,family_id,COUNT(*) option_count FROM offer_search
+                           WHERE qualified=1 AND checked<=? AND checked>=? AND
+                             (valid_until IS NULL OR valid_until>?) AND ('''+family_scope+
+                        ') GROUP BY agency_id,family_id',
+                        [now,now-86400,now,*[value for key in family_keys for value in key]])}
+                    summaries={(r['agency_id'],r['family_id']):dict(option_count=card_totals.get((r['agency_id'],r['family_id']),r['option_count']),matched_option_count=r['option_count'],
                         product_count=r['product_count'],hotel_count=r['hotel_count'],stars_min=r['stars_min'],stars_max=r['stars_max'],
                         duration_count=r['duration_count'],price_min_irr=r['price_min_irr'],price_max_irr=r['price_max_irr'])
                         for r in db.execute(f'''SELECT agency_id,family_id,COUNT(*) option_count,COUNT(DISTINCT tour_id) product_count,
-                            COUNT(DISTINCT hotel_key) hotel_count,MIN(stars) stars_min,MAX(stars) stars_max,
+                            COUNT(DISTINCT hotel_key) hotel_count,MIN(NULLIF(stars,0)) stars_min,MAX(NULLIF(stars,0)) stars_max,
                             COUNT(DISTINCT COALESCE(CAST(nights AS TEXT),'?')||':'||COALESCE(CAST(days AS TEXT),'?')) duration_count,
                             MIN(price_irr COLLATE DECIMAL) price_min_irr,MAX(price_irr COLLATE DECIMAL) price_max_irr
                             FROM ({family_sql}) GROUP BY agency_id,family_id''',family_args)}

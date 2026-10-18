@@ -114,6 +114,7 @@
   function persianInputDigits(value){return digit(asciiDigits(value));}
   function jalali(value){const parts=Object.fromEntries(persianParts.formatToParts(fromIso(value)).map(x=>[x.type,Number(x.value)]));if(![parts.year,parts.month,parts.day].every(Number.isInteger))throw RangeError('Jalali date unavailable');return {y:parts.year,m:parts.month,d:parts.day};}
   function jalaliDateLabel(value){const {y,m,d}=jalali(value);return digit(d)+' '+jalaliMonths[m-1]+' '+digit(y);}
+  function jalaliDateRange(min,max,today=new Date().toISOString().slice(0,10)){if(!min||!max)return '';const a=jalali(min),b=jalali(max),current=jalali(today).y,omit=a.y===current&&b.y===current;const one=x=>digit(x.d)+' '+jalaliMonths[x.m-1]+(omit?'':' '+digit(x.y));return one(a)+' تا '+one(b);}
   function jalaliMonthStart(y,m){if(!Number.isInteger(y)||y<1||!Number.isInteger(m)||m<1||m>12)throw RangeError('Invalid Jalali month');let date=new Date(Date.UTC(y+621,2,20+(m-1)*30,12));for(let n=-20;n<=20;n++){const candidate=new Date(date.getTime()+n*86400000),value=iso(candidate);if(!validIso(value))continue;const p=jalali(value);if(p.y===y&&p.m===m&&p.d===1)return value;}throw RangeError('Jalali month unavailable');}
   function jalaliMonth(y,m){const first=jalaliMonthStart(y,m),next=m===12?jalaliMonthStart(y+1,1):jalaliMonthStart(y,m+1);return {first,days:Math.round((fromIso(next)-fromIso(first))/86400000),offset:(fromIso(first).getUTCDay()+1)%7};}
   function jalaliToIso(y,m,d){if(!Number.isInteger(d)||d<1||d>31)throw RangeError('Invalid Jalali date');const first=jalaliMonthStart(y,m),value=iso(new Date(fromIso(first).getTime()+(d-1)*86400000));if(!validIso(value))throw RangeError('Invalid Jalali date');const back=jalali(value);if(back.y!==y||back.m!==m||back.d!==d)throw RangeError('Invalid Jalali date');return value;}
@@ -149,8 +150,10 @@
   }
   function familySummary(result){const value=result?.option_summary||{};return {
     dates:Math.max(0,Number(value.date_count)||0),hotels:Math.max(0,Number(value.hotel_count??value.product_count)||0),
-    options:Math.max(0,Number(value.matched_option_count??value.option_count)||0),durations:Math.max(0,Number(value.duration_count)||0),
+    options:Math.max(0,Number(value.option_count)||0),matchedOptions:Math.max(0,Number(value.matched_option_count??value.option_count)||0),durations:Math.max(0,Number(value.duration_count)||0),
     dateMin:value.date_min||null,dateMax:value.date_max||null,starsMin:value.stars_min,starsMax:value.stars_max};}
+  function boardLabel(value){const raw=String(value||'').trim();if(!raw)return '';const names={RO:'بدون وعدهٔ غذایی',BB:'صبحانه',HB:'صبحانه و یک وعده',FB:'صبحانه، ناهار و شام',AI:'همه‌چیز شامل',UAI:'همه‌چیز شامل ویژه'};for(const [code,label] of Object.entries(names))if(new RegExp('(?:^|[\\s،,])'+code+'(?:$|[\\s،,])','iu').test(raw)||raw.toUpperCase()===code)return label;return raw;}
+  function durationInTitle(title,duration){const nights=duration?.nights;if(nights==null)return false;const normalized=asciiDigits(title||'').replace(/[‌\s]+/gu,' ');return new RegExp('(?:^|[^0-9])'+nights+'\\s*شب(?:$|[^0-9])','u').test(normalized);}
   function optionHash(hash,value={}){const parts=String(hash||'#tours').split('?'),params=new URLSearchParams(parts[1]||'');
     for(const key of ['product','option_date','accommodation','option_direction']){const v=value[key];if(v)params.set(key,v);else params.delete(key);}
     const query=params.toString();return (parts[0]||'#tours')+(query?'?'+query:'');}
@@ -252,7 +255,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,rateLabel,latin,num,decimalText,priceParts,money,extraCostText,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,detailChoiceFacts,familySummary,familyOptionLabel,selectedOfferFacts,distinctDetailChoices,optionHash,optionFromHash,partyTotals,startPartyLine,partyCountChange,amountText,validIso,shiftIso,quoteDateBounds,validQuoteRange,asciiDigits,persianInputDigits,jalali,jalaliDateLabel,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,telegramConfirmation,showAvailabilityBadge,resultAgencyCount,groupOffers,otherDateCount,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,rateLabel,latin,num,decimalText,priceParts,money,extraCostText,priceLabel,dateLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,detailChoiceFacts,familySummary,familyOptionLabel,selectedOfferFacts,distinctDetailChoices,optionHash,optionFromHash,partyTotals,startPartyLine,partyCountChange,amountText,validIso,shiftIso,quoteDateBounds,validQuoteRange,asciiDigits,persianInputDigits,jalali,jalaliDateLabel,jalaliDateRange,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,telegramConfirmation,showAvailabilityBadge,resultAgencyCount,groupOffers,otherDateCount,boardLabel,durationInTitle,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);

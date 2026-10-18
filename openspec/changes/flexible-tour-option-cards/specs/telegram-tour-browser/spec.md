@@ -132,6 +132,26 @@ Offer cards SHALL identify agency, trip kind, ordered route or meeting point, da
 - **WHEN** a detail has a cached price, capacity or unknown fact
 - **THEN** it shows the observation time when available and directs the user to the public source link for confirmation without offering an immediate quote
 
+#### Scenario: Bounded mobile option sheet
+- **WHEN** a progressive option detail opens at a 320 or 390 pixel viewport
+- **THEN** the sheet covers the page, locks background scrolling and has no horizontal overflow
+- **AND** long RTL, Latin and numeric facts wrap within the sheet rather than shifting or clipping it
+
+#### Scenario: Compact option summary
+- **WHEN** a card has multiple dates and accommodations
+- **THEN** it shows separate date and hotel summary chips with complete labels
+- **AND** unrated accommodations do not create a zero-star range
+- **AND** matched-option counts appear only when an active filter narrowed that card
+
+#### Scenario: Human-readable accommodation and transport facts
+- **WHEN** cached accommodation facts contain a known board code or a zero/unknown star value
+- **THEN** the board is shown with its Persian label and zero/unknown stars are omitted
+- **AND** an outbound/return section is omitted when it has no displayable transport fact
+
+#### Scenario: Compact selected-price action
+- **WHEN** the selected option bar is shown on a narrow viewport
+- **THEN** its price and price-kind use a compact two-line block while the source CTA retains a stable usable width
+
 #### Scenario: Multi-line daily description
 - **WHEN** a detail response provides newline-separated evidenced daily fragments
 - **THEN** the detail shows those fragments on separate lines in their original order

@@ -65,9 +65,13 @@ Cards show compact range/count chips and matched-choice count. Detail loads opti
 
 Changing date keeps the accommodation only when the next response reports it as compatible; otherwise the UI clears it and announces the reason. Selecting an offer renders its exact cached transport, room/board, price components, observation time and source CTA. The sticky bottom bar reflects only that selected offer. Product, date, accommodation and direction are stored in the hash while the dialog is open and removed when it closes.
 
+The mobile detail dialog owns the viewport while open: background scrolling is locked, every child may shrink below its intrinsic content width, long mixed-direction values wrap inside the sheet, and the dialog never exceeds the viewport width or height. Card summaries use separate date and accommodation chips. Date ranges omit the year only when both endpoints are in the current Jalali year; star ranges ignore unrated/zero-star stays and name their presence separately. A matched-option count appears only when an active search predicate narrowed that card.
+
+Board codes are display metadata rather than user copy. The shared formatter maps `RO`, `BB`, `HB`, `FB`, `AI` and `UAI` to Persian labels and keeps raw codes in provenance. Zero or unknown stars are omitted. Transport sections render only when at least one direction, operator, service number or departure time is present. The sticky selection bar has a fixed-width CTA and a two-line price block that can shrink and wrap without widening the dialog.
+
 ### Performance and compatibility
 
-Projection `offer-search-13` adds two rebuild-only read models beside the evidence rows:
+Projection `offer-search-14` adds two rebuild-only read models beside the evidence rows:
 
 - `offer_search_cards` contains one row per agency + card with its representative result, precomputed unfiltered date/hotel/stars/price/count summary and freshness bounds. The common no-filter search path ranks and pages this small table instead of grouping every evidence row.
 - `offer_search_options` denormalizes each offer × current departure relationship with the card, accommodation, price, availability and date keys needed by the option browser. `offer_search_option_dates` and `offer_search_option_axes` precompute the contextual date and accommodation groups, including their representative minimum-price row. Composite card/date/accommodation/sort indexes page a selected card without scanning or sorting the whole family in Python.
@@ -86,7 +90,7 @@ The performance acceptance workload is a private synthetic or read-only-derived 
 
 ## Migration Plan
 
-1. Land writer, reader, API and frontend together with projection `offer-search-13`.
+1. Land writer, reader, API and frontend together with projection `offer-search-14`.
 2. Rebuild only the private preview catalog and validate integrity.
 3. Run focused/baseline tests and attached-CDP preview checks.
 4. Keep both OpenSpec changes active and stop before merge/deployment.

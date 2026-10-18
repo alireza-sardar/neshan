@@ -165,8 +165,16 @@ async function main(){
   assert.equal(core.showAvailabilityBadge({availability:{status:'unknown'}}),false);
   assert.equal(core.resultAgencyCount({agency_counts:{one:26,two:0,three:0}}),1);
   assert.equal(core.resultAgencyCount({agency_counts:{one:20,two:4},results:[{}]}),2);
-  assert.deepEqual(core.familySummary({option_summary:{date_count:3,date_min:'2026-10-17',date_max:'2026-10-31',hotel_count:74,product_count:79,matched_option_count:158,duration_count:1,stars_min:2,stars_max:5}}),
-    {dates:3,hotels:74,options:158,durations:1,dateMin:'2026-10-17',dateMax:'2026-10-31',starsMin:2,starsMax:5});
+  assert.deepEqual(core.familySummary({option_summary:{date_count:3,date_min:'2026-10-17',date_max:'2026-10-31',hotel_count:74,product_count:79,option_count:158,matched_option_count:158,duration_count:1,stars_min:2,stars_max:5}}),
+    {dates:3,hotels:74,options:158,matchedOptions:158,durations:1,dateMin:'2026-10-17',dateMax:'2026-10-31',starsMin:2,starsMax:5});
+  assert.deepEqual(core.familySummary({option_summary:{option_count:200,matched_option_count:42}}).matchedOptions,42);
+  assert.equal(core.jalaliDateRange('2026-10-18','2026-11-21','2026-10-18'),'۲۶ مهر تا ۳۰ آبان');
+  assert.equal(core.jalaliDateRange('2027-03-20','2027-03-21','2026-10-18'),'۲۹ اسفند ۱۴۰۵ تا ۱ فروردین ۱۴۰۶');
+  assert.equal(core.boardLabel('RO'),'بدون وعدهٔ غذایی');
+  assert.equal(core.boardLabel('بدون وعده غذایی، RO'),'بدون وعدهٔ غذایی');
+  assert.equal(core.boardLabel('UAI'),'همه‌چیز شامل ویژه');
+  assert.equal(core.durationInTitle('تور تهران به استانبول · ۵ شب',{nights:5}),true);
+  assert.equal(core.durationInTitle('تور تهران به استانبول',{nights:5}),false);
   const optionHash=core.optionHash(core.hashState(core.state({agency_ids:['dalahoo']})),{product:'card:one',option_date:'2026-10-17',accommodation:'hotel:one',option_direction:'hotel_first'});
   assert.deepEqual(core.optionFromHash(optionHash),{product:'card:one',option_date:'2026-10-17',accommodation:'hotel:one',option_direction:'hotel_first'});
   assert.deepEqual(core.fromHash(optionHash).agency_ids,['dalahoo']);
