@@ -3,7 +3,7 @@ from travel_crawlers.catalog import content_hash
 from travel_crawlers.domain import *
 from .adapter import AGENCY as SPEC
 AGENCY=AgencyIdentity(id='eligasht',slug='eligasht',name='Eligasht / الی گشت',website_url=SPEC.origin,names_by_language={'fa':'الی گشت'})
-VERSION='eligasht-normalizer-1'
+VERSION='eligasht-normalizer-2'
 AIRPORTS={'THR':('تهران','IR'),'IKA':('تهران','IR'),'IST':('استانبول','TR'),'AYT':('آنتالیا','TR'),'ANK':('آنکارا','TR'),'DXB':('دبی','AE'),'KIH':('کیش','IR'),'MHD':('مشهد','IR')}
 def loc(code):
  name,country=AIRPORTS.get(code,(code,None));return Location(name=name,city=name,country_code=country,code=code,code_system='IATA')
