@@ -9,17 +9,18 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-10'
+VERSION = 'offer-search-11'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
- family_id TEXT NOT NULL,
+ family_id TEXT NOT NULL,hotel_key TEXT,accommodation_key TEXT,hotel_name_key TEXT,board_key TEXT,
  agency_id TEXT NOT NULL,qualified INTEGER NOT NULL,checked REAL,valid_until REAL,
  origin_id TEXT,route_complete INTEGER,nights INTEGER,days INTEGER,bucket TEXT,trip_kind TEXT,
  price_irr TEXT,price_sort REAL,price_kind TEXT,stars REAL,availability TEXT,search_text TEXT,
  departure_sort TEXT,payload_json TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS offer_search_current ON offer_search(qualified,agency_id,checked,valid_until);
 CREATE INDEX IF NOT EXISTS offer_search_tour ON offer_search(tour_id);
+CREATE INDEX IF NOT EXISTS offer_search_family ON offer_search(agency_id,family_id);
 CREATE INDEX IF NOT EXISTS offer_search_origin ON offer_search(origin_id);
 CREATE INDEX IF NOT EXISTS offer_search_price ON offer_search(price_sort);
 CREATE TABLE IF NOT EXISTS offer_search_values(
@@ -199,6 +200,7 @@ def offer_fact(bundle, offer):
     stay = next((a for a in bundle.accommodation_options if a.id==offer.accommodation_option_id),None)
     stays = stay.stay_items if stay else []
     hotels = [h for s in stays for h in bundle.hotels if h.id==s.hotel_id]
+    selected_transport=next((t for t in bundle.transport_options if t.id==offer.transport_option_id),None)
     modes = sorted({s.mode for t in bundle.transport_options if t.id==offer.transport_option_id for s in t.segments if s.mode not in ('unknown','other')})
     if hasattr(adapter, 'transport_modes'):
         modes = adapter.transport_modes(bundle, offer, modes)
@@ -218,6 +220,18 @@ def offer_fact(bundle, offer):
         if p:return_to = p['id']==origin['id']
     status = offer.availability_status if offer.availability_status in ('available','limited','sold_out','on_request') else 'unknown'
     capabilities = bundle.product.extra_attributes.get('search_configurations')
+    hotel_identity='|'.join(h.source_hotel_id or h.id for h in hotels)
+    hotel_key=(product.id+':hotel:'+hotel_identity) if hotels else None
+    room_labels=list(dict.fromkeys(x for s in stays for room in s.room_options for x in (room.name,room.room_type) if x))
+    board_labels=list(dict.fromkeys(x for s in stays for x in (s.meal_plan_description,s.meal_plan) if x))
+    accommodation_key=(product.id+':accommodation:'+hotel_identity+':'+text_key('|'.join(room_labels+board_labels))) if stay else 'offer:'+offer.id
+    accommodation=dict(key=accommodation_key,hotel_key=hotel_key,
+        name_fa='، '.join(h.name for h in hotels) if hotels else offer.extra_attributes.get('display_label') or 'پیشنهاد سفر',
+        stars=stars,area=next((h.location.address or h.location.region or h.location.city for h in hotels if h.location),None),
+        board='، '.join(board_labels) or None,room='، '.join(room_labels) or None)
+    transport_details=[dict(direction=s.direction,mode=s.mode,operator=s.operator or s.marketing_carrier,
+        service_number=s.service_number,departure_datetime=s.departure_datetime,arrival_datetime=s.arrival_datetime)
+        for s in (selected_transport.segments if selected_transport else [])]
     fact = dict(result_id=offer.id,tour_id=product.id,offer_id=offer.id,
                 agency=dict(id=bundle.agency.id,name_fa=spec.name_fa),
                 title=product.title,image=safe_image(product.images),
@@ -232,8 +246,11 @@ def offer_fact(bundle, offer):
                 duration=dur,transport_modes=modes,
                 hotel=dict(name_fa=hotels[0].name,stars=hotels[0].star_rating) if len(hotels)==1 else None,
                 hotels=[dict(name_fa=h.name,stars=h.star_rating) for h in hotels],
-                meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,price=price,
-                availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None)),
+                accommodation=accommodation,transport_details=transport_details,
+                meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,
+                price={**price,'observed_at':offer.price_observed_at or offer.observed_at},
+                availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None),
+                                  remaining_capacity=offer.capacity),
                 booking=dict(method=offer.booking_method,channel=offer.extra_attributes.get('booking_channel'),
                              requires_confirmation=offer.requires_confirmation),
                 freshness=dict(listing_checked_at=product.listing_checked_at),
@@ -286,18 +303,20 @@ def replace_product(db,bundle):
     family_title=bundle.product.extra_attributes.get('card_family_title')
     family_axes=list(bundle.product.extra_attributes.get('card_family_axes') or [])
     for offer,fact,values,dates,extra in projection_entries(bundle):
-        # Family grouping is opt-in. The offer fallback preserves distinct
-        # choices for providers without a reviewed relationship model.
-        family_id=str(declared_family_id or offer.id)
+        # Cross-product grouping is opt-in; fixed tours use their normalized
+        # product as the sellable card and expose owned offers as option axes.
+        family_id=str(declared_family_id or bundle.product.id)
         fact['family_id']=family_id
         if family_title:fact['family_title']=str(family_title)
         if family_axes:fact['family_axes']=family_axes
         price=fact['price']['per_person_irr']
         departure_sort=min((d['start'] for d in dates if d['kind'] in ('fixed','window') and d['start']),default=None)
-        db.execute('''INSERT INTO offer_search(result_id,tour_id,family_id,agency_id,qualified,checked,valid_until,
+        accommodation=fact.get('accommodation') or {}
+        db.execute('''INSERT INTO offer_search(result_id,tour_id,family_id,hotel_key,accommodation_key,hotel_name_key,board_key,agency_id,qualified,checked,valid_until,
             origin_id,route_complete,nights,days,bucket,trip_kind,price_irr,price_sort,price_kind,stars,
-            availability,search_text,departure_sort,payload_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
-            offer.id,bundle.product.id,family_id,bundle.agency.id,extra['qualified'],extra['checked'],extra['valid_until'],
+            availability,search_text,departure_sort,payload_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
+            offer.id,bundle.product.id,family_id,accommodation.get('hotel_key'),accommodation.get('key'),text_key(accommodation.get('name_fa') or ''),
+            '|'.join(fact.get('meal_plans') or []),bundle.agency.id,extra['qualified'],extra['checked'],extra['valid_until'],
             extra['origin_id'],extra['route_complete'],fact['duration']['nights'],fact['duration']['days'],fact['duration']['bucket'],
             fact['trip_kind'],price,float(price) if price is not None else None,fact['price']['kind'],extra['stars'],
             fact['availability']['status'],extra['search_text'],departure_sort,json.dumps(fact,ensure_ascii=False,separators=(',',':'))))
@@ -319,9 +338,13 @@ def rebuild(catalog):
     if 'departure_sort' not in columns:
         with catalog.db:
             catalog.db.execute('ALTER TABLE offer_search ADD COLUMN departure_sort TEXT')
+    for name in ('hotel_key','accommodation_key','hotel_name_key','board_key'):
+        if name not in columns:
+            with catalog.db:catalog.db.execute(f'ALTER TABLE offer_search ADD COLUMN {name} TEXT')
     with catalog.db:
         catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family ON offer_search(agency_id,family_id)')
         catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family_order ON offer_search(agency_id,family_id,checked DESC,departure_sort)')
+        catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family_accommodation ON offer_search(agency_id,family_id,accommodation_key)')
     # One bundle retained at a time; each agency commits independently. A failed
     # agency keeps its previous projection and cannot roll back another agency.
     for agency in (spec.slug for spec in registry.tours_agencies()):

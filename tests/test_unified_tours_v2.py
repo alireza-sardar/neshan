@@ -15,7 +15,7 @@ from tests.test_telegram_tours import tour
 from travel_crawlers.catalog import TourCatalog
 from travel_crawlers.domain import Location,Duration,DateSpec,MoneyComponent
 from travel_crawlers.search_projection import rebuild,price_fact,offer_fact
-from travel_crawlers.search_v2 import UnifiedTours,SearchFilters,DetailFilters,CatalogChanged,SearchBusy
+from travel_crawlers.search_v2 import UnifiedTours,SearchFilters,DetailFilters,OptionFilters,CatalogChanged,SearchBusy
 from travel_crawlers.core import places
 
 
@@ -107,6 +107,31 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(detail['family_options'][0]['tour_id'],second.product.id)
         self.assertEqual(detail['family_options'][0]['hotel']['name_fa'],'هتل سه')
         self.assertEqual(detail['family_options'][0]['price']['per_person_irr'],'20000000')
+        options=await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],option_date='2099-01-02'))
+        self.assertEqual([d['start'] for d in options['dates']],['2099-01-01','2099-01-02'])
+        self.assertEqual(options['total'],1)
+        self.assertEqual(options['accommodations'][0]['name_fa'],'هتل سه')
+        key=options['accommodations'][0]['key']
+        reverse=await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],direction='hotel_first',accommodation_key=key))
+        self.assertEqual([d['start'] for d in reverse['dates']],['2099-01-02'])
+        paged=await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],direction='hotel_first',limit=1))
+        self.assertEqual((len(paged['accommodations']),paged['total']),(1,2))
+        self.assertIsNotNone(paged['next_cursor'])
+        page2=await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],direction='hotel_first',limit=1,option_cursor=paged['next_cursor']))
+        self.assertNotEqual(paged['accommodations'][0]['key'],page2['accommodations'][0]['key'])
+        with self.assertRaises(ValueError):
+            await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+                agency_ids=['tahagasht'],direction='hotel_first',option_sort='name',limit=1,
+                option_cursor=paged['next_cursor']))
+        first.product.summary='نسخهٔ تازه';self.catalog.save_bundle(first)
+        with self.assertRaises(CatalogChanged):
+            await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+                agency_ids=['tahagasht'],direction='hotel_first',limit=1,option_cursor=paged['next_cursor']))
+        self.assertLess(options['payload_bytes'],256*1024)
 
     async def test_originless_single_and_multiple_fallback(self):
         self.a.offers[0].origin=None;self.catalog.save_bundle(self.a)
@@ -439,6 +464,9 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         r=await self.client.post('/api/tours/v2/'+self.b.product.id,json={'offer_id':self.b.offers[0].id},headers=headers)
         self.assertEqual(r.status,200);detail=await r.json();self.assertEqual(detail['preselected_offer_id'],self.b.offers[0].id);self.assertFalse(detail['capabilities']['live_quote'])
         self.assertEqual(detail['agency']['name_fa'],'دالاهو')
+        r=await self.client.post('/api/tours/v2/'+self.b.product.id+'/options',json={'offer_id':self.b.offers[0].id},headers=headers)
+        self.assertEqual(r.status,200);options=await r.json();self.assertEqual(options['card_id'],self.b.product.id)
+        self.assertLessEqual(len(options['accommodations']),20)
         self.assertEqual((await (await self.client.post('/api/tours/search',json={},headers=headers)).json())['total'],1)
 
     async def test_bad_filters_cursor_conflict_missing_detail(self):

@@ -134,10 +134,11 @@ A new agency must not add work to this boot path.
   for display. Search must apply every active predicate to one offer before grouping by agency + family. The
   compact card reports option counts; detail first selects a date, returns only hotels/rates compatible with
   that date, and then loads the selected product for full owned facts. Different stay lengths remain separate
-  families unless the source itself defines them as one choice set. Providers without explicit family metadata
-  keep offer identities so the shared UI cannot merge choices whose equivalence has not been established.
-  Test that no date, hotel, stars, meal or price can be borrowed across offers, and keep runtime UI code free of
-  agency branches.
+  families unless the source itself defines them as one choice set. Providers without explicit cross-product
+  family metadata use their normalized product identity, with owned departures, accommodations, transport and
+  rates as option axes. The shared options API supports date-first and hotel-first queries, paginates at most 20
+  accommodation/rate rows, and loads the exact selected product/offer for final detail. Test that no date, hotel,
+  stars, meal or price can be borrowed across offers, and keep runtime UI code free of agency branches.
 - Increment `search_projection.VERSION` when facts or place resolution change, landing writer and reader
   together. Backfill offline with [rebuild_tour_search.py](../../../scripts/rebuild_tour_search.py); never on a request. Incompatible projections yield 503
   `projection_rebuild_needed`. Check the stored version before HTTP/benchmark checks; report a mismatch rather

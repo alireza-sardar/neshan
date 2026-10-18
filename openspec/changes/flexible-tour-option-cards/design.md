@@ -1,0 +1,75 @@
+## Context
+
+The current v2 projection stores one safe row per owned offer. The Alibaba preview added an explicit cross-product family identity and a provisional detail response containing all choices for one date, but it still treats providers without family metadata as offer cards and renders choices as native selects. The owner requires a shared product card whose compact summary expands into the exact date × accommodation × transport × price relationships for dynamic packages and fixed tours alike.
+
+The normalized catalog and source archives already preserve offer/departure/accommodation/price ownership. The presentation layer must query that ownership without creating giant bundles, loading every bundle JSON, merging stay lengths or converting currencies. The endpoint uses the existing Telegram authentication and CSRF rules. No source crawl, deployment or production catalog mutation is part of this change.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- Present one card per fixed normalized product, or per explicit dynamic-package route + stay family.
+- Aggregate only offer rows that survive the active search predicates; retain a representative owned offer for the card preview.
+- Expose bounded contextual departure and accommodation axes, lazy matching offers, exact prices and source provenance.
+- Support date-first and hotel-first exploration with the same agency-neutral component.
+- Keep the relationship query fast, paginated and independent of full bundle deserialization except for the selected offer's final detail.
+- Preserve existing simple-detail and live-quote behavior for single-choice products.
+
+**Non-Goals:**
+
+- Changing crawler source evidence, availability classification, normalized bundle ownership, live quote requests or v1 APIs.
+- Combining different stay lengths, origins, destinations, currencies or unsupported alternatives.
+- Inferring equivalence for products from different agencies or for dynamic products lacking explicit family metadata.
+
+## Decisions
+
+### Card identity
+
+Projection stores `card_id`. For products with reviewed `card_family_id`, `card_id` is that source-owned family; Alibaba defines it as exact origin + destination + nights. Otherwise it is the normalized product ID, so fixed-tour offers become axes within their existing product. Cards never cross agency boundaries. Search filters are evaluated against a single offer before `agency_id + card_id` aggregation.
+
+### Indexed option facts
+
+Projection `offer-search-11` retains one row per eligible offer plus its card identity. Its safe JSON contains stable accommodation keys and display facts derived from the owned accommodation option, hotel stays, room/board labels, transport facts, all price components, observation time and source link. The projection remains additive and rebuild-only when incompatible. It does not copy raw payloads, credentials or private identifiers.
+
+Search card summaries aggregate from the complete filtered offer relation for each returned card: matched offer count, distinct departure count/range, distinct accommodation count/star range, and the cheapest comparable current price. The chosen preview row is the row that owns that minimum where possible. Foreign/mixed/quote-only prices remain separate and are never converted into the comparable minimum.
+
+### Bounded options API
+
+Add `POST /api/tours/v2/{tour_id}/options`, using the existing authenticated/CSRF v2 route family. The request accepts the selected offer/card, inherited search filters, direction (`date_first` or `hotel_first`), exact date, accommodation key, sort, cursor and limit capped at 20. It returns:
+
+- the product/card identity and selected values;
+- contextual date chips with counts and minimum comparable prices;
+- contextual accommodation values with hotel/stars/area/board/room and minimum price;
+- at most 20 matching owned offer summaries plus a version-bound cursor;
+- total, truncation, catalog version and safe selected-offer detail link facts.
+
+All relationship predicates run against one indexed offer. Date-first accommodation values come only from offers applicable to that date; hotel-first dates come only from that accommodation. Response JSON is capped by page size and a 256 KiB serialized ceiling. Invalid card membership, cursor/request mismatch and catalog change fail explicitly.
+
+### Shared progressive UI
+
+Cards show compact range/count chips and matched-choice count. Detail loads option axes after opening and renders a horizontally scrollable Jalali date strip. Accommodation rows are sorted and paginated 20 at a time, with name/stars/board controls. A reverse-path toggle changes only query direction. A single-value axis renders as a fact.
+
+Changing date keeps the accommodation only when the next response reports it as compatible; otherwise the UI clears it and announces the reason. Selecting an offer renders its exact transport, room/board, price components, observation time and source CTA. The sticky bottom bar reflects only that selected offer. Product, date, accommodation and direction are stored in the hash while the dialog is open and removed when it closes.
+
+### Performance and compatibility
+
+SQL uses the existing eligibility predicate and indexed `card_id`, date and value tables. Accommodation facts are materialized per offer to avoid bundle reads. Axis queries group only within one selected card and apply limit/cursor before serialization. Search facet behavior and fair agency ranking remain intact. The old detail fields remain during migration so existing callers continue to work; the shared frontend switches to the options endpoint when a card has multiple axes.
+
+## Risks / Trade-offs
+
+- **Large cards can still have tens of thousands of offers** → query one indexed card, paginate 20 rows, cap response size, and measure the largest Istanbul card.
+- **A product may contain choices that are not truly alternatives** → fixed tours use their existing product identity; cross-product grouping remains opt-in through source-owned family metadata and never crosses stay length.
+- **The cheapest comparable row can hide mixed-currency choices** → show the comparable “from” amount only when eligible and preserve every selected offer's original currency parts.
+- **Hash state can become stale after refresh** → validate selected values against the current options response and clear only incompatible selections.
+- **Projection migration temporarily blocks v2** → bump the projection version, rebuild the private preview explicitly, and require the same rebuild before rollout. Rollback restores the earlier code and projection version/rebuild while Alibaba remains default-off.
+
+## Migration Plan
+
+1. Land writer, reader, API and frontend together with projection `offer-search-11`.
+2. Rebuild only the private preview catalog and validate integrity.
+3. Run focused/baseline tests and attached-CDP preview checks.
+4. Keep both OpenSpec changes active and stop before merge/deployment.
+
+## Open Questions
+
+None for preview. Future providers must declare dynamic family identity only after source relationship review; fixed products require no provider-specific frontend work.
