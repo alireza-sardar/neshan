@@ -16,11 +16,13 @@ The rendered continuation action is a public `div[role=button]` labelled
 "انتخاب اتاق و ادامه رزرو". It opens a public hotel-information stage; the
 audit stopped before any passenger, login or payment action.
 
-The API did **not** expose an observed endpoint that enumerates every source
-permitted date and nights combination. It accepts arbitrary ISO pairs. The
-collector therefore requires a source-reviewed `seed_windows.json` manifest
-and refuses to invent a 30-day grid. This prevents incorrect coverage claims,
-but means the required 30-day every-date/night coverage is not delivered yet.
+The landing page itself runs the full default search and uses the completed
+search response as date-specific availability evidence. On 2026-10-20 through
+2026-10-23, the completed Istanbul response reported 1,201 accommodation rows,
+with charter flight `remainSeat` values on both legs. The API accepts an empty
+`searchKey`; a fresh UUID is also accepted. The date picker displays selectable
+future days, but the source-owned stay-length control/API still needs a complete
+inspection before expanding beyond the observed three-night window.
 
 ## Implemented scope
 
@@ -39,8 +41,8 @@ but means the required 30-day every-date/night coverage is not delivered yet.
 
 | Source route/date/night window | Published | Confirmed empty | Pending/failed | Reason |
 | --- | ---: | ---: | ---: | --- |
-| Istanbul 2026-10-20 → 2026-10-23 (observed) | not imported | not imported | not imported | no complete source-owned calendar/date+nights manifest yet |
-| Other source route/date/night windows, next 30 days | 0 | 0 | not enumerated | source calendar-discovery contract unresolved |
+| Istanbul 2026-10-20 → 2026-10-23 (observed 3 nights) | 0 | 0 | 1,201 source rows observed, not imported | staging cohort deliberately not live-imported |
+| Other source route/date/night windows, next 30 days | 0 | 0 | not enumerated | stay-length discovery still unresolved |
 
 No production or shared catalog rows were written. The private staged fixture
 catalog contained one Eligasht offer and rebuilt successfully with the enabled
