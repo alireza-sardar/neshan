@@ -30,12 +30,12 @@ inspection before expanding beyond the observed three-night window.
 | --- | --- |
 | Shared provider | `EligashtCrawler` inherits `BaseTravelCrawler`; registry identity and help are side-effect free |
 | Archive | private `var/eligasht/archive.sqlite3` default path, separate from catalog |
-| Transport | single pooled anonymous API client, concurrency 1, >=0.9s pacing, 20s timeout, 2 MiB response cap, 300 requests/20 minutes |
-| Eligibility | completed response + positive outbound/inbound seats + positive room stock + sane numeric price |
+| Transport | single pooled anonymous API client, concurrency 1, >=0.9s pacing, 20s timeout, 3 MiB response cap, 1,300 requests/30 minutes per shard |
+| Eligibility | completed response + positive outbound/inbound seats + sane numeric price + no explicit source sold-out/offline signal; zero room count is an unknown supplier count |
 | Price | source Toman total is converted only by its explicit party count into IRR per-person; retained as `from`, time-sensitive and confirmation-required |
 | Offline mode | archive-only refresh makes zero requests |
 | Tours adapter | Persian name, source-owned search facts and `ELIGASHT_TOURS_ENABLED=1` gate; default disabled |
-| Refresh | gated six-hour hook uses a 75 request / 900 second shard budget |
+| Refresh | gated six-hour hook uses a 1,300 request / 1,800 second shard budget |
 
 ### Current source coverage table
 
@@ -61,18 +61,12 @@ preview environment. This is a fixture preview, not a live catalog crawl.
 
 ## Remaining required work before owner approval
 
-1. Observe and implement the source-owned calendar/default-search API that
-   enumerates route/date/nights availability. Do not replace it with guessed
-   days or fixed stay lengths.
-2. Implement page-count pagination after observing the API's pageCount field;
-   the provider currently rejects multi-page results rather than silently
-   truncating them.
-3. Recheck guaranteed/non-guaranteed price metadata, taxes and final public
+1. Recheck guaranteed/non-guaranteed price metadata, taxes and final public
    booking-entry semantics per room option; current UI text only establishes
    a time-sensitive displayed price.
-4. Run a bounded live crawl against a completed manifest, report every
-   published/empty/pending row and resource measurements, then stage a real
-   private catalog/UI preview.
+2. Merge the shared family-option projection before production enablement. The
+   provider already preserves its route+nights family and date × hotel × room ×
+   flight relations, but does not own a separate card UI.
 
 ## Dynamic search correction — 2026-10-18
 
@@ -108,7 +102,11 @@ requests / 16,767,751 bytes / 515.964 seconds / 8.445 CPU seconds / 112,592
 KiB VmHWM; offline normalization made 0 requests and took 30.334 seconds,
 28.707 CPU seconds and 142,856 KiB VmHWM. The 24-hour four-shard design now
 permits 1,300 requests and 1,800 seconds per shard, one connection, at least
-0.9 seconds between attempts and a 3 MiB response cap.
+0.9 seconds between attempts and a 3 MiB response cap. Its hard schedule cap
+is 1,300 requests/run × 4 runs/day = 5,200 requests/day and 7,200 seconds/day;
+the deterministic four-way assignment covers every planned window once inside
+24 hours. The streamed-page follow-up measured 3 requests / 2,326,305 bytes /
+3.08 seconds / 67,080 KiB VmHWM for the 1,201-row Istanbul window.
 
 A private catalog rebuilt with `ELIGASHT_TOURS_ENABLED=1` reported 177
 products and 318 indexed Eligasht offers. Its loopback preview at port 8798 was
@@ -119,14 +117,15 @@ file, systemd unit, login, booking, payment or operator tab was changed.
 
 ### Funnel audit
 
-The staged catalog did not lose Istanbul pages: all **36,046** archived Istanbul
-hotel rows were accounted for. 35,728 had `remainRoom=0`; 318 had both flight
-seats and positive room stock and became the 318 accepted offers. KIH had 807
-source rows, all zero-room. MHD had 7,281 source rows: 6,618 zero-room and 663
-with unavailable flight seats. The 177 products represent completed search
-windows (including zero-offer windows), not 177 accepted hotels. Current
-product identity is still date-bound and must be reshaped to the shared
-route+nights flexible-card model before production enablement.
+Before the availability correction, the staged catalog admitted only 318
+Istanbul offers because it misclassified `remainRoom=0`. After the correction,
+the same archive yields: IST **36,046 source rows → 35,990 accepted, 56 invalid
+price**; KIH **807 → 807 accepted**; MHD **7,281 → 6,618 accepted, 663 rejected
+for unavailable flight seats**. No explicit offline or sold-out reservation
+state was present in those three cohorts. The corrected private catalog has
+177 source-window products and **43,415 offers**. Products retain route+nights
+family metadata for the shared flexible-card projection; no agency-specific
+card is added here.
 
 
 ## Availability correction (2026-10-18)
