@@ -1,0 +1,38 @@
+from datetime import datetime,timezone
+from travel_crawlers.catalog import content_hash
+from travel_crawlers.domain import *
+from .adapter import AGENCY as SPEC
+AGENCY=AgencyIdentity(id='eligasht',slug='eligasht',name='Eligasht / الی گشت',website_url=SPEC.origin,names_by_language={'fa':'الی گشت'})
+VERSION='eligasht-normalizer-1'
+AIRPORTS={'THR':('تهران','IR'),'IKA':('تهران','IR'),'IST':('استانبول','TR'),'AYT':('آنتالیا','TR'),'ANK':('آنکارا','TR'),'DXB':('دبی','AE')}
+def loc(code):
+ name,country=AIRPORTS.get(code,(code,None));return Location(name=name,city=name,country_code=country,code=code,code_system='IATA')
+def iso(v): return DateSpec(original_text=v,original_calendar='gregorian',original_year=int(v[:4]),original_month=int(v[5:7]),original_day=int(v[8:10]),iso_date=v,precision='day',year_known=True)
+def normalize(raw):
+ q=raw.payload['query']; data=raw.payload['result']; result=data.get('result') or {}; hotels=(result.get('hotels') or {}).get('items') or []
+ start,end=q['departureDate'],q['arrivalDate']; base='eligasht:'+q['departure']+':'+q['arrival']+':'+start+':'+end
+ sid=base+':api:'+content_hash(data)[:12]; common={'agency_id':'eligasht','source_ids':[sid],'observed_at':raw.observed_at,'extraction_version':VERSION}
+ origin,dest=loc(q['departure']),loc(q['arrival']); nights=max(0,(datetime.fromisoformat(end)-datetime.fromisoformat(start)).days)
+ product=TourProduct(id=base,source_tour_id=base,title=f'تور {dest.name} از {origin.name}',canonical_url=f'https://www.eligasht.com/tours/{q["arrival"].lower()}',source_urls=[raw.reference.source_url],origin_options=[origin],destination_stops=[dest],route_order_known=True,duration=Duration(days=nights+1,nights=nights,original_text=f'{nights} شب'),publication_status='listed',listing_visibility='visible',currently_offered=False,listing_checked_at=raw.observed_at,current_listing_urls=[raw.reference.source_url],**common)
+ depid=base+':departure'; dep=DepartureOption(id=depid,tour_id=base,source_departure_id=start,schedule_type='fixed',start=iso(start),end=iso(end),duration=product.duration,availability_status='available',**common)
+ flight=[]
+ for ix,(direction,key) in enumerate((('outbound','departureFlight'),('inbound','arrivalFlight'))):
+  f=result.get(key) or {}; o=loc(f.get('departureAirportCode') or q['departure']); d=loc(f.get('arrivalAirportCode') or q['arrival'])
+  flight.append(TransportSegment(id=f'{base}:flight:{ix}',sequence=ix,direction=direction,mode='flight',origin=o,destination=d,operator=f.get('airlineName'),service_number=str(f.get('flightNumber')) if f.get('flightNumber') else None,original_text=f.get('airlineName')))
+ trans=TransportOption(id=base+':transport',tour_id=base,segments=flight,included_in_package=True,**common)
+ sources=[SourceObservation(id=sid,agency_id='eligasht',source_url=raw.reference.source_url,observed_at=raw.observed_at,source_type='api',content_hash=content_hash(data),raw_payload={'query':q,'result':result})]
+ hs=[]; acc=[]; offers=[]; evidence=[]
+ seats=all((result.get(k) or {}).get('remainSeat',0)>0 for k in ('departureFlight','arrivalFlight'))
+ for i,h in enumerate(hotels):
+  room=h.get('room') or {}; price=room.get('price') or h.get('price') or {}; amount=price.get('amount'); stock=room.get('remainRoom',0)
+  if not (seats and isinstance(stock,int) and stock>0 and isinstance(amount,(int,float)) and 0<amount<10**10): continue
+  hid=f'{base}:hotel:{h.get("id",i)}'; aid=f'{base}:acc:{i}'; oid=f'{base}:offer:{i}'
+  hotel=Hotel(id=hid,source_hotel_id=str(h.get('id')),name=h.get('name') or 'هتل نامشخص',location=Location(name=h.get('city'),city=h.get('city')) if h.get('city') else None,star_rating=h.get('rating'),**common);hs.append(hotel)
+  acc.append(AccommodationOption(id=aid,tour_id=base,selection_mode='fixed',stay_items=[StayItem(hotel_id=hid,nights=nights,meal_plan=room.get('boardTitle'))],**common))
+  code='IRR' if price.get('currencyCode') in {'Toman','IRR'} else price.get('currencyCode'); factor='10' if price.get('currencyCode')=='Toman' else '1'; per=str(int(amount)//max(1,q.get('passengers',[{'adultCount':1}])[0].get('adultCount',1))*(10 if factor=='10' else 1))
+  comp=MoneyComponent(id=oid+':price',component_type='package',amount_decimal=per,currency_code=code,original_amount_text=str(amount)+' '+str(price.get('currencyCode')),original_unit=price.get('currencyCode'),canonical_unit_factor=factor,charge_basis='per_person',mandatory=True,included_in_displayed_total=True,amount_status='known',source_ids=[sid])
+  line=PriceLine(id=oid+':line',offer_id=oid,traveler_category='adult',room_occupancy=q['passengers'][0].get('adultCount'),charge_basis='per_person',components=[comp],original_label=room.get('title'),source_ids=[sid])
+  offers.append(Offer(id=oid,tour_id=base,source_offer_id=f'{h.get("id")}:{room.get("roomId")}',origin=origin,departure_scope='specified',departure_ids=[depid],accommodation_option_id=aid,transport_option_id=trans.id,price_kind='from',price_completeness='partial',price_lines=[line],advertised_price_text=comp.original_amount_text,availability_status='available',availability_checked_at=raw.observed_at,price_observed_at=raw.observed_at,booking_url=raw.reference.source_url,booking_method='source_online_booking',requires_confirmation=True,pricing_conditions='قیمت لحظه‌ای هر نفر — قابل تغییر',**common))
+ product.currently_offered=bool(offers)
+ product.extra_attributes={'qualification':[] if offers else ['no_positive_room_and_flight_stock'],'source_query':{k:v for k,v in q.items() if k!='searchKey'}}
+ return NormalizedTourBundle(agency=AGENCY,product=product,departures=[dep],hotels=hs,accommodation_options=acc,transport_options=[trans],offers=offers,sources=sources,evidence=evidence)
