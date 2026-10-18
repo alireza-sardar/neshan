@@ -20,3 +20,39 @@ class EligashtTests(unittest.TestCase):
     await c.refresh(__import__('travel_crawlers.domain',fromlist=['CrawlScope']).CrawlScope(archive_only=True),__import__('travel_crawlers.domain',fromlist=['CrawlBudget']).CrawlBudget())
     self.assertEqual(c.client.requests,0);await c.aclose()
   asyncio.run(run())
+
+class ScopeTests(unittest.TestCase):
+ def test_scope_has_30_days_and_all_approved_stay_lengths(self):
+  from datetime import date
+  from travel_crawlers.agencies.eligasht.provider import planned_windows, ROUTES, NIGHTS
+  rows=planned_windows(date(2026,10,18), None)
+  self.assertEqual(len(rows),len(ROUTES)*30*len(NIGHTS))
+  ist=[q for slug,_,q in rows if slug=='istanbul' and q['departureDate']=='2026-10-20']
+  self.assertEqual({(datetime.fromisoformat(q['arrivalDate'])-datetime.fromisoformat(q['departureDate'])).days for q in ist},set(NIGHTS))
+
+ def test_finished_empty_answer_is_persisted_without_network_normalization(self):
+  import asyncio,tempfile
+  from datetime import date
+  from travel_crawlers.domain import CrawlScope,CrawlBudget
+  async def run():
+   with tempfile.TemporaryDirectory() as td:
+    c=EligashtCrawler(db=Path(td)/'a.sqlite3',shard=0,today=date(2026,10,18),max_requests=650)
+    async def fake(query):
+     return {'success':True,'result':{'isFinished':True,'departureFlight':{'remainSeat':0},'arrivalFlight':{'remainSeat':0},'hotels':{'items':[],'pagination':{'totalCount':0}}}}
+    c._finished_page=fake
+    await c.refresh(CrawlScope(archive_only=False),CrawlBudget())
+    self.assertEqual(c.counts['empty'], len(__import__('travel_crawlers.agencies.eligasht.provider',fromlist=['planned_windows']).planned_windows(date(2026,10,18),0)))
+    self.assertEqual(c.client.requests,0)
+    await c.aclose()
+  asyncio.run(run())
+
+class FlightShapeTests(unittest.TestCase):
+ def test_nested_source_segment_owns_flight_fields(self):
+  fixture=json.loads(ROOT.read_text())
+  result=fixture['result']['result']
+  for key, origin, destination, number in [('departureFlight','IKA','IST','IR 769'),('arrivalFlight','IST','IKA','IR 718')]:
+   result[key]={'remainSeat':6,'segment':{'departureAirportCode':origin,'arrivalAirportCode':destination,'airlineName':'ایران ایر','flightNumber':number}}
+  ref=TourReference(id='eligasht:nested',agency_id='eligasht',source_url='https://www.eligasht.com/tours/istanbul',source_kind='api_search',source_key='nested')
+  bundle=normalize(RawTourObservation(reference=ref,observed_at=datetime.now(timezone.utc).isoformat(),payload=fixture))
+  self.assertEqual(bundle.transport_options[0].segments[0].origin.code,'IKA')
+  self.assertEqual(bundle.transport_options[0].segments[0].service_number,'IR 769')

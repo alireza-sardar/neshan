@@ -4,7 +4,7 @@ from travel_crawlers.domain import *
 from .adapter import AGENCY as SPEC
 AGENCY=AgencyIdentity(id='eligasht',slug='eligasht',name='Eligasht / الی گشت',website_url=SPEC.origin,names_by_language={'fa':'الی گشت'})
 VERSION='eligasht-normalizer-1'
-AIRPORTS={'THR':('تهران','IR'),'IKA':('تهران','IR'),'IST':('استانبول','TR'),'AYT':('آنتالیا','TR'),'ANK':('آنکارا','TR'),'DXB':('دبی','AE')}
+AIRPORTS={'THR':('تهران','IR'),'IKA':('تهران','IR'),'IST':('استانبول','TR'),'AYT':('آنتالیا','TR'),'ANK':('آنکارا','TR'),'DXB':('دبی','AE'),'KIH':('کیش','IR'),'MHD':('مشهد','IR')}
 def loc(code):
  name,country=AIRPORTS.get(code,(code,None));return Location(name=name,city=name,country_code=country,code=code,code_system='IATA')
 def iso(v): return DateSpec(original_text=v,original_calendar='gregorian',original_year=int(v[:4]),original_month=int(v[5:7]),original_day=int(v[8:10]),iso_date=v,precision='day',year_known=True)
@@ -17,12 +17,15 @@ def normalize(raw):
  depid=base+':departure'; dep=DepartureOption(id=depid,tour_id=base,source_departure_id=start,schedule_type='fixed',start=iso(start),end=iso(end),duration=product.duration,availability_status='available',**common)
  flight=[]
  for ix,(direction,key) in enumerate((('outbound','departureFlight'),('inbound','arrivalFlight'))):
-  f=result.get(key) or {}; o=loc(f.get('departureAirportCode') or q['departure']); d=loc(f.get('arrivalAirportCode') or q['arrival'])
-  flight.append(TransportSegment(id=f'{base}:flight:{ix}',sequence=ix,direction=direction,mode='flight',origin=o,destination=d,operator=f.get('airlineName'),service_number=str(f.get('flightNumber')) if f.get('flightNumber') else None,original_text=f.get('airlineName')))
+  f=result.get(key) or {}; segment=f.get('segment') or {}
+  o=loc(segment.get('departureAirportCode') or f.get('departureAirportCode') or q['departure']); d=loc(segment.get('arrivalAirportCode') or f.get('arrivalAirportCode') or q['arrival'])
+  airline=segment.get('airlineName') or f.get('airlineName'); number=segment.get('flightNumber') or f.get('flightNumber')
+  flight.append(TransportSegment(id=f'{base}:flight:{ix}',sequence=ix,direction=direction,mode='flight',origin=o,destination=d,operator=airline,service_number=str(number) if number else None,original_text=airline))
  trans=TransportOption(id=base+':transport',tour_id=base,segments=flight,included_in_package=True,**common)
+ evidence=[Evidence(id=base+':availability', entity_id=base, field_path='availability.flight_seats', source_id=sid, json_path='result.departureFlight.remainSeat', raw_value=[(result.get(k) or {}).get('remainSeat') for k in ('departureFlight','arrivalFlight')], extraction_method='api_field', confidence=1.0, observed_at=raw.observed_at)]
  sources=[SourceObservation(id=sid,agency_id='eligasht',source_url=raw.reference.source_url,observed_at=raw.observed_at,source_type='api',content_hash=content_hash(data),raw_payload={'query':q,'result':result})]
- hs=[]; acc=[]; offers=[]; evidence=[]
- seats=all((result.get(k) or {}).get('remainSeat',0)>0 for k in ('departureFlight','arrivalFlight'))
+ hs=[]; acc=[]; offers=[]
+ seats=all(isinstance((result.get(k) or {}).get('remainSeat'), (int, float)) and (result.get(k) or {}).get('remainSeat') > 0 for k in ('departureFlight','arrivalFlight'))
  for i,h in enumerate(hotels):
   room=h.get('room') or {}; price=room.get('price') or h.get('price') or {}; amount=price.get('amount'); stock=room.get('remainRoom',0)
   if not (seats and isinstance(stock,int) and stock>0 and isinstance(amount,(int,float)) and 0<amount<10**10): continue

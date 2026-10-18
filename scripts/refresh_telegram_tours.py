@@ -60,7 +60,7 @@ def main():
         if get_agency("dalahoo").tours_enabled:
             dalahoo = subprocess.run([sys.executable, "-m", "travel_crawlers.agencies.dalahoo.cli", "crawl",
                                       "--listed-only", "--max-tours", "180", "--max-requests", "200",
-                                      "--seconds", "1200", "--delay", "0.8"], cwd=ROOT)
+                                      "--seconds", "1800", "--delay", "0.8"], cwd=ROOT)
             results["dalahoo"] = "refreshed" if dalahoo.returncode == 0 else "source_failed"
         if get_agency("narvan").tours_enabled:
             try:
@@ -75,10 +75,10 @@ def main():
             except (ValueError, sqlite3.Error):
                 results['narvan'] = 'source_failed'
         if get_agency('eligasht').tours_enabled:
-            # The provider refuses to invent dates: its source-reviewed manifest
-            # is required and each six-hour run refreshes its assigned shard.
+            # One deterministic quarter of the 30-day, 3--7-night source
+            # search scope per six-hour run.  Every window is recorded.
             eligasht = subprocess.run([sys.executable, '-m', 'travel_crawlers.agencies.eligasht.cli', 'crawl',
-                                       '--max-tours', '150', '--max-requests', '75', '--seconds', '900', '--delay', '0.9'], cwd=ROOT)
+                                       '--max-requests', '1300', '--seconds', '1800', '--delay', '0.9'], cwd=ROOT)
             results['eligasht'] = 'refreshed' if eligasht.returncode == 0 else 'source_failed'
         complete = all(status == "refreshed" for status in results.values())
         print(json.dumps({"status": "refreshed" if complete else "partial_failure", "agencies": results}), flush=True)
