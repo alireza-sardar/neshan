@@ -265,3 +265,38 @@ response rows (160 requests were newly performed in this run; prior/fresh
 rows can be reused) and 40 cached flight-alternative response payloads. The
 private catalog contains 173 source-window products (96 positive plus 77
 empty) and 43,656 offers; only source-positive products carry offers.
+
+### Cached flight-alternative normalization and retry coverage (2026-10-18)
+
+The independent re-audit observed public `search-flights` responses for a
+selected hotel and room: 13 Istanbul and 6 Kish alternatives, each carrying an
+alternative flight id, source package `totalPrice`/`adultTotalPrice`,
+`remainSeat`, charter state, date/times, airline and airport fields. The
+existing archive already keys each response by the completed search key,
+selected flight ids, hotel id and default room id.
+
+For every cached alternative with a positive source seat and a sane numeric
+`totalPrice`, normalization emits a separate transport option and a separate
+price-linked offer. The option consists of the alternative outbound segment and
+the selected cached inbound segment because this observed request uses
+`getArrivalFlights:false`; its transport id and offer id include the source
+hotel id, room id and alternative flight id. Its exact source total remains a
+fixed two-adult `per_booking` line, and the existing derived per-person line is
+explicitly indicative. The selected search pair remains the default transport
+and unchanged offer. Alternatives absent from the bounded cache are not
+invented; the product continues to declare partial source flight expansion.
+
+The transport client already retries public transient 429/5xx and connection
+or timeout failures within its request/time budget, with numeric `Retry-After`
+and bounded jitter. This change adds deterministic fixture coverage for those
+paths and for non-retryable malformed JSON.
+
+#### Offline flight-alternative verification (2026-10-18)
+
+`normalize --force-normalize` against the private run-8 archive used **0
+network requests**, saved 173 source windows, and normalized 539 cached
+alternative transport/offer pairs. The rebuilt private catalog contains 43,836
+default-or-room offers plus 539 alternative-flight offers, 44,375 total. The
+normalization command took 66.423 seconds / 61.950 CPU seconds and reached
+325,720 KiB VmHWM; that still includes the documented shared catalog
+persistence copies.

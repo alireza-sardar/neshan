@@ -36,3 +36,8 @@
 - [x] 8.1 Reserve Phase A for every due search window and pages before any additive room or flight expansion; record phase metrics.
 - [x] 8.2 Remove all-page enrichment materialization and profile one large window; documented the remaining shared validation/persistence memory boundary and smallest safe follow-up.
 - [x] 8.3 Run a fresh shard-0 capture and offline normalize; recorded coverage, offer funnel and phase metrics. The catalog persistence memory target remains a documented shared-contract follow-up.
+
+## 9. Flight alternatives and transport retry regressions
+- [x] 9.1 Normalize cached source flight alternatives into transport-specific, price-linked offers while preserving the selected default pair.
+- [x] 9.2 Add fixture coverage for alternative ownership/pricing and 429, 503, timeout and invalid-JSON transport behavior.
+- [x] 9.3 Re-normalize the private run-8 archive offline and record normalized alternative counts; focused/baseline checks completed.

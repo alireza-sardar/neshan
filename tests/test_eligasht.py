@@ -96,7 +96,7 @@ class AuditRegressionTests(unittest.TestCase):
   rooms={'success':True,'result':{'rooms':{'items':[{'roomId':'r1','title':'  Standard   Double ','boardTitle':'صبحانه','remainRoom':0,'price':{'currencyCode':'Toman','amount':20000000}}, {'roomId':'r2','title':'Twin','boardTitle':'صبحانه','remainRoom':7,'price':{'currencyCode':'Toman','amount':22000000}}]}}}
   d['pages']=[d['result']];d['room_pages']={str(hotel['id']):rooms}
   b=normalize(self._raw(d)); selected=[o for o in b.offers if o.source_offer_id.startswith(str(hotel['id']))]
-  self.assertEqual(len(selected),2);self.assertEqual(selected[0].price_lines[0].charge_basis,'per_booking');self.assertEqual(selected[0].price_lines[0].components[0].amount_decimal,'200000000')
+  self.assertEqual(len(selected),3);self.assertEqual(selected[0].price_lines[0].charge_basis,'per_booking');self.assertEqual(selected[0].price_lines[0].components[0].amount_decimal,'200000000')
   self.assertIn('derived_from_fixed_party_total',selected[0].price_lines[1].quality_flags);self.assertEqual(selected[0].availability_status,'available')
   self.assertEqual(b.hotels[0].location.district, 'Taksim')
  def test_flight_keeps_iata_city_times_baggage_and_ids(self):
@@ -154,12 +154,34 @@ class GenerationRetentionTests(unittest.TestCase):
    self.assertEqual(len(generations),2);self.assertEqual(list(st.page_payloads(key))[0]['generation'],'three');st.close()
 
 class FlightAlternativeTests(unittest.TestCase):
- def test_cached_flight_alternatives_are_exposed_as_cached_axis_facts(self):
-  d=json.loads(ROOT.read_text());d['flight_pages']={('h','offer'):{'result':{'items':[]}}
-  }
+ def test_cached_alternative_keeps_hotel_room_price_and_default_pair(self):
+  d=json.loads(ROOT.read_text()); hotel=d['result']['result']['hotels']['items'][0]
+  alternative={'id':'go-alt','remainSeat':3,'isCharter':True,'airlineCode':'QB','airlineName':'قشم ایر',
+               'departureAirportCode':'IKA','arrivalAirportCode':'IST',
+               'departureDate':'2026-10-20T06:30:00','arrivalDate':'2026-10-20T09:15:00',
+               'departureTime':'06:30','arrivalTime':'09:15','flightNumber':' 2213 ',
+               'allowedBaggageWeight':30,'totalPrice':{'currencyCode':'Toman','amount':25000000},
+               'adultTotalPrice':{'currencyCode':'Toman','amount':25000000}}
+  d['flight_pages']={(str(hotel['id']),'4'):{'result':{'flights':[alternative]}}}
   b=normalize(AuditRegressionTests()._raw(d))
-  self.assertEqual(b.transport_options[0].extra_attributes['cached_flight_alternative_count'],1)
-  self.assertEqual(b.product.extra_attributes['card_family_axes'][-2],'flight')
+  default=[o for o in b.offers if o.source_offer_id=='10:4'][0]
+  alternate=[o for o in b.offers if o.source_offer_id=='10:4:flight:go-alt'][0]
+  self.assertEqual(len(b.transport_options),2)
+  self.assertEqual(default.transport_option_id,b.transport_options[0].id)
+  self.assertTrue(b.transport_options[0].extra_attributes['is_default_flight_pair'])
+  self.assertFalse(next(t for t in b.transport_options if t.id==alternate.transport_option_id).extra_attributes['is_default_flight_pair'])
+  self.assertEqual(alternate.accommodation_option_id,default.accommodation_option_id)
+  self.assertEqual(alternate.price_lines[0].charge_basis,'per_booking')
+  self.assertEqual(alternate.price_lines[0].components[0].amount_decimal,'250000000')
+  self.assertIn('derived_from_fixed_party_total',alternate.price_lines[1].quality_flags)
+  segment=next(t for t in b.transport_options if t.id==alternate.transport_option_id).segments[0]
+  self.assertEqual((segment.origin.code,segment.destination.code,segment.departure_datetime),('IKA','IST','2026-10-20T06:30:00'))
+ def test_missing_or_unusable_alternative_does_not_change_default_offer(self):
+  d=json.loads(ROOT.read_text()); hotel=d['result']['result']['hotels']['items'][0]
+  d['flight_pages']={(str(hotel['id']),'4'):{'result':{'flights':[{'id':'sold','remainSeat':0,'totalPrice':{'currencyCode':'Toman','amount':1}}]}}}
+  b=normalize(AuditRegressionTests()._raw(d))
+  self.assertEqual(len(b.offers),2);self.assertEqual(len(b.transport_options),1)
+  self.assertEqual(b.product.extra_attributes['rejected_row_counts']['no_alternative_flight_seat'],1)
 
 class PhaseBudgetTests(unittest.TestCase):
  def test_base_windows_finish_before_optional_enrichment(self):
@@ -197,3 +219,45 @@ class PhaseBudgetTests(unittest.TestCase):
     self.assertEqual(crawler.counts['phase_metrics']['base']['requests'], 0)
     await crawler.aclose()
   asyncio.run(run())
+
+class TransportRetryTests(unittest.TestCase):
+ class Content:
+  def __init__(self, body): self.body=body
+  async def iter_chunked(self, _size): yield self.body
+ class Response:
+  def __init__(self, status, body=b'{"success":true}', headers=None):
+   self.status=status;self.headers=headers or {};self.content=TransportRetryTests.Content(body)
+  async def __aenter__(self): return self
+  async def __aexit__(self,*_): return False
+ class Session:
+  def __init__(self, responses): self.responses=list(responses);self.calls=0
+  def post(self,*_args,**_kwargs):
+   self.calls+=1; item=self.responses.pop(0)
+   if isinstance(item,BaseException): raise item
+   return item
+ async def _post(self, responses, retries=2):
+  from unittest.mock import patch
+  from travel_crawlers.agencies.eligasht.http import Client
+  sleeps=[]
+  async def sleep(seconds): sleeps.append(seconds)
+  client=Client(max_requests=10, seconds=60, delay=.9, retries=retries);session=self.Session(responses);client.session=session
+  with patch('travel_crawlers.agencies.eligasht.http.asyncio.sleep', sleep), patch('travel_crawlers.agencies.eligasht.http.random.random', return_value=0):
+   try: result=await client.post('/api/test',{})
+   except Exception as exc: return client,session,sleeps,exc
+  return client,session,sleeps,result
+ def test_429_honors_retry_after_then_succeeds(self):
+  import asyncio
+  client,session,sleeps,result=asyncio.run(self._post([self.Response(429,headers={'Retry-After':'2'}),self.Response(200)]))
+  self.assertEqual(result,{'success':True});self.assertEqual(session.calls,2);self.assertEqual(client.retry_attempts,1);self.assertIn(2.0,sleeps)
+ def test_503_retries_then_succeeds(self):
+  import asyncio
+  client,session,_sleeps,result=asyncio.run(self._post([self.Response(503),self.Response(200)]))
+  self.assertEqual(result,{'success':True});self.assertEqual(session.calls,2);self.assertEqual(client.retry_attempts,1)
+ def test_timeout_exhaustion_is_bounded(self):
+  import asyncio
+  client,session,_sleeps,error=asyncio.run(self._post([TimeoutError(),TimeoutError(),TimeoutError()]))
+  self.assertEqual(str(error),'TimeoutError');self.assertEqual(session.calls,3);self.assertEqual(client.retry_attempts,2)
+ def test_invalid_json_is_not_retried(self):
+  import asyncio
+  client,session,_sleeps,error=asyncio.run(self._post([self.Response(200,b'not-json')]))
+  self.assertEqual(str(error),'invalid_json');self.assertEqual(session.calls,1);self.assertEqual(client.retry_attempts,0)
