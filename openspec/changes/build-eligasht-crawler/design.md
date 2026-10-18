@@ -162,3 +162,24 @@ record remains a compact window manifest plus page generation references; every
 page is decompressed only while it is normalized.  The target representative
 Istanbul-window normalizer peak is about 100 MiB and the measured value is
 reported with each recapture.
+
+### Shard-0 recapture evidence (2026-10-18)
+
+The fresh private archive `var/eligasht-shard0-recapture/archive-run5.sqlite3`
+was collected with one pooled connection, 0.9-second pacing, 1,300 request and
+1,800-second caps. It completed with 27 positive, 51 confirmed-empty, 6 pending
+and 1 failed window out of 181 planned shard-0 windows. It retained 130 raw
+search pages, 320 room responses and 80 alternative-flight responses. The live
+run used 1,300 requests / 74,196,501 response bytes / 1,407.741 seconds / 65.144
+CPU seconds, with a 343,112 KiB peak RSS.
+
+Offline normalization made zero network requests and produced 78 products,
+34,584 hotels and 38,787 offers: 34,264 default-room offers, 4,523 additional
+expanded-room offers, across 320 fetched room pages (47 distinct hotel ids in
+this bounded cohort) and 80 cached flight-alternative payloads. It took 62.707
+seconds / 60.620 CPU seconds and reached 329,048 KiB VmHWM. This misses the
+approximately 100 MiB streaming target: even though raw pages are consumed by
+an iterator, one 1,200-row product still constructs and revalidates a complete
+`NormalizedTourBundle` before the catalog transaction. The change remains
+active; a follow-up must batch bundle validation/catalog persistence without
+changing the route+stay product relationship.
