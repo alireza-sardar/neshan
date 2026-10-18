@@ -230,7 +230,7 @@ def offer_fact(bundle, offer):
                 hotel=dict(name_fa=hotels[0].name,stars=hotels[0].star_rating) if len(hotels)==1 else None,
                 hotels=[dict(name_fa=h.name,stars=h.star_rating) for h in hotels],
                 meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,price=price,
-                availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None),capacity=offer.capacity,note=offer.extra_attributes.get('room_stock_label')),
+                availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None),capacity=offer.capacity,note=offer.extra_attributes.get('room_stock_label'),room_options_status=offer.extra_attributes.get('room_options_status'),room_options_note=offer.extra_attributes.get('room_options_note')),
                 booking=dict(method=offer.booking_method,channel=offer.extra_attributes.get('booking_channel'),
                              requires_confirmation=offer.requires_confirmation),
                 freshness=dict(listing_checked_at=product.listing_checked_at),

@@ -20,6 +20,13 @@ CREATE TABLE IF NOT EXISTS room_pages(
  window_id TEXT NOT NULL, generation TEXT NOT NULL, hotel_id TEXT NOT NULL,
  result_gzip BLOB NOT NULL, PRIMARY KEY(window_id, generation, hotel_id)
 );
+CREATE TABLE IF NOT EXISTS room_expansions(
+ window_id TEXT NOT NULL, search_key TEXT NOT NULL, flight_ids TEXT NOT NULL, hotel_id TEXT NOT NULL,
+ observed_at TEXT NOT NULL, result_gzip BLOB NOT NULL,
+ PRIMARY KEY(window_id, search_key, flight_ids, hotel_id)
+);
+CREATE TABLE IF NOT EXISTS room_cursors(window_id TEXT PRIMARY KEY, cursor INTEGER NOT NULL DEFAULT 0);
+
 '''
 
 class Store:
@@ -55,6 +62,19 @@ class Store:
     def begin_capture(self,key): return uuid.uuid4().hex
     def save_capture_page(self,key,generation,page_index,result):
         with self.db: self.db.execute('INSERT OR REPLACE INTO window_pages VALUES(?,?,?,?)',(key,generation,page_index,self._pack(result)))
+    def room_cursor(self, key):
+        row=self.db.execute('SELECT cursor FROM room_cursors WHERE window_id=?',(key,)).fetchone(); return int(row['cursor']) if row else 0
+    def set_room_cursor(self,key,cursor):
+        with self.db: self.db.execute('INSERT INTO room_cursors(window_id,cursor) VALUES(?,?) ON CONFLICT(window_id) DO UPDATE SET cursor=excluded.cursor',(key,cursor))
+    def save_room_expansion(self,key,search_key,flight_ids,hotel_id,at,result):
+        with self.db: self.db.execute('INSERT OR REPLACE INTO room_expansions VALUES(?,?,?,?,?,?)',(key,search_key,'|'.join(flight_ids),str(hotel_id),at,self._pack(result)))
+    def room_expansion(self,key,search_key,flight_ids,hotel_id,now,max_age_seconds=20*3600):
+        row=self.db.execute('SELECT observed_at,result_gzip FROM room_expansions WHERE window_id=? AND search_key=? AND flight_ids=? AND hotel_id=?',(key,search_key,'|'.join(flight_ids),str(hotel_id))).fetchone()
+        if not row: return None
+        from datetime import datetime
+        try: age=(now-datetime.fromisoformat(row['observed_at'].replace('Z','+00:00'))).total_seconds()
+        except ValueError: return None
+        return self._unpack(row['result_gzip']) if 0<=age<max_age_seconds else None
     def save_room_page(self,key,generation,hotel_id,result):
         with self.db: self.db.execute('INSERT OR REPLACE INTO room_pages VALUES(?,?,?,?)',(key,generation,str(hotel_id),self._pack(result)))
     def capture_page_indices(self,key,generation):
@@ -72,9 +92,20 @@ class Store:
         row=self.db.execute('SELECT active_generation FROM windows WHERE id=?',(key,)).fetchone(); generation=(row['active_generation'] if row and row['active_generation'] else '')
         for row in self.db.execute('SELECT result_gzip FROM window_pages WHERE window_id=? AND generation=? ORDER BY page_index',(key,generation)):
             yield self._unpack(row['result_gzip'])
+    def page_count(self,key):
+        row=self.db.execute('SELECT active_generation FROM windows WHERE id=?',(key,)).fetchone(); generation=(row['active_generation'] if row and row['active_generation'] else '')
+        return int(self.db.execute('SELECT count(*) FROM window_pages WHERE window_id=? AND generation=?',(key,generation)).fetchone()[0])
     def page_payloads_for_generation(self,key,generation):
         for row in self.db.execute('SELECT result_gzip FROM window_pages WHERE window_id=? AND generation=? ORDER BY page_index',(key,generation)):
             yield self._unpack(row['result_gzip'])
+    def room_expansion_map(self,key,search_key,flight_ids,now,max_age_seconds=20*3600):
+        result={}
+        for row in self.db.execute('SELECT hotel_id,observed_at,result_gzip FROM room_expansions WHERE window_id=? AND search_key=? AND flight_ids=?',(key,search_key,'|'.join(flight_ids))):
+            from datetime import datetime
+            try: age=(now-datetime.fromisoformat(row['observed_at'].replace('Z','+00:00'))).total_seconds()
+            except ValueError: continue
+            if 0<=age<max_age_seconds: result[str(row['hotel_id'])]=self._unpack(row['result_gzip'])
+        return result
     def room_payload(self,key,hotel_id):
         row=self.db.execute('SELECT active_generation FROM windows WHERE id=?',(key,)).fetchone(); generation=(row['active_generation'] if row and row['active_generation'] else '')
         row=self.db.execute('SELECT result_gzip FROM room_pages WHERE window_id=? AND generation=? AND hotel_id=?',(key,generation,str(hotel_id))).fetchone()
