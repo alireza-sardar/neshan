@@ -55,6 +55,13 @@ behind that gate. A staged catalog copy and preview server use a port other
 than 8797; no shared catalog write is permitted. Any new stored projection
 semantics will bump writer and reader together.
 
+Every Eligasht window declares the future card family as exact source route plus
+stay length. Its individual offers retain the owned date × hotel × room ×
+flight relation. The current catalog writes one source window at a time; it
+therefore records the family metadata now and waits for the shared
+family-option projection before physically serving a combined card. It does
+not introduce an agency-specific UI or merge facts from different offers.
+
 ## Availability correction
 
 `remainRoom=0` is not itself a sold-out signal. The source can render an enabled
