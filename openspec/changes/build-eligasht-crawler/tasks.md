@@ -41,3 +41,8 @@
 - [x] 9.1 Normalize cached source flight alternatives into transport-specific, price-linked offers while preserving the selected default pair.
 - [x] 9.2 Add fixture coverage for alternative ownership/pricing and 429, 503, timeout and invalid-JSON transport behavior.
 - [x] 9.3 Re-normalize the private run-8 archive offline and record normalized alternative counts; focused/baseline checks completed.
+
+## 10. Flight-delta pricing correction
+- [x] 10.1 Re-observe Istanbul and Kish desktop chooser rows and baseline package-price semantics in an owned parked CDP context.
+- [x] 10.2 Normalize a cached alternative as a package offer only from an evidenced selected-pair baseline plus signed source delta; retain otherwise-unpriced alternatives as transport facts.
+- [x] 10.3 Add regression fixtures for signed deltas, absent baselines, and family package minima; re-normalize run-8 offline and measure counts.

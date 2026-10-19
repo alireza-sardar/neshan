@@ -36,3 +36,30 @@ matrix without source traveller rows.
 #### Scenario: Two-adult search total
 - **WHEN** the source supplies only a two-adult package total
 - **THEN** the catalog retains its fixed party basis and does not calculate child or infant prices
+
+### Requirement: Relative flight-option price provenance
+The catalog SHALL retain a relative source flight-price change as a non-package
+flight fact. When a source flight chooser returns a relative change from the selected flight, it
+SHALL create a price-bearing package alternative only when a source-evidenced
+package total is available for that exact hotel, room and flight pair. A
+relative flight amount SHALL NOT be used as a package price, per-person price,
+minimum price, price filter, or ranking input.
+
+#### Scenario: Same-response zero baseline
+- **WHEN** a cached alternative-flight response includes the selected flight at
+  a zero delta in the same currency and a hotel-room fixed-party package total
+- **THEN** the catalog may derive that alternative's fixed-party package total
+  from the selected package total plus the signed source delta, retaining both
+  the delta and derivation provenance
+
+#### Scenario: Alternative without a package baseline
+- **WHEN** the cached alternative-flight response lacks an identified selected
+  baseline, has a currency mismatch, or lacks a valid resulting package total
+- **THEN** the catalog retains the flight option and signed delta as
+  non-package facts but creates no price-bearing alternative package offer
+
+#### Scenario: Negative source delta
+- **WHEN** the source explicitly returns a negative signed delta against an
+  identified selected-flight baseline
+- **THEN** the resulting alternative package may be lower than the selected
+  package total and retains that source delta as its reason

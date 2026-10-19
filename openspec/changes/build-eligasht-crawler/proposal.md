@@ -37,3 +37,10 @@ Retain two complete raw search generations per window and cache room and
 flight-alternative responses as bounded, additive layers.  A failed enrichment
 must never remove a valid base offer.  The periodic collector remains the only
 Eligasht network client; the Mini App reads cached options only.
+
+## Flight-delta corrective scope (2026-10-19)
+
+Correct cached Eligasht `search-flights` interpretation: its `totalPrice` is a
+signed change from the selected flight, not a hotel package total. Preserve
+only source-evidenced package totals and prevent relative flight deltas from
+entering price search/ranking.

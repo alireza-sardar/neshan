@@ -140,3 +140,32 @@ card is added here.
 - Periodic source responses are the sole Eligasht network input. Normalized offers retain the selected two-leg seat counts, room capacity where the source publishes a positive count, unknown-count note otherwise, cached request party, adult per-person price row, and `price_observed_at`.
 - Search projection returns the cached price observation and availability note/capacity; detail retains normalized offer, rate, accommodation and transport facts. Card UI shows the cached observation age and a sanitized confirmation link.
 - `telegram_web/` has no Eligasht/API-source URL or request path; option choice uses `/api/tours/v2/*` only. Opening the explicit confirmation link is the traveller's separate navigation to the public source.
+
+## Flight-delta corrective verification — 2026-10-19
+
+An owned, isolated desktop CDP context was created through the existing
+`127.0.0.1:9339` Chrome and parked at the lower-left immediately with
+`cdp_small_window.small_page`.  It inspected public Istanbul and Kish listing
+pages only, without login, traveller data, booking, payment, or operator-tab
+access. Both `تغییر پرواز` panels called public `POST /api/tour/search-flights`.
+The selected row had `totalPrice.amount = 0`; visible alternatives showed
+`+ … بیشتر` values matching their `totalPrice` (Istanbul `+14,500`, Kish
+`+86,800` toman). `adultTotalPrice` was a separate flight fare, not the package
+total. Opening Istanbul's panel also called `get-tour-price`; its 135,427,400
+Toman response matched the selected hotel's displayed two-adult package total.
+
+Offline `normalize --force-normalize` against
+`var/eligasht-shard0-recapture/run8/archive.sqlite3` wrote only the private
+`catalog-flight-delta-v4.sqlite3`. Its run summary recorded 173 saved windows,
+0 failed and HTTP metrics `requests: 0`, `response_bytes: 0`. The rebuilt
+catalog has 539 cached alternative transport options and 539 price-bearing
+alternative offers. Every one has a same-response selected zero baseline;
+none was below its selected package baseline and none had a negative delta.
+For the affected Istanbul 2026-10-23 → 2026-10-27 family, cached indicative
+per-person package prices range from 51,407,650 to 1,098,410,650 toman. No
+56,100-toman alternative package price remains. Across all staged Istanbul
+windows the minimum is 48,091,750 toman; the source's maximum is
+4,497,101,150 toman.
+
+- `python -m unittest tests.test_eligasht -v`: 23 passed.
+- `openspec validate build-eligasht-crawler --strict --no-interactive`: passed.
