@@ -154,15 +154,18 @@ class GenerationRetentionTests(unittest.TestCase):
    self.assertEqual(len(generations),2);self.assertEqual(list(st.page_payloads(key))[0]['generation'],'three');st.close()
 
 class FlightAlternativeTests(unittest.TestCase):
- def test_cached_alternative_keeps_hotel_room_price_and_default_pair(self):
+ def test_cached_alternative_uses_evidenced_signed_delta_from_package_baseline(self):
   d=json.loads(ROOT.read_text()); hotel=d['result']['result']['hotels']['items'][0]
+  d['result']['result']['departureFlight']['id']='selected-go'
+  baseline={'id':'selected-go','remainSeat':5,'totalPrice':{'currencyCode':'Toman','amount':0},
+            'adultTotalPrice':{'currencyCode':'Toman','amount':10000000}}
   alternative={'id':'go-alt','remainSeat':3,'isCharter':True,'airlineCode':'QB','airlineName':'قشم ایر',
                'departureAirportCode':'IKA','arrivalAirportCode':'IST',
                'departureDate':'2026-10-20T06:30:00','arrivalDate':'2026-10-20T09:15:00',
                'departureTime':'06:30','arrivalTime':'09:15','flightNumber':' 2213 ',
-               'allowedBaggageWeight':30,'totalPrice':{'currencyCode':'Toman','amount':25000000},
+               'allowedBaggageWeight':30,'totalPrice':{'currencyCode':'Toman','amount':150000},
                'adultTotalPrice':{'currencyCode':'Toman','amount':25000000}}
-  d['flight_pages']={(str(hotel['id']),'4'):{'result':{'flights':[alternative]}}}
+  d['flight_pages']={(str(hotel['id']),'4'):{'result':{'flights':[baseline,alternative]}}}
   b=normalize(AuditRegressionTests()._raw(d))
   default=[o for o in b.offers if o.source_offer_id=='10:4'][0]
   alternate=[o for o in b.offers if o.source_offer_id=='10:4:flight:go-alt'][0]
@@ -172,10 +175,40 @@ class FlightAlternativeTests(unittest.TestCase):
   self.assertFalse(next(t for t in b.transport_options if t.id==alternate.transport_option_id).extra_attributes['is_default_flight_pair'])
   self.assertEqual(alternate.accommodation_option_id,default.accommodation_option_id)
   self.assertEqual(alternate.price_lines[0].charge_basis,'per_booking')
-  self.assertEqual(alternate.price_lines[0].components[0].amount_decimal,'250000000')
+  self.assertEqual(default.price_lines[0].components[0].amount_decimal,'200000000')
+  self.assertEqual(alternate.price_lines[0].components[0].amount_decimal,'201500000')
+  self.assertEqual(alternate.extra_attributes['flight_price_delta']['amount'],150000)
+  self.assertEqual(alternate.extra_attributes['package_price_evidence'],'selected_package_total_plus_same_response_signed_flight_delta')
   self.assertIn('derived_from_fixed_party_total',alternate.price_lines[1].quality_flags)
   segment=next(t for t in b.transport_options if t.id==alternate.transport_option_id).segments[0]
   self.assertEqual((segment.origin.code,segment.destination.code,segment.departure_datetime),('IKA','IST','2026-10-20T06:30:00'))
+ def test_alternative_without_same_response_zero_baseline_is_transport_only(self):
+  d=json.loads(ROOT.read_text()); hotel=d['result']['result']['hotels']['items'][0]
+  d['result']['result']['departureFlight']['id']='selected-go'
+  alternative={'id':'go-alt','remainSeat':3,'departureAirportCode':'IKA','arrivalAirportCode':'IST',
+               'totalPrice':{'currencyCode':'Toman','amount':56100000},'adultTotalPrice':{'currencyCode':'Toman','amount':0}}
+  d['flight_pages']={(str(hotel['id']),'4'):{'result':{'flights':[alternative]}}}
+  b=normalize(AuditRegressionTests()._raw(d))
+  self.assertEqual(len(b.offers),2)
+  self.assertEqual(len(b.transport_options),2)
+  option=b.transport_options[-1]
+  self.assertEqual(option.extra_attributes['flight_price_delta']['amount'],56100000)
+  self.assertFalse(option.extra_attributes['flight_price_delta']['usable_as_package_price'])
+  self.assertEqual(b.product.extra_attributes['alternative_flight_counts'],
+                   {'flight_options':1,'package_offers':0,'unpriced_options':1})
+  self.assertEqual(b.product.extra_attributes['rejected_row_counts']['alternative_package_total_unverified'],1)
+ def test_negative_delta_can_lower_package_only_when_source_evidences_it(self):
+  d=json.loads(ROOT.read_text()); hotel=d['result']['result']['hotels']['items'][0]
+  d['result']['result']['departureFlight']['id']='selected-go'
+  baseline={'id':'selected-go','remainSeat':5,'totalPrice':{'currencyCode':'Toman','amount':0}}
+  cheaper={'id':'go-cheaper','remainSeat':3,'totalPrice':{'currencyCode':'Toman','amount':-100000}}
+  d['flight_pages']={(str(hotel['id']),'4'):{'result':{'flights':[baseline,cheaper]}}}
+  b=normalize(AuditRegressionTests()._raw(d))
+  default=[o for o in b.offers if o.source_offer_id=='10:4'][0]
+  alternative=[o for o in b.offers if o.source_offer_id=='10:4:flight:go-cheaper'][0]
+  self.assertLess(int(alternative.price_lines[0].components[0].amount_decimal),
+                  int(default.price_lines[0].components[0].amount_decimal))
+  self.assertEqual(alternative.extra_attributes['flight_price_delta']['amount'],-100000)
  def test_missing_or_unusable_alternative_does_not_change_default_offer(self):
   d=json.loads(ROOT.read_text()); hotel=d['result']['result']['hotels']['items'][0]
   d['flight_pages']={(str(hotel['id']),'4'):{'result':{'flights':[{'id':'sold','remainSeat':0,'totalPrice':{'currencyCode':'Toman','amount':1}}]}}}

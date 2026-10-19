@@ -15,7 +15,7 @@ AGENCY = AgencyIdentity(
     id='eligasht', slug='eligasht', name='Eligasht / الی گشت',
     website_url=SPEC.origin, names_by_language={'fa': 'الی گشت'},
 )
-VERSION = 'eligasht-normalizer-5'
+VERSION = 'eligasht-normalizer-6'
 AIRPORTS = {
     'THR': ('تهران', 'IR'), 'IKA': ('تهران', 'IR'),
     'IST': ('استانبول', 'TR'), 'AYT': ('آنتالیا', 'TR'),
@@ -139,6 +139,37 @@ def _flight_alternatives(page):
     return result.get('flights') or []
 
 
+def _source_currency(price):
+    """Compare source currencies without converting any amount."""
+    value = clean((price or {}).get('currencyCode'))
+    return 'IRR' if value in {'Toman', 'IRR'} else value
+
+
+def _signed_delta(price):
+    """Return a bounded source delta, including an evidenced zero baseline."""
+    amount = (price or {}).get('amount')
+    if not isinstance(amount, (int, float)) or abs(amount) >= 10**10:
+        return None
+    return int(amount)
+
+
+def _selected_flight_delta_baseline(alternatives, selected_outbound_id, package_price):
+    """Find the source-owned zero row for the selected flight in this response.
+
+    `search-flights.totalPrice` is the displayed signed change from that row;
+    it is not a package total.  Require the row to be in the same response and
+    currency before deriving any alternative package amount.
+    """
+    for row in alternatives:
+        if clean(row.get('id')) != selected_outbound_id:
+            continue
+        price = row.get('totalPrice') or {}
+        amount = _signed_delta(price)
+        if amount == 0 and _source_currency(price) == _source_currency(package_price):
+            return price
+    return None
+
+
 def normalize(raw):
     query = raw.payload['query']
     data = raw.payload['result']
@@ -188,8 +219,11 @@ def normalize(raw):
     room_pages = raw.payload.get('room_pages') or {}
     hotels, accommodations, offers = [], [], []
     rejected = {'no_positive_flight_seats': 0, 'offline_reservation': 0,
-                'sold_out_reservation_state': 0, 'invalid_price': 0, 'invalid_alternative_price': 0,
+                'sold_out_reservation_state': 0, 'invalid_price': 0,
+                'invalid_alternative_flight_delta': 0,
+                'alternative_package_total_unverified': 0,
                 'no_alternative_flight_seat': 0}
+    alternative_counts = {'flight_options': 0, 'package_offers': 0, 'unpriced_options': 0}
     selected_flights_usable = all(isinstance(selected_seats[key], (int, float)) and selected_seats[key] > 0
                                   for key in selected_seats)
     adults = max(1, query.get('passengers', [{'adultCount': 2}])[0].get('adultCount', 2))
@@ -272,24 +306,57 @@ def normalize(raw):
                 # The public expansion belongs only to the hotel + room used in
                 # its request. Do not attach its prices to adjacent room rows.
                 expansion = flight_pages.get((hotel_source_id, room_source_id))
+                alternatives = _flight_alternatives(expansion)
+                selected_delta_baseline = _selected_flight_delta_baseline(
+                    alternatives, selected_ids[0], price,
+                )
                 seen_alternatives = set()
-                for alternative in _flight_alternatives(expansion):
+                for alternative in alternatives:
                     alternative_id = clean(alternative.get('id'))
                     if not alternative_id or alternative_id in seen_alternatives:
                         continue
                     seen_alternatives.add(alternative_id)
+                    # The selected row is the zero-delta baseline already
+                    # represented by the default transport and offer.
+                    if alternative_id == selected_ids[0]:
+                        continue
                     if not isinstance(alternative.get('remainSeat'), (int, float)) or alternative['remainSeat'] <= 0:
                         rejected['no_alternative_flight_seat'] += 1
-                        continue
-                    alternative_price = alternative.get('totalPrice') or {}
-                    if not _usable_price(alternative_price):
-                        rejected['invalid_alternative_price'] += 1
                         continue
                     alternative_transport = _transport(
                         base, f'alt:{hotel_source_id}:{room_source_id}:{alternative_id}', alternative, selected_inbound,
                         start, end, query, common, default=False,
                     )
+                    delta_price = alternative.get('totalPrice') or {}
+                    delta = _signed_delta(delta_price)
+                    alternative_transport.extra_attributes.update({
+                        'flight_option_kind': 'cached_alternative',
+                        'default_flight_offer_id': offer_id,
+                        'source_alternative_flight_id': alternative_id,
+                        'source_alternative_adult_total_price': alternative.get('adultTotalPrice'),
+                        'flight_price_delta': {
+                            'amount': delta,
+                            'currency': delta_price.get('currencyCode'),
+                            'kind': 'signed_delta_from_selected_flight',
+                            'usable_as_package_price': False,
+                        } if delta is not None else None,
+                    })
                     transports.append(alternative_transport)
+                    alternative_counts['flight_options'] += 1
+                    if delta is None:
+                        rejected['invalid_alternative_flight_delta'] += 1
+                        alternative_counts['unpriced_options'] += 1
+                        continue
+                    if selected_delta_baseline is None or _source_currency(delta_price) != _source_currency(price):
+                        rejected['alternative_package_total_unverified'] += 1
+                        alternative_counts['unpriced_options'] += 1
+                        continue
+                    package_amount = int(price['amount']) + delta - _signed_delta(selected_delta_baseline)
+                    if package_amount <= 0 or package_amount >= 10**10:
+                        rejected['invalid_alternative_flight_delta'] += 1
+                        alternative_counts['unpriced_options'] += 1
+                        continue
+                    package_price = {**price, 'amount': package_amount}
                     alternative_offer_id = f'{offer_id}:flight:{alternative_id}'
                     alternative_attrs = dict(common_offer['extra_attributes'])
                     alternative_attrs.update({
@@ -297,20 +364,29 @@ def normalize(raw):
                         'default_flight_offer_id': offer_id,
                         'source_alternative_flight_id': alternative_id,
                         'source_alternative_adult_total_price': alternative.get('adultTotalPrice'),
+                        'flight_price_delta': {
+                            'amount': delta,
+                            'currency': delta_price.get('currencyCode'),
+                            'kind': 'signed_delta_from_selected_flight',
+                            'usable_as_package_price': False,
+                        },
+                        'package_price_evidence': 'selected_package_total_plus_same_response_signed_flight_delta',
                     })
                     offers.append(Offer(
                         id=alternative_offer_id, tour_id=base,
                         source_offer_id=f'{hotel_source_id}:{room_source_id}:flight:{alternative_id}',
                         transport_option_id=alternative_transport.id,
-                        price_lines=_price_lines(alternative_offer_id, alternative_price, adults, source_id,
+                        price_lines=_price_lines(alternative_offer_id, package_price, adults, source_id,
                                                 label=f'مجموع {adults} مسافر با پرواز جایگزین'),
-                        advertised_price_text=f'{alternative_price.get("amount")} {alternative_price.get("currencyCode")}',
+                        advertised_price_text=f'{package_price.get("amount")} {package_price.get("currencyCode")}',
                         **{**common_offer, 'extra_attributes': alternative_attrs},
                     ))
+                    alternative_counts['package_offers'] += 1
     product.currently_offered = bool(offers)
     product.extra_attributes = {
         'qualification': [] if offers else ['no_bookable_price_and_flight_evidence'],
         'rejected_row_counts': {key: value for key, value in rejected.items() if value},
+        'alternative_flight_counts': alternative_counts,
         'card_family_id': family, 'card_family_title': f'تور {destination.name} از {origin.name} · {nights} شب',
         'card_family_axes': ['date', 'hotel', 'room', 'flight', 'price'],
         'source_query': {key: value for key, value in query.items() if key != 'searchKey'},
