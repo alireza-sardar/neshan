@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Bounded source discovery and capture
-The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and capture public dated hotel-package and group-tour evidence using pooled paced bounded HTTP with resumable private archive checkpoints. It SHALL account for robots-declared and default sitemap graphs, reconcile primary listing seeds and report partial or failed coverage honestly.
+The Alibaba provider SHALL inherit BaseTravelCrawler, register lazily and capture public dated hotel-package and group-tour evidence using pooled paced bounded HTTP with resumable private archive checkpoints. Its owner-approved crawl scope is the agency site regardless of robots.txt; robots.txt is not a gate. It SHALL reconcile the default sitemap graph and primary listing seeds and report partial or failed coverage honestly.
 
 #### Scenario: Interrupted discovery
 - **WHEN** a request or time budget interrupts a discovery frontier

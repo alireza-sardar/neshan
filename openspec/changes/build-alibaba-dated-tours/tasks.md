@@ -92,3 +92,15 @@
 - [x] 13.3 Replace the flat detail choice list with accessible dependent date and hotel/rate controls; keep single-option, no-hotel and live-quote paths unchanged.
 - [x] 13.4 Add crawler/projection/API/UI regressions proving that incompatible date/hotel/price facts never combine and that pagination does not let one large family crowd out other agencies.
 - [x] 13.5 Rebuild the private projection, verify Isfahan–Kish and a high-volume route in light/dark parked CDP, measure API/UI resources, run focused/baseline/strict checks and commit without merge or deployment.
+- [x] 14.1 Make catalog/projection schema initialization safe for pre-family
+  catalogs: create tables, migrate missing columns, then create dependent
+  indexes idempotently; add a 7d5b999-schema fixture regression.
+- [x] 14.2 Keep the readable legacy projection available to v2 search while
+  an offline projection rebuild is pending; reserve the rebuild-needed error
+  for absent or unreadable indexes and test both pre- and post-rebuild search.
+- [x] 14.3 Rehearse the full Alibaba-enabled refresh on a SQLite backup copy,
+  recording counts, elapsed time, peak RSS, request/resource bounds and timer
+  fit without contacting or modifying production files.
+- [x] 14.4 Run focused and baseline tests plus strict OpenSpec validation and
+  record the rehearsal evidence before controller review; do not deploy from
+  this change automatically.

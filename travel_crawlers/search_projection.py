@@ -18,51 +18,77 @@ CREATE TABLE IF NOT EXISTS offer_search(
  origin_id TEXT,route_complete INTEGER,nights INTEGER,days INTEGER,bucket TEXT,trip_kind TEXT,
  price_irr TEXT,price_sort REAL,price_kind TEXT,stars REAL,availability TEXT,search_text TEXT,
  departure_sort TEXT,payload_json TEXT NOT NULL);
-CREATE INDEX IF NOT EXISTS offer_search_current ON offer_search(qualified,agency_id,checked,valid_until);
-CREATE INDEX IF NOT EXISTS offer_search_tour ON offer_search(tour_id);
-CREATE INDEX IF NOT EXISTS offer_search_family ON offer_search(agency_id,family_id);
-CREATE INDEX IF NOT EXISTS offer_search_origin ON offer_search(origin_id);
-CREATE INDEX IF NOT EXISTS offer_search_price ON offer_search(price_sort);
 CREATE TABLE IF NOT EXISTS offer_search_values(
  result_id TEXT NOT NULL REFERENCES offer_search(result_id) ON DELETE CASCADE,
  facet TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(result_id,facet,value));
-CREATE INDEX IF NOT EXISTS offer_search_value ON offer_search_values(facet,value,result_id);
 CREATE TABLE IF NOT EXISTS offer_search_dates(
  result_id TEXT NOT NULL REFERENCES offer_search(result_id) ON DELETE CASCADE,
  ordinal INTEGER NOT NULL,kind TEXT,start TEXT,end TEXT,valid_until REAL,
  PRIMARY KEY(result_id,ordinal));
-CREATE INDEX IF NOT EXISTS offer_search_date ON offer_search_dates(start,end,result_id);
 CREATE TABLE IF NOT EXISTS offer_search_options(
  result_id TEXT NOT NULL,ordinal INTEGER NOT NULL,agency_id TEXT NOT NULL,family_id TEXT NOT NULL,
  tour_id TEXT NOT NULL,accommodation_key TEXT,hotel_key TEXT,hotel_name_key TEXT,board_key TEXT,stars REAL,
  price_irr TEXT,price_sort REAL,price_kind TEXT,availability TEXT,checked REAL,qualified INTEGER NOT NULL,
  kind TEXT,start TEXT,end TEXT,valid_until REAL,PRIMARY KEY(result_id,ordinal));
-CREATE INDEX IF NOT EXISTS offer_option_card_date ON offer_search_options(agency_id,family_id,start,valid_until,accommodation_key,price_sort,result_id);
-CREATE INDEX IF NOT EXISTS offer_option_card_hotel ON offer_search_options(agency_id,family_id,accommodation_key,start,valid_until,price_sort,result_id);
-CREATE INDEX IF NOT EXISTS offer_option_tour ON offer_search_options(tour_id);
 CREATE TABLE IF NOT EXISTS offer_search_option_dates(
  agency_id TEXT NOT NULL,family_id TEXT NOT NULL,kind TEXT NOT NULL,start TEXT NOT NULL,end TEXT NOT NULL DEFAULT '',
  option_count INTEGER NOT NULL,result_id TEXT NOT NULL,price_irr TEXT,price_sort REAL,
  PRIMARY KEY(agency_id,family_id,kind,start,end));
-CREATE INDEX IF NOT EXISTS offer_option_date_family ON offer_search_option_dates(agency_id,family_id,start);
 CREATE TABLE IF NOT EXISTS offer_search_option_axes(
  agency_id TEXT NOT NULL,family_id TEXT NOT NULL,start_scope TEXT NOT NULL,accommodation_key TEXT NOT NULL,
  hotel_key TEXT,hotel_name_key TEXT,board_key TEXT,stars REAL,compatible_offer_count INTEGER NOT NULL,
  result_id TEXT NOT NULL,price_irr TEXT,price_sort REAL,
  PRIMARY KEY(agency_id,family_id,start_scope,accommodation_key));
-CREATE INDEX IF NOT EXISTS offer_option_axis_page ON offer_search_option_axes(agency_id,family_id,start_scope,price_sort,hotel_name_key);
 CREATE TABLE IF NOT EXISTS offer_search_cards(
  scope_type TEXT NOT NULL,scope_value TEXT NOT NULL,agency_id TEXT NOT NULL,family_id TEXT NOT NULL,
  result_id TEXT NOT NULL,option_count INTEGER NOT NULL,product_count INTEGER NOT NULL,
  hotel_count INTEGER NOT NULL,stars_min REAL,stars_max REAL,duration_count INTEGER NOT NULL,
  price_min_irr TEXT,price_max_irr TEXT,date_count INTEGER NOT NULL,date_min TEXT,date_max TEXT,
  PRIMARY KEY(scope_type,scope_value,agency_id,family_id));
-CREATE INDEX IF NOT EXISTS offer_card_scope ON offer_search_cards(scope_type,scope_value,agency_id);
 CREATE TABLE IF NOT EXISTS offer_search_facets(
  scope_type TEXT NOT NULL,scope_value TEXT NOT NULL,facet TEXT NOT NULL,value TEXT NOT NULL,count INTEGER NOT NULL,
  PRIMARY KEY(scope_type,scope_value,facet,value));
 CREATE TABLE IF NOT EXISTS search_agency_state(agency_id TEXT PRIMARY KEY,status TEXT NOT NULL);
 '''
+
+
+def upgrade_schema(db):
+    """Migrate an existing catalog before creating projection indexes.
+
+    The old production projection has no family/option columns.  Keeping all
+    dependent index creation here, after ALTER TABLE, makes opening both old
+    and new catalogs idempotent.
+    """
+    columns={row[1] for row in db.execute('PRAGMA table_info(offer_search)')}
+    migrations={
+        'family_id':'TEXT', 'hotel_key':'TEXT', 'accommodation_key':'TEXT',
+        'hotel_name_key':'TEXT', 'board_key':'TEXT', 'departure_sort':'TEXT',
+    }
+    with db:
+        for name,kind in migrations.items():
+            if name not in columns:
+                db.execute(f'ALTER TABLE offer_search ADD COLUMN {name} {kind}')
+                columns.add(name)
+        db.execute('UPDATE offer_search SET family_id=tour_id WHERE family_id IS NULL')
+        indexes=(
+            'CREATE INDEX IF NOT EXISTS offer_search_current ON offer_search(qualified,agency_id,checked,valid_until)',
+            'CREATE INDEX IF NOT EXISTS offer_search_tour ON offer_search(tour_id)',
+            'CREATE INDEX IF NOT EXISTS offer_search_family ON offer_search(agency_id,family_id)',
+            'CREATE INDEX IF NOT EXISTS offer_search_origin ON offer_search(origin_id)',
+            'CREATE INDEX IF NOT EXISTS offer_search_price ON offer_search(price_sort)',
+            'CREATE INDEX IF NOT EXISTS offer_search_family_order ON offer_search(agency_id,family_id,checked DESC,departure_sort)',
+            'CREATE INDEX IF NOT EXISTS offer_search_family_accommodation ON offer_search(agency_id,family_id,accommodation_key)',
+            'CREATE INDEX IF NOT EXISTS offer_search_value ON offer_search_values(facet,value,result_id)',
+            'CREATE INDEX IF NOT EXISTS offer_search_date ON offer_search_dates(start,end,result_id)',
+            'CREATE INDEX IF NOT EXISTS offer_option_card_date ON offer_search_options(agency_id,family_id,start,valid_until,accommodation_key,price_sort,result_id)',
+            'CREATE INDEX IF NOT EXISTS offer_option_card_hotel ON offer_search_options(agency_id,family_id,accommodation_key,start,valid_until,price_sort,result_id)',
+            'CREATE INDEX IF NOT EXISTS offer_option_tour ON offer_search_options(tour_id)',
+            'CREATE INDEX IF NOT EXISTS offer_option_date_family ON offer_search_option_dates(agency_id,family_id,start)',
+            'CREATE INDEX IF NOT EXISTS offer_option_axis_page ON offer_search_option_axes(agency_id,family_id,start_scope,price_sort,hotel_name_key)',
+            'CREATE INDEX IF NOT EXISTS offer_card_scope ON offer_search_cards(scope_type,scope_value,agency_id)',
+        )
+        for statement in indexes:
+            db.execute(statement)
 
 
 def timestamp(value):
@@ -503,21 +529,7 @@ def rebuild(catalog):
     catalog.db.executescript(SCHEMA)
     previous=catalog.db.execute("SELECT value FROM catalog_meta WHERE key='search_projection_version'").fetchone()
     incompatible=not previous or previous[0]!=VERSION
-    columns={row[1] for row in catalog.db.execute('PRAGMA table_info(offer_search)')}
-    if 'family_id' not in columns:
-        with catalog.db:
-            catalog.db.execute('ALTER TABLE offer_search ADD COLUMN family_id TEXT')
-            catalog.db.execute('UPDATE offer_search SET family_id=tour_id WHERE family_id IS NULL')
-    if 'departure_sort' not in columns:
-        with catalog.db:
-            catalog.db.execute('ALTER TABLE offer_search ADD COLUMN departure_sort TEXT')
-    for name in ('hotel_key','accommodation_key','hotel_name_key','board_key'):
-        if name not in columns:
-            with catalog.db:catalog.db.execute(f'ALTER TABLE offer_search ADD COLUMN {name} TEXT')
-    with catalog.db:
-        catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family ON offer_search(agency_id,family_id)')
-        catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family_order ON offer_search(agency_id,family_id,checked DESC,departure_sort)')
-        catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family_accommodation ON offer_search(agency_id,family_id,accommodation_key)')
+    upgrade_schema(catalog.db)
     # One bundle retained at a time; each agency commits independently. A failed
     # agency keeps its previous projection and cannot roll back another agency.
     for agency in (spec.slug for spec in registry.tours_agencies()):

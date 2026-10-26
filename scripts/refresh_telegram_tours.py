@@ -1,7 +1,9 @@
 """Refresh current category offers, then normalize; defer while Maps is busy."""
 
 import fcntl
+import argparse
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -27,8 +29,15 @@ def narvan_refresh_urls(catalog_path: Path) -> list[str]:
     return sorted(urls)
 
 
-def main():
-    state = ROOT / "var/health/telegram-tours"
+def main(argv=None):
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--catalog',type=Path,default=Path(os.environ.get('TRAVEL_CATALOG_PATH',ROOT/'var/travel-catalog/catalog.sqlite3')))
+    parser.add_argument('--state-dir',type=Path,default=None)
+    # Library callers (including the deployment tests) must not inherit the
+    # caller's argv; the module entry point passes it explicitly below.
+    args=parser.parse_args([] if argv is None else argv)
+    catalog_path=args.catalog.expanduser().resolve()
+    state = (args.state_dir or catalog_path.parent / "refresh-state").resolve()
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (state / "refresh.lock").open("w") as lock:
         try:
@@ -48,31 +57,31 @@ def main():
                                     "--refresh", "--no-follow-items", "--workers", "3", "--delay", "0.8"], cwd=ROOT)
         if tahagasht.returncode == 0:
             # Failed categories lose positive evidence on import; their archives remain.
-            imported = subprocess.run([sys.executable, "-m", "travel_crawlers.catalog_cli", "import", "tahagasht"], cwd=ROOT)
+            imported = subprocess.run([sys.executable, "-m", "travel_crawlers.catalog_cli", "import", "tahagasht", "--catalog", str(catalog_path)], cwd=ROOT)
             results["tahagasht"] = "refreshed" if imported.returncode == 0 else "import_failed"
         else:
             results["tahagasht"] = "source_failed"
         if get_agency("arand").tours_enabled:
             arand = subprocess.run([sys.executable, "-m", "travel_crawlers.agencies.arand.cli", "crawl",
-                                    "--max-tours", "150", "--max-requests", "180", "--seconds", "360",
-                                    "--delay", "0.8"], cwd=ROOT)
+                                    "--catalog", str(catalog_path), "--max-tours", "150",
+                                    "--max-requests", "180", "--seconds", "360", "--delay", "0.8"], cwd=ROOT)
             results["arand"] = "refreshed" if arand.returncode == 0 else "source_failed"
         if get_agency("dalahoo").tours_enabled:
             dalahoo = subprocess.run([sys.executable, "-m", "travel_crawlers.agencies.dalahoo.cli", "crawl",
-                                      "--listed-only", "--max-tours", "180", "--max-requests", "200",
-                                      "--seconds", "1200", "--delay", "0.8"], cwd=ROOT)
+                                      "--catalog", str(catalog_path), "--listed-only", "--max-tours", "180",
+                                      "--max-requests", "200", "--seconds", "1200", "--delay", "0.8"], cwd=ROOT)
             results["dalahoo"] = "refreshed" if dalahoo.returncode == 0 else "source_failed"
         if get_agency('alibaba').tours_enabled:
             alibaba = subprocess.run([sys.executable,'-m','travel_crawlers.agencies.alibaba.cli','crawl',
-                                      '--max-requests','300','--seconds','1200','--max-total-bytes',str(96*1024*1024),
-                                      '--delay','0.9'],cwd=ROOT)
+                                      '--catalog',str(catalog_path),'--max-requests','300','--seconds','1200',
+                                      '--max-total-bytes',str(96*1024*1024),'--delay','0.9'],cwd=ROOT)
             results['alibaba']='refreshed' if alibaba.returncode==0 else 'source_failed'
         if get_agency("narvan").tours_enabled:
             try:
-                urls = narvan_refresh_urls(ROOT / 'var/travel-catalog/catalog.sqlite3')
+                urls = narvan_refresh_urls(catalog_path)
                 command = [sys.executable, '-m', 'travel_crawlers.agencies.narvan.cli', 'crawl',
                            '--listed-only', '--force-refresh', '--max-tours', '60',
-                           '--max-requests', '80', '--seconds', '300', '--delay', '0.8']
+                           '--catalog', str(catalog_path), '--max-requests', '80', '--seconds', '300', '--delay', '0.8']
                 for url in urls:
                     command.extend(['--url', url])
                 narvan = subprocess.run(command, cwd=ROOT)
@@ -83,7 +92,7 @@ def main():
         # imports finish. During imports the reader uses the correct offer-row
         # fallback; this one bounded rebuild makes the fast snapshot atomic.
         projection = subprocess.run([sys.executable, str(ROOT / 'scripts/rebuild_tour_search.py'),
-                                     '--catalog', str(ROOT / 'var/travel-catalog/catalog.sqlite3')], cwd=ROOT)
+                                     '--catalog', str(catalog_path)], cwd=ROOT)
         results['projection'] = 'refreshed' if projection.returncode == 0 else 'rebuild_failed'
         complete = all(status == "refreshed" for status in results.values())
         print(json.dumps({"status": "refreshed" if complete else "partial_failure", "agencies": results}), flush=True)
@@ -92,4 +101,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
