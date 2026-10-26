@@ -118,9 +118,11 @@ Hotel source area remains separate from its city. Display keys trim/collapse
 whitespace while raw source values remain in archived evidence.
 
 The `تغییر پرواز` panel needs a separate desktop CDP observation. No alternative
-endpoint is assumed unless that observation exposes one. `robots.txt` returned
-403 in the independent audit and remains unverified; this design infers no
-permission from that response.
+endpoint is assumed unless that observation exposes one. The owner-approved
+crawl scope permits collection across Eligasht regardless of `robots.txt` or
+terms status; `robots.txt` is not a collection gate. Collection remains gentle:
+one pooled connection, bounded concurrency and pacing, with no login, booking
+or payment action.
 
 ### Raw-generation retention and cached flight alternatives (2026-10-18 correction)
 
