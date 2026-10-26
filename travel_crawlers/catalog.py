@@ -121,6 +121,8 @@ class TourCatalog:
             os.chmod(self.path, 0o600)
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.executescript(SCHEMA)
+            from travel_crawlers.search_projection import upgrade_schema
+            upgrade_schema(self.db)
             self.db.execute("INSERT OR IGNORE INTO catalog_meta VALUES('schema_version','1.0')")
             if not self.db.execute('SELECT 1 FROM products LIMIT 1').fetchone():
                 from travel_crawlers.search_projection import VERSION

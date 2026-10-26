@@ -10,7 +10,7 @@ Build a shared-ABC provider and private gated preview. No checkout, recurring br
 
 - Observe the hub, one dated package search and group detail/API in an owned parked CDP context. Record seeds, source group ownership and semantic interpretation before mapping.
 - Use one pooled aiohttp session, concurrency one, minimum 0.9 s inter-request spacing, 15 s request timeout, at most one retry for idempotent transient GET failures, 4 MiB decoded response cap, 300 requests / 1200 s / 96 MiB default operation budgets. The response cap was raised from 2 MiB after reviewed Istanbul results failed closed just above that bound; the request cap was raised from 200 after the first multi-duration shard exhausted it at 37 of 38 attempted scopes due to source polling. The time cap was raised from 900 seconds after two complete 43–51-scope shards reached their final window at 902–906 seconds; 1200 seconds keeps one six-hour scheduler invocation complete without changing request rate. Collection remains single-flight and measured. Explicit smaller budgets support cutoff/resume tests. Reject out-of-scope URLs and redirects before following; never import browser cookies or retain transient search keys.
-- Persist raw public evidence and a bounded discovery frontier incrementally in a private SQLite archive. Every completed package-window checkpoint owns the exact accepted unit identifiers from that response. If a shard stops on a hard budget, its immediate retry reuses completed or evidenced-empty exact windows younger than six hours and retries only failed/pending/unseen scopes; the cursor advances only after the remaining cohort completes. Catalog discovery reads only completed-window membership observed within 24 hours and inside the 30-day publication horizon; rows absent from a later response remain historical archive evidence and cannot leak back into the current catalog. Store provider run/checkpoint state separately from the normalized catalog. Discovery checks robots plus the complete discovered sitemap graph and hub/API seeds; distinguish graph completion from requested dated windows and semantic review.
+- Persist raw public evidence and a bounded discovery frontier incrementally in a private SQLite archive. Every completed package-window checkpoint owns the exact accepted unit identifiers from that response. If a shard stops on a hard budget, its immediate retry reuses completed or evidenced-empty exact windows younger than six hours and retries only failed/pending/unseen scopes; the cursor advances only after the remaining cohort completes. Catalog discovery reads only completed-window membership observed within 24 hours and inside the 30-day publication horizon; rows absent from a later response remain historical archive evidence and cannot leak back into the current catalog. Store provider run/checkpoint state separately from the normalized catalog. The owner-approved crawl scope covers the agency site regardless of robots.txt; robots.txt is not a gate. Keep gentle pacing, bounded concurrency and no login, booking or payment.
 - Group date rows own traveler/occupancy currency components; hotel-package result rows own their hotel and party-specific rate. Preserve source originals and separate mandatory currencies. Unknown flight selections, stays or price basis remain unknown. Stable identities use source product/hotel/date/party identities, never transient search contexts.
 - Normalize offline from retained public source blocks with no client/browser construction; missing blocks report recapture_required. Use the base crawl orchestration and versioned checkpoints. A bounded current-cohort refresh renews only explicit reviewed seeds; broad discovery remains separate.
 - Current classification requires listing evidence no older than 24 hours, exact future dates, enabled source booking/API availability and no negative override. The source result-cache expiry is retained as price provenance but does not shorten offer freshness. Source failures do not become empty success. Rejected/past/uncertain evidence remains in the archive with reasons.
@@ -39,7 +39,7 @@ An owned Playwright context attached to the existing operator Chrome at `127.0.0
 - A hotel route page without a completed dated result does not qualify. Two qualification-audit route windows returned zero results. The provider therefore saves only completed `isFinished`/`hasResult` searches with a source selection identifier.
 - The browser supplied semantic discovery only. Recurring capture replays the observed anonymous public API contracts through the bounded HTTP client and never imports cookies, authorization or transient search keys.
 
-The default operation checks `/robots.txt`, the complete default sitemap URL set, the current group listing page and its detail rows, plus one exact source-default domestic dated search. This scope is deliberately finite and does not claim all Alibaba routes, date windows or party configurations.
+The default operation checks the complete default sitemap URL set, the current group listing page and its detail rows, plus one exact source-default domestic dated search. This scope is deliberately finite and does not claim all Alibaba routes, date windows or party configurations; the owner-approved crawl scope is not gated by robots.txt.
 
 The coverage-gap revision supersedes that fixed-window plan after independent CDP/API verification: timetable discovery defines candidate dates, route pairs come only from exact source-owned controls/links, and the persisted bounded cohort selects at most 32 expensive result windows per run.
 
@@ -54,3 +54,18 @@ API schema/TTL uncertainty → inspect independently before implementation and f
 ## Verification and handoff
 
 Fixtures cover ownership, classifier negatives, currencies, injected-clock dates, bounded HTTP/resume and zero-network offline operation. Compare persisted bundles with CDP, measure requests/bytes/elapsed/process CPU/Linux VmHWM, run focused and baseline suites and strict validation. Stage gated preview and parked light/dark UI captures. Keep active until controller approval; production rollout/refresh scheduling remains a later authorized step.
+## Production schema upgrade and zero-downtime publication
+
+Existing production catalogs predate the family-option projection. Catalog
+startup must create base tables first, add any projection columns through
+idempotent migrations, and only then create indexes that reference those
+columns. The migration runs in a short transaction and preserves existing
+offer rows. The v2 reader treats an older but structurally readable projection
+as a legacy snapshot during this window; it continues serving that snapshot
+while the offline rebuild writes a replacement projection. `projection_rebuild_needed`
+is reserved for an absent/unreadable index, never for a merely stale version.
+
+Deployment rehearsal uses a SQLite backup copy (including WAL state through the
+backup API), enables Alibaba only for that copy, runs refresh and projection
+rebuild there, and records elapsed time, peak RSS, per-agency counts and the
+six-hour timer budget before any production activation.

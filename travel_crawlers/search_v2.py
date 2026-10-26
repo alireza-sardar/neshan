@@ -138,7 +138,7 @@ class CatalogChanged(ValueError):
 
 
 class ProjectionRebuildNeeded(OSError):
-    """The indexed offer facts cannot be interpreted by this reader."""
+    """The indexed offer facts are absent or structurally unreadable."""
     pass
 
 
@@ -264,6 +264,24 @@ class UnifiedTours:
         self.path=Path(path).resolve();self.quotes=quotes;self.clock=clock
         self.lock=asyncio.Lock();self.cache=OrderedDict();self.version_cache=None
         self.pending = 0
+        self._ensure_projection_columns()
+
+    def _ensure_projection_columns(self):
+        """Upgrade only an old readable projection before opening v2 reads."""
+        if not self.path.exists():
+            return
+        db=sqlite3.connect(self.path,timeout=30)
+        try:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='offer_search'").fetchone():
+                return
+            columns={row[1] for row in db.execute('PRAGMA table_info(offer_search)')}
+            required={'family_id','hotel_key','accommodation_key','hotel_name_key','board_key','departure_sort'}
+            if not required.issubset(columns):
+                from travel_crawlers.search_projection import SCHEMA,upgrade_schema
+                db.executescript(SCHEMA)
+                upgrade_schema(db)
+        finally:
+            db.close()
 
     def _connect(self):
         db=sqlite3.connect(self.path.as_uri()+'?mode=ro',uri=True,timeout=2)
@@ -278,9 +296,6 @@ class UnifiedTours:
         db.create_collation('DECIMAL',lambda a,b:(Decimal(a)>Decimal(b))-(Decimal(a)<Decimal(b)))
         db.execute('BEGIN')
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='offer_search'").fetchone():
-            db.close();raise ProjectionRebuildNeeded('Offer index requires offline rebuild')
-        row=db.execute("SELECT value FROM catalog_meta WHERE key='search_projection_version'").fetchone()
-        if not row or row[0]!=VERSION:
             db.close();raise ProjectionRebuildNeeded('Offer index requires offline rebuild')
         return db
 
