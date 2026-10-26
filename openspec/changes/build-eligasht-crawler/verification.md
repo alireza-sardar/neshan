@@ -169,3 +169,29 @@ windows the minimum is 48,091,750 toman; the source's maximum is
 
 - `python -m unittest tests.test_eligasht -v`: 23 passed.
 - `openspec validate build-eligasht-crawler --strict --no-interactive`: passed.
+
+## Tasks 6.2–6.4 reconciliation — 2026-10-26
+
+- **6.2 complete:** `provider.py` stores bounded room and alternative-flight
+  expansions keyed to the completed search key, selected flight pair, hotel and
+  room. `normalize.py` preserves selected leg datetimes, carriers, flight ids,
+  baggage and seats; it keeps the source two-adult total as `per_booking` and
+  a clearly derived per-person line, plus the observed enabled booking CTA
+  contract. The independent 2026-10-18 re-audit passed rooms/room-board
+  options, selected-flight facts, pricing basis, hotel area, CTA provenance and
+  whitespace. The later signed-delta CDP observation corrected alternative
+  pricing without changing those facts.
+- **6.3 complete:** `store.py` promotes only complete capture generations and
+  retains active plus previous complete pages. `http.py` bounds 429/5xx,
+  timeout and connection retries with jitter and numeric `Retry-After`; fixture
+  coverage now includes 429, 503, timeout exhaustion and invalid JSON.
+- **6.4 complete:** run-8 privately visited 181 planned windows: 96 positive,
+  77 confirmed-empty, 8 pending and 0 failed. Phase A used 1,568 requests,
+  84,420,283 bytes and 1,446.918 seconds; Phase B used 232 requests,
+  2,777,290 bytes and 285.489 seconds. The bounded run totaled 1,800 requests,
+  87,197,573 bytes, 1,792.396 seconds, 66.077 CPU seconds and 311,280 KiB
+  VmHWM. Offline normalization used zero network requests. The corrected
+  run-8 catalog contains 539 cached alternative transports/offers with
+  evidenced baselines; its focused fixture suite has 23 tests.
+
+Task 3.2 remains open because preview approval is an owner decision.
