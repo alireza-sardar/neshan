@@ -104,6 +104,17 @@ async function main(){
   assert.equal(core.agencyLabel({agencies:[{id:'agency-one',name_fa:'نام رسمی'}]},'agency-two'),'آژانس');
   assert.equal(core.durationLabel({nights:0,days:1,flexible:false}),'یک‌روزه');
   assert.equal(core.durationLabel({nights:0,days:null,flexible:false}),'مدت نامشخص');
+  assert.equal(core.durationLabel({nights:'4',days:'5',flexible:false}),'۴ شب و ۵ روز');
+  assert.equal(core.canonicalTitle('تور استانبول از تهران · 4.0 شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
+  assert.equal(core.canonicalTitle('تور استانبول از تهران · ۴۰ شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
+  assert.equal(core.canonicalTitle('تور کیش از تهران · 30 شب',{nights:3}),'تور کیش از تهران — ۳ شب');
+  assert.equal(core.detailTitle('تور استانبول از تهران · 4 شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
+  assert.equal(core.canonicalTitle('تور بدون مدت',{nights:4}),'تور بدون مدت');
+  assert.equal(core.familyOptionLabel({hotel:{name_fa:'هتل نمونه'},offer_label:'اتاق 2 تخته',date:{kind:'fixed',start:'2026-10-23'},price:{kind:'indicative',original:{amount:'277647000',currency:'IRR'}}}), 'هتل نمونه — اتاق ۲ تخته — قیمت تقریبی — ۲۷٬۷۶۴٬۷۰۰ تومان');
+  for(const rendered of ['تور آنتالیا — ۴ شب','۵۶ هتل — ۴ تا ۵ ستاره']){
+    assert.equal(/[۰-۹٠-٩]\s*·|·\s*[۰-۹٠-٩]/u.test(rendered),false,rendered);
+    assert.equal(/—\s*—/u.test(rendered),false,rendered);
+  }
   assert.equal(core.dateLabel({kind:'unknown',start:null,end:null,start_jalali:null}),'تاریخ نامشخص');
   assert.equal(core.dateLabel({kind:'on_request',start:null,end:null,start_jalali:null}),'تاریخ دلخواه');
   const foreign=core.popularPlaces(fixture.meta.facets.destinations,countries,'foreign');
