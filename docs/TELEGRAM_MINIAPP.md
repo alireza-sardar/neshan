@@ -21,6 +21,37 @@ The machine, network, user services and graphical Chrome session must remain
 available. Services are enabled in the user's systemd instance; they are not a
 cloud deployment or an uptime guarantee.
 
+### Quick Tunnel recovery
+
+`cloudflare-quick` is supervised as a child process only.  The supervisor probes
+the published URL externally every 60 seconds using DNS (3-second bound) and
+`https://<public-url>/healthz` (5-second bound).  `/healthz` is deliberately
+unauthenticated and returns only `{"ok": true}`; it does not read sessions,
+catalog data, or user data.  A candidate URL is written atomically only after
+that probe succeeds.
+
+After a 90-second startup grace period, three consecutive failed probes, or two
+failed probes plus persistent Cloudflare retry signals, terminates only the
+`cloudflared` child (10 seconds graceful, then 5 seconds forced), removes the
+old public URL, and obtains a replacement.  Recovery waits 15, 30, then 60
+seconds; three restarts within 30 minutes enter a 30-minute cooldown.  The bot
+already detects the atomically changed URL and updates `setChatMenuButton`.
+
+Owner alerts are off unless `NESHAN_TUNNEL_ALERT_CHAT_ID` is configured.  When
+enabled, the supervisor writes a mode-0600 private event; the bot, which already
+owns its token, sends the owner a recovery/cooldown notice.  Neither the tunnel
+supervisor nor logs print the chat ID (other than its final three digits), bot
+token, cookies, or URLs.  A Mini App already opened on an old Quick Tunnel URL
+cannot be redirected; users reopen it from the refreshed Telegram menu.
+
+The owner selected the free Quick Tunnel path: this recovery never silently
+falls back to a named Cloudflare Tunnel or Tailscale Funnel.  Either alternative
+needs a separate owner-approved configuration change and must not expose its
+credentials in logs or diagnostics.  For a controlled rollback, set
+`MINIAPP_TUNNEL_PROVIDER=cloudflare-quick`; a controller may restart only the
+`neshan-telegram-tunnel` unit after reviewing the alert and state file.  It is
+not necessary to restart `neshan-telegram` for a child-only tunnel recovery.
+
 The Tahagasht live quote/HTTP runtime (commit `6e06935`) was deployed on
 2026-10-11 at 15:31 UTC after the active search count reached zero. Scoped
 public HTTPS checks returned a matching hotel, flight choices and priced room
@@ -52,13 +83,13 @@ start a crawler. `/api/tours/meta` provides available filter choices;
 returns structured details. Both POST endpoints require the session CSRF token.
 Raw archives, source payloads, filesystem paths and downloads are not exposed.
 
-Current online packages also support `POST /api/tours/{id}/quote` with the same
-session/CSRF protection. The detail form accepts explicit future dates, exact
-origin and room travelers; live hotel/room/meal and flight results retain their
-price bases, observation time and short expiry. This makes bounded source HTTP
-requests without spending Maps quota or changing published offers. Static/group
-packages remain explicitly unsupported for live quotes. See
-[live quote scope, collection bounds and measurements](TAHAGASHT_LIVE_QUOTES_AND_EFFICIENCY.md).
+The authenticated `POST /api/tours/{id}/quote` endpoint remains as a legacy
+backend compatibility contract, but the Mini App does not call it. Every date,
+hotel, room, flight, traveler price row, capacity and availability choice shown
+in Tours comes from the periodic crawler and saved catalog/projection. User
+selection and party totals are computed from that cached evidence, with its
+observation time and a source link for confirmation. Missing combinations wait
+for a later scheduled refresh and remain unknown meanwhile.
 
 The Mini App only exposes tours with positive evidence from a successful current
 category check (`currently_offered`, `listing_checked_at`, `current_listing_urls`).

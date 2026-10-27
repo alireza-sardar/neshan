@@ -9,28 +9,86 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-8'
+VERSION = 'offer-search-14'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+ family_id TEXT NOT NULL,hotel_key TEXT,accommodation_key TEXT,hotel_name_key TEXT,board_key TEXT,
  agency_id TEXT NOT NULL,qualified INTEGER NOT NULL,checked REAL,valid_until REAL,
  origin_id TEXT,route_complete INTEGER,nights INTEGER,days INTEGER,bucket TEXT,trip_kind TEXT,
  price_irr TEXT,price_sort REAL,price_kind TEXT,stars REAL,availability TEXT,search_text TEXT,
- payload_json TEXT NOT NULL);
-CREATE INDEX IF NOT EXISTS offer_search_current ON offer_search(qualified,agency_id,checked,valid_until);
-CREATE INDEX IF NOT EXISTS offer_search_origin ON offer_search(origin_id);
-CREATE INDEX IF NOT EXISTS offer_search_price ON offer_search(price_sort);
+ departure_sort TEXT,payload_json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS offer_search_values(
  result_id TEXT NOT NULL REFERENCES offer_search(result_id) ON DELETE CASCADE,
  facet TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(result_id,facet,value));
-CREATE INDEX IF NOT EXISTS offer_search_value ON offer_search_values(facet,value,result_id);
 CREATE TABLE IF NOT EXISTS offer_search_dates(
  result_id TEXT NOT NULL REFERENCES offer_search(result_id) ON DELETE CASCADE,
  ordinal INTEGER NOT NULL,kind TEXT,start TEXT,end TEXT,valid_until REAL,
  PRIMARY KEY(result_id,ordinal));
-CREATE INDEX IF NOT EXISTS offer_search_date ON offer_search_dates(start,end,result_id);
+CREATE TABLE IF NOT EXISTS offer_search_options(
+ result_id TEXT NOT NULL,ordinal INTEGER NOT NULL,agency_id TEXT NOT NULL,family_id TEXT NOT NULL,
+ tour_id TEXT NOT NULL,accommodation_key TEXT,hotel_key TEXT,hotel_name_key TEXT,board_key TEXT,stars REAL,
+ price_irr TEXT,price_sort REAL,price_kind TEXT,availability TEXT,checked REAL,qualified INTEGER NOT NULL,
+ kind TEXT,start TEXT,end TEXT,valid_until REAL,PRIMARY KEY(result_id,ordinal));
+CREATE TABLE IF NOT EXISTS offer_search_option_dates(
+ agency_id TEXT NOT NULL,family_id TEXT NOT NULL,kind TEXT NOT NULL,start TEXT NOT NULL,end TEXT NOT NULL DEFAULT '',
+ option_count INTEGER NOT NULL,result_id TEXT NOT NULL,price_irr TEXT,price_sort REAL,
+ PRIMARY KEY(agency_id,family_id,kind,start,end));
+CREATE TABLE IF NOT EXISTS offer_search_option_axes(
+ agency_id TEXT NOT NULL,family_id TEXT NOT NULL,start_scope TEXT NOT NULL,accommodation_key TEXT NOT NULL,
+ hotel_key TEXT,hotel_name_key TEXT,board_key TEXT,stars REAL,compatible_offer_count INTEGER NOT NULL,
+ result_id TEXT NOT NULL,price_irr TEXT,price_sort REAL,
+ PRIMARY KEY(agency_id,family_id,start_scope,accommodation_key));
+CREATE TABLE IF NOT EXISTS offer_search_cards(
+ scope_type TEXT NOT NULL,scope_value TEXT NOT NULL,agency_id TEXT NOT NULL,family_id TEXT NOT NULL,
+ result_id TEXT NOT NULL,option_count INTEGER NOT NULL,product_count INTEGER NOT NULL,
+ hotel_count INTEGER NOT NULL,stars_min REAL,stars_max REAL,duration_count INTEGER NOT NULL,
+ price_min_irr TEXT,price_max_irr TEXT,date_count INTEGER NOT NULL,date_min TEXT,date_max TEXT,
+ PRIMARY KEY(scope_type,scope_value,agency_id,family_id));
+CREATE TABLE IF NOT EXISTS offer_search_facets(
+ scope_type TEXT NOT NULL,scope_value TEXT NOT NULL,facet TEXT NOT NULL,value TEXT NOT NULL,count INTEGER NOT NULL,
+ PRIMARY KEY(scope_type,scope_value,facet,value));
 CREATE TABLE IF NOT EXISTS search_agency_state(agency_id TEXT PRIMARY KEY,status TEXT NOT NULL);
 '''
+
+
+def upgrade_schema(db):
+    """Migrate an existing catalog before creating projection indexes.
+
+    The old production projection has no family/option columns.  Keeping all
+    dependent index creation here, after ALTER TABLE, makes opening both old
+    and new catalogs idempotent.
+    """
+    columns={row[1] for row in db.execute('PRAGMA table_info(offer_search)')}
+    migrations={
+        'family_id':'TEXT', 'hotel_key':'TEXT', 'accommodation_key':'TEXT',
+        'hotel_name_key':'TEXT', 'board_key':'TEXT', 'departure_sort':'TEXT',
+    }
+    with db:
+        for name,kind in migrations.items():
+            if name not in columns:
+                db.execute(f'ALTER TABLE offer_search ADD COLUMN {name} {kind}')
+                columns.add(name)
+        db.execute('UPDATE offer_search SET family_id=tour_id WHERE family_id IS NULL')
+        indexes=(
+            'CREATE INDEX IF NOT EXISTS offer_search_current ON offer_search(qualified,agency_id,checked,valid_until)',
+            'CREATE INDEX IF NOT EXISTS offer_search_tour ON offer_search(tour_id)',
+            'CREATE INDEX IF NOT EXISTS offer_search_family ON offer_search(agency_id,family_id)',
+            'CREATE INDEX IF NOT EXISTS offer_search_origin ON offer_search(origin_id)',
+            'CREATE INDEX IF NOT EXISTS offer_search_price ON offer_search(price_sort)',
+            'CREATE INDEX IF NOT EXISTS offer_search_family_order ON offer_search(agency_id,family_id,checked DESC,departure_sort)',
+            'CREATE INDEX IF NOT EXISTS offer_search_family_accommodation ON offer_search(agency_id,family_id,accommodation_key)',
+            'CREATE INDEX IF NOT EXISTS offer_search_value ON offer_search_values(facet,value,result_id)',
+            'CREATE INDEX IF NOT EXISTS offer_search_date ON offer_search_dates(start,end,result_id)',
+            'CREATE INDEX IF NOT EXISTS offer_option_card_date ON offer_search_options(agency_id,family_id,start,valid_until,accommodation_key,price_sort,result_id)',
+            'CREATE INDEX IF NOT EXISTS offer_option_card_hotel ON offer_search_options(agency_id,family_id,accommodation_key,start,valid_until,price_sort,result_id)',
+            'CREATE INDEX IF NOT EXISTS offer_option_tour ON offer_search_options(tour_id)',
+            'CREATE INDEX IF NOT EXISTS offer_option_date_family ON offer_search_option_dates(agency_id,family_id,start)',
+            'CREATE INDEX IF NOT EXISTS offer_option_axis_page ON offer_search_option_axes(agency_id,family_id,start_scope,price_sort,hotel_name_key)',
+            'CREATE INDEX IF NOT EXISTS offer_card_scope ON offer_search_cards(scope_type,scope_value,agency_id)',
+        )
+        for statement in indexes:
+            db.execute(statement)
 
 
 def timestamp(value):
@@ -142,11 +200,12 @@ def price_fact(offer, adapter):
             for p in extras]
     if kind == 'exact' and (gaps or offer.price_completeness == 'partial'):
         kind = 'indicative'
+    currency_order={'IRR':0,'USD':1,'EUR':2}
+    ordered_totals=sorted(totals.items(),key=lambda item:(currency_order.get(item[0],99),item[0]))
     return dict(kind=kind, per_person_irr=format(comparable,'f') if comparable is not None else None,
                 original=original,basis=(display_line.original_label or 'قیمت هر نفر') if display_line else offer.advertised_price_text,
                 completeness=offer.price_completeness, requires_confirmation=offer.requires_confirmation,
-                observed_at=offer.price_observed_at,
-                additional_costs=gaps,components=[dict(amount=format(a,'f'),currency=c) for c,a in totals.items()])
+                additional_costs=gaps,components=[dict(amount=format(a,'f'),currency=c) for c,a in ordered_totals])
 
 
 def safe_image(images):
@@ -196,6 +255,7 @@ def offer_fact(bundle, offer):
     stay = next((a for a in bundle.accommodation_options if a.id==offer.accommodation_option_id),None)
     stays = stay.stay_items if stay else []
     hotels = [h for s in stays for h in bundle.hotels if h.id==s.hotel_id]
+    selected_transport=next((t for t in bundle.transport_options if t.id==offer.transport_option_id),None)
     modes = sorted({s.mode for t in bundle.transport_options if t.id==offer.transport_option_id for s in t.segments if s.mode not in ('unknown','other')})
     if hasattr(adapter, 'transport_modes'):
         modes = adapter.transport_modes(bundle, offer, modes)
@@ -215,6 +275,29 @@ def offer_fact(bundle, offer):
         if p:return_to = p['id']==origin['id']
     status = offer.availability_status if offer.availability_status in ('available','limited','sold_out','on_request') else 'unknown'
     capabilities = bundle.product.extra_attributes.get('search_configurations')
+    hotel_identity='|'.join(h.source_hotel_id or h.id for h in hotels)
+    hotel_key=(product.id+':hotel:'+hotel_identity) if hotels else None
+    room_labels=list(dict.fromkeys(x for s in stays for room in s.room_options for x in (room.name,room.room_type) if x))
+    board_labels=list(dict.fromkeys(x for s in stays for x in (s.meal_plan_description,s.meal_plan) if x))
+    accommodation_key=(product.id+':accommodation:'+hotel_identity+':'+text_key('|'.join(room_labels+board_labels))) if stay else 'offer:'+offer.id
+    accommodation=dict(key=accommodation_key,hotel_key=hotel_key,
+        name_fa='، '.join(h.name for h in hotels) if hotels else offer.extra_attributes.get('display_label') or 'پیشنهاد سفر',
+        stars=stars,area=next((h.location.address or h.location.region or h.location.city for h in hotels if h.location),None),
+        board='، '.join(board_labels) or None,room='، '.join(room_labels) or None)
+    transport_details=[dict(direction=s.direction,mode=s.mode,operator=s.operator or s.marketing_carrier,
+        service_number=s.service_number,departure_datetime=s.departure_datetime,arrival_datetime=s.arrival_datetime)
+        for s in (selected_transport.segments if selected_transport else [])]
+    party_price_lines=[]
+    for line in offer.price_lines:
+        if line.charge_basis!='per_person':continue
+        components=[dict(amount=p.amount_decimal,currency=p.currency_code) for p in line.components
+            if p.amount_status=='known' and p.amount_decimal is not None and p.currency_code in ('IRR','USD','EUR')
+            and p.mandatory is not False and not p.included_in_displayed_total and p.component_type!='discount']
+        if components:
+            party_price_lines.append(dict(id=line.id,label=line.original_label,traveler_category=line.traveler_category,
+                age_min=line.age_min,age_max=line.age_max,bed_requirement=line.bed_requirement,
+                room_occupancy=line.room_occupancy,quantity_constraints=line.quantity_constraints,
+                components=components))
     fact = dict(result_id=offer.id,tour_id=product.id,offer_id=offer.id,
                 agency=dict(id=bundle.agency.id,name_fa=spec.name_fa),
                 title=product.title,image=safe_image(product.images),
@@ -229,8 +312,11 @@ def offer_fact(bundle, offer):
                 duration=dur,transport_modes=modes,
                 hotel=dict(name_fa=hotels[0].name,stars=hotels[0].star_rating) if len(hotels)==1 else None,
                 hotels=[dict(name_fa=h.name,stars=h.star_rating) for h in hotels],
-                meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,price=price,
-                availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None),capacity=offer.capacity,note=offer.extra_attributes.get('room_stock_label'),room_options_status=offer.extra_attributes.get('room_options_status'),room_options_note=offer.extra_attributes.get('room_options_note')),
+                accommodation=accommodation,transport_details=transport_details,party_price_lines=party_price_lines,
+                meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,
+                price={**price,'observed_at':offer.price_observed_at or offer.observed_at},
+                availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None),
+                                  remaining_capacity=offer.capacity),
                 booking=dict(method=offer.booking_method,channel=offer.extra_attributes.get('booking_channel'),
                              requires_confirmation=offer.requires_confirmation),
                 freshness=dict(listing_checked_at=product.listing_checked_at),
@@ -270,33 +356,187 @@ def offer_fact(bundle, offer):
                                 stars=stars,search_text=search_text)
 
 
+def projection_entries(bundle):
+    # Keep each offer row so filters can never combine a date, hotel or price
+    # from different choices. Search groups matching rows into family cards.
+    return [(offer,*offer_fact(bundle,offer)) for offer in bundle.offers]
+
+
 def replace_product(db,bundle):
     if bundle.agency.id not in {spec.slug for spec in registry.tours_agencies()}:return
+    db.execute('DELETE FROM offer_search_options WHERE tour_id=?',(bundle.product.id,))
     db.execute('DELETE FROM offer_search WHERE tour_id=?',(bundle.product.id,))
-    for offer in bundle.offers:
-        fact,values,dates,extra=offer_fact(bundle,offer)
+    declared_family_id=bundle.product.extra_attributes.get('card_family_id')
+    family_title=bundle.product.extra_attributes.get('card_family_title')
+    family_axes=list(bundle.product.extra_attributes.get('card_family_axes') or [])
+    for offer,fact,values,dates,extra in projection_entries(bundle):
+        # Cross-product grouping is opt-in; fixed tours use their normalized
+        # product as the sellable card and expose owned offers as option axes.
+        family_id=str(declared_family_id or bundle.product.id)
+        fact['family_id']=family_id
+        if family_title:fact['family_title']=str(family_title)
+        if family_axes:fact['family_axes']=family_axes
         price=fact['price']['per_person_irr']
-        db.execute('INSERT INTO offer_search VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(
-            offer.id,bundle.product.id,bundle.agency.id,extra['qualified'],extra['checked'],extra['valid_until'],
+        departure_sort=min((d['start'] for d in dates if d['kind'] in ('fixed','window') and d['start']),default=None)
+        accommodation=fact.get('accommodation') or {}
+        db.execute('''INSERT INTO offer_search(result_id,tour_id,family_id,hotel_key,accommodation_key,hotel_name_key,board_key,agency_id,qualified,checked,valid_until,
+            origin_id,route_complete,nights,days,bucket,trip_kind,price_irr,price_sort,price_kind,stars,
+            availability,search_text,departure_sort,payload_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
+            offer.id,bundle.product.id,family_id,accommodation.get('hotel_key'),accommodation.get('key'),text_key(accommodation.get('name_fa') or ''),
+            '|'.join(fact.get('meal_plans') or []),bundle.agency.id,extra['qualified'],extra['checked'],extra['valid_until'],
             extra['origin_id'],extra['route_complete'],fact['duration']['nights'],fact['duration']['days'],fact['duration']['bucket'],
             fact['trip_kind'],price,float(price) if price is not None else None,fact['price']['kind'],extra['stars'],
-            fact['availability']['status'],extra['search_text'],json.dumps(fact,ensure_ascii=False,separators=(',',':'))))
+            fact['availability']['status'],extra['search_text'],departure_sort,json.dumps(fact,ensure_ascii=False,separators=(',',':'))))
         db.executemany('INSERT INTO offer_search_values VALUES(?,?,?)',((offer.id,facet,str(v)) for facet,vals in values.items() for v in set(vals)))
         db.executemany('INSERT INTO offer_search_dates VALUES(?,?,?,?,?,?)',((offer.id,i,d['kind'],d['start'],d['end'],d['valid_until']) for i,d in enumerate(dates)))
+        option_dates=dates or [dict(kind='unknown',start=None,end=None,valid_until=None)]
+        db.executemany('''INSERT INTO offer_search_options(result_id,ordinal,agency_id,family_id,tour_id,
+            accommodation_key,hotel_key,hotel_name_key,board_key,stars,price_irr,price_sort,price_kind,
+            availability,checked,qualified,kind,start,end,valid_until) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+            ((offer.id,i,bundle.agency.id,family_id,bundle.product.id,accommodation.get('key'),
+              accommodation.get('hotel_key'),text_key(accommodation.get('name_fa') or ''),
+              '|'.join(fact.get('meal_plans') or []),extra['stars'],price,float(price) if price is not None else None,
+              fact['price']['kind'],fact['availability']['status'],extra['checked'],extra['qualified'],
+              d['kind'],d['start'],d['end'],d['valid_until']) for i,d in enumerate(option_dates)))
+    db.execute("INSERT OR REPLACE INTO catalog_meta VALUES('search_materialized_dirty',?)",(bundle.agency.id,))
     db.execute("INSERT INTO catalog_meta VALUES('search_revision','1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1")
+
+
+def rebuild_materialized(db,now=None):
+    """Build compact card/facet snapshots and indexed option relationships offline."""
+    now=(datetime.now(timezone.utc).timestamp() if now is None else float(now))
+    db.execute('DELETE FROM offer_search_cards')
+    db.execute('DELETE FROM offer_search_facets')
+    db.execute('DELETE FROM offer_search_option_dates')
+    db.execute('DELETE FROM offer_search_option_axes')
+    db.execute('DROP TABLE IF EXISTS temp.search_scope_members')
+    db.execute('''CREATE TEMP TABLE search_scope_members(
+        scope_type TEXT NOT NULL,scope_value TEXT NOT NULL,result_id TEXT NOT NULL,
+        agency_id TEXT NOT NULL,family_id TEXT NOT NULL)''')
+    current='''o.qualified=1 AND o.checked<=? AND o.checked>=? AND
+        (o.valid_until IS NULL OR o.valid_until>?)'''
+    current_args=(now,now-86400,now)
+    db.execute('''INSERT INTO search_scope_members
+        SELECT 'all','',o.result_id,o.agency_id,o.family_id FROM offer_search o WHERE '''+current,current_args)
+    db.execute('''INSERT INTO search_scope_members
+        SELECT 'destination',v.value,o.result_id,o.agency_id,o.family_id
+        FROM offer_search o JOIN offer_search_values v ON v.result_id=o.result_id
+        WHERE '''+current+" AND v.facet='destinations'",current_args)
+    db.execute('CREATE INDEX search_scope_member_card ON search_scope_members(scope_type,scope_value,agency_id,family_id,result_id)')
+    db.execute('''WITH current AS (
+          SELECT x.* FROM offer_search_options x WHERE x.qualified=1 AND x.checked<=? AND x.checked>=?
+            AND (x.valid_until IS NULL OR x.valid_until>?) AND x.start IS NOT NULL),
+        ranked AS (SELECT current.*,COUNT(*) OVER(PARTITION BY agency_id,family_id,kind,start,end) option_count,
+          ROW_NUMBER() OVER(PARTITION BY agency_id,family_id,kind,start,end
+            ORDER BY price_sort IS NULL,price_sort,result_id) position FROM current)
+        INSERT INTO offer_search_option_dates
+        SELECT agency_id,family_id,kind,start,COALESCE(end,''),option_count,result_id,price_irr,price_sort
+        FROM ranked WHERE position=1''',(now,now-86400,now))
+    for scope_sql in ("COALESCE(start,'')", "''"):
+        db.execute(f'''WITH current AS (
+              SELECT x.*,{scope_sql} start_scope FROM offer_search_options x
+              WHERE x.qualified=1 AND x.checked<=? AND x.checked>=? AND (x.valid_until IS NULL OR x.valid_until>?)
+                AND x.accommodation_key IS NOT NULL),
+            ranked AS (SELECT current.*,COUNT(*) OVER(PARTITION BY agency_id,family_id,start_scope,accommodation_key) compatible_offer_count,
+              ROW_NUMBER() OVER(PARTITION BY agency_id,family_id,start_scope,accommodation_key
+                ORDER BY price_sort IS NULL,price_sort,result_id) position FROM current)
+            INSERT {'OR IGNORE ' if scope_sql=="''" else ''}INTO offer_search_option_axes
+            SELECT agency_id,family_id,start_scope,accommodation_key,hotel_key,hotel_name_key,board_key,stars,
+              compatible_offer_count,result_id,price_irr,price_sort FROM ranked WHERE position=1''',(now,now-86400,now))
+    # The native REAL min/max is used only to choose the row. Decimal text is
+    # copied from that owned row, so no amount is rounded or synthesized.
+    db.execute('''WITH ranked AS (
+          SELECT m.scope_type,m.scope_value,o.*,
+            ROW_NUMBER() OVER(PARTITION BY m.scope_type,m.scope_value,m.agency_id,m.family_id
+              ORDER BY o.price_sort IS NULL,o.price_sort,o.checked DESC,o.departure_sort IS NULL,o.departure_sort,o.result_id) position
+          FROM search_scope_members m JOIN offer_search o ON o.result_id=m.result_id),
+        aggregate_rows AS (
+          SELECT m.scope_type,m.scope_value,m.agency_id,m.family_id,COUNT(*) option_count,
+            COUNT(DISTINCT o.tour_id) product_count,COUNT(DISTINCT o.hotel_key) hotel_count,
+            MIN(NULLIF(o.stars,0)) stars_min,MAX(NULLIF(o.stars,0)) stars_max,
+            COUNT(DISTINCT COALESCE(CAST(o.nights AS TEXT),'?')||':'||COALESCE(CAST(o.days AS TEXT),'?')) duration_count,
+            MIN(o.price_sort) price_min_sort,MAX(o.price_sort) price_max_sort
+          FROM search_scope_members m JOIN offer_search o ON o.result_id=m.result_id
+          GROUP BY m.scope_type,m.scope_value,m.agency_id,m.family_id),
+        date_rows AS (
+          SELECT m.scope_type,m.scope_value,m.agency_id,m.family_id,
+            COUNT(DISTINCT COALESCE(d.kind,'')||':'||COALESCE(d.start,'')||':'||COALESCE(d.end,'')) date_count,
+            MIN(d.start) date_min,MAX(COALESCE(d.end,d.start)) date_max
+          FROM search_scope_members m JOIN offer_search_dates d ON d.result_id=m.result_id
+          WHERE (d.valid_until IS NULL OR d.valid_until>?)
+          GROUP BY m.scope_type,m.scope_value,m.agency_id,m.family_id)
+        INSERT INTO offer_search_cards
+        SELECT a.scope_type,a.scope_value,a.agency_id,a.family_id,r.result_id,a.option_count,a.product_count,
+          a.hotel_count,a.stars_min,a.stars_max,a.duration_count,pmin.price_irr,pmax.price_irr,
+          COALESCE(d.date_count,0),d.date_min,d.date_max
+        FROM aggregate_rows a JOIN ranked r ON r.scope_type=a.scope_type AND r.scope_value=a.scope_value
+          AND r.agency_id=a.agency_id AND r.family_id=a.family_id AND r.position=1
+        LEFT JOIN offer_search pmin ON pmin.agency_id=a.agency_id AND pmin.family_id=a.family_id
+          AND pmin.price_sort=a.price_min_sort
+        LEFT JOIN offer_search pmax ON pmax.agency_id=a.agency_id AND pmax.family_id=a.family_id
+          AND pmax.price_sort=a.price_max_sort
+        LEFT JOIN date_rows d ON d.scope_type=a.scope_type AND d.scope_value=a.scope_value
+          AND d.agency_id=a.agency_id AND d.family_id=a.family_id
+        GROUP BY a.scope_type,a.scope_value,a.agency_id,a.family_id''',(now,))
+    db.execute('''INSERT INTO offer_search_facets
+        SELECT m.scope_type,m.scope_value,v.facet,v.value,
+          COUNT(DISTINCT m.agency_id||X'1F'||m.family_id)
+        FROM search_scope_members m JOIN offer_search_values v ON v.result_id=m.result_id
+        GROUP BY m.scope_type,m.scope_value,v.facet,v.value''')
+    db.execute('''INSERT INTO offer_search_facets
+        SELECT m.scope_type,m.scope_value,'availability',o.availability,
+          COUNT(DISTINCT m.agency_id||X'1F'||m.family_id)
+        FROM search_scope_members m JOIN offer_search o ON o.result_id=m.result_id
+        GROUP BY m.scope_type,m.scope_value,o.availability''')
+    # Agency-scoped facets make registry toggles and agency filters accurate
+    # without reading the full evidence relation during an interaction.
+    db.execute('''INSERT INTO offer_search_facets
+        SELECT 'agency',m.agency_id,v.facet,v.value,COUNT(DISTINCT m.family_id)
+        FROM search_scope_members m JOIN offer_search_values v ON v.result_id=m.result_id
+        WHERE m.scope_type='all' GROUP BY m.agency_id,v.facet,v.value''')
+    db.execute('''INSERT INTO offer_search_facets
+        SELECT 'agency',m.agency_id,'availability',o.availability,COUNT(DISTINCT m.family_id)
+        FROM search_scope_members m JOIN offer_search o ON o.result_id=m.result_id
+        WHERE m.scope_type='all' GROUP BY m.agency_id,o.availability''')
+    db.execute('''INSERT INTO offer_search_facets
+        SELECT 'agency_destination',m.agency_id||X'1F'||m.scope_value,v.facet,v.value,
+          COUNT(DISTINCT m.family_id)
+        FROM search_scope_members m JOIN offer_search_values v ON v.result_id=m.result_id
+        WHERE m.scope_type='destination' GROUP BY m.agency_id,m.scope_value,v.facet,v.value''')
+    db.execute('''INSERT INTO offer_search_facets
+        SELECT 'agency_destination',m.agency_id||X'1F'||m.scope_value,'availability',o.availability,
+          COUNT(DISTINCT m.family_id)
+        FROM search_scope_members m JOIN offer_search o ON o.result_id=m.result_id
+        WHERE m.scope_type='destination' GROUP BY m.agency_id,m.scope_value,o.availability''')
+    transitions=[row[0] for row in db.execute('''SELECT checked+86400 FROM offer_search WHERE qualified=1 AND checked>?
+        UNION ALL SELECT valid_until FROM offer_search WHERE qualified=1 AND valid_until>?
+        UNION ALL SELECT valid_until FROM offer_search_dates WHERE valid_until>?''',(now-86400,now,now)) if row[0] is not None]
+    valid_until=min(transitions) if transitions else now+86400
+    transition=db.execute('''SELECT MAX(t) FROM (SELECT checked t FROM offer_search WHERE checked<=?
+        UNION ALL SELECT checked+86400.000001 FROM offer_search WHERE checked+86400.000001<=?
+        UNION ALL SELECT valid_until FROM offer_search WHERE valid_until<=?
+        UNION ALL SELECT valid_until FROM offer_search_dates WHERE valid_until<=?)''',(now,now,now,now)).fetchone()[0]
+    db.execute("INSERT OR REPLACE INTO catalog_meta VALUES('search_materialized_at',?)",(str(now),))
+    db.execute("INSERT OR REPLACE INTO catalog_meta VALUES('search_materialized_valid_until',?)",(str(valid_until),))
+    db.execute("INSERT OR REPLACE INTO catalog_meta VALUES('search_materialized_transition',?)",(str(transition or ''),))
+    db.execute("DELETE FROM catalog_meta WHERE key='search_materialized_dirty'")
+    db.execute('DROP TABLE search_scope_members')
 
 
 def rebuild(catalog):
     from travel_crawlers.domain import NormalizedTourBundle
     count=0
+    catalog.db.executescript(SCHEMA)
     previous=catalog.db.execute("SELECT value FROM catalog_meta WHERE key='search_projection_version'").fetchone()
     incompatible=not previous or previous[0]!=VERSION
+    upgrade_schema(catalog.db)
     # One bundle retained at a time; each agency commits independently. A failed
     # agency keeps its previous projection and cannot roll back another agency.
     for agency in (spec.slug for spec in registry.tours_agencies()):
         added=0
         try:
             with catalog.db:
+                catalog.db.execute('DELETE FROM offer_search_options WHERE agency_id=?',(agency,))
                 catalog.db.execute('DELETE FROM offer_search WHERE agency_id=?',(agency,))
                 for row in catalog.db.execute('SELECT bundle_json FROM products WHERE agency_id=? ORDER BY id',(agency,)):
                     replace_product(catalog.db,NormalizedTourBundle.model_validate_json(row[0]));added+=1
@@ -310,6 +550,7 @@ def rebuild(catalog):
                 if incompatible:
                     catalog.db.execute('INSERT OR REPLACE INTO catalog_meta VALUES(?,?)',('search_incompatible_'+agency,'1'))
     with catalog.db:
+        rebuild_materialized(catalog.db)
         catalog.db.execute("INSERT INTO catalog_meta VALUES('search_projection_version',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(VERSION,))
         catalog.db.execute("INSERT INTO catalog_meta VALUES('search_revision','1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1")
     return count

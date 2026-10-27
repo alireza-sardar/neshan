@@ -161,21 +161,14 @@ class ArandToursPreview(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(bundle.product.currently_offered)
         self.catalog.save_bundle(bundle)
         results=await self.reader.search(SearchFilters(agency_ids=['arand']))
-        self.assertEqual(results['total'],2)
-        by_label={r['offer_label']:r for r in results['results']}
-        self.assertEqual(set(by_label),{'سفر گروهی کنیا 5 ستاره','ECO'})
-        self.assertEqual(by_label['ECO']['price']['original'],{'amount':'1295','currency':'USD'})
-        self.assertEqual(by_label['سفر گروهی کنیا 5 ستاره']['price']['original'],{'amount':'1550','currency':'USD'})
-        self.assertTrue(all(r['price']['per_person_irr'] is None for r in by_label.values()))
-        self.assertEqual([h['name_fa'] for h in by_label['ECO']['hotels']],
-                         ['kije place','rhino tourist camp','sweet lake resort'])
-        self.assertEqual(by_label['ECO']['price']['additional_costs'][0]['type'],'flight')
-        self.assertEqual(by_label['ECO']['price']['additional_costs'][0]['amount'],'2050000000')
-        detail=await self.reader.detail(bundle.product.id,DetailFilters(offer_id=by_label['ECO']['offer_id']))
+        self.assertEqual(results['total'],1)
+        self.assertEqual(results['results'][0]['option_summary']['option_count'],2)
+        eco_offer=next(o for o in bundle.offers if o.extra_attributes.get('display_label')=='ECO')
+        detail=await self.reader.detail(bundle.product.id,DetailFilters(offer_id=eco_offer.id))
         self.assertEqual(len(detail['offers']),2)
         self.assertEqual(len(detail['accommodation_options']),2)
         self.assertEqual(len(detail['published_offers']),2)
-        eco=next(o for o in detail['published_offers'] if o['id']==by_label['ECO']['offer_id'])
+        eco=next(o for o in detail['published_offers'] if o['id']==eco_offer.id)
         self.assertEqual([l['components'][0]['amount_decimal'] for l in eco['price_lines']],
                          ['1295','1790','1250','1100'])
         self.assertNotEqual(eco['accommodation_option_id'],next(o for o in detail['published_offers']
