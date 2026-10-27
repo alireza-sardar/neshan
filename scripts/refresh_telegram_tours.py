@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from travel_crawlers.registry import get_agency
 from travel_crawlers.agencies.narvan.scope import tour_url
+from travel_crawlers.agencies.eligasht.http import DEFAULT_MAX_REQUESTS, DEFAULT_SECONDS
 
 
 def narvan_refresh_urls(catalog_path: Path) -> list[str]:
@@ -28,6 +29,16 @@ def narvan_refresh_urls(catalog_path: Path) -> list[str]:
     if any(url is None for url in urls) or len(set(urls)) != len(rows):
         raise ValueError('narvan_catalog_cohort_invalid_url')
     return sorted(urls)
+
+
+def eligasht_refresh_command(catalog_path: Path, archive: Path | None, *, hour: int) -> list[str]:
+    """Return the exact bounded argv passed to the public Eligasht crawler."""
+    command = [sys.executable, '-m', 'travel_crawlers.agencies.eligasht.cli', 'crawl',
+               '--catalog', str(catalog_path), '--max-requests', str(DEFAULT_MAX_REQUESTS),
+               '--seconds', str(DEFAULT_SECONDS), '--delay', '0.9', '--shard', str(hour // 6)]
+    if archive:
+        command.extend(['--db', str(archive.expanduser().resolve())])
+    return command
 
 
 def main(argv=None):
@@ -103,12 +114,8 @@ def main(argv=None):
             except (ValueError, sqlite3.Error):
                 results['narvan'] = 'source_failed'
         if 'eligasht' in selected and get_agency('eligasht').tours_enabled:
-            shard = datetime.now(timezone.utc).hour // 6
-            command = [sys.executable, '-m', 'travel_crawlers.agencies.eligasht.cli', 'crawl',
-                       '--catalog', str(catalog_path), '--max-requests', '2400', '--seconds', '2400',
-                       '--delay', '0.9', '--shard', str(shard)]
-            if args.eligasht_archive:
-                command.extend(['--db', str(args.eligasht_archive.expanduser().resolve())])
+            command = eligasht_refresh_command(catalog_path, args.eligasht_archive,
+                                                hour=datetime.now(timezone.utc).hour)
             eligasht = subprocess.run(command, cwd=ROOT)
             results['eligasht'] = 'refreshed' if eligasht.returncode == 0 else 'source_failed'
         # Publish card aggregates and option indexes only after all agency

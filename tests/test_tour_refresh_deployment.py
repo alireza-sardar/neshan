@@ -14,6 +14,8 @@ from unittest.mock import patch
 
 from scripts import refresh_telegram_tours as refresh
 from travel_crawlers.agencies.arand import adapter
+from travel_crawlers.agencies.eligasht import cli as eligasht_cli
+from travel_crawlers.agencies.eligasht.provider import EligashtCrawler
 
 
 class TourRefreshDeploymentTests(unittest.TestCase):
@@ -209,6 +211,44 @@ class TourRefreshDeploymentTests(unittest.TestCase):
             self.assertEqual(command[command.index('--db') + 1], str(archive.resolve()))
             self.assertEqual(json.loads(output.getvalue()), {
                 'status': 'refreshed', 'agencies': {'eligasht': 'refreshed', 'projection': 'refreshed'}})
+
+    def test_eligasht_exact_scheduler_argv_constructs_cli_and_transport_without_network(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            command = refresh.eligasht_refresh_command(root / 'catalog.sqlite3', root / 'archive.sqlite3', hour=17)
+            self.assertEqual(command[:4], [refresh.sys.executable, '-m',
+                                           'travel_crawlers.agencies.eligasht.cli', 'crawl'])
+            args = eligasht_cli.parse_args(command[3:])
+            self.assertEqual((args.max_requests, args.seconds, args.shard), (2400, 2400, 2))
+            crawler = EligashtCrawler(db=args.db, max_requests=args.max_requests,
+                                      seconds=args.seconds, delay=args.delay, shard=args.shard)
+            try:
+                self.assertEqual((crawler.client.max_requests, crawler.client.seconds), (2400, 2400))
+            finally:
+                crawler.store and crawler.store.close()
+
+    def test_all_scheduler_commands_keep_their_reviewed_argv_shapes(self):
+        """Guard fixed command construction for every independently gated agency."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._narvan_seed(directory)
+            calls = []
+            def agency(_slug): return SimpleNamespace(tours_enabled=True)
+            with patch.object(refresh, 'ROOT', root), \
+                 patch.object(refresh, 'get_agency', side_effect=agency), \
+                 patch.object(refresh.subprocess, 'run', side_effect=lambda command, **_kwargs: (calls.append(command) or SimpleNamespace(returncode=0))), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                refresh.main(['--catalog', str(root / 'var/travel-catalog/catalog.sqlite3')])
+            modules = {command[2] for command in calls if len(command) > 2 and command[1] == '-m'}
+            self.assertTrue({'travel_crawlers.agencies.tahagasht.tours',
+                             'travel_crawlers.agencies.arand.cli',
+                             'travel_crawlers.agencies.dalahoo.cli',
+                             'travel_crawlers.agencies.alibaba.cli',
+                             'travel_crawlers.agencies.narvan.cli',
+                             'travel_crawlers.agencies.eligasht.cli'}.issubset(modules))
+            eligasht = next(command for command in calls if 'travel_crawlers.agencies.eligasht.cli' in command)
+            args = eligasht_cli.parse_args(eligasht[3:])
+            self.assertEqual((args.max_requests, args.seconds), (2400, 2400))
 
     def test_eligasht_copy_only_rejects_default_paths_and_disabled_gate_makes_no_request(self):
         with tempfile.TemporaryDirectory() as directory:
