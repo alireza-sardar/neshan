@@ -38,6 +38,10 @@ async function main(){
   assert.equal(core.priceLabel(mixed),'از');
   assert.equal(core.priceLabel({kind:'indicative',basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'قیمت لحظه‌ای هر نفر — قابل تغییر');
   assert.equal(core.priceLabel({kind:'indicative',family_price_from:true,basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'از قیمت لحظه‌ای هر نفر — قابل تغییر');
+  assert.equal(core.priceBasisLabel({basis:'سهم تقریبی هر نفر از مجموع 2 مسافر'}),'مجموع ۲ بزرگسال');
+  assert.equal(core.priceBasisLabel({basis:'per_booking_2_adults'}),'مجموع ۲ بزرگسال');
+  assert.equal(core.priceBasisLabel({basis:'سهم تقریبی هر نفر'}),'حدود هر نفر');
+  assert.equal(core.digit('1 x DELUXE DOUBLE'),'۱ × DELUXE DOUBLE');
   assert.equal(core.priceLabel({kind:'indicative',requires_confirmation:true,basis:'سهم تقریبی هر نفر از مجموع ۲ مسافر',original:{amount:'795020000',currency:'IRR'}}),'قیمت لحظه‌ای — در سایت آژانس تأیید شود');
   assert.equal(core.extraCostText(mixed),'هزینهٔ جدا: ۴۵ دلار ویزا');
   const sourceRows=require('./fixtures/alibaba/group-vietnam-prices.json');

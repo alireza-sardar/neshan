@@ -10,7 +10,7 @@ from travel_crawlers.core import places
 from travel_crawlers.normalization import text_key
 from travel_crawlers import registry
 
-VERSION = 'offer-search-14'
+VERSION = 'offer-search-15'
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS offer_search(
  result_id TEXT PRIMARY KEY,tour_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -539,7 +539,7 @@ def rebuild_materialized(db,now=None):
           FROM search_scope_members m JOIN offer_search o ON o.result_id=m.result_id),
         aggregate_rows AS (
           SELECT m.scope_type,m.scope_value,m.agency_id,m.family_id,COUNT(*) option_count,
-            COUNT(DISTINCT o.tour_id) product_count,COUNT(DISTINCT o.hotel_key) hotel_count,
+            COUNT(DISTINCT o.tour_id) product_count,COUNT(DISTINCT NULLIF(o.hotel_name_key,'')) hotel_count,
             MIN(NULLIF(o.stars,0)) stars_min,MAX(NULLIF(o.stars,0)) stars_max,
             COUNT(DISTINCT COALESCE(CAST(o.nights AS TEXT),'?')||':'||COALESCE(CAST(o.days AS TEXT),'?')) duration_count,
             MIN(o.price_sort) price_min_sort,MAX(o.price_sort) price_max_sort

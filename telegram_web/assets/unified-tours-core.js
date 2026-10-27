@@ -4,7 +4,7 @@
     include_on_request_dates:true,duration_buckets:[],nights_min:null,nights_max:null,trip_kinds:[],transport_modes:[],
     meal_plans:[],stars_min:null,price_min_irr:null,price_max_irr:null,availability:[],match_mode:'relaxed',sort:'best',cursor:null,limit:20});
   const arrays = new Set(['agency_ids','destination_ids','duration_buckets','trip_kinds','transport_modes','meal_plans','availability']);
-  const digit = value => String(value ?? '').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  const digit = value => String(value ?? '').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace(/([۰-۹0-9])\s*x\s*/giu,'$1 × ');
   const rateLabel = value => digit(value).replace(/([۰-۹]+)\s*([~–-])\s*([۰-۹]+)/gu,(_,a,sep,b)=>'\u2066'+a+sep+b+'\u2069');
   const latin = value => String(value ?? '').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,\s]/g,'').replace(/٫/g,'.');
   const num = value => new Intl.NumberFormat('fa-IR').format(Number(value));
@@ -71,6 +71,12 @@
     if(price?.kind==='indicative'&&String(price.basis||'').includes('قیمت لحظه‌ای'))return (price.family_price_from?'از ':'')+String(price.basis).replace(/\s*\([^)]*\)/u,'');
     if(price?.kind==='indicative'&&price?.requires_confirmation&&priceParts(price).length)return 'قیمت لحظه‌ای — در سایت آژانس تأیید شود';
     return ({exact:'قیمت قطعی هر نفر',from:'از',indicative:'قیمت تقریبی'})[price?.kind]||'نیاز به استعلام';
+  }
+  function priceBasisLabel(price) {
+    const basis=String(price?.basis||'');
+    if(/per_booking_2_adults|مجموع\s*2\s*مسافر|مجموع\s*۲\s*مسافر/iu.test(basis))return 'مجموع ۲ بزرگسال';
+    if(/per_person|هر\s*نفر|سهم\s*تقریبی/iu.test(basis))return 'حدود هر نفر';
+    return '';
   }
   function dateLabel(value) {
     if (!value || value.kind==='unknown') return 'تاریخ نامشخص';
@@ -297,7 +303,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,rateLabel,latin,num,decimalText,priceParts,money,compactDatePrice,extraCostText,priceLabel,dateLabel,jalaliMonthLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,canonicalTitle,detailTitle,detailChoiceFacts,familySummary,familyOptionLabel,selectedOfferFacts,distinctDetailChoices,optionHash,optionFromHash,partyTotals,startPartyLine,partyCountChange,amountText,validIso,shiftIso,quoteDateBounds,validQuoteRange,asciiDigits,persianInputDigits,jalali,jalaliDateLabel,jalaliDateRange,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,telegramConfirmation,showAvailabilityBadge,resultAgencyCount,groupOffers,otherDateCount,boardLabel,durationInTitle,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,rateLabel,latin,num,decimalText,priceParts,money,compactDatePrice,extraCostText,priceLabel,priceBasisLabel,dateLabel,jalaliMonthLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,canonicalTitle,detailTitle,detailChoiceFacts,familySummary,familyOptionLabel,selectedOfferFacts,distinctDetailChoices,optionHash,optionFromHash,partyTotals,startPartyLine,partyCountChange,amountText,validIso,shiftIso,quoteDateBounds,validQuoteRange,asciiDigits,persianInputDigits,jalali,jalaliDateLabel,jalaliDateRange,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,telegramConfirmation,showAvailabilityBadge,resultAgencyCount,groupOffers,otherDateCount,boardLabel,durationInTitle,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);
