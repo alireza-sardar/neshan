@@ -21,7 +21,7 @@ CDP=validate_cdp_url('http://127.0.0.1:9339')
 
 async def run(url,out):
     parsed=urlsplit(url)
-    if parsed.scheme!='http' or parsed.hostname!='127.0.0.1' or parsed.port is None:
+    if parsed.scheme!='http' or parsed.hostname not in {'localhost','127.0.0.1'} or parsed.port is None:
         raise ValueError('Use a separate loopback preview')
     out.mkdir(parents=True,exist_ok=True,mode=0o700)
     started,cpu=time.monotonic(),time.process_time()
@@ -46,6 +46,12 @@ async def run(url,out):
                     await page.locator('.unified-card').first.wait_for(timeout=30000)
                     await page.evaluate('mode => document.documentElement.dataset.uiTheme=mode',theme)
                     assert await page.locator('html').get_attribute('data-ui-theme')==theme
+                    visible_text=await page.locator('body').inner_text()
+                    assert not re.search(r'[۰-۹٠-٩]\s*·|·\s*[۰-۹٠-٩]',visible_text), 'ambiguous middle-dot beside a Persian digit'
+                    assert not re.search(r'—\s*—',visible_text), 'duplicate em-dash separator'
+                    for title in await page.locator('.unified-card .offer-title').all_text_contents():
+                        assert not re.search(r'—\s*—',title), title
+                        assert not re.search(r'[۰-۹٠-٩]\s*·|·\s*[۰-۹٠-٩]',title), title
                     await assert_document_width()
 
                 async def shot(name,locator=None):
