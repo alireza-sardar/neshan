@@ -357,3 +357,21 @@ booking or payment actions.
   labels, separated basis and two-line flight facts. The UI assertions reject
   `تومانمجموع`, require `(۲ بزرگسال)` on date prices, and keep the Latin room
   multiplier isolated.
+
+### Room-code readability verification (2026-10-27)
+
+- Room codes now render as `<span dir="ltr" class="room-code">` elements with
+  `unicode-bidi:isolate`, `display:inline-block` and `white-space:nowrap`.
+  Board/meal facts remain in the surrounding RTL span.
+- The DOM check passed for Divan and Zenda rows in both themes: room-code text
+  matched `1 × ECONOMY QUEEN BED`/other source strings, direction was `ltr`,
+  `scrollWidth == clientWidth`, and document width had no horizontal overflow.
+- Captures: `eligasht-room-codes-390-light.png` and
+  `eligasht-room-codes-390-dark.png`.
+
+### Room-code readability follow-up (2026-10-27)
+
+- The remaining RTL defect is scoped to the room-code presentation: Latin room
+  names and multipliers must be one indivisible LTR unit, while board labels
+  remain RTL facts. Verification is pending the new DOM assertion and paired
+  390px captures.
