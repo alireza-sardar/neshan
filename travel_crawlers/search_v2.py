@@ -587,8 +587,24 @@ class UnifiedTours:
                     warnings.append(dict(agency_id=agency,code='empty'))
             failed=db.execute('SELECT 1 FROM search_agency_state WHERE agency_id=? AND status=\'failed\'',(agency,)).fetchone()
             if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='projection_refresh_failed'))
-            failed=db.execute("SELECT 1 FROM checkpoints WHERE agency_id=? AND status='failed' AND updated_at>=? LIMIT 1",(agency,utc_from_timestamp(now-86400))).fetchone()
-            if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
+            # Checkpoint failures are retained for resumability.  Only the
+            # latest crawl run describes the current refresh outcome; an older
+            # partial run must not warn after a later complete run succeeds.
+            latest=db.execute('''SELECT status,summary_json FROM crawl_runs
+                WHERE agency_id=? ORDER BY COALESCE(finished_at,started_at) DESC LIMIT 1''',(agency,)).fetchone()
+            if latest:
+                try:
+                    summary=json.loads(latest[1] or '{}')
+                except (TypeError,ValueError):
+                    summary={}
+                if latest[0] in ('failed','partial') and (
+                        int(summary.get('failed') or 0)>0 or
+                        latest[0]=='failed' or
+                        summary.get('coverage',{}).get('incomplete_package_windows')):
+                    warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
+            else:
+                failed=db.execute("SELECT 1 FROM checkpoints WHERE agency_id=? AND status='failed' AND updated_at>=? LIMIT 1",(agency,utc_from_timestamp(now-86400))).fetchone()
+                if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
             for key in sorted(active):
                 if key in supported and capabilities.get(supported[key])=='unsupported':
                     warnings.append(dict(agency_id=agency,code='filter_unsupported',filter=key))

@@ -11,6 +11,7 @@ from urllib.parse import parse_qs,urlsplit
 
 from travel_crawlers import registry
 from travel_crawlers.agencies.alibaba.extract import group_record,package_context,package_record
+from travel_crawlers.agencies.alibaba.cli import exit_code
 from travel_crawlers.agencies.alibaba.http import Client,public_url
 from travel_crawlers.agencies.alibaba.normalize import (_origin_fact,_stay_claims,_structured_route,
     merge_package_bundles,normalize,package_group_key)
@@ -711,6 +712,14 @@ class AlibabaTests(unittest.TestCase):
         self.assertEqual(fact['trip_kind'],'group_tour')
         self.assertEqual(fact['offer_label'],'بزرگسال در اتاق دوتخته')
         self.assertEqual([part['currency'] for part in fact['price']['components']],['IRR','USD'])
+
+    def test_rotating_partial_with_no_item_failures_is_healthy(self):
+        final=type('Event',(),{'failed':0})()
+        self.assertEqual(exit_code(final),0)
+
+    def test_source_item_failure_remains_nonzero(self):
+        final=type('Event',(),{'failed':1})()
+        self.assertEqual(exit_code(final),2)
 
 
 if __name__=='__main__':unittest.main()

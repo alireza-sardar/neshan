@@ -69,3 +69,7 @@ Deployment rehearsal uses a SQLite backup copy (including WAL state through the
 backup API), enables Alibaba only for that copy, runs refresh and projection
 rebuild there, and records elapsed time, peak RSS, per-agency counts and the
 six-hour timer budget before any production activation.
+
+## Refresh status and warning semantics (2026-10-27)
+
+The dated Alibaba planner is intentionally rotating: cached route timetables and deferred windows are not source failures. A run that saves every attempted item with zero item failures but leaves positive scopes deferred is a healthy partial refresh and must report `partial` (with deferred counts), not `source_failed`; the six-hour scheduler and 24-hour publication gate remain unchanged. A run with failed requests or rejected source states remains failed. The Mini App warning for an agency is derived from its latest completed crawl-run summary, not any historical failed checkpoint still retained for resumability; a latest complete run clears an older partial warning, while a latest partial/failed run with failures retains it.

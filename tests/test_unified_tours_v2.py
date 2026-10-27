@@ -398,6 +398,20 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('PRIVATE',json.dumps(r))
         with self.assertRaises(CatalogChanged):await self.search(limit=1,cursor=first['next_cursor'])
 
+    async def test_latest_complete_refresh_clears_historical_checkpoint_warning(self):
+        self.catalog.db.execute('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?,?)',
+            ('dalahoo','failed','sha','v','failed',None,'PRIVATE',
+             (datetime.now(timezone.utc)+timedelta(seconds=2)).isoformat()))
+        self.catalog.db.execute('''INSERT INTO crawl_runs
+            VALUES(?,?,?,?,?,?)''',('old','dalahoo','2026-10-27T06:00:00+00:00',
+            '2026-10-27T06:01:00+00:00','partial',json.dumps({'failed':1})))
+        self.catalog.db.execute('''INSERT INTO crawl_runs
+            VALUES(?,?,?,?,?,?)''',('new','dalahoo','2026-10-27T09:00:00+00:00',
+            '2026-10-27T09:01:00+00:00','complete',json.dumps({'failed':0})))
+        self.catalog.db.commit()
+        warnings=(await self.search())['warnings']
+        self.assertNotIn({'agency_id':'dalahoo','code':'unavailable','reason':'partial_refresh_failed'},warnings)
+
     async def test_negative_offer_and_product_expiry_gates(self):
         self.a.offers[0].valid_until='2000-01-01';self.catalog.save_bundle(self.a)
         self.assertEqual((await self.search())['total'],1)

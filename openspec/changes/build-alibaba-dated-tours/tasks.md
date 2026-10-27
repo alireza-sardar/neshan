@@ -104,3 +104,11 @@
 - [x] 14.4 Run focused and baseline tests plus strict OpenSpec validation and
   record the rehearsal evidence before controller review; do not deploy from
   this change automatically.
+- [x] 15.1 Classify a bounded Alibaba run with zero attempted-item failures and
+  deferred rotating windows as healthy partial, preserving deferred counts and
+  the 24-hour publication gate.
+- [x] 15.2 Base agency refresh warnings on the latest crawl-run summary so an
+  older failed checkpoint does not warn after a later complete run; retain
+  historical checkpoints for resumability.
+- [ ] 15.3 Add focused status/warning regressions and rerun strict validation;
+  do not deploy or archive until the live signed launch check succeeds.
