@@ -95,12 +95,27 @@
   function durationLabel(v) {
     if(!v)return 'مدت نامشخص';
     if(v.flexible)return 'مدت انتخابی';
-    if(v.nights===0&&v.days===1)return 'یک‌روزه';
-    if(v.nights===0&&v.days==null)return 'مدت نامشخص';
-    if(v.nights!=null&&v.days!=null)return digit(v.nights)+' شب و '+digit(v.days)+' روز';
-    if(v.days!=null)return digit(v.days)+' روز';
-    if(v.nights!=null&&v.nights>0)return digit(v.nights)+' شب';
+    const nights=v.nights==null?null:Number(v.nights),days=v.days==null?null:Number(v.days);
+    if(nights===0&&days===1)return 'یک‌روزه';
+    if(nights===0&&days==null)return 'مدت نامشخص';
+    if(Number.isFinite(nights)&&Number.isFinite(days))return digit(nights)+' شب و '+digit(days)+' روز';
+    if(Number.isFinite(days))return digit(days)+' روز';
+    if(Number.isFinite(nights)&&nights>0)return digit(nights)+' شب';
     return 'مدت نامشخص';
+  }
+  function canonicalTitle(title,duration){
+    const raw=String(title??'').trim().replace(/\s*(?:—\s*){2,}/gu,' — '), nights=duration?.nights==null?null:Number(duration.nights);
+    if(!raw||!Number.isInteger(nights)||nights<0)return raw;
+    const suffix=/\s*[·•—-]?\s*[0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?\s*شب(?:\s*و\s*[0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?\s*روز)?\s*$/u;
+    if(suffix.test(raw))return raw.replace(suffix,'').trim()+' — '+digit(nights)+' شب';
+    const daySuffix=/\s*[（(][^()（）]*[0-9۰-۹٠-٩]+\s*روزه?[^()（）]*[)）]\s*$/u;
+    if(daySuffix.test(raw))return raw.replace(daySuffix,'').trim()+' — '+digit(nights)+' شب';
+    return raw;
+  }
+  function detailTitle(title,duration){
+    const raw=String(title??'').trim();
+    if(/[（(][^()（）]*[0-9۰-۹٠-٩]+\s*روزه?[^()（）]*[)）]\s*$/u.test(raw))return raw.replace(/\s*(?:—\s*){2,}/gu,' — ');
+    return canonicalTitle(raw,duration);
   }
   const persianParts=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
   const jalaliMonths=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -175,7 +190,8 @@
     const query=params.toString();return (parts[0]||'#tours')+(query?'?'+query:'');}
   function optionFromHash(hash){try{const p=new URLSearchParams(String(hash).split('?')[1]||'');return {product:p.get('product'),option_date:p.get('option_date'),accommodation:p.get('accommodation'),option_direction:p.get('option_direction')==='hotel_first'?'hotel_first':'date_first'};}catch{return {product:null,option_date:null,accommodation:null,option_direction:'date_first'};}}
   function familyOptionLabel(offer){const fact=detailChoiceFacts(offer),parts=[];if(fact.hotel)parts.push(fact.hotel);if(fact.label)parts.push(rateLabel(fact.label));
-    const price=[fact.price,fact.amount].filter(Boolean).join(' · ');if(price)parts.push(price);if(fact.meal)parts.push(fact.meal);return parts.join(' · ')||'جزئیات این گزینه';}
+    const price=[fact.price,fact.amount].filter(Boolean).join(' — ');if(price)parts.push(price);if(fact.meal)parts.push(fact.meal);return parts.join(' — ')||'جزئیات این گزینه';}
+  function durationInTitle(title,duration){const nights=Number(duration?.nights);if(!Number.isFinite(nights))return false;const normalized=asciiDigits(title||'').replace(/[‌\s]+/gu,' ');return new RegExp('(?:^|[^0-9])'+nights+'\\s*شب(?:$|[^0-9])','u').test(normalized);}
   function selectedOfferFacts(detail,offer){
     const owned=(detail?.published_offers||[]).find(x=>x.id===offer?.offer_id||offer?.offer_ids?.includes(x.id));
     if(!owned)return {stays:[],roomRates:[],hasOwnedAccommodation:false};
@@ -271,7 +287,7 @@
       agency_counts:Object.fromEntries(fixture.meta.agencies.map(a=>[a.id,rows.filter(x=>x.result.agency.id===a.id).length])),
       facets:countFacets(source,req,fixture.meta.facets),applied:req,warnings,catalog_version:fixture.search.catalog_version};
   }
-  const api={defaults,state,hashState,fromHash,digit,rateLabel,latin,num,decimalText,priceParts,money,compactDatePrice,extraCostText,priceLabel,dateLabel,jalaliMonthLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,detailChoiceFacts,familySummary,familyOptionLabel,selectedOfferFacts,distinctDetailChoices,optionHash,optionFromHash,partyTotals,startPartyLine,partyCountChange,amountText,validIso,shiftIso,quoteDateBounds,validQuoteRange,asciiDigits,persianInputDigits,jalali,jalaliDateLabel,jalaliDateRange,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,telegramConfirmation,showAvailabilityBadge,resultAgencyCount,groupOffers,otherDateCount,boardLabel,durationInTitle,evaluate,mockSearch};
+  const api={defaults,state,hashState,fromHash,digit,rateLabel,latin,num,decimalText,priceParts,money,compactDatePrice,extraCostText,priceLabel,dateLabel,jalaliMonthLabel,quoteExpiryLabel,cardImageSource,agencyLabel,durationLabel,canonicalTitle,detailTitle,detailChoiceFacts,familySummary,familyOptionLabel,selectedOfferFacts,distinctDetailChoices,optionHash,optionFromHash,partyTotals,startPartyLine,partyCountChange,amountText,validIso,shiftIso,quoteDateBounds,validQuoteRange,asciiDigits,persianInputDigits,jalali,jalaliDateLabel,jalaliDateRange,jalaliToIso,jalaliMonth,jalaliMonthStart,nextJalaliMonth,placeRegion,popularPlaces,routeNodes,telegramConfirmation,showAvailabilityBadge,resultAgencyCount,groupOffers,otherDateCount,boardLabel,durationInTitle,evaluate,mockSearch};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.UnifiedToursCore=api;
 })(typeof window!=='undefined'?window:globalThis);

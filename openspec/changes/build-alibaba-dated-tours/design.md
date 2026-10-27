@@ -51,6 +51,18 @@ The multi-duration correction re-observed all 11 friendly destination pages in o
 
 API schema/TTL uncertainty → inspect independently before implementation and fail closed on drift. Mixed currencies → no FX conversion or combined comparable IRR price. Broad route/date space → explicit bounded windows and truthful pending scope. New narratives → developer review and source-scoped deterministic rules, no title-based inferred stops.
 
+## Customer-facing separator readability (2026-10-27)
+
+Persian digits must never be rendered next to the U+00B7 middle dot: on narrow
+RTL cards it is visually read as a zero (for example `۴ شب` becoming `۴۰ شب`).
+The shared renderer therefore uses a spaced em dash for counts, date/hotel
+facts, option labels, booking confirmations and detail rows. Canonical and
+detail titles normalize only a trailing source duration and collapse duplicate
+em dashes; numeric duration fields are coerced before formatting so decimal
+strings such as `4.0` cannot become `40`. Source text may still contain a
+middle dot internally, but rendered Tours text is asserted to contain no dot
+adjacent to Persian/Arabic digits and no `— —` sequence.
+
 ## Verification and handoff
 
 Fixtures cover ownership, classifier negatives, currencies, injected-clock dates, bounded HTTP/resume and zero-network offline operation. Compare persisted bundles with CDP, measure requests/bytes/elapsed/process CPU/Linux VmHWM, run focused and baseline suites and strict validation. Stage gated preview and parked light/dark UI captures. Keep active until controller approval; production rollout/refresh scheduling remains a later authorized step.
