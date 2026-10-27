@@ -13,6 +13,15 @@ from travel_crawlers.domain import CrawlBudget,CrawlScope
 from .provider import AlibabaCrawler
 
 
+def exit_code(final):
+    """Return non-zero only when an attempted source item actually failed.
+
+    Rotating runs intentionally leave deferred windows; their coverage remains
+    visible in the final event and the next shard resumes them.
+    """
+    return 2 if final is not None and final.failed else 0
+
+
 async def run(args):
     started,cpu=time.monotonic(),time.process_time()
     async with AlibabaCrawler(db=args.db,max_requests=args.max_requests,seconds=args.seconds,delay=args.delay,
@@ -35,8 +44,7 @@ async def run(args):
             'process_vmhwm':next((x.strip() for x in Path('/proc/self/status').read_text().splitlines()
                 if x.startswith('VmHWM')),None),
             'memory_scope':'fresh crawler process; excludes operator Chrome'}},ensure_ascii=False),flush=True)
-        incomplete=final and (final.coverage.get('budget_exhausted') or final.coverage.get('incomplete_package_windows'))
-        return 2 if final and (final.failed or incomplete) else 0
+        return exit_code(final)
 
 
 def main(argv=None):
