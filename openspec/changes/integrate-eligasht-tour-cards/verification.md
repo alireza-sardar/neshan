@@ -291,3 +291,35 @@ booking or payment actions.
   response had no alternative transport rows, so no flight-picker screenshot
   was emitted for that particular card; the signed-delta/package-total
   contract remains covered by the normalized fixtures and projection tests.
+
+## Deployment runbook (controller handoff)
+
+1. Create a SQLite backup of `var/travel-catalog/catalog.sqlite3` (including
+   WAL state via the SQLite backup API) before changing code or flags.
+2. Fast-forward the release commit onto the deployment branch only after the
+   backup is verified; do not rebuild the live file in the web process.
+3. Set `ELIGASHT_TOURS_ENABLED=1` in both the `neshan-telegram` and
+   `neshan-tour-refresh` user-service environments (the latter is required for
+   scheduled refresh gating). Keep existing agency flags unchanged.
+4. Restart `neshan-tour-refresh` only when deliberately running the refresh,
+   then restart `neshan-telegram`. The app continues serving the prior readable
+   projection while the offline rebuild runs; the regression suite covers a
+   mismatched projection version and confirms v2 search remains available.
+5. Run the scheduled/manual refresh, then rebuild the projection offline with
+   `scripts/rebuild_tour_search.py --catalog <backup-or-production-target>`.
+   The rehearsal measured 516,356 kB peak RSS (about 504 MiB), 35 s wall; this
+   is bounded but should be monitored against the service memory limit.
+6. Run `smoke_v2.py`, the public Telegram API check and the signed-launch CDP
+   check (initData, guest hidden, six agency chips, one Eligasht detail, no
+   agency-origin calls). Only then expose the refreshed projection.
+7. Rollback: remove `ELIGASHT_TOURS_ENABLED` from both user-service
+   environments, restart refresh and app services, and keep serving the prior
+   projection from the backup. No user interaction ever calls an agency.
+
+## Controller review corrections (2026-10-27)
+
+- Eligasht price basis is explicit in cards, hotel rows and selected summaries: `مجموع ۲ بزرگسال` for the cached `per_booking` total; derived per-person display is secondary and labeled `حدود هر نفر`.
+- Family hotel counts aggregate distinct normalized `hotel_name_key` values, not date/room-specific `hotel_key` values. The Istanbul 4-night rehearsal family changed from 4,074 rows to 1,426 distinct hotels (4,824 offer rows remain available as detail options).
+- Room labels normalize `1 x ROOM` to an isolated `۱ × ROOM` string so RTL rendering preserves multiplier order and Latin room names.
+- Rebuilt the fresh 2026-10-27 scheduled rehearsal copy after bumping the projection to `offer-search-15`; rebuild RSS was 516,356 kB. Agency card counts remained 382 total (209 Tahagasht, 75 Dalahoo, 29 Arand, 22 Narvan, 33 Alibaba, 14 Eligasht).
+- New captures `eligasht-basis-390-light.png` and `eligasht-detail-basis-390-light.png` visibly show the basis and corrected room multiplier. The selected rehearsal hotel had no linked alternative rows in its detail response; signed-delta arithmetic remains covered by cached alternative fixtures, but a flight-picker screenshot is still a source-data limitation for this exact selection.
