@@ -204,7 +204,7 @@ class TourRefreshDeploymentTests(unittest.TestCase):
             command = calls[0]
             self.assertIn('travel_crawlers.agencies.eligasht.cli', command)
             self.assertEqual(command[command.index('--shard') + 1], '2')
-            self.assertEqual(command[command.index('--max-requests') + 1], '1800')
+            self.assertEqual(command[command.index('--max-requests') + 1], '2400')
             self.assertEqual(command[command.index('--seconds') + 1], '2400')
             self.assertEqual(command[command.index('--db') + 1], str(archive.resolve()))
             self.assertEqual(json.loads(output.getvalue()), {
