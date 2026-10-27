@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import telegram_tunnel as tunnel
-from telegram_bot import public_url
+from telegram_bot import pending_tunnel_alert, public_url
 
 
 class FakeOutput:
@@ -81,6 +81,27 @@ class TunnelUnitTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o600)
             self.assertEqual(public_url(directory), url)
             self.assertFalse(target.with_suffix(".tmp").exists())
+
+    def test_owner_alert_is_disabled_without_a_configured_chat(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(
+            os.environ, {}, clear=True
+        ):
+            directory = Path(temporary)
+            self.assertFalse(tunnel.queue_owner_alert(directory, "tunnel_recovery"))
+            self.assertFalse((directory / "tunnel-alert.json").exists())
+
+    def test_owner_alert_uses_private_event_file_when_enabled(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(
+            os.environ, {"NESHAN_TUNNEL_ALERT_CHAT_ID": "123456"}, clear=True
+        ):
+            directory = Path(temporary)
+            self.assertTrue(tunnel.queue_owner_alert(directory, "tunnel_recovery"))
+            self.assertFalse(tunnel.queue_owner_alert(directory, "tunnel_recovery"))
+            event = directory / "tunnel-alert.json"
+            self.assertEqual(stat.S_IMODE(event.stat().st_mode), 0o600)
+            parsed = pending_tunnel_alert(directory)
+            self.assertIsNotNone(parsed)
+            self.assertEqual(parsed[1:], ("123456", "tunnel_recovery"))
 
     def test_funnel_error_is_classified_without_exposing_enable_url(self):
         self.assertEqual(tunnel.funnel_error("Funnel is not enabled: https://login.tailscale.com/admin/x"),
@@ -199,13 +220,105 @@ class TunnelAsyncTests(unittest.IsolatedAsyncioTestCase):
             def publish(*args, **kwargs):
                 original_publish(*args, **kwargs)
                 writes.append(json.loads(target.read_text()))
+            async def healthy(_url):
+                return True
             with patch.object(tunnel.asyncio, "create_subprocess_exec", create), \
                  patch.object(tunnel, "publish_url", publish):
-                await tunnel.run_cloudflare_once(target, "/bin/cloudflared", 8787)
+                await tunnel.run_cloudflare_once(
+                    target, "/bin/cloudflared", 8787, health_probe=healthy
+                )
             self.assertEqual(commands[0], ("/bin/cloudflared", "tunnel", "--no-autoupdate",
                                             "--protocol", "http2", "--url", "http://127.0.0.1:8787"))
             self.assertEqual(writes, [{"url": "https://some-name.trycloudflare.com", "temporary": True}])
             self.assertFalse(target.exists())
+
+
+class RecoveryPolicyTests(unittest.IsolatedAsyncioTestCase):
+    class Clock:
+        def __init__(self):
+            self.value = 0.0
+
+        def __call__(self):
+            return self.value
+
+    def test_startup_grace_and_retry_noise_do_not_restart_a_healthy_url(self):
+        clock = self.Clock()
+        health = tunnel.PublishedHealth(clock=clock)
+        health.published()
+        for value in (1, 89):
+            clock.value = value
+            self.assertFalse(health.probe(False))
+        clock.value = 90
+        self.assertFalse(health.probe(False))
+        clock.value = 150
+        self.assertFalse(health.probe(False))
+        clock.value = 210
+        self.assertTrue(health.probe(False))
+
+        health = tunnel.PublishedHealth(clock=clock)
+        health.published()
+        health.retry_signal()
+        health.retry_signal()
+        self.assertFalse(health.probe(True))
+        self.assertEqual(health.failures, 0)
+
+    def test_recovery_budget_limits_three_child_restarts_then_cools_down(self):
+        clock = self.Clock()
+        budget = tunnel.RecoveryBudget(clock=clock)
+        self.assertEqual(budget.next_delay(), (15, None))
+        self.assertEqual(budget.next_delay(), (30, None))
+        self.assertEqual(budget.next_delay(), (60, None))
+        self.assertEqual(budget.next_delay(), (None, 1800))
+        clock.value = 1
+        self.assertEqual(budget.next_delay(), (None, 1799))
+
+    async def _unhealthy_fake_child(self, *, target, reason):
+        class BlockingOutput:
+            def __init__(self):
+                self.first = True
+                self.waiter = asyncio.Event()
+
+            async def readline(self):
+                if self.first:
+                    self.first = False
+                    return b"https://fake.trycloudflare.com\\n"
+                await self.waiter.wait()
+
+        process = FakeProcess([], returncode=None)
+        process.stdout = BlockingOutput()
+
+        async def create(*_args, **_kwargs):
+            return process
+
+        async def failed_probe(_url):
+            # The caller supplies the failure class; no network is opened.
+            self.assertIn(reason, {"nxdomain", "https_stall"})
+            return False
+
+        with patch.object(tunnel.asyncio, "create_subprocess_exec", create), \
+             patch.object(tunnel, "HEALTH_STARTUP_GRACE", 0), \
+             patch.object(tunnel, "HEALTH_INTERVAL", 0.01):
+            with self.assertRaisesRegex(tunnel.TunnelUnavailable, "published_url_unhealthy"):
+                await asyncio.wait_for(
+                    tunnel.run_cloudflare_once(
+                        target, "fake-cloudflared", 8787, health_probe=failed_probe
+                    ),
+                    timeout=1,
+                )
+        self.assertTrue(process.terminated)
+        self.assertFalse(target.exists())
+
+    async def test_fake_cloudflared_nxdomain_removes_stale_url_and_restarts_child(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary) / "public-url.json"
+            tunnel.publish_url(target, "https://old.trycloudflare.com", temporary=True)
+            await self._unhealthy_fake_child(target=target, reason="nxdomain")
+
+    async def test_fake_cloudflared_https_stall_restarts_child(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            await self._unhealthy_fake_child(
+                target=Path(temporary) / "public-url.json", reason="https_stall"
+            )
 
 
 if __name__ == "__main__":

@@ -7,13 +7,13 @@ tunnel service.
 
 ## What Changes
 
-- Plan provider-neutral published-URL health checks and bounded Cloudflare
-  child recovery without restarting the bot or Mini App service.
+- Implement provider-neutral published-URL health checks and bounded
+  Cloudflare child recovery without restarting the bot or Mini App service.
 - Define atomic URL replacement, Telegram menu refresh, operator-only alerts,
   recovery event records and stale-link guidance.
-- Compare named Cloudflare Tunnel and Tailscale Funnel as owner-selected
-  alternatives; neither provider migration nor credential handling is in this
-  change.
+- Retain Cloudflare Quick Tunnel as the selected free provider. Named Cloudflare
+  Tunnel and Tailscale Funnel remain documented owner-only alternatives; neither
+  provider migration nor credential handling is in this change.
 
 ## Capabilities
 
@@ -29,7 +29,7 @@ None.
 
 ## Impact
 
-Future implementation would affect `telegram_tunnel.py`, tunnel tests,
+This implementation affects `telegram_tunnel.py`, `telegram_app.py`, tunnel tests,
 `telegram_bot.py` integration, operational documentation and the tunnel systemd
-unit. This change is planning only: it adds no runtime code, provider setting,
-service restart, deployment, or credential access.
+unit. It adds no provider setting, service restart, deployment, or credential
+access.

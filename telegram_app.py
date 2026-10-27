@@ -941,6 +941,9 @@ def create_app(
             }
         )
 
+    async def healthz(request):
+        return web.json_response({"ok": True})
+
     async def tour_catalog(request):
         auth(request, write=request.method == "POST")
         try:
@@ -1060,6 +1063,7 @@ def create_app(
     app.router.add_get("/api/jobs/{id}/stream", stream)
     app.router.add_get("/api/jobs/{id}/download", download)
     app.router.add_get("/api/health", health)
+    app.router.add_get("/healthz", healthz)
     app.router.add_get("/api/tours/meta", tour_catalog)
     app.router.add_get('/api/tours/v2/{endpoint:meta|places}', tour_catalog_v2)
     app.router.add_post('/api/tours/v2/search', tour_catalog_v2)
