@@ -112,3 +112,17 @@
   historical checkpoints for resumability.
 - [ ] 15.3 Add focused status/warning regressions and rerun strict validation;
   do not deploy or archive until the live signed launch check succeeds.
+
+## 16. Customer-facing separator and duration readability
+
+- [x] 16.1 Replace middle-dot separators adjacent to Persian digits in shared
+  Tours titles, chips, date/hotel rows and summaries with a readable spaced
+  separator, without importing agency-specific integration code.
+- [x] 16.2 Reconcile duration labels at the normalized/title and formatter
+  layers so nights remain integers and cannot visually become a zero; reject
+  duplicate em-dash separators and preserve source-owned duration text.
+- [x] 16.3 Add text/codepoint regressions for middle-dot adjacency, duplicate
+  separators and Antalya duration rendering; extend the browser checker with
+  the same assertions for light and dark screenshots.
+- [x] 16.4 Validate the copy-backed localhost preview at 390 px for Alibaba,
+  Tahagasht and Dalahoo, including detail views and zero horizontal overflow.

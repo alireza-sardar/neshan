@@ -183,7 +183,7 @@ async function main(){
   const optionHash=core.optionHash(core.hashState(core.state({agency_ids:['dalahoo']})),{product:'card:one',option_date:'2026-10-17',accommodation:'hotel:one',option_direction:'hotel_first'});
   assert.deepEqual(core.optionFromHash(optionHash),{product:'card:one',option_date:'2026-10-17',accommodation:'hotel:one',option_direction:'hotel_first'});
   assert.deepEqual(core.fromHash(optionHash).agency_ids,['dalahoo']);
-  assert.equal(core.familyOptionLabel({hotel:{name_fa:'هتل نمونه'},offer_label:'اتاق 2 تخته',date:{kind:'fixed',start:'2026-10-23'},price:{kind:'indicative',original:{amount:'277647000',currency:'IRR'}}}),'هتل نمونه · اتاق ۲ تخته · قیمت تقریبی · ۲۷٬۷۶۴٬۷۰۰ تومان');
+  assert.equal(core.familyOptionLabel({hotel:{name_fa:'هتل نمونه'},offer_label:'اتاق 2 تخته',date:{kind:'fixed',start:'2026-10-23'},price:{kind:'indicative',original:{amount:'277647000',currency:'IRR'}}}),'هتل نمونه — اتاق ۲ تخته — قیمت تقریبی — ۲۷٬۷۶۴٬۷۰۰ تومان');
   assert.equal(core.resultAgencyCount({agency_counts:{one:0}}),0);
   assert.deepEqual(core.routeNodes({origin:{city:null,meeting_point:'پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)'},stops:[{name_fa:'پردیس سینمایی هدیش مال'}]}),[]);
   const repeated={origin:{city:{name_fa:'تهران'},meeting_point:'میدان آرژانتین'},stops:[{name_fa:'خلخال'},{name_fa:'خلخال'},{name_fa:'اسالم'}],return_to_origin:true};
