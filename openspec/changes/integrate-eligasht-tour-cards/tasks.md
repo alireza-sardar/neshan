@@ -65,3 +65,5 @@
 31. [x] Expose a cached signed-delta flight alternative for a real family/date
     selection and verify its package-total arithmetic without agency calls.
 32. [x] Record the 14 route+nights family keys and fresh rehearsal card counts.
+33. [x] Render Eligasht room codes as single LTR-isolated units, keeping board
+    labels in the surrounding RTL facts; add DOM and light/dark screenshot QA.

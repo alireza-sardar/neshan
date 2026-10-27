@@ -44,7 +44,8 @@ async function main(){
   assert.equal(core.digit('1 x DELUXE DOUBLE'),'۱ × DELUXE DOUBLE');
   assert.equal(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours.js'),'utf8').includes('تومانمجموع'),false);
 assert.equal(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours.js'),'utf8').includes(' (۲ بزرگسال)'),true);
-assert.equal(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours.js'),'utf8').includes('\\u2068'),true);
+assert.equal(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours.js'),'utf8').includes("'room-code'"),true);
+assert.equal(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours.js'),'utf8').includes("roomCode.dir='ltr'"),true);
   assert.equal(core.priceLabel({kind:'indicative',requires_confirmation:true,basis:'سهم تقریبی هر نفر از مجموع ۲ مسافر',original:{amount:'795020000',currency:'IRR'}}),'قیمت لحظه‌ای — در سایت آژانس تأیید شود');
   assert.equal(core.extraCostText(mixed),'هزینهٔ جدا: ۴۵ دلار ویزا');
   const sourceRows=require('./fixtures/alibaba/group-vietnam-prices.json');
