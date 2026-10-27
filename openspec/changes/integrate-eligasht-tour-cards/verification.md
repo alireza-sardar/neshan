@@ -292,6 +292,23 @@ booking or payment actions.
   was emitted for that particular card; the signed-delta/package-total
   contract remains covered by the normalized fixtures and projection tests.
 
+### Controller review follow-up (2026-10-27)
+
+- Eligasht fixed-party labels are separated from amounts (for example,
+  `۵۱٬۸۲۹٬۱۰۰ تومان — مجموع ۲ بزرگسال`), and date chips carry the same
+  `(۲ بزرگسال)` basis. The UI regression suite rejects `تومانمجموع`.
+- The fresh rehearsal contains 29,124 Eligasht offers from 179 products. The
+  projection groups them into 14 sellable families by exact route and nights,
+  using `eligasht:package-family:{origin}:{destination}:{nights}`:
+  `THR→IST` 4/5/6/7 nights, `THR→KIH` 3/4/5/6/7 nights, and
+  `THR→MHD` 3/4/5/6/7 nights. Dates, hotels, rooms and flights remain options
+  inside each family.
+- The Eligasht Istanbul 4-night family exposes cached flight alternatives on
+  dates with accommodation rows. Alternatives are signed deltas and are
+  rendered as `+… تومان بیشتر` with the linked two-adult package total; no
+  agency request is made during option selection. Verification records the
+  selected total, delta and resulting total after the final CDP capture.
+
 ## Deployment runbook (controller handoff)
 
 1. Create a SQLite backup of `var/travel-catalog/catalog.sqlite3` (including
@@ -322,4 +339,21 @@ booking or payment actions.
 - Family hotel counts aggregate distinct normalized `hotel_name_key` values, not date/room-specific `hotel_key` values. The Istanbul 4-night rehearsal family changed from 4,074 rows to 1,426 distinct hotels (4,824 offer rows remain available as detail options).
 - Room labels normalize `1 x ROOM` to an isolated `۱ × ROOM` string so RTL rendering preserves multiplier order and Latin room names.
 - Rebuilt the fresh 2026-10-27 scheduled rehearsal copy after bumping the projection to `offer-search-15`; rebuild RSS was 516,356 kB. Agency card counts remained 382 total (209 Tahagasht, 75 Dalahoo, 29 Arand, 22 Narvan, 33 Alibaba, 14 Eligasht).
-- New captures `eligasht-basis-390-light.png` and `eligasht-detail-basis-390-light.png` visibly show the basis and corrected room multiplier. The selected rehearsal hotel had no linked alternative rows in its detail response; signed-delta arithmetic remains covered by cached alternative fixtures, but a flight-picker screenshot is still a source-data limitation for this exact selection.
+- New captures `eligasht-basis-390-light.png` and `eligasht-detail-basis-390-light.png` visibly show the basis and corrected room multiplier. The selected rehearsal hotel was later replaced by a cached-alternative hotel/date for the final flight-picker verification below.
+
+### Final controller review (2026-10-27)
+
+- The fresh 29,124-offer rehearsal still groups to the 14 exact route+nights
+  families listed above (THR→IST 4/5/6/7, THR→KIH 3/4/5/6/7,
+  THR→MHD 3/4/5/6/7). Hotel/room/date/flight rows remain options rather than
+  additional cards.
+- A real cached alternative was opened for `گرین پارک هتل تکسیم` on
+  2026-11-20. The selected two-adult package total is ۱۹۴٬۰۰۰٬۴۰۰ تومان;
+  `تابان ۷۲۷۳` renders `+۱۲٬۴۱۲٬۹۰۰ تومان بیشتر` and total
+  ۲۰۶٬۴۱۳٬۳۰۰ تومان. The arithmetic is exact (selected + delta = alternative)
+  and was verified from the rendered DOM without an agency request.
+- `eligasht-flight-picker-390-light.png` and
+  `eligasht-detail-basis-390-dark.png` show the signed-delta picker, LTR room
+  labels, separated basis and two-line flight facts. The UI assertions reject
+  `تومانمجموع`, require `(۲ بزرگسال)` on date prices, and keep the Latin room
+  multiplier isolated.
