@@ -8,7 +8,7 @@ supervisor already starts one selected foreground provider child, atomically
 writes `public-url.json`, and the bot updates `setChatMenuButton` when that URL
 changes.
 
-The source remains owner-approved across agency sites; this proposal concerns
+The source remains owner-approved across agency sites; this change concerns
 only the Mini App's own public endpoint. It does not read or record cookies,
 authorization headers, Cloudflare credentials, Tailscale credentials, Telegram
 owner IDs, or personal data.
@@ -35,14 +35,16 @@ owner IDs, or personal data.
 
 ## Decisions
 
-### Health ownership and thresholds
+### Controller-chosen health endpoint and thresholds
 
-The tunnel supervisor owns a small health task for the URL it has successfully
-published. Every 60 seconds it resolves the hostname with a 3-second bound and
-performs a 5-second HTTPS `GET` through that public URL against a fixed cheap
-app health endpoint. It does not use credentials or follow cross-origin
-redirects. A probe is healthy only when DNS resolves and the endpoint returns a
-successful HTTP response.
+The controller selected a dedicated unauthenticated `GET /healthz` endpoint.
+It returns only `200 {"ok": true}`, consumes no user/session/catalog data, and
+does not rate-limit real users. The tunnel supervisor owns a small health task
+for the URL it has successfully published. Every 60 seconds it resolves the
+hostname with a 3-second bound and performs a 5-second HTTPS `GET` through that
+public URL. It does not use credentials or follow cross-origin redirects. A
+probe is healthy only when DNS resolves and `/healthz` returns the expected
+successful response.
 
 The child stdout/stderr parser also records connection-retry signals, but a log
 line alone never triggers recovery. Recovery requires either three consecutive
@@ -66,7 +68,7 @@ emits one owner alert. Exponential restart backoff begins at 15 seconds and is
 capped at five minutes. Events contain provider, anonymized result class,
 timestamps, attempt count and duration only.
 
-### User experience and alerting
+### User experience and controller-chosen alerting
 
 An already loaded old Mini App origin cannot be repaired from the server after
 the hostname becomes NXDOMAIN. The replacement menu button and `/start` launch
@@ -74,10 +76,12 @@ path point to the new URL after atomic publication. The app error state and
 operator runbook instruct users to reopen from the menu or request a fresh
 `/start` message.
 
-Optional owner alerting is a private, explicitly configured bot operation. The
-implementation will receive an opaque owner-target setting from deployment
-configuration, never log it, and emit at most one alert per incident/cooldown.
-Alert delivery failure is recorded as a safe status and never blocks recovery.
+Owner alerting is implemented but disabled by default. It activates only when
+`NESHAN_TUNNEL_ALERT_CHAT_ID` is present in deployment configuration. The
+implementation never reads or prints `bot.env`, a bot token, or the complete
+chat ID; safe logs contain an anonymized result class and at most the final
+three ID digits. It emits at most one alert per incident/cooldown. Alert
+delivery failure is recorded as a safe status and never blocks recovery.
 
 ### Provider alternatives
 
@@ -117,16 +121,13 @@ restart production as part of test execution.
 
 ## Migration and rollback
 
-Ship behind an explicit health-recovery setting defaulting off for the first
-deployment. Roll back by disabling that setting; existing provider supervision,
-atomic publication and menu behavior continue. Persistent incident/event state
-uses a bounded local file that can be safely ignored after rollback.
+Ship the recovery supervisor enabled for the selected Cloudflare Quick Tunnel.
+Roll back by restoring the prior tunnel supervisor; existing provider
+supervision, atomic publication and menu behavior continue. Persistent
+incident/event state uses a bounded local file that can be safely ignored after
+rollback.
 
 ## Open questions
 
-- Which existing cheap app endpoint has stable unauthenticated semantics for
-  the public health probe, or should a dedicated minimal endpoint be added?
-- Does the owner approve an alert target and delivery path, and what cooldown
-  wording is appropriate?
-- Does the owner choose named Cloudflare Tunnel, Tailscale Funnel, or retain
-  Quick Tunnel with recovery as the production strategy?
+- What safe human-readable incident and cooldown alert wording should the owner
+  receive when alerting is enabled?

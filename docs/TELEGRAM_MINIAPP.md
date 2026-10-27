@@ -21,6 +21,37 @@ The machine, network, user services and graphical Chrome session must remain
 available. Services are enabled in the user's systemd instance; they are not a
 cloud deployment or an uptime guarantee.
 
+### Quick Tunnel recovery
+
+`cloudflare-quick` is supervised as a child process only.  The supervisor probes
+the published URL externally every 60 seconds using DNS (3-second bound) and
+`https://<public-url>/healthz` (5-second bound).  `/healthz` is deliberately
+unauthenticated and returns only `{"ok": true}`; it does not read sessions,
+catalog data, or user data.  A candidate URL is written atomically only after
+that probe succeeds.
+
+After a 90-second startup grace period, three consecutive failed probes, or two
+failed probes plus persistent Cloudflare retry signals, terminates only the
+`cloudflared` child (10 seconds graceful, then 5 seconds forced), removes the
+old public URL, and obtains a replacement.  Recovery waits 15, 30, then 60
+seconds; three restarts within 30 minutes enter a 30-minute cooldown.  The bot
+already detects the atomically changed URL and updates `setChatMenuButton`.
+
+Owner alerts are off unless `NESHAN_TUNNEL_ALERT_CHAT_ID` is configured.  When
+enabled, the supervisor writes a mode-0600 private event; the bot, which already
+owns its token, sends the owner a recovery/cooldown notice.  Neither the tunnel
+supervisor nor logs print the chat ID (other than its final three digits), bot
+token, cookies, or URLs.  A Mini App already opened on an old Quick Tunnel URL
+cannot be redirected; users reopen it from the refreshed Telegram menu.
+
+The owner selected the free Quick Tunnel path: this recovery never silently
+falls back to a named Cloudflare Tunnel or Tailscale Funnel.  Either alternative
+needs a separate owner-approved configuration change and must not expose its
+credentials in logs or diagnostics.  For a controlled rollback, set
+`MINIAPP_TUNNEL_PROVIDER=cloudflare-quick`; a controller may restart only the
+`neshan-telegram-tunnel` unit after reviewing the alert and state file.  It is
+not necessary to restart `neshan-telegram` for a child-only tunnel recovery.
+
 The Tahagasht live quote/HTTP runtime (commit `6e06935`) was deployed on
 2026-10-11 at 15:31 UTC after the active search count reached zero. Scoped
 public HTTPS checks returned a matching hotel, flight choices and priced room

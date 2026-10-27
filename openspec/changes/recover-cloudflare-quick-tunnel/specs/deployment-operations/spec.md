@@ -41,3 +41,14 @@ The tunnel supervisor SHALL start only the selected HTTPS provider, supervise it
 #### Scenario: Recovery reaches cooldown
 - **WHEN** child recovery reaches its configured restart limit in the rolling incident window
 - **THEN** the supervisor removes the stale URL, enters cooldown, records a safe incident event, and sends at most one owner-only alert without restarting another service
+
+### Requirement: Minimal public tunnel health endpoint
+The Mini App SHALL expose an unauthenticated `GET /healthz` endpoint that returns only `200 {"ok": true}` and performs no user, session, catalog, crawler, or rate-limit work. The tunnel supervisor SHALL use this endpoint only through the published public URL for bounded external health checks.
+
+#### Scenario: Tunnel health probe
+- **WHEN** the supervisor probes a published public URL
+- **THEN** it resolves the hostname and requests `/healthz` within the configured DNS and HTTPS timeouts without sending user credentials or invoking application work
+
+#### Scenario: Direct health request
+- **WHEN** a caller requests `/healthz`
+- **THEN** the endpoint returns `200 {"ok": true}` without creating a session or querying the catalog
