@@ -4,12 +4,12 @@
 - [x] 1.3 Add source-shaped fixtures and zero-network offline normalization tests.
 
 ## 2. Shared integration
-- [x] 2.1 Register the off-by-default provider, search facts and gated refresh.
+- [ ] 2.1 Register the off-by-default provider, search facts and main-compatible gated scheduled refresh.
 - [x] 2.2 Stage a private catalog and verify API/UI in light and dark owned CDP contexts. (Fixture-only preview completed; real source cohort pending.)
 
 ## 3. Verification and handoff
 - [x] 3.1 Run focused tests, baseline, bounded live crawl and measurements. (Tests passed; bounded live crawl blocked on source manifest.)
-- [ ] 3.2 Strictly validate OpenSpec and retain this change active for preview approval.
+- [x] 3.2 Strictly validate OpenSpec and retain this change active for preview approval. (Owner approved preview 2026-10-27.)
 
 ## 4. Availability correction
 - [x] 4.1 Re-observe room selection and sold-out signals in a parked owned browser page. (Observed enabled CTA and selection state for a zero-count source card; operator tabs preserved.)
@@ -46,3 +46,8 @@
 - [x] 10.1 Re-observe Istanbul and Kish desktop chooser rows and baseline package-price semantics in an owned parked CDP context.
 - [x] 10.2 Normalize a cached alternative as a package offer only from an evidenced selected-pair baseline plus signed source delta; retain otherwise-unpriced alternatives as transport facts.
 - [x] 10.3 Add regression fixtures for signed deltas, absent baselines, and family package minima; re-normalize run-8 offline and measure counts.
+
+## 11. Production-readiness rehearsal
+- [ ] 11.1 Merge current shared refresh/catalog/registry behavior and wire registry-gated UTC four-shard Eligasht refresh with independent partial-success status.
+- [ ] 11.2 Record hard collection/catalog-memory bounds and run a scheduled-equivalent copy-only rehearsal against a production SQLite backup.
+- [ ] 11.3 Run focused and full verification, strict validation, and retain the change active for phase-2 card integration and deployment approval.

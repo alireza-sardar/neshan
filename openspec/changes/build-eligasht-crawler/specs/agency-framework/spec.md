@@ -31,3 +31,24 @@ according to its freshness policy
 - **WHEN** a source hotel has no cached alternative-flight price response
 - **THEN** the default cached flight option remains available and the client is
 told that another-flight price must be confirmed on the source
+
+### Requirement: Registry-gated scheduled search-window refresh
+An enabled search-window agency SHALL run from the shared periodic refresh only
+when its registry capability is enabled. Its UTC four-shard schedule SHALL
+cover every planned current window within 24 hours, preserve the source's
+bounded pacing/retry policy, and report its result independently from other
+agencies. A disabled agency SHALL make no collection request. A completed
+rotating shard with documented pending/empty windows SHALL report healthy
+partial coverage rather than causing a successful refresh of another agency to
+be reclassified as a failure.
+
+#### Scenario: Enabled scheduled shard
+- **WHEN** the six-hour refresh runs with the agency enabled for Tours
+- **THEN** it invokes exactly the UTC slot's shard with explicit request and
+time budgets, persists only that agency's archive/catalog evidence, and leaves
+other agency refresh results independent
+
+#### Scenario: Disabled agency
+- **WHEN** the registry marks the agency disabled
+- **THEN** the shared refresh does not invoke its crawler or alter its catalog
+records

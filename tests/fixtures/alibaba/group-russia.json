@@ -1,0 +1,42 @@
+{
+  "data": [{
+    "id": 2102,
+    "attributes": {
+      "slug": "/gti01-russia-nornorthernlight",
+      "title": "تور روسیه و شفق قطبی (۸ روزه)",
+      "description": "پرواز تهران - مسکو؛ سه شب مورمانسک؛ یک شب ایگلو؛ سه شب مسکو",
+      "cardDescription": "تور ۸ روزه - پرواز و هتل",
+      "stayDescription": "۳ شب اقامت در هتل Cosmos Murmansk در مورمانسک + ۱ شب اقامت در Aurora Village Igloo + ۳ شب اقامت در هتل InterContinental / Safmar Grand در مسکو",
+      "meals": "۸ صبحانه + ۵ ناهار + ۱ شام",
+      "transportType": "flight",
+      "transportDescription": "پرواز رفت و برگشت تهران - مسکو با ماهان ایر + پرواز داخلی مسکو - مورمانسک",
+      "duration": 7,
+      "type": "international",
+      "capacity": 20,
+      "publishedAt": "2026-09-26T09:01:12Z",
+      "updatedAt": "2026-10-15T18:21:50Z",
+      "content": [
+        {"id":407,"__component":"common.table","firstTable":[{"id":3733,"key":"محل رفت","value":"تهران با پرواز ماهان ایر"}],"secondTable":[]},
+        {"id":11800,"__component":"common.simple-block","title":"روز اول","description":"سفر با پرواز ماهان از تهران به مسکو آغاز می‌شود و سپس با پرواز داخلی به سمت مورمانسک حرکت می‌کنیم."},
+        {"id":11801,"__component":"common.simple-block","title":"روز دوم","description":"گشت شهری مورمانسک؛ زیردریایی هسته‌ای لنین، ساحل دریای بارنتز، کلیسای ناجی روی آب، فانوس دریایی شهر و مجسمه زن منتظر."},
+        {"id":11802,"__component":"common.simple-block","title":"روز سوم","description":"بازدید از دهکده سامی و گوزن‌های شمالی."},
+        {"id":11803,"__component":"common.simple-block","title":"روز چهارم","description":"به سمت روستای تریبرکا و ساحل تخم اژدها می‌رویم و سپس در Aurora Village اقامت داریم."},
+        {"id":11804,"__component":"common.simple-block","title":"روز پنجم","description":"با پرواز به مسکو می‌رویم."},
+        {"id":11805,"__component":"common.simple-block","title":"روز ششم","description":"متروی مسکو، میدان سرخ، کلیسای سنت باسیل، دیوارهای کاخ کرملین و نیکولسکایا را می‌بینیم."},
+        {"id":11806,"__component":"common.simple-block","title":"روز هفتم","description":"روز آزاد در مسکو."},
+        {"id":11807,"__component":"common.simple-block","title":"روز هشتم","description":"برای بازگشت به تهران به فرودگاه مسکو می‌رویم."}
+      ],
+      "group_tour_categories":{"data":[{"id":37,"attributes":{"name":"تور چندروزه","slug":"/days-tours"}}]},
+      "group_tour_destinations":{"data":[{"id":32,"attributes":{"key":"/russia","value":"روسیه"}}]},
+      "group_tour_dates":{"data":[
+        {"id":8902,"attributes":{"start":"2026-12-09","end":"2026-12-16","publishedAt":"2026-09-26T08:50:18Z","updatedAt":"2026-09-26T08:50:18Z","prices":[
+          {"id":33443,"title":"بزرگسال در اتاق دوتخته","startRange":12,"endRange":65,"position":1,"key":"Adult","priceItem":[{"id":44098,"price":"589000000","currency":"rial"},{"id":44099,"price":"1590","currency":"dollar"}]},
+          {"id":33444,"title":"بزرگسال در اتاق یک تخته","startRange":12,"endRange":65,"position":2,"key":"Adult","priceItem":[{"id":44100,"price":"589000000","currency":"rial"},{"id":44101,"price":"1990","currency":"dollar"}]}
+        ]}},
+        {"id":8903,"attributes":{"start":"2027-02-07","end":"2027-02-14","publishedAt":"2026-09-26T08:51:40Z","updatedAt":"2026-09-26T08:51:40Z","prices":[
+          {"id":33445,"title":"بزرگسال در اتاق دوتخته","startRange":12,"endRange":65,"position":1,"key":"Adult","priceItem":[{"id":44102,"price":"589000000","currency":"rial"},{"id":44103,"price":"1590","currency":"dollar"}]}
+        ]}}
+      ]}
+    }
+  }]
+}

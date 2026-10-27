@@ -19,8 +19,10 @@ price and stock data that can provide a bounded live Packages scope.
 ## Impact
 
 New `eligasht` agency package, registry entry, refresh wiring and source
-fixtures. `ELIGASHT_TOURS_ENABLED` remains off by default. No production
-catalog, deployment, service or UI rollout is in scope.
+fixtures. `ELIGASHT_TOURS_ENABLED` remains off by default. Production readiness
+adds a registry-gated four-shard periodic refresh and a copy-only rehearsal;
+it does not import to the live catalog, change service configuration, restart,
+or deploy.
 
 
 ## Audit correction

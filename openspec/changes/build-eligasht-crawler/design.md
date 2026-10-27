@@ -330,3 +330,34 @@ package minimum prices, price filters, or ranking.  The selected cached offer
 continues to be the usable package choice.  This remains fully periodic:
 Mini App reads only the archived response, the observed timestamp, and a
 public confirmation URL; it makes no Eligasht request per interaction.
+
+### Production-readiness scheduled refresh (2026-10-27)
+
+The shared six-hour service assigns Eligasht by the UTC slot
+`floor(hour / 6)`, yielding shards 0--3 once each 24 hours.  Each source-owned
+route/date/nights window has a stable shard assignment, so every planned
+current window is attempted within that period without a daily full sweep.
+The scheduled command uses one pooled anonymous client, concurrency one,
+at least 0.9 seconds between attempts, `--max-requests 1800`, and
+`--seconds 2400`.  The measured shard-0 capture consumed 1,800 requests in
+about 30 minutes, so its 40-minute hard wall time remains well inside a
+six-hour service interval; the hard schedule ceiling is 7,200 requests and
+9,600 wall-clock seconds per day.  Retry/`Retry-After` behavior remains inside
+that request/time budget.  The owner-approved crawl scope makes robots.txt
+non-gating; no login, booking, or payment request is performed.
+
+Base search pages always promote independently of additive room/flight work;
+pending or confirmed-empty source windows are healthy rotating coverage when
+their archived reason is retained.  Only an incomplete/failed crawler process
+marks Eligasht `source_failed`; this agency result never changes another
+agency's status.  A disabled `ELIGASHT_TOURS_ENABLED` registry entry invokes
+nothing and leaves existing catalog evidence untouched.
+
+The raw streamed large-window measurement was 67,080 KiB VmHWM, while the
+shared `TourCatalog.save_bundle` persistence path previously raised an
+Istanbul workload to roughly 311--325 MiB and the complete refresh service
+observed 920 MiB with other agencies.  The proposed transactional batching
+change remains separate because it changes shared catalog persistence.  This
+phase retains a per-Eligasht crawler hard request/time/response bound and
+records actual process VmHWM during the copy-only rehearsal; it does not claim
+that the service-wide 920 MiB peak is an Eligasht-only bound.

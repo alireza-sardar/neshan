@@ -14,8 +14,8 @@ from tests.test_telegram_app import TOKEN,signed
 from tests.test_telegram_tours import tour
 from travel_crawlers.catalog import TourCatalog
 from travel_crawlers.domain import Location,Duration,DateSpec,MoneyComponent
-from travel_crawlers.search_projection import rebuild,price_fact,offer_fact
-from travel_crawlers.search_v2 import UnifiedTours,SearchFilters,DetailFilters,CatalogChanged,SearchBusy
+from travel_crawlers.search_projection import rebuild,rebuild_materialized,price_fact,offer_fact
+from travel_crawlers.search_v2 import UnifiedTours,SearchFilters,DetailFilters,OptionFilters,CatalogChanged,SearchBusy
 from travel_crawlers.core import places
 
 
@@ -83,6 +83,115 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         detail=await self.service.detail(b.product.id,DetailFilters(origin_city_id='place:tbz'))
         self.assertEqual([r['offer_id'] for r in detail['offers']],[o.id])
         self.assertEqual(detail['product']['origin_options'][0]['city'],'تبریز')
+
+    async def test_family_filters_one_offer_and_detail_narrows_date_hotel_price(self):
+        first=self.a
+        second=item('family-second')
+        for bundle,title in ((first,'تور تهران به دبی · ۴ شب'),(second,'تور تهران به دبی · ۴ شب')):
+            bundle.product.extra_attributes.update(card_family_id='family:thr:dxb:4',card_family_title=title,
+                card_family_axes=['date','hotel','price'])
+        first.departures[0].start.iso_date='2099-01-01';first.hotels[0].name='هتل پنج';first.hotels[0].star_rating=5
+        second.departures[0].start.iso_date='2099-01-02';second.hotels[0].name='هتل سه';second.hotels[0].star_rating=3
+        second.offers[0].price_lines[0].components[0].amount_decimal='20000000'
+        self.catalog.save_bundle(first);self.catalog.save_bundle(second)
+        result=await self.search(agency_ids=['tahagasht'])
+        self.assertEqual(result['total'],1)
+        self.assertEqual(result['results'][0]['option_summary']['product_count'],2)
+        self.assertEqual(result['results'][0]['option_summary']['date_count'],2)
+        self.assertEqual(result['results'][0]['price']['kind'],'from')
+        narrowed=await self.search(agency_ids=['tahagasht'],date_from='2099-01-02',date_to='2099-01-02',match_mode='strict')
+        self.assertEqual(narrowed['results'][0]['option_summary']['option_count'],2)
+        self.assertEqual(narrowed['results'][0]['option_summary']['matched_option_count'],1)
+        self.assertEqual((await self.search(agency_ids=['tahagasht'],date_from='2099-01-02',date_to='2099-01-02',stars_min=5,match_mode='strict'))['total'],0)
+        detail=await self.service.detail(first.product.id,DetailFilters(offer_id=first.offers[0].id,option_date='2099-01-02'))
+        self.assertEqual([d['start'] for d in detail['option_dates']],['2099-01-01','2099-01-02'])
+        self.assertEqual(detail['option_dates'][0]['start_jalali']['month_name'],'دی')
+        self.assertEqual(detail['family_option_total'],1)
+        self.assertEqual(detail['family_options'][0]['tour_id'],second.product.id)
+        self.assertEqual(detail['family_options'][0]['hotel']['name_fa'],'هتل سه')
+        self.assertEqual(detail['family_options'][0]['price']['per_person_irr'],'20000000')
+        options=await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],option_date='2099-01-02'))
+        self.assertEqual([d['start'] for d in options['dates']],['2099-01-01','2099-01-02'])
+        self.assertEqual([d['price']['per_person_irr'] for d in options['dates']],['10000000','20000000'])
+        self.assertTrue(all(d['price']['kind']=='exact' for d in options['dates']))
+        self.assertEqual(options['total'],1)
+        self.assertEqual(options['accommodations'][0]['name_fa'],'هتل سه')
+        key=options['accommodations'][0]['key']
+        reverse=await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],direction='hotel_first',accommodation_key=key))
+        self.assertEqual([d['start'] for d in reverse['dates']],['2099-01-02'])
+        paged=await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],direction='hotel_first',limit=1))
+        self.assertEqual((len(paged['accommodations']),paged['total']),(1,2))
+        self.assertIsNotNone(paged['next_cursor'])
+        page2=await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],direction='hotel_first',limit=1,option_cursor=paged['next_cursor']))
+        self.assertNotEqual(paged['accommodations'][0]['key'],page2['accommodations'][0]['key'])
+        with self.assertRaises(ValueError):
+            await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+                agency_ids=['tahagasht'],direction='hotel_first',option_sort='name',limit=1,
+                option_cursor=paged['next_cursor']))
+        with self.catalog.db:rebuild_materialized(self.catalog.db,self.clock)
+        fast=UnifiedTours(self.path,clock=lambda:self.clock)
+        fast_result=await fast.search(SearchFilters(agency_ids=['tahagasht']))
+        self.assertEqual(fast_result['results'][0]['option_summary']['date_count'],2)
+        self.assertEqual(fast_result['facets'],result['facets'])
+        fast_options=await fast.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+            agency_ids=['tahagasht'],direction='hotel_first',limit=1))
+        self.assertEqual((len(fast_options['accommodations']),fast_options['total']),(1,2))
+        self.assertTrue(all(d['price']['per_person_irr'] in {'10000000','20000000'} for d in fast_options['dates']))
+        plan=' '.join(row[3] for row in self.catalog.db.execute('''EXPLAIN QUERY PLAN
+            SELECT * FROM offer_search_option_axes WHERE agency_id=? AND family_id=? AND start_scope=?
+            ORDER BY price_sort LIMIT 20''',('tahagasht','family:thr:dxb:4','')))
+        self.assertIn('offer_option_axis_page',plan)
+        first.product.summary='نسخهٔ تازه';self.catalog.save_bundle(first)
+        with self.assertRaises(CatalogChanged):
+            await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
+                agency_ids=['tahagasht'],direction='hotel_first',limit=1,option_cursor=paged['next_cursor']))
+        self.assertLess(options['payload_bytes'],256*1024)
+
+    async def test_options_expose_owned_party_price_relationships(self):
+        bundle=self.a.model_copy(deep=True);base=bundle.offers[0]
+        specs=[
+            ('adult','بزرگسال در اتاق دوتخته',12,70,'unknown',2,'1290000000','1490'),
+            ('adult2','بزرگسال در اتاق سینگل',12,70,'unknown',1,'1290000000','2190'),
+            ('child','کودک با تخت',6,12,'with_bed',None,'1290000000','1190'),
+            ('child2','کودک بدون تخت',2,6,'without_bed',None,'1290000000','890'),
+            ('infant','نوزاد',0,2,'unknown',None,'0','590')]
+        offers=[]
+        for position,(key,label,age_min,age_max,bed,occupancy,rial,dollar) in enumerate(specs,1):
+            offer=base.model_copy(deep=True);offer.id=base.id if position==1 else base.id+':'+key;offer.capacity=25
+            line=offer.price_lines[0]
+            if position!=1:line.id=offer.id+':line';line.offer_id=offer.id
+            line.original_label=label
+            line.traveler_category='adult' if key.startswith('adult') else 'child' if key.startswith('child') else 'infant'
+            line.age_min=age_min;line.age_max=age_max;line.bed_requirement=bed;line.room_occupancy=occupancy
+            line.quantity_constraints={'source_position':position}
+            if position!=1:line.components[0].id=line.id+':irr'
+            line.components[0].amount_decimal=rial
+            usd=line.components[0].model_copy(deep=True);usd.id=line.id+':usd';usd.amount_decimal=dollar;usd.currency_code='USD'
+            line.components.append(usd);offers.append(offer)
+        bundle.offers=offers;self.catalog.save_bundle(bundle)
+        result=await self.search(agency_ids=['tahagasht']);selected=result['results'][0]
+        options=await self.service.options(bundle.product.id,OptionFilters(offer_id=selected['offer_id'],
+            agency_ids=['tahagasht'],option_date='2099-01-01'))
+        pricing=options['party_pricing']
+        self.assertTrue(pricing['supported']);self.assertEqual(pricing['capacity'],25)
+        self.assertEqual([line['traveler_category'] for line in pricing['lines']],
+            ['adult','adult','child','child','infant'])
+        self.assertEqual(pricing['lines'][2]['bed_requirement'],'with_bed')
+        self.assertEqual(pricing['lines'][1]['room_occupancy'],1)
+        self.assertLess(options['payload_bytes'],256*1024)
+
+    async def test_options_do_not_extrapolate_fixed_party_price(self):
+        self.a.offers[0].price_lines[0].quantity_constraints={'fixed_count':2}
+        self.catalog.save_bundle(self.a)
+        result=await self.search(agency_ids=['tahagasht']);selected=result['results'][0]
+        options=await self.service.options(self.a.product.id,OptionFilters(offer_id=selected['offer_id'],
+            agency_ids=['tahagasht'],option_date='2099-01-01'))
+        self.assertFalse(options['party_pricing']['supported'])
+        self.assertEqual((options['party_pricing']['reason'],options['party_pricing']['fixed_count']),('fixed_party',2))
 
     async def test_originless_single_and_multiple_fallback(self):
         self.a.offers[0].origin=None;self.catalog.save_bundle(self.a)
@@ -289,6 +398,20 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('PRIVATE',json.dumps(r))
         with self.assertRaises(CatalogChanged):await self.search(limit=1,cursor=first['next_cursor'])
 
+    async def test_latest_complete_refresh_clears_historical_checkpoint_warning(self):
+        self.catalog.db.execute('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?,?)',
+            ('dalahoo','failed','sha','v','failed',None,'PRIVATE',
+             (datetime.now(timezone.utc)+timedelta(seconds=2)).isoformat()))
+        self.catalog.db.execute('''INSERT INTO crawl_runs
+            VALUES(?,?,?,?,?,?)''',('old','dalahoo','2026-10-27T06:00:00+00:00',
+            '2026-10-27T06:01:00+00:00','partial',json.dumps({'failed':1})))
+        self.catalog.db.execute('''INSERT INTO crawl_runs
+            VALUES(?,?,?,?,?,?)''',('new','dalahoo','2026-10-27T09:00:00+00:00',
+            '2026-10-27T09:01:00+00:00','complete',json.dumps({'failed':0})))
+        self.catalog.db.commit()
+        warnings=(await self.search())['warnings']
+        self.assertNotIn({'agency_id':'dalahoo','code':'unavailable','reason':'partial_refresh_failed'},warnings)
+
     async def test_negative_offer_and_product_expiry_gates(self):
         self.a.offers[0].valid_until='2000-01-01';self.catalog.save_bundle(self.a)
         self.assertEqual((await self.search())['total'],1)
@@ -415,6 +538,9 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         r=await self.client.post('/api/tours/v2/'+self.b.product.id,json={'offer_id':self.b.offers[0].id},headers=headers)
         self.assertEqual(r.status,200);detail=await r.json();self.assertEqual(detail['preselected_offer_id'],self.b.offers[0].id);self.assertFalse(detail['capabilities']['live_quote'])
         self.assertEqual(detail['agency']['name_fa'],'دالاهو')
+        r=await self.client.post('/api/tours/v2/'+self.b.product.id+'/options',json={'offer_id':self.b.offers[0].id},headers=headers)
+        self.assertEqual(r.status,200);options=await r.json();self.assertEqual(options['card_id'],self.b.product.id)
+        self.assertLessEqual(len(options['accommodations']),20)
         self.assertEqual((await (await self.client.post('/api/tours/search',json={},headers=headers)).json())['total'],1)
 
     async def test_bad_filters_cursor_conflict_missing_detail(self):

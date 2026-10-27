@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -129,6 +130,38 @@ class DomainTests(unittest.TestCase):
 
 
 class CatalogTests(unittest.TestCase):
+    def test_product_replacement_foreign_keys_are_indexed(self):
+        with tempfile.TemporaryDirectory() as temporary, TourCatalog(Path(temporary) / "db.sqlite3") as c:
+            indexes = {row[0] for row in c.db.execute(
+                "SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'")}
+            self.assertTrue({
+                "variants_tour", "departures_tour", "hotels_tour",
+                "accommodation_options_tour", "accommodation_stays_hotel",
+                "transport_options_tour", "transport_segments_transport",
+                "offers_variant", "offers_accommodation", "offers_transport",
+                "offer_departures_departure", "price_lines_offer",
+                "price_components_offer", "price_components_line",
+                "sources_tour", "evidence_tour", "evidence_source",
+                "offer_search_tour",
+            }.issubset(indexes))
+
+    def test_bounded_write_batch_commits_at_limit_and_rolls_back_tail(self):
+        with tempfile.TemporaryDirectory() as temporary, TourCatalog(Path(temporary) / "db.sqlite3") as c:
+            observer = sqlite3.connect(c.path)
+            try:
+                with self.assertRaisesRegex(RuntimeError, "stop"):
+                    with c.write_batch(max_operations=2):
+                        c.save_bundle(bundle("first"))
+                        self.assertEqual(observer.execute("SELECT COUNT(*) FROM products").fetchone()[0], 0)
+                        c.save_checkpoint("first", "one", "hash", "v", "complete", "first:tour")
+                        self.assertEqual(observer.execute("SELECT COUNT(*) FROM products").fetchone()[0], 1)
+                        c.save_bundle(bundle("tail"))
+                        raise RuntimeError("stop")
+                self.assertIsNotNone(c.get_tour("first:tour"))
+                self.assertIsNone(c.get_tour("tail:tour"))
+            finally:
+                observer.close()
+
     def test_history_update_is_atomic_and_preserves_source_evidence(self):
         with tempfile.TemporaryDirectory() as temporary, TourCatalog(Path(temporary) / "db.sqlite3") as c:
             c.save_bundle(bundle())
