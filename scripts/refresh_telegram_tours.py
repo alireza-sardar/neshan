@@ -105,7 +105,7 @@ def main(argv=None):
         if 'eligasht' in selected and get_agency('eligasht').tours_enabled:
             shard = datetime.now(timezone.utc).hour // 6
             command = [sys.executable, '-m', 'travel_crawlers.agencies.eligasht.cli', 'crawl',
-                       '--catalog', str(catalog_path), '--max-requests', '1800', '--seconds', '2400',
+                       '--catalog', str(catalog_path), '--max-requests', '2400', '--seconds', '2400',
                        '--delay', '0.9', '--shard', str(shard)]
             if args.eligasht_archive:
                 command.extend(['--db', str(args.eligasht_archive.expanduser().resolve())])

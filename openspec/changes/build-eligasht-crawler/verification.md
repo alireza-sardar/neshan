@@ -194,4 +194,47 @@ windows the minimum is 48,091,750 toman; the source's maximum is
   run-8 catalog contains 539 cached alternative transports/offers with
   evidenced baselines; its focused fixture suite has 23 tests.
 
-Task 3.2 remains open because preview approval is an owner decision.
+## Phase-1 production-readiness rehearsal — 2026-10-27
+
+The owner approved the Eligasht preview on 2026-10-27, so task 3.2 is now
+complete. Phase 2 remains deliberately open: it owns porting the shared Tours
+card integration and the final release rehearsal.
+
+`eligasht-crawler` merged production main at `4e60e25`; shared catalog
+upgrade, registry, refresh-status and UI behavior came from main, with only
+the Eligasht registry entry retained. The scheduled refresh is gated by
+`ELIGASHT_TOURS_ENABLED=1`, assigns `floor(UTC hour / 6)` to one of four
+rotating shards, and has a 2,400-request / 2,400-second source cap. It uses
+one pooled anonymous client, at least 0.9-second pacing, bounded retry and
+Retry-After handling; owner-approved crawl scope makes robots.txt non-gating.
+It does not log in, book, or pay. A successful base pass remains `refreshed`
+when bounded optional room/flight enrichment is partial; an actual crawler
+failure remains `source_failed` independently of the other agencies.
+
+The scheduled-equivalent command was run only with temporary process flags
+and private `--copy-only` paths. The production catalog was opened only through
+a SQLite read-only backup before copying; no production catalog, service,
+environment file, or deployed process was changed. Its resumed shard-2 run
+visited all 203 planned base windows: 78 positive, 101 confirmed-empty, 24
+pending and zero failed. It saved 25 refreshed product bundles (179 Eligasht
+products and 29,124 Eligasht offers in the copied catalog), made 1,187
+requests for 23,414,236 bytes in 1,574.925 seconds, used 23.065 CPU seconds
+and recorded 401,460 KiB VmHWM. Base phase used 674 requests / 18,503,702
+bytes / 619.313 seconds; optional enrichment used 513 / 4,910,534 /
+934.529 seconds, caching 320 room expansions and 80 flight expansions. The
+additive layer had 32 room and 7 flight expansion failures; it did not block
+base publication. The higher catalog-save HWM is a documented hard bound for
+this phase; the separate `batch-catalog-bundle-persistence` proposal remains
+the safe shared-contract remediation rather than changing catalog persistence
+here.
+
+The copied catalog's pre-existing agencies were unchanged: products
+Alibaba 1,862, Arand 166, Dalahoo 1,002, Narvan 26, Tahagasht 489; offers
+Alibaba 10,553, Arand 168, Dalahoo 1,042, Narvan 26, Tahagasht 1,504.
+
+- `.venv/bin/python -m unittest discover -s tests -v`: 553 passed, 1 skipped,
+  exit 0 (51.415 seconds).
+- `openspec validate build-eligasht-crawler --strict --no-interactive`:
+  passed.
+
+The change remains active for phase 2 and is not deploy authorization.

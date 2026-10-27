@@ -338,11 +338,13 @@ The shared six-hour service assigns Eligasht by the UTC slot
 route/date/nights window has a stable shard assignment, so every planned
 current window is attempted within that period without a daily full sweep.
 The scheduled command uses one pooled anonymous client, concurrency one,
-at least 0.9 seconds between attempts, `--max-requests 1800`, and
+at least 0.9 seconds between attempts, `--max-requests 2400`, and
 `--seconds 2400`.  The measured shard-0 capture consumed 1,800 requests in
-about 30 minutes, so its 40-minute hard wall time remains well inside a
-six-hour service interval; the hard schedule ceiling is 7,200 requests and
-9,600 wall-clock seconds per day.  Retry/`Retry-After` behavior remains inside
+about 30 minutes; the release rehearsal demonstrated that a 1,800-request cap
+left 14 planned windows unvisited, so a 40-minute cap is required to finish
+the largest observed shard while remaining well inside a six-hour interval.
+The hard schedule ceiling is 9,600 requests and 9,600 wall-clock seconds per
+day. Retry/`Retry-After` behavior remains inside
 that request/time budget.  The owner-approved crawl scope makes robots.txt
 non-gating; no login, booking, or payment request is performed.
 

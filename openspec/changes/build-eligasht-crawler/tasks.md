@@ -4,7 +4,7 @@
 - [x] 1.3 Add source-shaped fixtures and zero-network offline normalization tests.
 
 ## 2. Shared integration
-- [ ] 2.1 Register the off-by-default provider, search facts and main-compatible gated scheduled refresh.
+- [x] 2.1 Register the off-by-default provider, search facts and main-compatible gated scheduled refresh.
 - [x] 2.2 Stage a private catalog and verify API/UI in light and dark owned CDP contexts. (Fixture-only preview completed; real source cohort pending.)
 
 ## 3. Verification and handoff
@@ -48,6 +48,6 @@
 - [x] 10.3 Add regression fixtures for signed deltas, absent baselines, and family package minima; re-normalize run-8 offline and measure counts.
 
 ## 11. Production-readiness rehearsal
-- [ ] 11.1 Merge current shared refresh/catalog/registry behavior and wire registry-gated UTC four-shard Eligasht refresh with independent partial-success status.
-- [ ] 11.2 Record hard collection/catalog-memory bounds and run a scheduled-equivalent copy-only rehearsal against a production SQLite backup.
-- [ ] 11.3 Run focused and full verification, strict validation, and retain the change active for phase-2 card integration and deployment approval.
+- [x] 11.1 Merge current shared refresh/catalog/registry behavior and wire registry-gated UTC four-shard Eligasht refresh with independent partial-success status.
+- [x] 11.2 Record hard collection/catalog-memory bounds and run a scheduled-equivalent copy-only rehearsal against a production SQLite backup.
+- [x] 11.3 Run focused and full verification, strict validation, and retain the change active for phase-2 card integration and deployment approval.
