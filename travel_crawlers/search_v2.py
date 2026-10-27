@@ -578,8 +578,21 @@ class UnifiedTours:
                     warnings.append(dict(agency_id=agency,code='empty'))
             failed=db.execute('SELECT 1 FROM search_agency_state WHERE agency_id=? AND status=\'failed\'',(agency,)).fetchone()
             if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='projection_refresh_failed'))
-            failed=db.execute("SELECT 1 FROM checkpoints WHERE agency_id=? AND status='failed' AND updated_at>=? LIMIT 1",(agency,utc_from_timestamp(now-86400))).fetchone()
-            if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
+            # Individual failed checkpoints are retained for resumability. Only
+            # the newest completed run represents this agency's refresh state.
+            latest=db.execute('''SELECT status,summary_json FROM crawl_runs
+                WHERE agency_id=? AND finished_at IS NOT NULL
+                ORDER BY finished_at DESC LIMIT 1''',(agency,)).fetchone()
+            if latest:
+                try: summary=json.loads(latest[1] or '{}')
+                except (TypeError,ValueError): summary={}
+                if latest[0] in ('failed','partial') and (latest[0]=='failed' or
+                        int(summary.get('failed') or 0)>0 or
+                        summary.get('coverage',{}).get('incomplete_package_windows')):
+                    warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
+            else:
+                failed=db.execute("SELECT 1 FROM checkpoints WHERE agency_id=? AND status='failed' AND updated_at>=? LIMIT 1",(agency,utc_from_timestamp(now-86400))).fetchone()
+                if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
             for key in sorted(active):
                 if key in supported and capabilities.get(supported[key])=='unsupported':
                     warnings.append(dict(agency_id=agency,code='filter_unsupported',filter=key))

@@ -86,7 +86,7 @@ The catalog SHALL atomically maintain indexed safe offer-level search facts afte
 
 The projection MAY assign several products from one agency to an opaque source-owned travel family. It SHALL retain every offer row and its owning product/family identity. Filtering SHALL evaluate all active predicates against one offer before family grouping. Search totals, agency counts and pagination SHALL count matching families, and the selected representative SHALL be one of that family's matching offers. Family detail SHALL expose a bounded current date axis and, for one selected exact date, only the compact hotel/rate options owned by offers on that date. Loading full normalized detail SHALL remain scoped to the selected product bundle.
 
-Incompatible stored projection interpretations SHALL require explicit streamed rebuild; request handlers SHALL NOT rebuild them.
+Incompatible stored projection interpretations SHALL require explicit streamed rebuild; request handlers SHALL NOT rebuild them. Agency availability and partial-refresh warnings SHALL reflect the latest relevant completed refresh outcome for that agency. A later successful refresh SHALL clear a prior partial-failure warning for that agency without changing retained run history; a latest failed refresh SHALL remain visible while other enabled agencies' current rows remain queryable.
 
 #### Scenario: Independent agency update
 - **WHEN** one agency saves a changed bundle
@@ -115,6 +115,10 @@ Incompatible stored projection interpretations SHALL require explicit streamed r
 #### Scenario: Agency refresh failure isolation
 - **WHEN** a newly registered agency's projection refresh fails
 - **THEN** its failure is reported and other enabled agencies' current rows remain queryable
+
+#### Scenario: Later agency refresh succeeds
+- **WHEN** an agency has a historical partial-refresh failure and its newest relevant completed refresh succeeds
+- **THEN** its search response omits the historical partial-failure warning while retained history remains inspectable
 
 #### Scenario: Same-offer family filtering
 - **WHEN** one family has date A only with hotel X and date B only with hotel Y

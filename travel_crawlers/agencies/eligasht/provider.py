@@ -10,7 +10,7 @@ from travel_crawlers.core.paths import agency_data_dir
 from travel_crawlers.core.serialization import utc
 from travel_crawlers.domain import CrawlerCapabilities, RawTourObservation, TourReference
 
-from .http import Client, SourceError
+from .http import Client, DEFAULT_MAX_REQUESTS, DEFAULT_SECONDS, SourceError
 from .normalize import AGENCY, VERSION, normalize
 from .store import Store
 
@@ -81,7 +81,7 @@ def planned_windows(today=None, shard=None):
 class EligashtCrawler(BaseTravelCrawler):
     normalizer_version = VERSION
 
-    def __init__(self, *, db=None, archive_db=None, max_requests=1800, seconds=1800,
+    def __init__(self, *, db=None, archive_db=None, max_requests=DEFAULT_MAX_REQUESTS, seconds=DEFAULT_SECONDS,
                  delay=.9, force_refresh=False, shard=None, today=None):
         if db and archive_db:
             raise ValueError('Specify db or archive_db, not both')
