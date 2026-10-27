@@ -335,3 +335,15 @@ service is modified by that work.
 ## Live signed launch check (2026-10-27)
 
 The owned CDP check preserved all operator tabs but failed before navigation at stage `signed-navigation` (`error_type=Error`). The configured URL `https://jeans-sleeping-shareholders-tamil.trycloudflare.com` failed DNS resolution; the controller-provided Tailscale URL `https://example-node.tail0000.ts.net` failed with `ERR_CONNECTION_REFUSED`. No page loaded, so no authenticated assertions or screenshots could be truthfully captured. Evidence is at `var/health/alibaba-publish/launch-check/verification.json`; archive and production follow-up remain blocked pending a reachable live URL/tunnel.
+
+## Live signed launch check (2026-10-27, refreshed tunnel)
+
+Using the controller-provided public URL from `var/telegram/public-url.json`,
+an authenticated signed launch was opened in one `small_page` background tab
+attached to the existing operator Chrome. `initData` was non-empty, `#guest`
+was hidden, unified Tours rendered 20 cards, and an Alibaba card/detail loaded
+in both light and dark 390 px captures. Visible Tours text had no U+00B7 middle
+dot adjacent to Persian/Arabic digits and no `— —`; the Antalya title was
+`تور تهران به آنتالیا — ۴ شب`. Document width matched the viewport and no
+non-app agency hosts were contacted. Operator tabs remained intact. Captures:
+`var/health/alibaba-publish/launch-check-3a06b0e/`.
