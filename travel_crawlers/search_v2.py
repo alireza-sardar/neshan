@@ -863,11 +863,36 @@ class UnifiedTours:
                     except (OSError,sqlite3.Error):
                         descriptor={'supported':False,'origins':[],'reason':'quote_configuration_unavailable'}
                 for value in offers:
-                    offer=next(o for o in owned if o.id==value['offer_id'])
+                    offer=next((o for o in owned if o.id==value['offer_id']),None)
+                    if offer is None:
+                        value['quote_inputs']=dict(supported=False,origins=[],reason='cached_family_alternative')
+                        value['capabilities']['live_quote']=False
+                        continue
                     value['quote_inputs']=quote_inputs(bundle,offer,value,descriptor)
                     value['capabilities']['live_quote']=value['quote_inputs']['supported']
                 offers,representatives=consolidate_detail_offers(bundle,offers)
                 selected=representatives[selected]
+                # Alternatives may belong to another dated product in the
+                # family, so append them after bundle-owned consolidation.
+                # Flight alternatives are option-scoped: keep only the
+                # selected departure date and accommodation so the detail
+                # payload stays bounded and the picker remains responsive.
+                alt_where=family_base+" AND json_extract(o.payload_json,'$.flight_price') IS NOT NULL"
+                alt_args=list(family_args)
+                if option_date:
+                    alt_where+=' AND EXISTS (SELECT 1 FROM offer_search_dates ad WHERE ad.result_id=o.result_id AND ad.start=? AND (ad.valid_until IS NULL OR ad.valid_until>?))'
+                    alt_args.extend([option_date,now])
+                if selected_row['accommodation_key']:
+                    alt_where+=' AND o.accommodation_key=?';alt_args.append(selected_row['accommodation_key'])
+                alternative_rows=db.execute('SELECT * FROM offer_search o WHERE '+alt_where,alt_args).fetchall()
+                existing={value['offer_id'] for value in offers}
+                for alt in alternative_rows:
+                    if alt['result_id'] in existing:continue
+                    value=self._public_result(alt,detail_ps,now,filters)
+                    value['matches_filters']=False
+                    value['quote_inputs']=dict(supported=False,origins=[],reason='cached_family_alternative')
+                    value['capabilities']['live_quote']=False
+                    offers.append(value)
                 from travel_crawlers.service import offer_departures,effective_origins
                 accommodation_ids={o.accommodation_option_id for o in owned}
                 transport_ids={o.transport_option_id for o in owned};variant_ids={o.variant_id for o in owned}
@@ -941,7 +966,12 @@ class UnifiedTours:
             materialized_dirty=db.execute(
                 "SELECT 1 FROM catalog_meta WHERE key='search_materialized_dirty'"
             ).fetchone()
-            fast_options=bool(selected_payload.get('family_axes')) and option_stable and not materialized_dirty
+            # Family option axes are already materialized by route/date.  Keep
+            # date selection on this indexed path even when the enclosing
+            # search carried a date predicate; otherwise the fallback query is
+            # scoped to the initially selected tour_id and hides other dated
+            # products in the same family.
+            fast_options=bool(selected_payload.get('family_axes')) and not materialized_dirty
             if fast_options and search.destination_ids:
                 fast_options=len(search.destination_ids)==1 and bool(db.execute('''SELECT 1 FROM offer_search_cards
                     WHERE scope_type='destination' AND scope_value=? AND agency_id=? AND family_id=?''',

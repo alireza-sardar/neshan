@@ -55,3 +55,13 @@
 27. [x] Run focused tests, the baseline suite and strict OpenSpec validation;
     record actual results and limitations in verification.md.
 28. [x] Commit the release branch by explicit path; do not deploy.
+
+## Controller review corrections (2026-10-27)
+
+29. [x] Keep Eligasht fixed-party price basis explicit and visually separated
+    in cards, date chips, hotel rows and summaries; reject glued labels.
+30. [x] Render Latin room names and multipliers in one LTR-isolated value and
+    preserve source room/board semantics.
+31. [x] Expose a cached signed-delta flight alternative for a real family/date
+    selection and verify its package-total arithmetic without agency calls.
+32. [x] Record the 14 route+nights family keys and fresh rehearsal card counts.
