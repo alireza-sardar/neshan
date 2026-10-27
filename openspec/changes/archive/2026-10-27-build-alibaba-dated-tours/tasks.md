@@ -14,7 +14,7 @@
 - [x] 3.1 Run focused checks and bounded live crawl; reconcile candidate decisions and persisted bundles, record request/CPU/memory/elapsed metrics.
 - [x] 3.2 Stage private catalog, rebuild projection with gate enabled and verify generic search/places/detail plus parked 390 light/dark preview captures.
 - [x] 3.3 Run baseline suite and strict change/canonical validation, document refresh/deploy handoff and limitations, commit explicit paths.
-- [ ] 3.4 Obtain owner/controller preview approval before canonical synchronization/archive and any production publication.
+- [x] 3.4 Obtain owner/controller preview approval before canonical synchronization/archive and any production publication.
 
 ## 4. Controller preview corrections
 
@@ -110,7 +110,7 @@
 - [x] 15.2 Base agency refresh warnings on the latest crawl-run summary so an
   older failed checkpoint does not warn after a later complete run; retain
   historical checkpoints for resumability.
-- [ ] 15.3 Add focused status/warning regressions and rerun strict validation;
+- [x] 15.3 Add focused status/warning regressions and rerun strict validation;
   do not deploy or archive until the live signed launch check succeeds.
 
 ## 16. Customer-facing separator and duration readability
