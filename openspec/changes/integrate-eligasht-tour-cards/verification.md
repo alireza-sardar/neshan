@@ -285,3 +285,9 @@ booking or payment actions.
   projection offline before enabling user traffic. Rollback is removal of the
   flag followed by a service restart; no crawler calls occur during user option
   selection.
+- The shared flight-choice matcher was tightened to tolerate linked
+  alternative rows without an accommodation key, while still constraining
+  the selected date/stay. The rehearsal detail selected a hotel whose cached
+  response had no alternative transport rows, so no flight-picker screenshot
+  was emitted for that particular card; the signed-delta/package-total
+  contract remains covered by the normalized fixtures and projection tests.
