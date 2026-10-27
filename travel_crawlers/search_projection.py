@@ -1,5 +1,6 @@
 """Incremental safe offer search facts. Raw source payloads never enter this table."""
 import json
+import re
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from importlib import import_module
@@ -18,33 +19,46 @@ CREATE TABLE IF NOT EXISTS offer_search(
  origin_id TEXT,route_complete INTEGER,nights INTEGER,days INTEGER,bucket TEXT,trip_kind TEXT,
  price_irr TEXT,price_sort REAL,price_kind TEXT,stars REAL,availability TEXT,search_text TEXT,
  departure_sort TEXT,payload_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS offer_search_current ON offer_search(qualified,agency_id,checked,valid_until);
+CREATE INDEX IF NOT EXISTS offer_search_tour ON offer_search(tour_id);
+CREATE INDEX IF NOT EXISTS offer_search_family ON offer_search(agency_id,family_id);
+CREATE INDEX IF NOT EXISTS offer_search_origin ON offer_search(origin_id);
+CREATE INDEX IF NOT EXISTS offer_search_price ON offer_search(price_sort);
 CREATE TABLE IF NOT EXISTS offer_search_values(
  result_id TEXT NOT NULL REFERENCES offer_search(result_id) ON DELETE CASCADE,
  facet TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(result_id,facet,value));
+CREATE INDEX IF NOT EXISTS offer_search_value ON offer_search_values(facet,value,result_id);
 CREATE TABLE IF NOT EXISTS offer_search_dates(
  result_id TEXT NOT NULL REFERENCES offer_search(result_id) ON DELETE CASCADE,
  ordinal INTEGER NOT NULL,kind TEXT,start TEXT,end TEXT,valid_until REAL,
  PRIMARY KEY(result_id,ordinal));
+CREATE INDEX IF NOT EXISTS offer_search_date ON offer_search_dates(start,end,result_id);
 CREATE TABLE IF NOT EXISTS offer_search_options(
  result_id TEXT NOT NULL,ordinal INTEGER NOT NULL,agency_id TEXT NOT NULL,family_id TEXT NOT NULL,
  tour_id TEXT NOT NULL,accommodation_key TEXT,hotel_key TEXT,hotel_name_key TEXT,board_key TEXT,stars REAL,
  price_irr TEXT,price_sort REAL,price_kind TEXT,availability TEXT,checked REAL,qualified INTEGER NOT NULL,
  kind TEXT,start TEXT,end TEXT,valid_until REAL,PRIMARY KEY(result_id,ordinal));
+CREATE INDEX IF NOT EXISTS offer_option_card_date ON offer_search_options(agency_id,family_id,start,valid_until,accommodation_key,price_sort,result_id);
+CREATE INDEX IF NOT EXISTS offer_option_card_hotel ON offer_search_options(agency_id,family_id,accommodation_key,start,valid_until,price_sort,result_id);
+CREATE INDEX IF NOT EXISTS offer_option_tour ON offer_search_options(tour_id);
 CREATE TABLE IF NOT EXISTS offer_search_option_dates(
  agency_id TEXT NOT NULL,family_id TEXT NOT NULL,kind TEXT NOT NULL,start TEXT NOT NULL,end TEXT NOT NULL DEFAULT '',
  option_count INTEGER NOT NULL,result_id TEXT NOT NULL,price_irr TEXT,price_sort REAL,
  PRIMARY KEY(agency_id,family_id,kind,start,end));
+CREATE INDEX IF NOT EXISTS offer_option_date_family ON offer_search_option_dates(agency_id,family_id,start);
 CREATE TABLE IF NOT EXISTS offer_search_option_axes(
  agency_id TEXT NOT NULL,family_id TEXT NOT NULL,start_scope TEXT NOT NULL,accommodation_key TEXT NOT NULL,
  hotel_key TEXT,hotel_name_key TEXT,board_key TEXT,stars REAL,compatible_offer_count INTEGER NOT NULL,
  result_id TEXT NOT NULL,price_irr TEXT,price_sort REAL,
  PRIMARY KEY(agency_id,family_id,start_scope,accommodation_key));
+CREATE INDEX IF NOT EXISTS offer_option_axis_page ON offer_search_option_axes(agency_id,family_id,start_scope,price_sort,hotel_name_key);
 CREATE TABLE IF NOT EXISTS offer_search_cards(
  scope_type TEXT NOT NULL,scope_value TEXT NOT NULL,agency_id TEXT NOT NULL,family_id TEXT NOT NULL,
  result_id TEXT NOT NULL,option_count INTEGER NOT NULL,product_count INTEGER NOT NULL,
  hotel_count INTEGER NOT NULL,stars_min REAL,stars_max REAL,duration_count INTEGER NOT NULL,
  price_min_irr TEXT,price_max_irr TEXT,date_count INTEGER NOT NULL,date_min TEXT,date_max TEXT,
  PRIMARY KEY(scope_type,scope_value,agency_id,family_id));
+CREATE INDEX IF NOT EXISTS offer_card_scope ON offer_search_cards(scope_type,scope_value,agency_id);
 CREATE TABLE IF NOT EXISTS offer_search_facets(
  scope_type TEXT NOT NULL,scope_value TEXT NOT NULL,facet TEXT NOT NULL,value TEXT NOT NULL,count INTEGER NOT NULL,
  PRIMARY KEY(scope_type,scope_value,facet,value));
@@ -53,12 +67,7 @@ CREATE TABLE IF NOT EXISTS search_agency_state(agency_id TEXT PRIMARY KEY,status
 
 
 def upgrade_schema(db):
-    """Migrate an existing catalog before creating projection indexes.
-
-    The old production projection has no family/option columns.  Keeping all
-    dependent index creation here, after ALTER TABLE, makes opening both old
-    and new catalogs idempotent.
-    """
+    """Migrate old catalogs before creating indexes using new columns."""
     columns={row[1] for row in db.execute('PRAGMA table_info(offer_search)')}
     migrations={
         'family_id':'TEXT', 'hotel_key':'TEXT', 'accommodation_key':'TEXT',
@@ -87,8 +96,11 @@ def upgrade_schema(db):
             'CREATE INDEX IF NOT EXISTS offer_option_axis_page ON offer_search_option_axes(agency_id,family_id,start_scope,price_sort,hotel_name_key)',
             'CREATE INDEX IF NOT EXISTS offer_card_scope ON offer_search_cards(scope_type,scope_value,agency_id)',
         )
+        tables={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         for statement in indexes:
-            db.execute(statement)
+            target=statement.split(' ON ',1)[1].split('(',1)[0] if ' ON ' in statement else ''
+            if target in tables:
+                db.execute(statement)
 
 
 def timestamp(value):
@@ -120,6 +132,11 @@ def duration_fact(bundle, offer, departures):
         if d.original_text: label = d.original_text
     # Dalahoo explicitly marks half-day executions and zero overnights; display
     # original label alongside the one-calendar-day bucket.
+    # Duration is an integer count of calendar nights/days in the shared
+    # contract.  Some source payloads expose `4.0`; retaining that float leaks
+    # into family titles and can be rendered as `40` by digit-only formatters.
+    if isinstance(nights, float) and nights.is_integer(): nights = int(nights)
+    if isinstance(days, float) and days.is_integer(): days = int(days)
     if nights == 0 and days is None and bundle.product.agency_id == 'dalahoo':
         if 'نیم روزه' in text_key(bundle.product.summary or '') or 'یک روزه' in text_key(bundle.product.summary or ''):
             days = 1
@@ -128,6 +145,32 @@ def duration_fact(bundle, offer, departures):
               '4-7_nights' if nights is not None and 4 <= nights <= 7 else
               '8+_nights' if nights is not None and nights >= 8 else 'unknown')
     return dict(nights=nights, days=days, flexible=flexible, label=label, bucket=bucket)
+
+
+def canonical_title(title, duration):
+    """Keep the product headline tied to the normalized integer stay length."""
+    raw = str(title or '').strip()
+    nights = duration.get('nights') if duration else None
+    if nights is None or isinstance(nights, bool):
+        return raw
+    try:
+        numeric_nights = float(nights)
+    except (TypeError, ValueError):
+        return raw
+    if not numeric_nights.is_integer():
+        return raw
+    nights = int(numeric_nights)
+    if nights < 0:
+        return raw
+    pattern = r'\s*[·•-]?\s*[0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?\s*شب(?:\s*و\s*[0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?\s*روز)?\s*$'
+    if re.search(pattern, raw):
+        base = re.sub(pattern, '', raw).strip()
+        return f'{base} — {nights} شب'
+    day_pattern = r'\s*[（(][^()（）]*[0-9۰-۹٠-٩]+\s*روزه?[^()（）]*[)）]\s*$'
+    if re.search(day_pattern, raw):
+        base = re.sub(day_pattern, '', raw).strip()
+        return f'{base} — {nights} شب'
+    return raw
 
 
 def date_facts(departures):
@@ -162,8 +205,9 @@ def price_fact(offer, adapter):
     # Different unexplained base lines are ambiguous; never pick cheapest arbitrarily.
     amounts = []
     for line in candidates:
+        derived_party_total = 'derived_from_fixed_party_total' in line.quality_flags
         parts = [p for p in line.components if p.component_type != 'discount' and
-                 p.mandatory is not False and not p.included_in_displayed_total]
+                 p.mandatory is not False and (not p.included_in_displayed_total or derived_party_total)]
         base = [p for p in parts if p.amount_status == 'known' and p.amount_decimal is not None and
                 p.charge_basis == 'per_person']
         # A known airfare estimate is not the adult base land/package amount.
@@ -205,6 +249,7 @@ def price_fact(offer, adapter):
     return dict(kind=kind, per_person_irr=format(comparable,'f') if comparable is not None else None,
                 original=original,basis=(display_line.original_label or 'قیمت هر نفر') if display_line else offer.advertised_price_text,
                 completeness=offer.price_completeness, requires_confirmation=offer.requires_confirmation,
+                observed_at=offer.price_observed_at or offer.observed_at,
                 additional_costs=gaps,components=[dict(amount=format(a,'f'),currency=c) for c,a in ordered_totals])
 
 
@@ -284,8 +329,13 @@ def offer_fact(bundle, offer):
         name_fa='، '.join(h.name for h in hotels) if hotels else offer.extra_attributes.get('display_label') or 'پیشنهاد سفر',
         stars=stars,area=next((h.location.address or h.location.region or h.location.city for h in hotels if h.location),None),
         board='، '.join(board_labels) or None,room='، '.join(room_labels) or None)
+    selected_extra = selected_transport.extra_attributes if selected_transport else {}
+    selected_seats = selected_extra.get('selected_flight_seats') or {}
     transport_details=[dict(direction=s.direction,mode=s.mode,operator=s.operator or s.marketing_carrier,
-        service_number=s.service_number,departure_datetime=s.departure_datetime,arrival_datetime=s.arrival_datetime)
+        marketing_carrier=s.marketing_carrier,service_number=s.service_number,
+        departure_datetime=s.departure_datetime,arrival_datetime=s.arrival_datetime,
+        charter=bool(selected_extra.get('source_charter')) if s.mode=='flight' else None,
+        baggage=s.baggage_allowance or None,seats=selected_seats.get(s.direction))
         for s in (selected_transport.segments if selected_transport else [])]
     party_price_lines=[]
     for line in offer.price_lines:
@@ -298,9 +348,41 @@ def offer_fact(bundle, offer):
                 age_min=line.age_min,age_max=line.age_max,bed_requirement=line.bed_requirement,
                 room_occupancy=line.room_occupancy,quantity_constraints=line.quantity_constraints,
                 components=components))
+    # Eligasht's cached flight alternatives expose the source's adult flight
+    # total separately from the package total.  Preserve that basis so the UI
+    # never presents a flight-only amount as a comparable package price.
+    source_flight_total = offer.extra_attributes.get('source_alternative_adult_total_price') or {}
+    flight_delta = offer.extra_attributes.get('flight_price_delta') or {}
+    package_total_components = []
+    for line in offer.price_lines:
+        if line.charge_basis != 'per_booking':
+            continue
+        package_total_components.extend(dict(amount=p.amount_decimal, currency=p.currency_code)
+                                        for p in line.components
+                                        if p.amount_status == 'known' and p.amount_decimal is not None
+                                        and p.currency_code in ('IRR', 'USD', 'EUR'))
+    if package_total_components:
+        package_total_components = package_total_components[:8]
+    flight_price = None
+    if (offer.extra_attributes.get('flight_option_kind') == 'cached_alternative'
+            and isinstance(source_flight_total, dict)
+            and source_flight_total.get('amount') is not None
+            and source_flight_total.get('currencyCode')):
+        source_currency = str(source_flight_total['currencyCode']).upper()
+        if source_currency in ('TOMAN', 'IRR_TOMAN', 'IRT'):
+            source_currency = 'TOMAN'
+        flight_price = dict(amount=str(source_flight_total['amount']),
+                            currency=source_currency,
+                            basis='per_booking',
+                            semantics='source_flight_adult_total',
+                            delta_amount=str(flight_delta.get('amount')) if flight_delta.get('amount') is not None else None,
+                            delta_currency=str(flight_delta.get('currency', '')).upper() or None,
+                            delta_kind=flight_delta.get('kind'),
+                            package_total=package_total_components or None,
+                            package_basis='per_booking_2_adults' if package_total_components else None)
     fact = dict(result_id=offer.id,tour_id=product.id,offer_id=offer.id,
                 agency=dict(id=bundle.agency.id,name_fa=spec.name_fa),
-                title=product.title,image=safe_image(product.images),
+                title=canonical_title(product.title,dur),image=safe_image(product.images),
                 offer_label=offer.extra_attributes.get('display_label'),
                 trip_kind=adapter.trip_kind(bundle,dur,departures,modes,stays),
                 route=dict(origin=dict(city=places.public(origin) if origin else None,meeting_point=meeting,
@@ -313,10 +395,15 @@ def offer_fact(bundle, offer):
                 hotel=dict(name_fa=hotels[0].name,stars=hotels[0].star_rating) if len(hotels)==1 else None,
                 hotels=[dict(name_fa=h.name,stars=h.star_rating) for h in hotels],
                 accommodation=accommodation,transport_details=transport_details,party_price_lines=party_price_lines,
+                flight_price=flight_price,
+                package_price_eligible=offer.extra_attributes.get('flight_option_kind') != 'cached_alternative',
                 meal_plan=meals[0] if len(meals)==1 else None,meal_plans=meals,
                 price={**price,'observed_at':offer.price_observed_at or offer.observed_at},
                 availability=dict(status=status,checked_at=offer.availability_checked_at or (offer.observed_at if status!='unknown' else None),
-                                  remaining_capacity=offer.capacity),
+                                  remaining_capacity=offer.capacity,capacity=offer.capacity,
+                                  note=offer.extra_attributes.get('room_stock_label'),
+                                  room_options_status=offer.extra_attributes.get('room_options_status'),
+                                  room_options_note=offer.extra_attributes.get('room_options_note')),
                 booking=dict(method=offer.booking_method,channel=offer.extra_attributes.get('booking_channel'),
                              requires_confirmation=offer.requires_confirmation),
                 freshness=dict(listing_checked_at=product.listing_checked_at),
@@ -374,9 +461,9 @@ def replace_product(db,bundle):
         # product as the sellable card and expose owned offers as option axes.
         family_id=str(declared_family_id or bundle.product.id)
         fact['family_id']=family_id
-        if family_title:fact['family_title']=str(family_title)
+        if family_title:fact['family_title']=canonical_title(family_title,fact.get('duration'))
         if family_axes:fact['family_axes']=family_axes
-        price=fact['price']['per_person_irr']
+        price=fact['price']['per_person_irr'] if fact.get('package_price_eligible',True) else None
         departure_sort=min((d['start'] for d in dates if d['kind'] in ('fixed','window') and d['start']),default=None)
         accommodation=fact.get('accommodation') or {}
         db.execute('''INSERT INTO offer_search(result_id,tour_id,family_id,hotel_key,accommodation_key,hotel_name_key,board_key,agency_id,qualified,checked,valid_until,
@@ -529,7 +616,21 @@ def rebuild(catalog):
     catalog.db.executescript(SCHEMA)
     previous=catalog.db.execute("SELECT value FROM catalog_meta WHERE key='search_projection_version'").fetchone()
     incompatible=not previous or previous[0]!=VERSION
-    upgrade_schema(catalog.db)
+    columns={row[1] for row in catalog.db.execute('PRAGMA table_info(offer_search)')}
+    if 'family_id' not in columns:
+        with catalog.db:
+            catalog.db.execute('ALTER TABLE offer_search ADD COLUMN family_id TEXT')
+            catalog.db.execute('UPDATE offer_search SET family_id=tour_id WHERE family_id IS NULL')
+    if 'departure_sort' not in columns:
+        with catalog.db:
+            catalog.db.execute('ALTER TABLE offer_search ADD COLUMN departure_sort TEXT')
+    for name in ('hotel_key','accommodation_key','hotel_name_key','board_key'):
+        if name not in columns:
+            with catalog.db:catalog.db.execute(f'ALTER TABLE offer_search ADD COLUMN {name} TEXT')
+    with catalog.db:
+        catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family ON offer_search(agency_id,family_id)')
+        catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family_order ON offer_search(agency_id,family_id,checked DESC,departure_sort)')
+        catalog.db.execute('CREATE INDEX IF NOT EXISTS offer_search_family_accommodation ON offer_search(agency_id,family_id,accommodation_key)')
     # One bundle retained at a time; each agency commits independently. A failed
     # agency keeps its previous projection and cannot roll back another agency.
     for agency in (spec.slug for spec in registry.tours_agencies()):

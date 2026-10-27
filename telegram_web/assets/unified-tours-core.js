@@ -69,6 +69,7 @@
   function priceLabel(price) {
     if(money(price)==='نیاز به استعلام')return 'نیاز به استعلام';
     if(price?.kind==='indicative'&&String(price.basis||'').includes('قیمت لحظه‌ای'))return (price.family_price_from?'از ':'')+String(price.basis).replace(/\s*\([^)]*\)/u,'');
+    if(price?.kind==='indicative'&&price?.requires_confirmation&&priceParts(price).length)return 'قیمت لحظه‌ای — در سایت آژانس تأیید شود';
     return ({exact:'قیمت قطعی هر نفر',from:'از',indicative:'قیمت تقریبی'})[price?.kind]||'نیاز به استعلام';
   }
   function dateLabel(value) {
@@ -103,17 +104,21 @@
     if(Number.isFinite(nights)&&nights>0)return digit(nights)+' شب';
     return 'مدت نامشخص';
   }
-  function canonicalTitle(title,duration){
+  function canonicalTitle(title,duration) {
     const raw=String(title??'').trim().replace(/\s*(?:—\s*){2,}/gu,' — '), nights=duration?.nights==null?null:Number(duration.nights);
     if(!raw||!Number.isInteger(nights)||nights<0)return raw;
+    // Replace only a trailing source duration; never remove decimal points
+    // from unrelated text or silently turn `4.0` into `40`.
     const suffix=/\s*[·•—-]?\s*[0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?\s*شب(?:\s*و\s*[0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?\s*روز)?\s*$/u;
     if(suffix.test(raw))return raw.replace(suffix,'').trim()+' — '+digit(nights)+' شب';
     const daySuffix=/\s*[（(][^()（）]*[0-9۰-۹٠-٩]+\s*روزه?[^()（）]*[)）]\s*$/u;
     if(daySuffix.test(raw))return raw.replace(daySuffix,'').trim()+' — '+digit(nights)+' شب';
     return raw;
   }
-  function detailTitle(title,duration){
+  function detailTitle(title,duration) {
     const raw=String(title??'').trim();
+    // A source-owned parenthetical duration is authoritative when a dated
+    // departure carries a different stay.
     if(/[（(][^()（）]*[0-9۰-۹٠-٩]+\s*روزه?[^()（）]*[)）]\s*$/u.test(raw))return raw.replace(/\s*(?:—\s*){2,}/gu,' — ');
     return canonicalTitle(raw,duration);
   }
@@ -184,14 +189,13 @@
     options:Math.max(0,Number(value.option_count)||0),matchedOptions:Math.max(0,Number(value.matched_option_count??value.option_count)||0),durations:Math.max(0,Number(value.duration_count)||0),
     dateMin:value.date_min||null,dateMax:value.date_max||null,starsMin:value.stars_min,starsMax:value.stars_max};}
   function boardLabel(value){const raw=String(value||'').trim();if(!raw)return '';const names={RO:'بدون وعدهٔ غذایی',BB:'صبحانه',HB:'صبحانه و یک وعده',FB:'صبحانه، ناهار و شام',AI:'همه‌چیز شامل',UAI:'همه‌چیز شامل ویژه'};for(const [code,label] of Object.entries(names))if(new RegExp('(?:^|[\\s،,])'+code+'(?:$|[\\s،,])','iu').test(raw)||raw.toUpperCase()===code)return label;return raw;}
-  function durationInTitle(title,duration){const nights=duration?.nights;if(nights==null)return false;const normalized=asciiDigits(title||'').replace(/[‌\s]+/gu,' ');return new RegExp('(?:^|[^0-9])'+nights+'\\s*شب(?:$|[^0-9])','u').test(normalized);}
+  function durationInTitle(title,duration){const nights=Number(duration?.nights);if(!Number.isFinite(nights))return false;const normalized=asciiDigits(title||'').replace(/[‌\s]+/gu,' ');return new RegExp('(?:^|[^0-9])'+nights+'\\s*شب(?:$|[^0-9])','u').test(normalized);}
   function optionHash(hash,value={}){const parts=String(hash||'#tours').split('?'),params=new URLSearchParams(parts[1]||'');
     for(const key of ['product','option_date','accommodation','option_direction']){const v=value[key];if(v)params.set(key,v);else params.delete(key);}
     const query=params.toString();return (parts[0]||'#tours')+(query?'?'+query:'');}
   function optionFromHash(hash){try{const p=new URLSearchParams(String(hash).split('?')[1]||'');return {product:p.get('product'),option_date:p.get('option_date'),accommodation:p.get('accommodation'),option_direction:p.get('option_direction')==='hotel_first'?'hotel_first':'date_first'};}catch{return {product:null,option_date:null,accommodation:null,option_direction:'date_first'};}}
   function familyOptionLabel(offer){const fact=detailChoiceFacts(offer),parts=[];if(fact.hotel)parts.push(fact.hotel);if(fact.label)parts.push(rateLabel(fact.label));
     const price=[fact.price,fact.amount].filter(Boolean).join(' — ');if(price)parts.push(price);if(fact.meal)parts.push(fact.meal);return parts.join(' — ')||'جزئیات این گزینه';}
-  function durationInTitle(title,duration){const nights=Number(duration?.nights);if(!Number.isFinite(nights))return false;const normalized=asciiDigits(title||'').replace(/[‌\s]+/gu,' ');return new RegExp('(?:^|[^0-9])'+nights+'\\s*شب(?:$|[^0-9])','u').test(normalized);}
   function selectedOfferFacts(detail,offer){
     const owned=(detail?.published_offers||[]).find(x=>x.id===offer?.offer_id||offer?.offer_ids?.includes(x.id));
     if(!owned)return {stays:[],roomRates:[],hasOwnedAccommodation:false};
@@ -203,7 +207,13 @@
       amounts:(line.components||[]).slice().sort((a,b)=>(order[a?.currency_code]??99)-(order[b?.currency_code]??99)||String(a?.currency_code||'').localeCompare(String(b?.currency_code||''))).map(x=>x.amount_status==='known'?amountText({amount:x.amount_decimal,currency:x.currency_code}):
         x.amount_status==='unavailable'?(x.original_amount_text||'قابل ثبت‌نام نیست'):null).filter(Boolean)}))
       .filter(x=>x.label&&x.amounts.length);
-    return {stays,roomRates,hasOwnedAccommodation:!!accommodation};
+    const partyLine=(owned.price_lines||[]).find(line=>line.charge_basis==='per_booking');
+    const partyTotal=(partyLine?.components||[]).filter(x=>x.amount_status==='known'&&x.amount_decimal!=null&&x.currency_code)
+      .map(x=>({amount:String(x.amount_decimal),currency:x.currency_code}));
+    const partyCount=Number(partyLine?.room_occupancy)||Number((partyLine?.original_label||'').match(/(\d+)/)?.[1])||null;
+    const result={stays,roomRates,hasOwnedAccommodation:!!accommodation};
+    if(partyLine)Object.assign(result,{partyTotal,partyCount});
+    return result;
   }
   function distinctDetailChoices(offers,selectedId){const groups=new Map();for(const offer of offers){const key=JSON.stringify(detailChoiceFacts(offer));const existing=groups.get(key);if(!existing||offer.offer_id===selectedId)groups.set(key,offer);}return {choices:[...groups.values()],similar:offers.length>groups.size};}
   function state(value={}) {

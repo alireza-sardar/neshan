@@ -120,9 +120,20 @@ class TourCatalog:
             self.db = sqlite3.connect(self.path, timeout=30)
             os.chmod(self.path, 0o600)
             self.db.execute("PRAGMA journal_mode=WAL")
-            self.db.executescript(SCHEMA)
             from travel_crawlers.search_projection import upgrade_schema
-            upgrade_schema(self.db)
+            try:
+                self.db.executescript(SCHEMA)
+            except sqlite3.OperationalError as exc:
+                # Existing pre-family catalogs can fail while creating an
+                # index whose columns are added by upgrade_schema below.
+                # The table DDL is idempotent, so migrate first and replay the
+                # complete schema script to create all dependent indexes.
+                if "no such column" not in str(exc):
+                    raise
+                upgrade_schema(self.db)
+                self.db.executescript(SCHEMA)
+            else:
+                upgrade_schema(self.db)
             self.db.execute("INSERT OR IGNORE INTO catalog_meta VALUES('schema_version','1.0')")
             if not self.db.execute('SELECT 1 FROM products LIMIT 1').fetchone():
                 from travel_crawlers.search_projection import VERSION

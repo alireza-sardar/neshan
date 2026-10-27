@@ -138,7 +138,7 @@ class CatalogChanged(ValueError):
 
 
 class ProjectionRebuildNeeded(OSError):
-    """The indexed offer facts are absent or structurally unreadable."""
+    """The indexed offer facts cannot be interpreted by this reader."""
     pass
 
 
@@ -264,24 +264,6 @@ class UnifiedTours:
         self.path=Path(path).resolve();self.quotes=quotes;self.clock=clock
         self.lock=asyncio.Lock();self.cache=OrderedDict();self.version_cache=None
         self.pending = 0
-        self._ensure_projection_columns()
-
-    def _ensure_projection_columns(self):
-        """Upgrade only an old readable projection before opening v2 reads."""
-        if not self.path.exists():
-            return
-        db=sqlite3.connect(self.path,timeout=30)
-        try:
-            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='offer_search'").fetchone():
-                return
-            columns={row[1] for row in db.execute('PRAGMA table_info(offer_search)')}
-            required={'family_id','hotel_key','accommodation_key','hotel_name_key','board_key','departure_sort'}
-            if not required.issubset(columns):
-                from travel_crawlers.search_projection import SCHEMA,upgrade_schema
-                db.executescript(SCHEMA)
-                upgrade_schema(db)
-        finally:
-            db.close()
 
     def _connect(self):
         db=sqlite3.connect(self.path.as_uri()+'?mode=ro',uri=True,timeout=2)
@@ -297,6 +279,15 @@ class UnifiedTours:
         db.execute('BEGIN')
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='offer_search'").fetchone():
             db.close();raise ProjectionRebuildNeeded('Offer index requires offline rebuild')
+        row=db.execute("SELECT value FROM catalog_meta WHERE key='search_projection_version'").fetchone()
+        if not row or row[0]!=VERSION:
+            # A refresh may be rebuilding the projection in a separate
+            # process. Keep serving the last readable projection instead of
+            # taking the v2 search endpoint down; only a structurally missing
+            # table/column requires the explicit rebuild response.
+            required={r[1] for r in db.execute('PRAGMA table_info(offer_search)')}
+            if not {'result_id','agency_id','family_id','qualified'}.issubset(required):
+                db.close();raise ProjectionRebuildNeeded('Offer index requires offline rebuild')
         return db
 
     def _version(self,db,now):
@@ -587,24 +578,8 @@ class UnifiedTours:
                     warnings.append(dict(agency_id=agency,code='empty'))
             failed=db.execute('SELECT 1 FROM search_agency_state WHERE agency_id=? AND status=\'failed\'',(agency,)).fetchone()
             if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='projection_refresh_failed'))
-            # Checkpoint failures are retained for resumability.  Only the
-            # latest crawl run describes the current refresh outcome; an older
-            # partial run must not warn after a later complete run succeeds.
-            latest=db.execute('''SELECT status,summary_json FROM crawl_runs
-                WHERE agency_id=? ORDER BY COALESCE(finished_at,started_at) DESC LIMIT 1''',(agency,)).fetchone()
-            if latest:
-                try:
-                    summary=json.loads(latest[1] or '{}')
-                except (TypeError,ValueError):
-                    summary={}
-                if latest[0] in ('failed','partial') and (
-                        int(summary.get('failed') or 0)>0 or
-                        latest[0]=='failed' or
-                        summary.get('coverage',{}).get('incomplete_package_windows')):
-                    warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
-            else:
-                failed=db.execute("SELECT 1 FROM checkpoints WHERE agency_id=? AND status='failed' AND updated_at>=? LIMIT 1",(agency,utc_from_timestamp(now-86400))).fetchone()
-                if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
+            failed=db.execute("SELECT 1 FROM checkpoints WHERE agency_id=? AND status='failed' AND updated_at>=? LIMIT 1",(agency,utc_from_timestamp(now-86400))).fetchone()
+            if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
             for key in sorted(active):
                 if key in supported and capabilities.get(supported[key])=='unsupported':
                     warnings.append(dict(agency_id=agency,code='filter_unsupported',filter=key))

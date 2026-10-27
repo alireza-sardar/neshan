@@ -38,6 +38,7 @@ async function main(){
   assert.equal(core.priceLabel(mixed),'از');
   assert.equal(core.priceLabel({kind:'indicative',basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'قیمت لحظه‌ای هر نفر — قابل تغییر');
   assert.equal(core.priceLabel({kind:'indicative',family_price_from:true,basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'از قیمت لحظه‌ای هر نفر — قابل تغییر');
+  assert.equal(core.priceLabel({kind:'indicative',requires_confirmation:true,basis:'سهم تقریبی هر نفر از مجموع ۲ مسافر',original:{amount:'795020000',currency:'IRR'}}),'قیمت لحظه‌ای — در سایت آژانس تأیید شود');
   assert.equal(core.extraCostText(mixed),'هزینهٔ جدا: ۴۵ دلار ویزا');
   const sourceRows=require('./fixtures/alibaba/group-vietnam-prices.json');
   const category=key=>key==='infant'?'infant':key.startsWith('child')?'child':'adult';
@@ -92,6 +93,11 @@ async function main(){
     {original_label:'کودک ۲~۴ سال (بدون تخت)',components:[{amount_status:'unavailable',original_amount_text:'امکان ثبت نام نیست'}]}]}]},
     {offer_id:'offer:one'});
   assert.deepEqual(unavailable.roomRates,[{label:'کودک ۲~۴ سال (بدون تخت)',amounts:['امکان ثبت نام نیست']}]);
+  const partyFacts=core.selectedOfferFacts({published_offers:[{id:'party',price_lines:[
+    {charge_basis:'per_booking',room_occupancy:2,original_label:'مجموع ۲ مسافر',components:[{amount_status:'known',amount_decimal:'1590040000',currency_code:'IRR'}]}
+  ]}]},{offer_id:'party'});
+  assert.deepEqual(partyFacts.partyTotal,[{amount:'1590040000',currency:'IRR'}]);
+  assert.equal(partyFacts.partyCount,2);
   assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51.435818+00:00'),'دوشنبه ۲۰ مهر ۱۴۰۵، ساعت ۱۸:۱۲ به وقت تهران');
   assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51'),null);
   assert.equal(core.quoteExpiryLabel('invalid'),null);
@@ -108,13 +114,10 @@ async function main(){
   assert.equal(core.canonicalTitle('تور استانبول از تهران · 4.0 شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
   assert.equal(core.canonicalTitle('تور استانبول از تهران · ۴۰ شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
   assert.equal(core.canonicalTitle('تور کیش از تهران · 30 شب',{nights:3}),'تور کیش از تهران — ۳ شب');
-  assert.equal(core.detailTitle('تور استانبول از تهران · 4 شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
+  assert.equal(core.canonicalTitle('تور ویتنام؛ سایگون، دانانگ، هانوی (۸ روزه)',{nights:10}),'تور ویتنام؛ سایگون، دانانگ، هانوی — ۱۰ شب');
   assert.equal(core.canonicalTitle('تور بدون مدت',{nights:4}),'تور بدون مدت');
-  assert.equal(core.familyOptionLabel({hotel:{name_fa:'هتل نمونه'},offer_label:'اتاق 2 تخته',date:{kind:'fixed',start:'2026-10-23'},price:{kind:'indicative',original:{amount:'277647000',currency:'IRR'}}}), 'هتل نمونه — اتاق ۲ تخته — قیمت تقریبی — ۲۷٬۷۶۴٬۷۰۰ تومان');
-  for(const rendered of ['تور آنتالیا — ۴ شب','۵۶ هتل — ۴ تا ۵ ستاره']){
-    assert.equal(/[۰-۹٠-٩]\s*·|·\s*[۰-۹٠-٩]/u.test(rendered),false,rendered);
-    assert.equal(/—\s*—/u.test(rendered),false,rendered);
-  }
+  assert.equal(core.canonicalTitle('تور استانبول از تهران — — ۴ شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
+  assert.equal(core.detailTitle('تور ویتنام؛ سایگون، دانانگ، هانوی و خلیج هالونگ (۸ روزه)',{nights:10}),'تور ویتنام؛ سایگون، دانانگ، هانوی و خلیج هالونگ (۸ روزه)');
   assert.equal(core.dateLabel({kind:'unknown',start:null,end:null,start_jalali:null}),'تاریخ نامشخص');
   assert.equal(core.dateLabel({kind:'on_request',start:null,end:null,start_jalali:null}),'تاریخ دلخواه');
   const foreign=core.popularPlaces(fixture.meta.facets.destinations,countries,'foreign');

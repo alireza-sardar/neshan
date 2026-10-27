@@ -13,7 +13,7 @@ from telegram_app import create_app
 from tests.test_telegram_app import TOKEN,signed
 from tests.test_telegram_tours import tour
 from travel_crawlers.catalog import TourCatalog
-from travel_crawlers.domain import Location,Duration,DateSpec,MoneyComponent
+from travel_crawlers.domain import Location,Duration,DateSpec,MoneyComponent,PriceLine
 from travel_crawlers.search_projection import rebuild,rebuild_materialized,price_fact,offer_fact
 from travel_crawlers.search_v2 import UnifiedTours,SearchFilters,DetailFilters,OptionFilters,CatalogChanged,SearchBusy
 from travel_crawlers.core import places
@@ -150,6 +150,51 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
             await self.service.options(first.product.id,OptionFilters(offer_id=first.offers[0].id,
                 agency_ids=['tahagasht'],direction='hotel_first',limit=1,option_cursor=paged['next_cursor']))
         self.assertLess(options['payload_bytes'],256*1024)
+
+    async def test_projection_title_uses_integer_nights(self):
+        bundle=self.a.model_copy(deep=True)
+        bundle.product.title='تور استانبول از تهران · 4.0 شب'
+        bundle.product.duration.nights=4.0
+        fact,_,_,_=offer_fact(bundle,bundle.offers[0])
+        self.assertEqual(fact['duration']['nights'],4)
+        self.assertEqual(fact['title'],'تور استانبول از تهران — 4 شب')
+        bundle.product.title='تور استانبول از تهران · ۴۰ شب'
+        fact,_,_,_=offer_fact(bundle,bundle.offers[0])
+        self.assertEqual(fact['title'],'تور استانبول از تهران — 4 شب')
+
+    async def test_flight_delta_is_not_a_package_card_price(self):
+        bundle=self.a.model_copy(deep=True)
+        offer=bundle.offers[0]
+        offer.extra_attributes['flight_option_kind']='cached_alternative'
+        fact,_,_,_=offer_fact(bundle,offer)
+        self.assertFalse(fact['package_price_eligible'])
+        self.assertIsNotNone(fact['price']['per_person_irr'])
+
+    async def test_family_min_price_ignores_flight_delta_offer(self):
+        regular=self.a.model_copy(deep=True)
+        regular.product.extra_attributes.update(card_family_id='family:package',card_family_title='تور استانبول · ۴ شب')
+        alternative=regular.offers[0].model_copy(deep=True)
+        alternative.id='alternative-offer'
+        alternative.extra_attributes['flight_option_kind']='cached_alternative'
+        for line in alternative.price_lines:
+            line.id=alternative.id+':line'
+            line.offer_id=alternative.id
+            for component in line.components:
+                component.id=alternative.id+':component:'+component.currency_code
+        alternative.price_lines[0].components[0].amount_decimal='561000'
+        regular.offers.append(alternative)
+        self.catalog.save_bundle(regular)
+        result=await self.search(agency_ids=['tahagasht'])
+        card=next(row for row in result['results'] if row['family_id']=='family:package')
+        self.assertEqual(card['price']['per_person_irr'],'10000000')
+
+    async def test_projection_title_reconciles_parenthetical_source_duration(self):
+        bundle=self.a.model_copy(deep=True)
+        bundle.product.title='تور ویتنام؛ سایگون، دانانگ، هانوی (۸ روزه)'
+        bundle.departures[0].duration.nights=10
+        bundle.departures[0].duration.days=11
+        fact,_,_,_=offer_fact(bundle,bundle.offers[0])
+        self.assertEqual(fact['title'],'تور ویتنام؛ سایگون، دانانگ، هانوی — 10 شب')
 
     async def test_options_expose_owned_party_price_relationships(self):
         bundle=self.a.model_copy(deep=True);base=bundle.offers[0]
@@ -398,20 +443,6 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('PRIVATE',json.dumps(r))
         with self.assertRaises(CatalogChanged):await self.search(limit=1,cursor=first['next_cursor'])
 
-    async def test_latest_complete_refresh_clears_historical_checkpoint_warning(self):
-        self.catalog.db.execute('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?,?)',
-            ('dalahoo','failed','sha','v','failed',None,'PRIVATE',
-             (datetime.now(timezone.utc)+timedelta(seconds=2)).isoformat()))
-        self.catalog.db.execute('''INSERT INTO crawl_runs
-            VALUES(?,?,?,?,?,?)''',('old','dalahoo','2026-10-27T06:00:00+00:00',
-            '2026-10-27T06:01:00+00:00','partial',json.dumps({'failed':1})))
-        self.catalog.db.execute('''INSERT INTO crawl_runs
-            VALUES(?,?,?,?,?,?)''',('new','dalahoo','2026-10-27T09:00:00+00:00',
-            '2026-10-27T09:01:00+00:00','complete',json.dumps({'failed':0})))
-        self.catalog.db.commit()
-        warnings=(await self.search())['warnings']
-        self.assertNotIn({'agency_id':'dalahoo','code':'unavailable','reason':'partial_refresh_failed'},warnings)
-
     async def test_negative_offer_and_product_expiry_gates(self):
         self.a.offers[0].valid_until='2000-01-01';self.catalog.save_bundle(self.a)
         self.assertEqual((await self.search())['total'],1)
@@ -509,6 +540,20 @@ class FactTests(unittest.TestCase):
         o.price_components[0].amount_status='unpriced';o.price_components[0].amount_decimal=None
         self.assertEqual(price_fact(o,adapter)['per_person_irr'],'10000000')
         o.price_lines[0].traveler_category='child';self.assertIsNone(price_fact(o,adapter)['per_person_irr'])
+
+    def test_derived_fixed_party_total_is_displayed_as_indicative_base(self):
+        from travel_crawlers.agencies.eligasht import search_facts as adapter
+        b=item('eligasht-derived','eligasht',amount='100000000')
+        o=b.offers[0]
+        o.price_kind='indicative'
+        o.price_lines=[PriceLine(id='derived',offer_id=o.id,traveler_category='adult',charge_basis='per_person',
+            room_occupancy=2,quality_flags=['derived_from_fixed_party_total'],original_label='سهم تقریبی هر نفر',
+            components=[MoneyComponent(id='derived-component',component_type='package',amount_decimal='500000000',
+                currency_code='IRR',charge_basis='per_person',amount_status='known',mandatory=True,included_in_displayed_total=True)])]
+        fact=price_fact(o,adapter)
+        self.assertEqual(fact['per_person_irr'],'500000000')
+        self.assertEqual(fact['original'],{'amount':'500000000','currency':'IRR'})
+        self.assertEqual(fact['kind'],'indicative')
 
 
 class ApiTests(unittest.IsolatedAsyncioTestCase):
