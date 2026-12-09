@@ -1,14 +1,40 @@
-# Neshan · Maps & Tours
+<div align="center" dir="rtl">
 
-**Find places worth a visit. Compare trips worth taking.**
+<img src="docs/portfolio/cover.webp" width="920" alt="نمایی از شبکهٔ خیابان‌ها و مسیر سفر بین دو نشان روی نقشه">
 
-Neshan brings two kinds of scattered public information into one project. The Maps tools turn a place query into a reusable, ranked shortlist. The Tours system turns listings from different travel agencies into offers you can compare in a Persian Telegram Mini App.
+<h1>نقشه‌خوان و تورهای سفر</h1>
+<p><strong>از پیدا کردن یک کافه در تهران تا مقایسهٔ تورهای دبی.</strong></p>
+<p>جست‌وجوی مکان در نشان و گوگل‌مپ، مقایسهٔ پیشنهادهای آژانس‌ها و یک مینی‌اپ فارسی در تلگرام.</p>
+<p><a href="#demo"><strong>دمو را امتحان کن</strong></a> · <a href="#maps">جست‌وجوی مکان</a> · <a href="#tours">مقایسهٔ تور</a></p>
 
-[Try the Mini App](#try-the-mini-app) · [Explore Maps](#1-find-and-shortlist-places) · [Explore Tours](#2-compare-trips-across-agencies) · [Setup and operations](docs/OPERATOR_GUIDE.md)
+</div>
 
-## Try the Mini App
+<div dir="rtl">
 
-Run this from the repository root with Python 3.10 or newer:
+<a name="maps"></a>
+<h2>📍 یک مکان پیدا کن</h2>
+<p>برای یک قرار کاری در تهران، «کافه» را جست‌وجو کن. نتایج را بر اساس امتیاز، تعداد رأی یا فاصله تا مرکز شهر مرتب کن و ساعت کاری و نظرات منتشرشده را روی کارت هر مکان ببین.</p>
+<img src="docs/portfolio/maps-flow.svg" width="720" alt="مسیر کشف مکان، تکمیل جزئیات و ساخت فهرست مرتب‌شده">
+<p><strong>کشف مکان‌ها ← ادغام نتایج تکراری ← تکمیل جزئیات ← فهرست قابل بازبینی</strong></p>
+<p>جست‌وجوی مینی‌اپ از گوگل‌مپ استفاده می‌کند. برای کار با نشان یا گوگل‌مپ از طریق خط فرمان، می‌توانی جست‌وجو را به یک استان محدود کنی و نتایج را به‌صورت JSON ذخیره کنی. <a href="docs/OPERATOR_GUIDE.md#search-one-province-english-or-persian">راهنمای نشان</a> · <a href="docs/GOOGLE_MAPS.md">راهنمای گوگل‌مپ</a></p>
+
+<a name="tours"></a>
+<h2>✈️ برای سفر گزینه‌ها را مقایسه کن</h2>
+<p>از تهران به دبی می‌روی؟ مبدأ، مقصد و تاریخ را انتخاب کن و پیشنهادهای چند آژانس را یک‌جا ببین. هر پیشنهاد تاریخ، هتل و قیمت خودش را دارد. در تورهای گروهی هم می‌توانی برنامهٔ سفر و محل گردهمایی را در صورت انتشار ببینی.</p>
+<img src="docs/portfolio/tours-flow.svg" width="720" alt="مسیر گردآوری پیشنهاد آژانس‌ها، بررسی شواهد و مقایسهٔ تورها">
+<p><strong>گردآوری پیشنهادها ← بررسی تاریخ و وضعیت عرضه ← پیوند هتل و قیمت به هر پیشنهاد ← مقایسه در تلگرام</strong></p>
+<p>این فهرست پکیج‌ها و تورهای گروهی را کنار هم می‌آورد. قیمت و ظرفیت را پیش از رزرو با آژانس تأیید کن. <a href="docs/UNIFIED_TOURS_SEARCH.md">راهنمای جست‌وجوی تور</a></p>
+
+<a name="demo"></a>
+<h2>▶️ خودت امتحان کن</h2>
+<p>دمو با داده‌های ساختگی در همان رابط فارسی اجرا می‌شود. حساب تلگرام و کلید دسترسی لازم ندارد.</p>
+<ol>
+  <li><strong>مکان‌ها:</strong> تهران را انتخاب کن، «کافه» را جست‌وجو کن و جزئیات یکی از نتیجه‌ها را باز کن.</li>
+  <li><strong>تورهای سفر:</strong> مقصد «دبی» را انتخاب کن و تاریخ‌ها و هتل‌ها را مقایسه کن. برای دیدن برنامهٔ سفر گروهی، فیلتر مقصد را بردار و تور کاشان را باز کن.</li>
+</ol>
+<p>با پایتون ۳٫۱۰ یا جدیدتر، از پوشهٔ اصلی مخزن اجرا کن:</p>
+
+</div>
 
 ```sh
 python3 -m venv .venv
@@ -16,51 +42,20 @@ python3 -m venv .venv
 .venv/bin/python -m scripts.serve_portfolio_demo
 ```
 
-Open [http://localhost:8798](http://localhost:8798). The demo runs the real Persian interface and uses fictional places, dates, hotels, and prices. It runs locally without a Telegram account, provider credentials, or a live catalog.
+<div dir="rtl">
 
-1. **Maps ·** Select Tehran, search for **کافه**, and switch from rating to distance. Open a card to see its hours and example review.
-2. **Tours ·** Open **تورهای سفر**, pick **دبی** as the destination, and open the package to compare dates, hotels, and prices. Return to the full list to see the guided-trip example.
+<p><a href="http://localhost:8798"><strong>باز کردن دمو پس از اجرا ↗</strong></a></p>
 
-## 1. Find and shortlist places
+<h2>پشت صحنهٔ اتوماسیون</h2>
+<ul>
+  <li><strong>ادامه از نقطهٔ توقف.</strong> پیشرفت جست‌وجو و تکمیل جزئیات ذخیره می‌شود تا بتوان کار ناتمام را از سر گرفت.</li>
+  <li><strong>به‌روزرسانی مستقل آژانس‌ها.</strong> اختلال یک منبع، نتیجه‌های معتبر منابع دیگر را از دسترس خارج نمی‌کند.</li>
+  <li><strong>نتایج آماده برای کاربر.</strong> در مینی‌اپ می‌شود نتیجهٔ جست‌وجوی مکان را دوباره باز کرد. مرور تورها هم از فهرست ذخیره‌شده استفاده می‌کند.</li>
+</ul>
+<p><a href="docs/OPERATOR_GUIDE.md">راهنمای نصب و اجرا</a> · <a href="openspec/README.md">مشخصات پروژه</a></p>
 
-Say you’re planning meetings in Tehran and want a café shortlist. Search a category or a name, scope the area, then review addresses, ratings, and opening hours where the source publishes them. In the Mini App, reopen your results and sort by rating, review count, or distance from the city center. Use the CLI or local API for reusable exports and broader geographic coverage.
+<a name="add-another-agency"></a>
+<h3>افزودن آژانس جدید</h3>
+<p>از <a href="docs/OPERATOR_GUIDE.md#add-another-agency">راهنمای ارزیابی منبع، ثبت گردآورنده و آزمون آن</a> شروع کن.</p>
 
-```mermaid
-flowchart LR
-    query["What and where?"] --> sources["Neshan / Google Maps"]
-    sources --> shortlist["Deduplicate and add public details"]
-    shortlist --> results["Rank · review · export"]
-```
-
-The Mini App’s place search uses Google Maps. For a Neshan example, search for pharmacies in Tehran and save the results as JSON after setting up the Maps tools.
-
-```sh
-.venv/bin/neshan-search 'داروخانه' --province Tehran --max-requests 100 > pharmacies.json
-```
-
-[Neshan setup](docs/OPERATOR_GUIDE.md#python-installation-and-verification) · [Google Maps usage](docs/GOOGLE_MAPS.md)
-
-## 2. Compare trips across agencies
-
-Planning a four-night trip to Dubai from Tehran? Narrow the list by destination, origin, dates, and agency. Open a package to see the choices tied to it, such as hotel, meal plan, room, and flight when published. For a guided trip, see the meeting point and itinerary where available.
-
-```mermaid
-flowchart LR
-    listings["Agency listings and departures"] --> check["Check dates and availability evidence"]
-    check --> catalog["Link each offer to its own hotel and price"]
-    catalog --> app["Search and compare in Telegram"]
-```
-
-The catalog supports packages and guided trips behind one search, with adapters for agencies including Tahagasht, Dalahoo, Arand, and Narvan. It keeps the price basis visible and ages out stale offers. Confirm prices and capacity with the agency before booking. [Tours search guide](docs/UNIFIED_TOURS_SEARCH.md)
-
-## Built to run repeatedly
-
-- **Maps work can resume.** Search and enrichment checkpoints preserve progress when work is interrupted or reaches a budget.
-- **Agencies refresh independently.** A shared catalog connects each offer to its actual dates, transport, and price evidence.
-- **The app serves saved results.** Map searches can be reopened. Tour browsing reads indexed catalog data instead of launching a crawl.
-
-[Operator guide](docs/OPERATOR_GUIDE.md) · [Project specs](openspec/README.md)
-
-### Add another agency
-
-See the [agency onboarding guide](docs/OPERATOR_GUIDE.md#add-another-agency) for source qualification, crawler registration, and verification.
+</div>
