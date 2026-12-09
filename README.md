@@ -51,7 +51,7 @@ flowchart LR
     catalog --> app["Search and compare in Telegram"]
 ```
 
-The catalog supports packages and guided trips behind one search, with adapters for agencies including Tahagasht, Dalahoo, Arand, Narvan, Alibaba, and Eligasht. It keeps the price basis visible and ages out stale offers. Confirm prices and capacity with the agency before booking. [Tours search guide](docs/UNIFIED_TOURS_SEARCH.md)
+The catalog supports packages and guided trips behind one search, with adapters for agencies including Tahagasht, Dalahoo, Arand, and Narvan. It keeps the price basis visible and ages out stale offers. Confirm prices and capacity with the agency before booking. [Tours search guide](docs/UNIFIED_TOURS_SEARCH.md)
 
 ## Built to run repeatedly
 
