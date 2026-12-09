@@ -26,13 +26,52 @@ async function main(){
   assert.equal(core.money({kind:'exact',original:{amount:'35000000',currency:'IRR'}}),'۳٬۵۰۰٬۰۰۰ تومان');
   assert.equal(core.money({kind:'quote_required',original:null}),'نیاز به استعلام');
   assert.equal(core.money({kind:'indicative',original:{amount:'1750',currency:'USD'}}),'۱٬۷۵۰ دلار');
+  assert.equal(core.compactDatePrice({kind:'indicative',per_person_irr:'189000000',original:{amount:'189000000',currency:'IRR'}}),'از ۱۸٫۹ م تومان');
+  assert.equal(core.compactDatePrice({kind:'indicative',original:{amount:'1750',currency:'USD'}}),'از ۱٬۷۵۰ دلار');
+  assert.equal(core.compactDatePrice({kind:'quote_required',original:null}),'نیاز به استعلام');
   assert.equal(core.money({kind:'exact',original:{amount:'90071992547409930',currency:'IRR'}}),'۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳ تومان');
   assert.equal(core.money({kind:'exact',original:{amount:'123',currency:'IRR'}}),'۱۲٫۳ تومان');
   const mixed={kind:'from',original:null,components:[{amount:'2050000000',currency:'IRR'},{amount:'1295',currency:'USD'}],additional_costs:[{type:'visa',amount:'45',currency:'USD',status:'known'}]};
   assert.deepEqual(core.priceParts(mixed),['۲۰۵٬۰۰۰٬۰۰۰ تومان','۱٬۲۹۵ دلار']);
+  assert.deepEqual(core.priceParts({...mixed,components:[...mixed.components].reverse()}),['۲۰۵٬۰۰۰٬۰۰۰ تومان','۱٬۲۹۵ دلار']);
   assert.equal(core.money(mixed),'\u2067۲۰۵٬۰۰۰٬۰۰۰ تومان\u2069 + \u2067۱٬۲۹۵ دلار\u2069');
   assert.equal(core.priceLabel(mixed),'از');
+  assert.equal(core.priceLabel({kind:'indicative',basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'قیمت لحظه‌ای هر نفر — قابل تغییر');
+  assert.equal(core.priceLabel({kind:'indicative',family_price_from:true,basis:'قیمت لحظه‌ای هر نفر (جستجوی ۲ بزرگسال) — قابل تغییر',original:{amount:'10000000',currency:'IRR'}}),'از قیمت لحظه‌ای هر نفر — قابل تغییر');
+  assert.equal(core.priceBasisLabel({basis:'سهم تقریبی هر نفر از مجموع 2 مسافر'}),'مجموع ۲ بزرگسال');
+  assert.equal(core.priceBasisLabel({basis:'per_booking_2_adults'}),'مجموع ۲ بزرگسال');
+  assert.equal(core.priceBasisLabel({basis:'سهم تقریبی هر نفر'}),'حدود هر نفر');
+  assert.equal(core.digit('1 x DELUXE DOUBLE'),'۱ × DELUXE DOUBLE');
+  assert.equal(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours.js'),'utf8').includes('تومانمجموع'),false);
+assert.equal(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours.js'),'utf8').includes(' (۲ بزرگسال)'),true);
+assert.equal(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours.js'),'utf8').includes("'room-code'"),true);
+assert.equal(fs.readFileSync(path.join(root,'telegram_web/assets/unified-tours.js'),'utf8').includes("roomCode.dir='ltr'"),true);
+  assert.equal(core.priceLabel({kind:'indicative',requires_confirmation:true,basis:'سهم تقریبی هر نفر از مجموع ۲ مسافر',original:{amount:'795020000',currency:'IRR'}}),'قیمت لحظه‌ای — در سایت آژانس تأیید شود');
   assert.equal(core.extraCostText(mixed),'هزینهٔ جدا: ۴۵ دلار ویزا');
+  const sourceRows=require('./fixtures/alibaba/group-vietnam-prices.json');
+  const category=key=>key==='infant'?'infant':key.startsWith('child')?'child':'adult';
+  const vietnam={supported:true,capacity:20,price_kind:'indicative',lines:sourceRows.map(row=>({
+    id:row.key.toLowerCase(),label:row.title,traveler_category:category(row.key),age_min:row.startRange,age_max:row.endRange,
+    room_occupancy:row.title.includes('دوتخته')?2:row.title.includes('سینگل')?1:null,
+    bed_requirement:row.title.includes('بدون تخت')?'without_bed':row.title.includes('با تخت')?'with_bed':'unknown',
+    quantity_constraints:{source_position:row.position},components:row.priceItem.map(part=>({
+      amount:part.price,currency:part.currency==='rial'?'IRR':'USD'}))}))};
+  const totalText=counts=>core.partyTotals(vietnam,counts).components.map(core.amountText).join(' + ');
+  assert.equal(totalText({adult:2}),'۲۵۸٬۰۰۰٬۰۰۰ تومان + ۲٬۹۸۰ دلار');
+  assert.equal(totalText({adult:2,adult2:1}),'۳۸۷٬۰۰۰٬۰۰۰ تومان + ۵٬۱۷۰ دلار');
+  assert.equal(totalText({adult:2,adult2:1,child:1}),'۵۱۶٬۰۰۰٬۰۰۰ تومان + ۶٬۳۶۰ دلار');
+  assert.equal(totalText({adult:2,adult2:1,child:1,child2:1}),'۶۴۵٬۰۰۰٬۰۰۰ تومان + ۷٬۲۵۰ دلار');
+  assert.equal(totalText({adult:2,adult2:1,child:1,child2:1,infant:1}),'۶۴۵٬۰۰۰٬۰۰۰ تومان + ۷٬۸۴۰ دلار');
+  assert.equal(core.partyTotals(vietnam,{child:1}).reason,'adult_required');
+  assert.equal(core.partyTotals({...vietnam,capacity:2},{adult:2,infant:1}).reason,'capacity_exceeded');
+  assert.equal(core.startPartyLine(vietnam).id,'adult');
+  assert.equal(core.partyTotals({supported:false,reason:'fixed_party',fixed_count:2,lines:[]},{}).reason,'fixed_party');
+  assert.deepEqual(core.partyCountChange(vietnam,{adult:1},'adult',-1),
+    {changed:false,reason:'adult_required',counts:{adult:1}});
+  assert.deepEqual(core.partyCountChange({...vietnam,capacity:2},{adult:1,child:1},'infant',1),
+    {changed:false,reason:'capacity_exceeded',counts:{adult:1,child:1}});
+  assert.deepEqual(core.partyCountChange(vietnam,{adult:1},'child',1),
+    {changed:true,reason:null,counts:{adult:1,child:1}});
   assert.deepEqual(core.detailChoiceFacts({date:{kind:'unknown'},price:mixed}).amount,core.money(mixed));
   assert.equal(core.money({kind:'from',original:null,components:[{amount:'bad',currency:'IRR'}]}),'نیاز به استعلام');
   assert.equal(core.money({kind:'from',original:null,components:{amount:'123',currency:'IRR'}}),'نیاز به استعلام');
@@ -54,10 +93,19 @@ async function main(){
   assert.deepEqual(eco.stays.map(x=>[x.hotel.name,x.nights]),[['kije place',null]]);
   assert.deepEqual(five.roomRates,[{label:'اتاق 2 تخته (هر نفر)',amounts:['۱٬۵۵۰ دلار']}]);
   assert.deepEqual(eco.roomRates,[{label:'اتاق دو تخته هر نفر',amounts:['۱٬۲۹۵ دلار']}]);
+  const ordered=core.selectedOfferFacts({published_offers:[{id:'mixed',price_lines:[{original_label:'اتاق دوتخته',components:[
+    {amount_status:'known',amount_decimal:'1590',currency_code:'USD'},
+    {amount_status:'known',amount_decimal:'589000000',currency_code:'IRR'}]}]}]},{offer_id:'mixed'});
+  assert.deepEqual(ordered.roomRates,[{label:'اتاق دوتخته',amounts:['۵۸٬۹۰۰٬۰۰۰ تومان','۱٬۵۹۰ دلار']}]);
   const unavailable=core.selectedOfferFacts({published_offers:[{id:'offer:one',price_lines:[
     {original_label:'کودک ۲~۴ سال (بدون تخت)',components:[{amount_status:'unavailable',original_amount_text:'امکان ثبت نام نیست'}]}]}]},
     {offer_id:'offer:one'});
   assert.deepEqual(unavailable.roomRates,[{label:'کودک ۲~۴ سال (بدون تخت)',amounts:['امکان ثبت نام نیست']}]);
+  const partyFacts=core.selectedOfferFacts({published_offers:[{id:'party',price_lines:[
+    {charge_basis:'per_booking',room_occupancy:2,original_label:'مجموع ۲ مسافر',components:[{amount_status:'known',amount_decimal:'1590040000',currency_code:'IRR'}]}
+  ]}]},{offer_id:'party'});
+  assert.deepEqual(partyFacts.partyTotal,[{amount:'1590040000',currency:'IRR'}]);
+  assert.equal(partyFacts.partyCount,2);
   assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51.435818+00:00'),'دوشنبه ۲۰ مهر ۱۴۰۵، ساعت ۱۸:۱۲ به وقت تهران');
   assert.equal(core.quoteExpiryLabel('2026-10-12T14:42:51'),null);
   assert.equal(core.quoteExpiryLabel('invalid'),null);
@@ -70,6 +118,14 @@ async function main(){
   assert.equal(core.agencyLabel({agencies:[{id:'agency-one',name_fa:'نام رسمی'}]},'agency-two'),'آژانس');
   assert.equal(core.durationLabel({nights:0,days:1,flexible:false}),'یک‌روزه');
   assert.equal(core.durationLabel({nights:0,days:null,flexible:false}),'مدت نامشخص');
+  assert.equal(core.durationLabel({nights:'4',days:'5',flexible:false}),'۴ شب و ۵ روز');
+  assert.equal(core.canonicalTitle('تور استانبول از تهران · 4.0 شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
+  assert.equal(core.canonicalTitle('تور استانبول از تهران · ۴۰ شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
+  assert.equal(core.canonicalTitle('تور کیش از تهران · 30 شب',{nights:3}),'تور کیش از تهران — ۳ شب');
+  assert.equal(core.canonicalTitle('تور ویتنام؛ سایگون، دانانگ، هانوی (۸ روزه)',{nights:10}),'تور ویتنام؛ سایگون، دانانگ، هانوی — ۱۰ شب');
+  assert.equal(core.canonicalTitle('تور بدون مدت',{nights:4}),'تور بدون مدت');
+  assert.equal(core.canonicalTitle('تور استانبول از تهران — — ۴ شب',{nights:4}),'تور استانبول از تهران — ۴ شب');
+  assert.equal(core.detailTitle('تور ویتنام؛ سایگون، دانانگ، هانوی و خلیج هالونگ (۸ روزه)',{nights:10}),'تور ویتنام؛ سایگون، دانانگ، هانوی و خلیج هالونگ (۸ روزه)');
   assert.equal(core.dateLabel({kind:'unknown',start:null,end:null,start_jalali:null}),'تاریخ نامشخص');
   assert.equal(core.dateLabel({kind:'on_request',start:null,end:null,start_jalali:null}),'تاریخ دلخواه');
   const foreign=core.popularPlaces(fixture.meta.facets.destinations,countries,'foreign');
@@ -86,6 +142,8 @@ async function main(){
   }
   assert.equal(core.placeRegion({id:'place:unreviewed'},countries),null);
   assert.deepEqual(core.jalali('2026-10-16'),{y:1405,m:7,d:24});
+  assert.equal(core.jalaliMonthLabel({y:1405,m:7,month_name:'مهر'},'2026-10-18'),'مهر');
+  assert.equal(core.jalaliMonthLabel({y:1406,m:1,month_name:'فروردین'},'2026-10-18'),'فروردین ۱۴۰۶');
   assert.deepEqual(core.jalali('2025-03-20'),{y:1403,m:12,d:30});
   assert.deepEqual(core.jalali('2025-03-21'),{y:1404,m:1,d:1});
   assert.equal(core.jalaliDateLabel('2099-01-01'),'۱۲ دی ۱۴۷۷');
@@ -134,6 +192,20 @@ async function main(){
   assert.equal(core.showAvailabilityBadge({availability:{status:'unknown'}}),false);
   assert.equal(core.resultAgencyCount({agency_counts:{one:26,two:0,three:0}}),1);
   assert.equal(core.resultAgencyCount({agency_counts:{one:20,two:4},results:[{}]}),2);
+  assert.deepEqual(core.familySummary({option_summary:{date_count:3,date_min:'2026-10-17',date_max:'2026-10-31',hotel_count:74,product_count:79,option_count:158,matched_option_count:158,duration_count:1,stars_min:2,stars_max:5}}),
+    {dates:3,hotels:74,options:158,matchedOptions:158,durations:1,dateMin:'2026-10-17',dateMax:'2026-10-31',starsMin:2,starsMax:5});
+  assert.deepEqual(core.familySummary({option_summary:{option_count:200,matched_option_count:42}}).matchedOptions,42);
+  assert.equal(core.jalaliDateRange('2026-10-18','2026-11-21','2026-10-18'),'۲۶ مهر تا ۳۰ آبان');
+  assert.equal(core.jalaliDateRange('2027-03-20','2027-03-21','2026-10-18'),'۲۹ اسفند ۱۴۰۵ تا ۱ فروردین ۱۴۰۶');
+  assert.equal(core.boardLabel('RO'),'بدون وعدهٔ غذایی');
+  assert.equal(core.boardLabel('بدون وعده غذایی، RO'),'بدون وعدهٔ غذایی');
+  assert.equal(core.boardLabel('UAI'),'همه‌چیز شامل ویژه');
+  assert.equal(core.durationInTitle('تور تهران به استانبول · ۵ شب',{nights:5}),true);
+  assert.equal(core.durationInTitle('تور تهران به استانبول',{nights:5}),false);
+  const optionHash=core.optionHash(core.hashState(core.state({agency_ids:['dalahoo']})),{product:'card:one',option_date:'2026-10-17',accommodation:'hotel:one',option_direction:'hotel_first'});
+  assert.deepEqual(core.optionFromHash(optionHash),{product:'card:one',option_date:'2026-10-17',accommodation:'hotel:one',option_direction:'hotel_first'});
+  assert.deepEqual(core.fromHash(optionHash).agency_ids,['dalahoo']);
+  assert.equal(core.familyOptionLabel({hotel:{name_fa:'هتل نمونه'},offer_label:'اتاق 2 تخته',date:{kind:'fixed',start:'2026-10-23'},price:{kind:'indicative',original:{amount:'277647000',currency:'IRR'}}}),'هتل نمونه — اتاق ۲ تخته — قیمت تقریبی — ۲۷٬۷۶۴٬۷۰۰ تومان');
   assert.equal(core.resultAgencyCount({agency_counts:{one:0}}),0);
   assert.deepEqual(core.routeNodes({origin:{city:null,meeting_point:'پردیس سینمایی هدیش مال (نزدیک‌ترین ایستگاه مترو: هروی)'},stops:[{name_fa:'پردیس سینمایی هدیش مال'}]}),[]);
   const repeated={origin:{city:{name_fa:'تهران'},meeting_point:'میدان آرژانتین'},stops:[{name_fa:'خلخال'},{name_fa:'خلخال'},{name_fa:'اسالم'}],return_to_origin:true};
@@ -153,11 +225,13 @@ async function main(){
   assert.equal(core.groupOffers([groupSeed,{...otherDate,route:{...otherDate.route,origin:{city:{id:'other-city',name_fa:'شهر دیگر'},meeting_point:null}}}]).length,2);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,hotel:{name_fa:'هتل دیگر',stars:4}}]).length,2);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,tour_id:'another-departure-id'}]).length,2);
+  assert.equal(core.groupOffers([{...groupSeed,family_id:'family:one'},{...otherDate,tour_id:'another-product',hotel:{name_fa:'هتل دیگر'},family_id:'family:one'}]).length,1);
   assert.equal(core.groupOffers([groupSeed,{...otherDate,agency:{...otherDate.agency,id:'another-agency'}}]).length,2);
   const twin={...groupSeed,offer_id:'another-identical-offer'};
   assert.deepEqual(core.distinctDetailChoices([groupSeed,twin],twin.offer_id),{choices:[twin],similar:true});
   assert.equal(core.distinctDetailChoices([groupSeed,{...twin,hotel:{name_fa:'هتل دیگر'}}],groupSeed.offer_id).choices.length,2);
   assert.equal(core.distinctDetailChoices([groupSeed,otherDate],groupSeed.offer_id).choices.length,2);
+  assert.equal(core.distinctDetailChoices([groupSeed,{...twin,offer_label:'بزرگسال در اتاق یک تخته'}],groupSeed.offer_id).choices.length,2);
   const state=core.state({agency_ids:['dalahoo'],match_mode:'strict',destination_ids:['place:thr']});
   assert.deepEqual(core.fromHash(core.hashState(state)).agency_ids,['dalahoo']);
   assert.equal(core.fromHash('#tours?state=%ZZ').match_mode,'relaxed');

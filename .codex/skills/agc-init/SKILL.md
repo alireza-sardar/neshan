@@ -35,6 +35,14 @@ Determine ongoing eligibility from the candidate's own fresh departure, registra
 
 Normalize approved candidates into the shared consensus models, validate each `NormalizedTourBundle`, and persist through the shared ABC/catalog checkpoints. Verify the persisted origin, ordered route, dates, transport, hotel/stay and fare ownership against the original source groups; retain rejected/historical evidence separately and noncurrent. Reconcile the final discovery cohort with decisions and catalog records before claiming completion. Budget cutoffs, failures, stale evidence and unfinished semantic work remain visible and resumable.
 
+When the source publishes a matrix of related dates, hotels, rooms and prices, preserve each exact combination
+as an owned offer inside bounded route + hotel + stay products. Dynamic packages split across such products may
+identify a source-owned display family for `$agc-front`: a stable `card_family_id`, neutral `card_family_title`,
+and explicit choice axes. Fixed tours need no display-family metadata and retain their normalized product
+identity. Do not flatten the matrix into independent arrays or a giant product. Different stay lengths remain
+separate families unless source structure explicitly makes duration another dependent choice. The frontend
+handoff must include fixtures proving both date → compatible hotels/rates and hotel → compatible dates.
+
 ## Preserve relationships when digesting DOM
 
 Apply this to parsing HTTP HTML and rendered DOM. Before flattening fields, map which source elements own each entity, value and relationship; record those boundaries and expected cardinalities in the design.

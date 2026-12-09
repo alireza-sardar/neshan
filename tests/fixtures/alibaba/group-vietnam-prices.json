@@ -1,0 +1,7 @@
+[
+  {"id":35001,"title":"بزرگسال در اتاق دوتخته","startRange":12,"endRange":70,"position":1,"key":"Adult","priceItem":[{"id":45002,"price":"1290000000","currency":"rial"},{"id":45003,"price":"1490","currency":"dollar"}]},
+  {"id":35002,"title":"بزرگسال در اتاق سینگل","startRange":12,"endRange":70,"position":2,"key":"Adult2","priceItem":[{"id":45004,"price":"1290000000","currency":"rial"},{"id":45005,"price":"2190","currency":"dollar"}]},
+  {"id":35003,"title":"کودک با تخت (6 تا 12 سال)","startRange":6,"endRange":12,"position":3,"key":"child","priceItem":[{"id":45006,"price":"1290000000","currency":"rial"},{"id":45007,"price":"1190","currency":"dollar"}]},
+  {"id":35004,"title":"کودک بدون تخت (2 تا 6 سال)","startRange":2,"endRange":6,"position":4,"key":"child2","priceItem":[{"id":45008,"price":"1290000000","currency":"rial"},{"id":45009,"price":"890","currency":"dollar"}]},
+  {"id":35005,"title":"نوزاد","startRange":0,"endRange":2,"position":5,"key":"infant","priceItem":[{"id":45010,"price":"0","currency":"rial"},{"id":45011,"price":"590","currency":"dollar"}]}
+]

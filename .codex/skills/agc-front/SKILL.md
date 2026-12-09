@@ -16,7 +16,8 @@ Read [unified search](../../../docs/UNIFIED_TOURS_SEARCH.md) and the [agency fra
 Trace the current [projection](../../../travel_crawlers/search_projection.py), [v2 reader](../../../travel_crawlers/search_v2.py), [places](../../../travel_crawlers/core/places.py), [catalog save path](../../../travel_crawlers/catalog.py) and [registry](../../../travel_crawlers/registry.py). Current code
 and specs win over this checklist.
 
-The UI consumes **one result per owned offer**: origin city and separate verbatim meeting point; every evidenced
+The projection retains **one row per owned offer**, while search may return one compact card per source-owned
+travel family after every active filter has matched the same offer row: origin city and separate verbatim meeting point; every evidenced
 stop in order and place resolution; `date.kind` (`fixed`, `window`, `on_request`, `unknown`);
 nights/days/flexible and duration bucket; trip kind; comparable adult per-person IRR amount apart from price
 kind/basis/original currency; availability status/checked time; `capabilities`; offer-owned `quote_inputs`; and
@@ -35,9 +36,9 @@ Check the route registrations in [telegram_app.py](../../../telegram_app.py) and
 | `GET /api/me` | Authenticated bootstrap, CSRF and `features.tours_v2_enabled`. V2 requires authenticated + Tours enabled + this flag true; false/absent and guests use the existing v1 path. |
 | `GET /api/tours/v2/meta` | `agencies[]`, names/capabilities/counts/freshness, aggregate facets and warnings. |
 | `GET /api/tours/v2/places?q=…&limit=…` | **Object** `{items, catalog_version}`, not a bare array. Items include `id`, `kind`, reviewed `name_fa`, Persian/null `parent_name_fa` and `count`; `include_empty=1` is explicit. |
-| `POST /api/tours/v2/search` | Filter body, offer-level `results`, `total`, `next_cursor`, `agency_counts`, `facets`, `applied`, `warnings`, `catalog_version`. IRR price bounds stay decimal strings; cursor is opaque and request/version-bound. |
-| `POST /api/tours/v2/{tour_id}` | Detail plus current `offers[]` and offer-owned `quote_inputs`; body may include `offer_id` and the active filter context. Consolidated choices retain their offer IDs. |
-| `POST /api/tours/{id}/quote` | Existing capability-gated instant quote. Use selected-offer defaults, a complete allowed source origin, ISO dates and party/room allocation; returned live hotel/flight IDs own subsequent selections. |
+| `POST /api/tours/v2/search` | Filter body, family-level `results`, `option_summary`, `total`, `next_cursor`, `agency_counts`, `facets`, `applied`, `warnings`, `catalog_version`. Filters still match one indexed offer before grouping. IRR price bounds stay decimal strings; cursor is opaque and request/version-bound. |
+| `POST /api/tours/v2/{tour_id}` | Detail plus current `offers[]`, offer-owned `quote_inputs`, and optional family `option_dates`/date-compatible `family_options`; body may include `offer_id`, ISO `option_date` and the active filter context. Consolidated choices retain their offer IDs. |
+| `POST /api/tours/{id}/quote` | Legacy authenticated backend compatibility endpoint. The Mini App must not call it; interactive Tours data comes from the periodic catalog/projection refresh. |
 
 Tour GETs require the session; protected POSTs also require same-origin and `X-CSRF-Token`. Preserve v1
 `GET /api/tours/meta`, `POST /api/tours/search`, `POST /api/tours/{id}` and quote compatibility. Do not fetch v1
@@ -127,11 +128,39 @@ A new agency must not add work to this boot path.
   prices, keep mixed-currency extras separate, omit unavailable amounts and unknown hotel facts, and retain
   readable RTL labels and digits. Compare offer counts and identities at each layer; do not merge alternatives
   just because tour/date match. Include single-option and no-hotel cases. A product count is not an offer count.
+- When a source publishes many related date + hotel + rate combinations, keep each normalized product/offer
+  bounded and lossless, then expose a stable source-owned `card_family_id`, a neutral `card_family_title`, and
+  explicit `card_family_axes` such as `date`, `hotel`, `price`. Never create a giant normalized product merely
+  for display. Search must apply every active predicate to one offer before grouping by agency + family. The
+  compact card reports option counts; detail first selects a date, returns only hotels/rates compatible with
+  that date, and then loads the selected product for full owned facts. Different stay lengths remain separate
+  families unless the source itself defines them as one choice set. Providers without explicit cross-product
+  family metadata use their normalized product identity, with owned departures, accommodations, transport and
+  rates as option axes. The shared options API supports date-first and hotel-first queries, paginates at most 20
+  accommodation/rate rows, and loads the exact selected product/offer for final detail. Test that no date, hotel,
+  stars, meal or price can be borrowed across offers, and keep runtime UI code free of agency branches.
+- When a selected date and accommodation publish multiple source-owned per-traveler `PriceLine`s, expose a
+  bounded generic `party_pricing` block from those exact compatible offers. Preserve the source labels, traveler
+  categories, age ranges, bed/occupancy semantics, coherent capacity, price kind, observation time and known
+  currency components. The browser may sum counts locally with exact decimal arithmetic, but must require an
+  adult, enforce known capacity, keep currencies separate and display a per-line breakdown. Passenger steppers
+  never call the agency. If a price line owns a fixed search party such as two adults, expose that constraint and
+  disable extrapolation with an explanation. Test mixed currencies and the relationship from date to traveler
+  rows; implement this without an agency slug, name or source-field branch in runtime UI assets.
 - Increment `search_projection.VERSION` when facts or place resolution change, landing writer and reader
   together. Backfill offline with [rebuild_tour_search.py](../../../scripts/rebuild_tour_search.py); never on a request. Incompatible projections yield 503
   `projection_rebuild_needed`. Check the stored version before HTTP/benchmark checks; report a mismatch rather
   than altering a shared catalog during a read-only audit. One agency's failed rebuild must not erase another's eligible rows. Verify
   the exact meta/places/search/detail routes above, warnings, zero-count facets, versioned cursors and v1 compatibility.
+- Treat large option families as an indexed read-model problem. At roughly 100,000 owned offers, never group,
+  sort or deserialize an entire date × hotel family during a search or option-page request. Precompute compact
+  per-card summaries and contextual date/accommodation axes in the versioned offline projection, add composite
+  relationship/page indexes, and retain the evidence rows as the authority. Mark aggregates dirty during
+  incremental imports and publish one transactionally complete rebuild after the periodic refresh. Benchmark a
+  read-only catalog with at least 100,000 offers and a 36,000-row family using
+  [benchmark_tour_option_scale.py](../../../scripts/benchmark_tour_option_scale.py); require search below 1 s,
+  a 20-row option page below 300 ms and the existing 256 KiB response bound. Report cold/max latency, payload,
+  CPU and peak RSS, and identify synthetic scale evidence separately from source coverage.
 - The UI treats agency as a filter chip, using **meta `name_fa` only** and capabilities. Inspect
   `telegram_web/assets/unified-tours.js`, `unified-tours-core.js`, `unified-tours-adapter.js`,
   `unified-tours.css` and `tours-gate.js` in the current checkout. Runtime assets must contain zero agency
@@ -144,19 +173,21 @@ A new agency must not add work to this boot path.
 - Keep meeting points separate from route nodes; never render empty arrows or a stop identical to the meeting
   point. Display unknown dates as «تاریخ نامشخص» with «؟ تاریخ», not on-request dates. Unknown transport/filtered
   availability use compact unknown chips. A zero-night one-day trip reads «یک‌روزه», never «۰ شب». Group cards
-  only within agency + tour when their displayed origin/price/hotel facts agree; date variants remain selectable,
-  while genuinely different offers stay separate. Detail radio cards for fewer than eight choices retain full
+  only within agency + source-owned family; providers without explicit family metadata fall back to the product.
+  Date variants remain selectable, while genuinely different offers stay separate unless the family contract
+  exposes their exact dependent relationship. Detail radio cards for fewer than eight choices retain full
   price-kind labels; consolidate identical choices with an explanatory note and preserve backend offer IDs.
 - Compact only consecutive repeated display names in the route summary; expanded stops and grouping data retain
   the complete source order and nonconsecutive returns. Suppress an on-request badge only when its confirmation
   message already appears in the generic booking line; distinct limited/sold-out statuses remain visible.
   Result agency totals come from positive filtered `agency_counts`, including later pages, rather than meta size.
-- Quote controls appear only when the selected offer has both `capabilities.live_quote` and
-  `quote_inputs.supported`. The label is «استعلام آنی». Use one Jalali outbound/return range, ISO request values,
-  offer-owned date/night bounds and Persian displayed digits accepting Persian/Arabic/Latin input. Keep the
-  payload unchanged and live choice IDs separate from published IDs. Quote expiry is a readable Jalali/Tehran
-  timestamp. The Maps source badge is hidden on unified Tours and retained on Map. Any needed UI change must
-  be generic and specified before implementation.
+- Treat the periodic crawler as the interaction boundary. Dates, hotels, rooms, flights, traveler price rows,
+  capacity, availability and observation times used by the Mini App must already exist in the saved catalog and
+  projection. Search, option selection and party arithmetic must never call an agency site, browser transport or
+  the legacy quote endpoint. Keep mixed currencies separate, show the cached observation time and provide the
+  public source link for confirmation. Missing combinations remain unknown until the next scheduled refresh.
+  The Maps source badge is hidden on unified Tours and retained on Map. Any needed UI change must be generic and
+  specified before implementation.
 
 ## Evidence and deploy handoff
 
@@ -189,8 +220,8 @@ commits. The existing [preview runner](../../../scripts/serve_unified_tours_prev
 session; never add a production auth bypass. For startup changes, use [boot checks](../../../scripts/check_boot_loading_ui.py)
 and [loopback boot preview](../../../scripts/serve_boot_loading_preview.py), including loading, slow/error retry,
 light/dark and flag-off/guest. Separate throttled browser first-paint/tab-ready/results timings from API compute
-benchmarks. Synthetic SDK/Maps workloads are diagnostic fixtures, never live user observations. Request a live
-quote only within the work order and source guardrails; never submit a booking.
+benchmarks. Synthetic SDK/Maps workloads are diagnostic fixtures, never live user observations. Do not request a live
+agency quote from Mini App verification; never submit a booking.
 Benchmark with [benchmark_tour_search.py](../../../scripts/benchmark_tour_search.py): search p95 < 500 ms, meta < 200 ms on a representative current catalog. Record
 workload, catalog version, CPU, peak RSS, requests, concurrency and limitations. This local benchmark does not
 crawl. Never mark skipped or stale-projection checks passed.

@@ -53,16 +53,13 @@ class PortfolioDemoTests(unittest.IsolatedAsyncioTestCase):
         api = "/api/tours/v2"
         search = await self.client.post(api + "/search", json={}, headers=headers)
         self.assertEqual(search.status, 200)
-        cards = (await search.json())["results"]
-        self.assertEqual({card["agency"]["id"] for card in cards}, {"tahagasht", "dalahoo"})
+        self.assertEqual((await search.json())["total"], 2)
         places = await self.client.get(api + "/places", params={"q": "دبی"})
         self.assertEqual(places.status, 200)
         self.assertIn("دبی", await places.text())
         filtered = await self.client.post(api + "/search", json={"agency_ids": ["tahagasht"]},
                                           headers=headers)
-        package_cards = (await filtered.json())["results"]
-        self.assertTrue(package_cards)
-        card = package_cards[0]
+        card, = (await filtered.json())["results"]
         detail = await self.client.post(api + "/" + card["tour_id"], json={}, headers=headers)
         self.assertEqual(detail.status, 200)
         offers = (await detail.json())["offers"]
@@ -70,12 +67,12 @@ class PortfolioDemoTests(unittest.IsolatedAsyncioTestCase):
                          {"هتل نمونهٔ آفتاب", "هتل نمونهٔ دریا"})
         self.assertEqual(len({offer["date"]["start"] for offer in offers}), 2)
         self.assertEqual(len({offer["price"]["original"]["amount"] for offer in offers}), 2)
-        selected = await self.client.post(
-            api + "/" + card["tour_id"], headers=headers,
-            json={"offer_id": offers[1]["offer_id"]},
+        options = await self.client.post(
+            api + "/" + card["tour_id"] + "/options", headers=headers,
+            json={"option_date": offers[0]["date"]["start"]},
         )
-        self.assertEqual(selected.status, 200)
-        self.assertEqual((await selected.json())["preselected_offer_id"], offers[1]["offer_id"])
+        self.assertEqual(options.status, 200)
+        self.assertEqual((await options.json())["total"], 1)
         guided = await self.client.post(api + "/dalahoo:portfolio", json={}, headers=headers)
         self.assertEqual(guided.status, 200)
         self.assertIn("بازگشت به تهران", await guided.text())

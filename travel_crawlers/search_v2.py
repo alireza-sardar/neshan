@@ -24,6 +24,7 @@ from travel_crawlers.search_projection import VERSION
 from travel_crawlers import registry
 
 RANKING_VERSION = 'agency-fair-best-2'
+SQL_BUDGET_SECONDS = 8
 
 
 def fair_priority(position, count, minimum):
@@ -104,6 +105,32 @@ class SearchFilters(Model):
 
 class DetailFilters(SearchFilters):
     offer_id: str | None = Field(default=None,max_length=200)
+    option_date: str | None = None
+
+    @field_validator('option_date')
+    @classmethod
+    def valid_option_date(cls,value):
+        if value is not None and (len(value)!=10 or date.fromisoformat(value).isoformat()!=value):
+            raise ValueError('Expected ISO option date')
+        return value
+
+
+class OptionFilters(SearchFilters):
+    offer_id: str | None = Field(default=None,max_length=200)
+    direction: Literal['date_first','hotel_first'] = 'date_first'
+    option_date: str | None = None
+    accommodation_key: str | None = Field(default=None,max_length=500)
+    hotel_query: str | None = Field(default=None,max_length=100)
+    option_sort: Literal['price','stars','name'] = 'price'
+    option_cursor: str | None = Field(default=None,max_length=4096)
+    limit: int = Field(default=20,ge=1,le=20)
+
+    @field_validator('option_date')
+    @classmethod
+    def valid_option_date(cls,value):
+        if value is not None and (len(value)!=10 or date.fromisoformat(value).isoformat()!=value):
+            raise ValueError('Expected ISO option date')
+        return value
 
 
 class CatalogChanged(ValueError):
@@ -235,13 +262,13 @@ def predicates(filters, now, omit=None):
 class UnifiedTours:
     def __init__(self,path=DEFAULT_CATALOG,*,quotes=None,clock=time.time):
         self.path=Path(path).resolve();self.quotes=quotes;self.clock=clock
-        self.lock=asyncio.Lock();self.cache=OrderedDict()
+        self.lock=asyncio.Lock();self.cache=OrderedDict();self.version_cache=None
         self.pending = 0
 
     def _connect(self):
         db=sqlite3.connect(self.path.as_uri()+'?mode=ro',uri=True,timeout=2)
         db.row_factory=sqlite3.Row;db.execute('PRAGMA cache_size=-4096')
-        deadline = time.monotonic() + 2
+        deadline = time.monotonic() + SQL_BUDGET_SECONDS
         db.set_progress_handler(lambda: int(time.monotonic() > deadline), 10000)
         db.create_function('decimal_cmp',2,lambda a,b:(Decimal(a)>Decimal(b))-(Decimal(a)<Decimal(b)))
         db.create_function('fair_priority',3,fair_priority,deterministic=True)
@@ -254,14 +281,34 @@ class UnifiedTours:
             db.close();raise ProjectionRebuildNeeded('Offer index requires offline rebuild')
         row=db.execute("SELECT value FROM catalog_meta WHERE key='search_projection_version'").fetchone()
         if not row or row[0]!=VERSION:
-            db.close();raise ProjectionRebuildNeeded('Offer index requires offline rebuild')
+            # A refresh may be rebuilding the projection in a separate
+            # process. Keep serving the last readable projection instead of
+            # taking the v2 search endpoint down; only a structurally missing
+            # table/column requires the explicit rebuild response.
+            required={r[1] for r in db.execute('PRAGMA table_info(offer_search)')}
+            if not {'result_id','agency_id','family_id','qualified'}.issubset(required):
+                db.close();raise ProjectionRebuildNeeded('Offer index requires offline rebuild')
         return db
 
     def _version(self,db,now):
         revision=db.execute("SELECT value FROM catalog_meta WHERE key='search_revision'").fetchone()
         enabled=tuple(spec.slug for spec in registry.tours_agencies())
+        checkpoints=db.execute('SELECT MAX(updated_at) FROM checkpoints WHERE agency_id IN ('+placeholders(enabled)+')',enabled).fetchone()[0] if enabled else None
+        projected={row[0] for row in db.execute("SELECT agency_id FROM search_agency_state WHERE status='ready'")}
+        marker='' if projected==set(enabled) else ':'+','.join(enabled)
+        signature=(revision[0] if revision else 0,checkpoints,enabled,marker,RANKING_VERSION)
+        if self.version_cache and self.version_cache[:5]==signature and now<self.version_cache[5]:
+            return self.version_cache[6]
+        materialized=db.execute('''SELECT
+            (SELECT value FROM catalog_meta WHERE key='search_materialized_transition'),
+            (SELECT value FROM catalog_meta WHERE key='search_materialized_valid_until'),
+            (SELECT value FROM catalog_meta WHERE key='search_materialized_dirty')''').fetchone()
+        materialized_current=(materialized and materialized[1] and not materialized[2] and float(materialized[1])>now)
         if not enabled:
-            transition=checkpoints=None
+            transition=None;next_transition=now+86400
+        elif materialized_current:
+            transition=float(materialized[0]) if materialized[0] else None
+            next_transition=float(materialized[1])
         else:
             scope='agency_id IN ('+placeholders(enabled)+')'
             transition=db.execute(f'''SELECT MAX(t) FROM (SELECT checked t FROM offer_search WHERE {scope} AND checked<=?
@@ -270,14 +317,18 @@ class UnifiedTours:
                 UNION ALL SELECT d.valid_until FROM offer_search_dates d JOIN offer_search o ON o.result_id=d.result_id
                     WHERE o.{scope} AND d.valid_until<=?)''',
                 [*enabled,now,*enabled,now,*enabled,now,*enabled,now]).fetchone()[0]
-            checkpoints=db.execute('SELECT MAX(updated_at) FROM checkpoints WHERE agency_id IN ('+placeholders(enabled)+')',enabled).fetchone()[0]
+            future=db.execute(f'''SELECT MIN(t) FROM (SELECT checked+86400.000001 t FROM offer_search WHERE {scope} AND checked+86400.000001>?
+                UNION ALL SELECT valid_until FROM offer_search WHERE {scope} AND valid_until>?
+                UNION ALL SELECT d.valid_until FROM offer_search_dates d JOIN offer_search o ON o.result_id=d.result_id
+                    WHERE o.{scope} AND d.valid_until>?)''',[*enabled,now,*enabled,now,*enabled,now]).fetchone()[0]
+            next_transition=future or now+86400
         # Version changes only at actual freshness/offer transitions, not each second.
         # Existing catalogs keep their cursor identity when their projected
         # agency set already equals the enabled registry. A registration toggle
         # without a catalog write still changes the version and cached facets.
-        projected={row[0] for row in db.execute('SELECT DISTINCT agency_id FROM offer_search')}
-        marker='' if projected==set(enabled) else ':'+','.join(enabled)
-        return hashlib.sha256(f'{VERSION}:{RANKING_VERSION}:{revision[0] if revision else 0}:{transition}:{checkpoints}{marker}'.encode()).hexdigest()[:24]
+        value=hashlib.sha256(f'{VERSION}:{RANKING_VERSION}:{revision[0] if revision else 0}:{transition}:{checkpoints}{marker}'.encode()).hexdigest()[:24]
+        self.version_cache=(*signature,next_transition,value)
+        return value
 
     def _base(self,filters,now):
         where='o.qualified=1 AND o.checked<=? AND o.checked>=? AND (o.valid_until IS NULL OR o.valid_until>?)'
@@ -290,6 +341,129 @@ class UnifiedTours:
             where+=' AND o.agency_id IN ('+placeholders(filters.agency_ids)+')';args+=filters.agency_ids
         return where,args
 
+    def _materialized_scope(self,db,filters,now):
+        """Return a safe precomputed scope for common card-stable searches."""
+        dirty=db.execute("SELECT 1 FROM catalog_meta WHERE key='search_materialized_dirty'").fetchone()
+        row=db.execute("SELECT value FROM catalog_meta WHERE key='search_materialized_valid_until'").fetchone()
+        if dirty or not row or float(row[0])<=now:return None
+        active=(filters.query or filters.origin_city_id or filters.date_from or filters.date_to or
+                filters.duration_buckets or filters.nights_min is not None or filters.nights_max is not None or
+                filters.trip_kinds or filters.transport_modes or filters.meal_plans or filters.stars_min is not None or
+                filters.price_min_irr is not None or filters.price_max_irr is not None or filters.availability)
+        if active:return None
+        if not filters.destination_ids:return ('all','')
+        if len(filters.destination_ids)==1:return ('destination',filters.destination_ids[0])
+        return None
+
+    def _materialized_facets(self,db,scope,agency_ids=None):
+        scope_type,scope_value=scope
+        counts={}
+        enabled=agency_ids or [spec.slug for spec in registry.tours_agencies()]
+        incompatible={row[0] for row in db.execute(
+            "SELECT substr(key,length('search_incompatible_')+1) FROM catalog_meta "
+            "WHERE key LIKE 'search_incompatible_%' AND value='1'"
+        )}
+        agencies=[agency for agency in enabled if agency not in incompatible]
+        if scope_type=='destination':
+            facet_scope='agency_destination';facet_values=[agency+'\x1f'+scope_value for agency in agencies]
+        else:
+            facet_scope='agency';facet_values=agencies
+        if facet_values:
+            for row in db.execute('''SELECT facet,value,SUM(count) count FROM offer_search_facets
+                    WHERE scope_type=? AND scope_value IN ('''+placeholders(facet_values)+''')
+                    GROUP BY facet,value''',[facet_scope,*facet_values]):
+                counts.setdefault(row['facet'],{})[row['value']]=row['count']
+        global_values={}
+        for row in db.execute("SELECT facet,value,count FROM offer_search_facets WHERE scope_type='all' AND scope_value='' "):
+            global_values.setdefault(row['facet'],{})[row['value']]=row['count']
+        universe={key:set(values) for key,values in global_values.items()}
+        universe.setdefault('origin_cities',set()).update(p['id'] for p in places.PLACES if p['kind']=='city')
+        universe.setdefault('destinations',set()).update(p['id'] for p in places.PLACES)
+        universe.setdefault('trip_kinds',set()).update(('package','group_tour','day_trip','other'))
+        universe.setdefault('duration_buckets',set()).update(('day_trip','1-3_nights','4-7_nights','8+_nights','flexible','unknown'))
+        universe.setdefault('transport_modes',set()).update(('flight','train','bus','car','ferry','cruise','walking','other'))
+        universe.setdefault('stars',set()).update(str(float(i)) for i in range(1,6))
+        # Preserve the reviewed display rule without reading offer identities.
+        hidden=set()
+        cities={}
+        for p in places.PLACES:
+            if p['kind']=='city' and reviewed_place_label(p):
+                for key in place_name_keys(p):cities.setdefault((p.get('country_code'),key),[]).append(p)
+        destination_counts=counts.get('destinations',{})
+        for p in places.PLACES:
+            if p['kind']!='province' or not reviewed_place_label(p):continue
+            matches=[]
+            for key in place_name_keys(p):matches.extend(cities.get((p.get('country_code'),key),()))
+            if any(destination_counts.get(p['id'],0)==destination_counts.get(c['id'],0) for c in matches):hidden.add(p['id'])
+        facets={}
+        for facet in ('origin_cities','destinations','trip_kinds','duration_buckets','transport_modes','meal_plans','stars'):
+            rows=[]
+            for value in sorted(universe.get(facet,()),key=lambda v:(-counts.get(facet,{}).get(v,0),v)):
+                p=places.BY_ID.get(value)
+                if facet in ('origin_cities','destinations') and (not p or not reviewed_place_label(p) or value in hidden):continue
+                rows.append(dict(id=value,count=counts.get(facet,{}).get(value,0),**({k:p[k] for k in ('kind','name_fa')} if p else {})))
+            facets[facet]=rows
+        facets['availability']=[dict(id=status,count=counts.get('availability',{}).get(status,0))
+                                for status in ('available','limited','sold_out','on_request','unknown')]
+        card_where=['scope_type=?','scope_value=?','agency_id IN ('+placeholders(agencies)+')']
+        stats=db.execute('''SELECT MIN(price_min_irr COLLATE DECIMAL),MAX(price_max_irr COLLATE DECIMAL),
+                MIN(date_min),MAX(date_max) FROM offer_search_cards WHERE '''+' AND '.join(card_where),
+                [*scope,*agencies]).fetchone() if agencies else (None,None,None,None)
+        facets['price_range_irr']=dict(min=stats[0],max=stats[1])
+        facets['date_range']=dict(min=stats[2],max=stats[3])
+        return facets
+
+    def _search_materialized(self,db,filters,now,version,fingerprint,offset,scope):
+        enabled=[spec.slug for spec in registry.tours_agencies() if not db.execute(
+            "SELECT 1 FROM catalog_meta WHERE key=? AND value='1'",
+            ('search_incompatible_'+spec.slug,)).fetchone()]
+        where=['c.scope_type=?','c.scope_value=?','c.agency_id IN ('+placeholders(enabled)+')']
+        args=[*scope,*enabled]
+        if filters.agency_ids:
+            where.append('c.agency_id IN ('+placeholders(filters.agency_ids)+')');args+=filters.agency_ids
+        base=' AND '.join(where)
+        counts=db.execute(f'SELECT agency_id,COUNT(*) n FROM offer_search_cards c WHERE {base} GROUP BY agency_id',args).fetchall()
+        agency_counts={spec.slug:0 for spec in registry.tours_agencies()};agency_counts.update({r['agency_id']:r['n'] for r in counts})
+        total=sum(agency_counts.values())
+        select='o.*,c.option_count,c.product_count,c.hotel_count,c.stars_min card_stars_min,c.stars_max card_stars_max,c.duration_count,c.price_min_irr card_price_min,c.price_max_irr card_price_max,c.date_count,c.date_min,c.date_max'
+        if scope[0]=='destination':select+=',1 m0'
+        sort={'price_asc':'c.price_min_irr IS NULL,c.price_min_irr COLLATE DECIMAL ASC,c.family_id',
+              'price_desc':'c.price_max_irr IS NULL,c.price_max_irr COLLATE DECIMAL DESC,c.family_id',
+              'departure':'c.date_min IS NULL,c.date_min,c.family_id',
+              'duration':'o.nights IS NULL,o.nights,o.days IS NULL,o.days,c.family_id'}.get(filters.sort)
+        if filters.sort=='best':
+            sql=f'''WITH cards AS (SELECT {select},normalized_title(json_extract(o.payload_json,'$.title'),o.tour_id) title_key
+                    FROM offer_search_cards c JOIN offer_search o ON o.result_id=c.result_id WHERE {base}),
+                titled AS (SELECT cards.*,ROW_NUMBER() OVER(PARTITION BY agency_id,title_key ORDER BY checked DESC,departure_sort IS NULL,departure_sort,result_id) same_title_position,
+                    COUNT(*) OVER(PARTITION BY agency_id,title_key) same_title_count FROM cards),
+                ranked AS (SELECT titled.*,ROW_NUMBER() OVER(PARTITION BY agency_id ORDER BY same_title_position>1,checked DESC,departure_sort IS NULL,departure_sort,result_id) agency_position,
+                    COUNT(*) OVER(PARTITION BY agency_id) agency_size FROM titled),
+                fair AS (SELECT ranked.*,MIN(agency_size) OVER() min_agency_size FROM ranked)
+                SELECT * FROM fair ORDER BY fair_priority(agency_position,agency_size,min_agency_size),agency_order(agency_id),agency_id,result_id LIMIT ? OFFSET ?'''
+        else:
+            sql=f'''SELECT {select} FROM offer_search_cards c JOIN offer_search o ON o.result_id=c.result_id
+                    WHERE {base} ORDER BY {sort} LIMIT ? OFFSET ?'''
+        ps=predicates(filters,now)
+        rows=db.execute(sql,args+[filters.limit,offset]).fetchall()
+        results=[]
+        for row in rows:
+            value=self._public_result(row,ps,now,filters);value['card_id']=value['family_id']
+            value['option_summary']=dict(option_count=row['option_count'],matched_option_count=row['option_count'],
+                product_count=row['product_count'],hotel_count=row['hotel_count'],stars_min=row['card_stars_min'],
+                stars_max=row['card_stars_max'],duration_count=row['duration_count'],price_min_irr=row['card_price_min'],
+                price_max_irr=row['card_price_max'],date_count=row['date_count'],date_min=row['date_min'],date_max=row['date_max'])
+            low=row['card_price_min'];high=row['card_price_max']
+            if low is not None and value.get('family_axes') and 'price' in value['family_axes']:
+                varied=high is not None and high!=low;value['price']={**value['price'],'per_person_irr':low,
+                    'original':dict(amount=low,currency='IRR'),'components':[],'additional_costs':[],
+                    'family_price_from':varied,'kind':('from' if varied else value['price']['kind']) if value['price']['kind']!='indicative' else 'indicative'}
+            results.append(value)
+        key=(version,fingerprint)
+        if key not in self.cache:self.cache[key]=self._materialized_facets(db,scope,filters.agency_ids);self._trim_cache()
+        token=base64.urlsafe_b64encode(canonical_json(dict(version=version,request=fingerprint,offset=offset+len(rows))).encode()).decode().rstrip('=') if offset+len(rows)<total else None
+        return dict(results=results,total=total,next_cursor=token,catalog_version=version,agency_counts=agency_counts,
+                    facets=self.cache[key],applied=filters.normalized(),warnings=self._warnings(db,filters,now))
+
     def _visible_place_ids(self,db,now,base=None,base_args=None):
         """Keep internal place identities while publishing distinct Persian choices."""
         if base is None:base,base_args=self._base(SearchFilters(),now)
@@ -299,28 +473,30 @@ class UnifiedTours:
             if place['kind']!='city' or place['id'] not in visible or not place.get('country_code'):continue
             for key in place_name_keys(place):
                 cities.setdefault((place['country_code'],key),set()).add(place['id'])
-        sql=f'''SELECT 1 FROM offer_search_values v JOIN offer_search o ON o.result_id=v.result_id
-                  WHERE {base} AND v.facet='destinations' AND v.value=?
-                    AND NOT EXISTS(SELECT 1 FROM offer_search_values other
-                        WHERE other.result_id=v.result_id AND other.facet='destinations' AND other.value=?)
-                  LIMIT 1'''
+        duplicate_pairs=[]
         for region in places.PLACES:
             if region['kind']!='province' or region['id'] not in visible or not region.get('country_code'):continue
             candidates=set()
             for key in place_name_keys(region):
                 candidates.update(cities.get((region['country_code'],key),()))
             for city_id in candidates:
-                # Indexed existence checks use constant Python memory even for large catalogs.
-                if not db.execute(sql,[*base_args,region['id'],city_id]).fetchone() and not db.execute(
-                        sql,[*base_args,city_id,region['id']]).fetchone():
-                    visible.remove(region['id'])
-                    break
+                duplicate_pairs.append((region['id'],city_id))
+        # Read only the small set of potentially duplicate identities once. The
+        # old per-pair correlated probes multiplied work on large offer matrices.
+        candidate_ids=sorted({value for pair in duplicate_pairs for value in pair})
+        represented={value:set() for value in candidate_ids}
+        if candidate_ids:
+            sql=f'''SELECT v.value,v.result_id FROM offer_search_values v JOIN offer_search o ON o.result_id=v.result_id
+                WHERE {base} AND v.facet='destinations' AND v.value IN ({placeholders(candidate_ids)})'''
+            for row in db.execute(sql,[*base_args,*candidate_ids]):represented[row['value']].add(row['result_id'])
+        for region_id,city_id in duplicate_pairs:
+            if region_id in visible and represented[region_id]==represented[city_id]:visible.remove(region_id)
         return visible
 
     def _select(self,filters,now,*,omit=None):
         ps=predicates(filters,now,omit)
-        select="o.*,(SELECT MIN(d.start) FROM offer_search_dates d WHERE d.result_id=o.result_id AND (d.valid_until IS NULL OR d.valid_until>?) AND d.kind IN ('fixed','window')) departure_sort"+''.join(',('+sql+') AS m'+str(i) for i,(_,sql,_) in enumerate(ps))
-        select_args=[now]+[v for _,_,args in ps for v in args]
+        select="o.*"+''.join(',('+sql+') AS m'+str(i) for i,(_,sql,_) in enumerate(ps))
+        select_args=[v for _,_,args in ps for v in args]
         where,where_args=self._base(filters,now)
         inner='SELECT '+select+' FROM offer_search o WHERE '+where
         # A selected destination needs positive place evidence. Relaxed matching
@@ -353,10 +529,21 @@ class UnifiedTours:
             universe.setdefault(row['facet'],set()).add(row['value'])
         groups={'origin_cities':'origin_city','destinations':'destination','trip_kinds':'trip_kind',
                 'duration_buckets':'duration','transport_modes':'transport','meal_plans':'meal_plan','stars':'stars'}
+        shared_counts=None
+        if not predicates(filters,now):
+            filtered_base,filtered_args=self._base(filters,now)
+            shared_counts={}
+            for row in db.execute(f'''SELECT v.facet,v.value,
+                    COUNT(DISTINCT o.agency_id||X'1F'||o.family_id) n
+                FROM offer_search o JOIN offer_search_values v ON v.result_id=o.result_id
+                WHERE {filtered_base} GROUP BY v.facet,v.value''',filtered_args):
+                shared_counts.setdefault(row['facet'],{})[row['value']]=row['n']
         for facet,omit in groups.items():
-            sql,args,_=self._select(filters,now,omit=omit)
-            counts={c['value']:c['n'] for c in db.execute(f'''SELECT v.value,COUNT(*) n FROM ({sql}) r JOIN offer_search_values v
-                  ON v.result_id=r.result_id WHERE v.facet=? GROUP BY v.value''',args+[facet])}
+            if shared_counts is not None:counts=shared_counts.get(facet,{})
+            else:
+                sql,args,_=self._select(filters,now,omit=omit)
+                counts={c['value']:c['n'] for c in db.execute(f'''SELECT v.value,COUNT(DISTINCT r.agency_id||X'1F'||r.family_id) n FROM ({sql}) r JOIN offer_search_values v
+                      ON v.result_id=r.result_id WHERE v.facet=? GROUP BY v.value''',args+[facet])}
             rows=[]
             for value in sorted(universe.get(facet,()),key=lambda v:(-counts.get(v,0),v)):
                 if facet in ('origin_cities','destinations') and value not in visible_places:continue
@@ -364,7 +551,7 @@ class UnifiedTours:
                 rows.append(dict(id=value,count=counts.get(value,0),**({k:p[k] for k in ('kind','name_fa')} if p else {})))
             facets[facet]=rows
         sql,args,_=self._select(filters,now,omit='availability')
-        counts=dict(db.execute(f'SELECT availability,COUNT(*) FROM ({sql}) GROUP BY availability',args))
+        counts=dict(db.execute(f"SELECT availability,COUNT(DISTINCT agency_id||X'1F'||family_id) FROM ({sql}) GROUP BY availability",args))
         facets['availability']=[dict(id=status,count=counts.get(status,0)) for status in ('available','limited','sold_out','on_request','unknown')]
         sql,args,_=self._select(filters,now,omit='price')
         row=db.execute(f'SELECT MIN(price_irr COLLATE DECIMAL),MAX(price_irr COLLATE DECIMAL) FROM ({sql})',args).fetchone()
@@ -391,8 +578,21 @@ class UnifiedTours:
                     warnings.append(dict(agency_id=agency,code='empty'))
             failed=db.execute('SELECT 1 FROM search_agency_state WHERE agency_id=? AND status=\'failed\'',(agency,)).fetchone()
             if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='projection_refresh_failed'))
-            failed=db.execute("SELECT 1 FROM checkpoints WHERE agency_id=? AND status='failed' AND updated_at>=? LIMIT 1",(agency,utc_from_timestamp(now-86400))).fetchone()
-            if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
+            # Individual failed checkpoints are retained for resumability. Only
+            # the newest completed run represents this agency's refresh state.
+            latest=db.execute('''SELECT status,summary_json FROM crawl_runs
+                WHERE agency_id=? AND finished_at IS NOT NULL
+                ORDER BY finished_at DESC LIMIT 1''',(agency,)).fetchone()
+            if latest:
+                try: summary=json.loads(latest[1] or '{}')
+                except (TypeError,ValueError): summary={}
+                if latest[0] in ('failed','partial') and (latest[0]=='failed' or
+                        int(summary.get('failed') or 0)>0 or
+                        summary.get('coverage',{}).get('incomplete_package_windows')):
+                    warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
+            else:
+                failed=db.execute("SELECT 1 FROM checkpoints WHERE agency_id=? AND status='failed' AND updated_at>=? LIMIT 1",(agency,utc_from_timestamp(now-86400))).fetchone()
+                if failed:warnings.append(dict(agency_id=agency,code='unavailable',reason='partial_refresh_failed'))
             for key in sorted(active):
                 if key in supported and capabilities.get(supported[key])=='unsupported':
                     warnings.append(dict(agency_id=agency,code='filter_unsupported',filter=key))
@@ -401,9 +601,12 @@ class UnifiedTours:
     def _public_result(self,row,ps,now,filters=None):
         value=json.loads(row['payload_json'])
         value['agency']['name_fa']=registry.tours_agency(value['agency']['id']).name_fa
-        matched=[name for i,(name,_,_) in enumerate(ps) if row['m'+str(i)]==1]
-        unknown=[name for i,(name,_,_) in enumerate(ps) if row['m'+str(i)] is None]
+        keys=set(row.keys())
+        matched=[name for i,(name,_,_) in enumerate(ps) if 'm'+str(i) in keys and row['m'+str(i)]==1]
+        unknown=[name for i,(name,_,_) in enumerate(ps) if 'm'+str(i) in keys and row['m'+str(i)] is None]
         value['match']=dict(score=round(len(matched)/len(ps),6) if ps else 1.0,matched=matched,unknown=unknown,relaxed=bool(unknown))
+        value['family_id']=row['family_id']
+        if value.get('family_title'):value['title']=value['family_title']
         # Trim only elapsed schedules, preserving all remaining owned departures.
         value['dates']=[d for d in value['dates'] if self._date_current(d,now)]
         if value['dates']:value['date']=value['dates'][0]
@@ -440,6 +643,9 @@ class UnifiedTours:
                     if cursor.get('version')!=version:raise CatalogChanged('Catalog changed; refresh search')
                     offset=cursor.get('offset')
                     if type(offset) is not int or offset<0 or offset>10000000:raise ValueError('Invalid cursor position')
+                scope=self._materialized_scope(db,filters,now)
+                if scope is not None:
+                    return self._search_materialized(db,filters,now,version,fingerprint,offset,scope)
                 sql,args,ps=self._select(filters,now)
                 # Explicit price sorts keep comparable prices ahead of quote-only
                 # offers inside each active-filter match tier, in both directions.
@@ -448,7 +654,7 @@ class UnifiedTours:
                       'price_desc':price_missing+',price_irr COLLATE DECIMAL DESC,result_id',
                       'departure':'departure_sort IS NULL,departure_sort,result_id',
                       'duration':'nights IS NULL,nights,days IS NULL,days,result_id'}.get(filters.sort)
-                counts=db.execute(f'SELECT agency_id,COUNT(*) n FROM ({sql}) GROUP BY agency_id',args).fetchall()
+                counts=db.execute(f'SELECT agency_id,COUNT(DISTINCT family_id) n FROM ({sql}) GROUP BY agency_id',args).fetchall()
                 agency_counts={spec.slug:0 for spec in registry.tours_agencies()};agency_counts.update({r['agency_id']:r['n'] for r in counts});total=sum(agency_counts.values())
                 if filters.sort=='best':
                     matched='+'.join(f'COALESCE(m{i},0)' for i in range(len(ps))) or 'CAST(0 AS INTEGER)'
@@ -459,13 +665,17 @@ class UnifiedTours:
                     tier='matched_count,date_priority,price_priority'
                     local_order=('departure_sort IS NULL,departure_sort,checked DESC,result_id' if date_index is not None
                                  else 'checked DESC,departure_sort IS NULL,departure_sort,result_id')
+                    local_priority=(f'(-COALESCE(julianday(departure_sort),1000000000))*1000000+COALESCE(checked,0)' if date_index is not None
+                                    else f'COALESCE(checked,0)*1000000-COALESCE(julianday(departure_sort),1000000000)')
+                    representative=f'({matched})*1e30+({date_priority})*1e28+({price_priority})*1e26+({local_priority})'
                     ranked=f'''WITH matched AS ({sql}),
-                        scored AS (SELECT matched.*,({matched}) matched_count,{date_priority} date_priority,
-                                   {price_priority} price_priority,
-                                   normalized_title(json_extract(payload_json,'$.title'),tour_id) title_key FROM matched),
-                        titled AS (SELECT scored.*,
+                        families AS (SELECT matched.*,({matched}) matched_count,{date_priority} date_priority,
+                                   {price_priority} price_priority,MAX({representative}) representative_priority,
+                                   normalized_title(json_extract(payload_json,'$.title'),tour_id) title_key
+                            FROM matched GROUP BY agency_id,family_id),
+                        titled AS (SELECT families.*,
                                    ROW_NUMBER() OVER (PARTITION BY {tier},agency_id,title_key ORDER BY {local_order}) same_title_position,
-                                   COUNT(*) OVER (PARTITION BY {tier},agency_id,title_key) same_title_count FROM scored),
+                                   COUNT(*) OVER (PARTITION BY {tier},agency_id,title_key) same_title_count FROM families),
                         agency_rank AS (SELECT titled.*,
                                        ROW_NUMBER() OVER (PARTITION BY {tier},agency_id
                                            ORDER BY same_title_position>1,{local_order}) agency_position,
@@ -480,16 +690,62 @@ class UnifiedTours:
                     # Keep the explicit sort inside each match tier. Otherwise
                     # a cheap unknown-field offer can precede a full match.
                     unknown_count='+'.join(f'(m{i} IS NULL)' for i in range(len(ps))) or 'CAST(0 AS INTEGER)'
-                    rows=db.execute(sql+' ORDER BY ('+unknown_count+') ASC,'+sort+' LIMIT ? OFFSET ?',
-                                    args+[filters.limit,offset]).fetchall()
+                    ranked=f'''WITH matched AS ({sql}),
+                        family_ranked AS (SELECT matched.*,({unknown_count}) unknown_count,
+                            ROW_NUMBER() OVER (PARTITION BY agency_id,family_id ORDER BY ({unknown_count}) ASC,{sort}) family_position
+                            FROM matched)
+                        SELECT * FROM family_ranked WHERE family_position=1
+                        ORDER BY unknown_count ASC,{sort} LIMIT ? OFFSET ?'''
+                    rows=db.execute(ranked,args+[filters.limit,offset]).fetchall()
                 # Index/version binding makes an offset cursor stable; client cannot
                 # reuse it with changed filters. No bundles are loaded during paging.
                 token=base64.urlsafe_b64encode(canonical_json(dict(version=version,request=fingerprint,offset=offset+len(rows))).encode()).decode().rstrip('=') if offset+len(rows)<total else None
                 key=(version,fingerprint)
                 if key not in self.cache:
-                    self.cache[key]=self._facets(db,filters,now)
+                    meta_key=(version,'meta')
+                    if not predicates(filters,now) and not filters.agency_ids and meta_key in self.cache:
+                        self.cache[key]=self.cache[meta_key]['facets']
+                    else:self.cache[key]=self._facets(db,filters,now)
                     self._trim_cache()
-                return dict(results=[self._public_result(r,ps,now,filters) for r in rows],total=total,next_cursor=token,
+                results=[self._public_result(r,ps,now,filters) for r in rows]
+                if rows:
+                    family_keys=[(r['agency_id'],r['family_id']) for r in rows]
+                    family_scope=' OR '.join('(agency_id=? AND family_id=?)' for _ in family_keys)
+                    family_sql='SELECT * FROM ('+sql+') WHERE '+family_scope
+                    family_args=args+[value for key in family_keys for value in key]
+                    card_totals={(r['agency_id'],r['family_id']):r['option_count'] for r in db.execute(
+                        '''SELECT agency_id,family_id,COUNT(*) option_count FROM offer_search
+                           WHERE qualified=1 AND checked<=? AND checked>=? AND
+                             (valid_until IS NULL OR valid_until>?) AND ('''+family_scope+
+                        ') GROUP BY agency_id,family_id',
+                        [now,now-86400,now,*[value for key in family_keys for value in key]])}
+                    summaries={(r['agency_id'],r['family_id']):dict(option_count=card_totals.get((r['agency_id'],r['family_id']),r['option_count']),matched_option_count=r['option_count'],
+                        product_count=r['product_count'],hotel_count=r['hotel_count'],stars_min=r['stars_min'],stars_max=r['stars_max'],
+                        duration_count=r['duration_count'],price_min_irr=r['price_min_irr'],price_max_irr=r['price_max_irr'])
+                        for r in db.execute(f'''SELECT agency_id,family_id,COUNT(*) option_count,COUNT(DISTINCT tour_id) product_count,
+                            COUNT(DISTINCT hotel_key) hotel_count,MIN(NULLIF(stars,0)) stars_min,MAX(NULLIF(stars,0)) stars_max,
+                            COUNT(DISTINCT COALESCE(CAST(nights AS TEXT),'?')||':'||COALESCE(CAST(days AS TEXT),'?')) duration_count,
+                            MIN(price_irr COLLATE DECIMAL) price_min_irr,MAX(price_irr COLLATE DECIMAL) price_max_irr
+                            FROM ({family_sql}) GROUP BY agency_id,family_id''',family_args)}
+                    date_counts={(r['agency_id'],r['family_id']):dict(date_count=r['n'],date_min=r['date_min'],date_max=r['date_max']) for r in db.execute(f'''SELECT r.agency_id,r.family_id,
+                            COUNT(DISTINCT COALESCE(d.kind,'')||':'||COALESCE(d.start,'')||':'||COALESCE(d.end,'')) n,
+                            MIN(d.start) date_min,MAX(COALESCE(d.end,d.start)) date_max
+                            FROM ({family_sql}) r JOIN offer_search_dates d ON d.result_id=r.result_id
+                            GROUP BY r.agency_id,r.family_id''',family_args)}
+                    for result in results:
+                        family_key=(result['agency']['id'],result['family_id'])
+                        summary=summaries.get(family_key,{})
+                        summary.update(date_counts.get(family_key,dict(date_count=0,date_min=None,date_max=None)))
+                        result['card_id']=result['family_id']
+                        result['option_summary']=summary
+                        low=summary.get('price_min_irr');high=summary.get('price_max_irr')
+                        if low is not None and result.get('family_axes') and 'price' in result['family_axes']:
+                            varied=high is not None and high!=low
+                            result['price']={**result['price'],'per_person_irr':low,
+                                'original':dict(amount=low,currency='IRR'),'components':[],'additional_costs':[],
+                                'family_price_from':varied,
+                                'kind':('from' if varied else result['price']['kind']) if result['price']['kind']!='indicative' else 'indicative'}
+                return dict(results=results,total=total,next_cursor=token,
                             catalog_version=version,agency_counts=agency_counts,facets=self.cache[key],applied=applied,
                             warnings=self._warnings(db,filters,now))
             finally:db.close()
@@ -504,13 +760,14 @@ class UnifiedTours:
                 agencies=[]
                 for spec in registry.tours_agencies():
                     a=spec.slug
-                    row=db.execute('SELECT COUNT(*),MAX(checked),COUNT(DISTINCT tour_id) FROM offer_search o WHERE '+where+' AND agency_id=?',args+[a]).fetchone()
+                    row=db.execute('SELECT COUNT(*),MAX(checked),COUNT(DISTINCT tour_id),COUNT(DISTINCT family_id) FROM offer_search o WHERE '+where+' AND agency_id=?',args+[a]).fetchone()
                     refreshed=db.execute('SELECT MAX(checked) FROM offer_search WHERE agency_id=?',(a,)).fetchone()[0]
                     kinds=[r[0] for r in db.execute('SELECT DISTINCT trip_kind FROM offer_search o WHERE '+where+' AND agency_id=? ORDER BY trip_kind',args+[a])]
                     agencies.append(dict(id=a,name_fa=spec.name_fa,trip_kinds=kinds,
-                                         capabilities=manifest(a),current_count=row[0],current_tour_count=row[2],last_refreshed_at=utc_from_timestamp(refreshed),
+                                         capabilities=manifest(a),current_count=row[3],current_offer_count=row[0],current_tour_count=row[2],last_refreshed_at=utc_from_timestamp(refreshed),
                                          stale=refreshed is None or not 0<=now-refreshed<=86400))
-                result=dict(agencies=agencies,facets=self._facets(db,filters,now),generated_at=utc(),catalog_version=version,
+                scope=self._materialized_scope(db,filters,now)
+                result=dict(agencies=agencies,facets=self._materialized_facets(db,scope) if scope else self._facets(db,filters,now),generated_at=utc(),catalog_version=version,
                             warnings=self._warnings(db,filters,now))
                 self.cache[key]=result
                 self._trim_cache()
@@ -524,7 +781,7 @@ class UnifiedTours:
             try:
                 where,args=self._base(SearchFilters(),now)
                 visible_places=self._visible_place_ids(db,now,where,args)
-                counts={r['value']:r['n'] for r in db.execute('''SELECT v.value,COUNT(DISTINCT o.result_id) n FROM offer_search o JOIN offer_search_values v
+                counts={r['value']:r['n'] for r in db.execute('''SELECT v.value,COUNT(DISTINCT o.agency_id||X'1F'||o.family_id) n FROM offer_search o JOIN offer_search_values v
                      ON v.result_id=o.result_id WHERE '''+where+" AND v.facet IN ('destinations','origin_cities') GROUP BY v.value",args)}
                 items=[]
                 for p in places.PLACES:
@@ -563,8 +820,55 @@ class UnifiedTours:
                 from travel_crawlers.domain import NormalizedTourBundle
                 bundle=NormalizedTourBundle.model_validate_json(row[0])
                 selected=filters.offer_id or next(iter(matches),rows[0]['result_id'])
+                selected_row=next((r for r in rows if r['result_id']==selected),rows[0])
+                family_id=selected_row['family_id']
+                family_base,family_args=self._base(SearchFilters(agency_ids=filters.agency_ids,
+                    origin_city_id=filters.origin_city_id),now)
+                family_base+=' AND o.agency_id=? AND o.family_id=?';family_args.extend([selected_row['agency_id'],family_id])
+                if filters.origin_city_id:
+                    _,expression,params=predicates(SearchFilters(origin_city_id=filters.origin_city_id),now)[0]
+                    family_base+=' AND ('+expression+')'+('=1' if filters.match_mode=='strict' else ' IS NOT 0')
+                    family_args+=params
+                from travel_crawlers.search_projection import jalali
+                option_dates=[dict(kind=r['kind'],start=r['start'],end=r['end'],start_jalali=jalali(r['start']),
+                    end_jalali=jalali(r['end'])) for r in db.execute(f'''SELECT d.kind,d.start,d.end
+                        FROM offer_search o JOIN offer_search_dates d ON d.result_id=o.result_id
+                        WHERE {family_base} AND (d.valid_until IS NULL OR d.valid_until>?)
+                        GROUP BY d.kind,d.start,d.end ORDER BY d.start IS NULL,d.start,d.end''',family_args+[now])]
+                selected_payload=json.loads(selected_row['payload_json'])
+                option_date=filters.option_date or next((d.get('start') for d in selected_payload.get('dates',[])
+                    if d.get('start')),None)
+                family_options=[];family_option_total=0
+                if option_date:
+                    option_where=family_base+''' AND EXISTS(SELECT 1 FROM offer_search_dates od
+                        WHERE od.result_id=o.result_id AND od.start=? AND (od.valid_until IS NULL OR od.valid_until>?))'''
+                    option_args=family_args+[option_date,now]
+                    detail_ps=predicates(filters,now)
+                    option_select='o.*'+''.join(',('+predicate+') AS m'+str(i)
+                        for i,(_,predicate,_) in enumerate(detail_ps))
+                    predicate_args=[v for _,_,values in detail_ps for v in values]
+                    family_option_total=db.execute('SELECT COUNT(*) FROM offer_search o WHERE '+option_where,option_args).fetchone()[0]
+                    option_rows=db.execute('SELECT '+option_select+' FROM offer_search o WHERE '+option_where+
+                        ' ORDER BY price_irr IS NULL,price_irr COLLATE DECIMAL,result_id LIMIT 20',predicate_args+option_args).fetchall()
+                    family_options=[self._public_result(r,detail_ps,now,filters) for r in option_rows]
                 offers=[dict(self._public_result(r,detail_ps,now,filters),matches_filters=r['result_id'] in matches) for r in rows]
                 owned=[o for o in bundle.offers if o.id in ids]
+                if bundle.product.extra_attributes.get('search_grouping')=='product_options':
+                    from travel_crawlers.search_projection import offer_fact
+                    projected={value['offer_id']:value for value in offers};grouped=[];grouped_owned=[]
+                    for offer in bundle.offers:
+                        value,_,_,extra=offer_fact(bundle,offer)
+                        if not extra['qualified']:continue
+                        value['agency']['name_fa']=registry.tours_agency(value['agency']['id']).name_fa
+                        value['dates']=[d for d in value['dates'] if self._date_current(d,now)]
+                        if value['dates']:value['date']=value['dates'][0]
+                        prior=projected.get(offer.id)
+                        value['match']=prior['match'] if prior else dict(score=0.0,matched=[],unknown=[],relaxed=False)
+                        value['matches_filters']=bool(prior and prior['matches_filters'])
+                        if self.quotes is None:value['capabilities']['live_quote']=False
+                        grouped.append(value);grouped_owned.append(offer)
+                    offers,owned=grouped,grouped_owned
+                    if selected not in {value['offer_id'] for value in offers}:selected=offers[0]['offer_id']
                 descriptor={'supported':False,'origins':[],'reason':'agency_unsupported'}
                 if bundle.agency.id=='tahagasht' and self.quotes is not None and any(o['capabilities']['live_quote'] for o in offers):
                     try:
@@ -572,11 +876,36 @@ class UnifiedTours:
                     except (OSError,sqlite3.Error):
                         descriptor={'supported':False,'origins':[],'reason':'quote_configuration_unavailable'}
                 for value in offers:
-                    offer=next(o for o in owned if o.id==value['offer_id'])
+                    offer=next((o for o in owned if o.id==value['offer_id']),None)
+                    if offer is None:
+                        value['quote_inputs']=dict(supported=False,origins=[],reason='cached_family_alternative')
+                        value['capabilities']['live_quote']=False
+                        continue
                     value['quote_inputs']=quote_inputs(bundle,offer,value,descriptor)
                     value['capabilities']['live_quote']=value['quote_inputs']['supported']
                 offers,representatives=consolidate_detail_offers(bundle,offers)
                 selected=representatives[selected]
+                # Alternatives may belong to another dated product in the
+                # family, so append them after bundle-owned consolidation.
+                # Flight alternatives are option-scoped: keep only the
+                # selected departure date and accommodation so the detail
+                # payload stays bounded and the picker remains responsive.
+                alt_where=family_base+" AND json_extract(o.payload_json,'$.flight_price') IS NOT NULL"
+                alt_args=list(family_args)
+                if option_date:
+                    alt_where+=' AND EXISTS (SELECT 1 FROM offer_search_dates ad WHERE ad.result_id=o.result_id AND ad.start=? AND (ad.valid_until IS NULL OR ad.valid_until>?))'
+                    alt_args.extend([option_date,now])
+                if selected_row['accommodation_key']:
+                    alt_where+=' AND o.accommodation_key=?';alt_args.append(selected_row['accommodation_key'])
+                alternative_rows=db.execute('SELECT * FROM offer_search o WHERE '+alt_where,alt_args).fetchall()
+                existing={value['offer_id'] for value in offers}
+                for alt in alternative_rows:
+                    if alt['result_id'] in existing:continue
+                    value=self._public_result(alt,detail_ps,now,filters)
+                    value['matches_filters']=False
+                    value['quote_inputs']=dict(supported=False,origins=[],reason='cached_family_alternative')
+                    value['capabilities']['live_quote']=False
+                    offers.append(value)
                 from travel_crawlers.service import offer_departures,effective_origins
                 accommodation_ids={o.accommodation_option_id for o in owned}
                 transport_ids={o.transport_option_id for o in owned};variant_ids={o.variant_id for o in owned}
@@ -598,9 +927,261 @@ class UnifiedTours:
                             variants=public_data([v for v in bundle.variants if v.id in variant_ids]),
                             transport_options=public_data([t for t in bundle.transport_options if t.id in transport_ids]),
                             capabilities=dict(live_quote=any(o['capabilities']['live_quote'] for o in offers)),
+                            family_id=family_id,family_axes=selected_payload.get('family_axes',[]),option_date=option_date,option_dates=option_dates,
+                            family_options=family_options,family_option_total=family_option_total,
+                            family_options_truncated=family_option_total>len(family_options),
                             source_url=link,source_link=dict(url=link,kind=kind),requires_confirmation=True,
                             catalog_version=self._version(db,now))
             finally:db.close()
+
+    def _options(self,tour_id,filters):
+        """Query one sellable card without deserializing its product bundles."""
+        now=self.clock()
+        if len(tour_id)>200:raise ValueError('Invalid tour')
+        with closing(self._connect()) as db:
+            version=self._version(db,now)
+            locate,locate_args=self._base(SearchFilters(agency_ids=filters.agency_ids),now)
+            locate+=' AND o.tour_id=?';locate_args.append(tour_id)
+            if filters.offer_id:
+                locate+=' AND o.result_id=?';locate_args.append(filters.offer_id)
+            selected=db.execute('SELECT * FROM offer_search o WHERE '+locate+' ORDER BY result_id LIMIT 1',locate_args).fetchone()
+            if not selected:return None
+            search_values=filters.model_dump(mode='python',exclude={
+                'offer_id','direction','option_date','accommodation_key','hotel_query','option_sort','option_cursor'})
+            search_values['cursor']=None;search_values['limit']=20
+            search=SearchFilters.model_validate(search_values)
+            ps=predicates(search,now)
+            predicate_args=[v for _,_,values in ps for v in values]
+            card_where,base_args=self._base(search,now)
+            card_where+=' AND o.agency_id=? AND o.family_id=?'
+            match=' AND '.join('('+predicate+')'+('=1' if search.match_mode=='strict' or name=='destination' else ' IS NOT 0')
+                               for name,predicate,_ in ps)
+            if match:card_where+=' AND '+match
+            card_args=base_args+[selected['agency_id'],selected['family_id']]+predicate_args
+            card_sql='SELECT o.* FROM offer_search o WHERE '+card_where
+            normalized=filters.model_dump(mode='json',exclude={'cursor','option_cursor'})
+            normalized['hotel_query']=text_key(filters.hotel_query) or None
+            fingerprint=hashlib.sha256(canonical_json(dict(card=selected['family_id'],filters=normalized)).encode()).hexdigest()
+            offset=0
+            if filters.option_cursor:
+                try:cursor=json.loads(base64.urlsafe_b64decode(filters.option_cursor+'='*(-len(filters.option_cursor)%4)))
+                except (ValueError,TypeError):raise ValueError('Invalid cursor') from None
+                if not isinstance(cursor,dict) or cursor.get('request')!=fingerprint:raise ValueError('Cursor request mismatch')
+                if cursor.get('version')!=version:raise CatalogChanged('Catalog changed; refresh options')
+                offset=cursor.get('offset')
+                if type(offset) is not int or offset<0 or offset>1000000:raise ValueError('Invalid cursor position')
+
+            selected_payload=json.loads(selected['payload_json'])
+            option_stable=not (search.query or search.origin_city_id or search.date_from or search.date_to or
+                search.duration_buckets or search.nights_min is not None or search.nights_max is not None or
+                search.trip_kinds or search.transport_modes or search.meal_plans or search.stars_min is not None or
+                search.price_min_irr is not None or search.price_max_irr is not None or search.availability)
+            materialized_dirty=db.execute(
+                "SELECT 1 FROM catalog_meta WHERE key='search_materialized_dirty'"
+            ).fetchone()
+            # Family option axes are already materialized by route/date.  Keep
+            # date selection on this indexed path even when the enclosing
+            # search carried a date predicate; otherwise the fallback query is
+            # scoped to the initially selected tour_id and hides other dated
+            # products in the same family.
+            fast_options=bool(selected_payload.get('family_axes')) and not materialized_dirty
+            if fast_options and search.destination_ids:
+                fast_options=len(search.destination_ids)==1 and bool(db.execute('''SELECT 1 FROM offer_search_cards
+                    WHERE scope_type='destination' AND scope_value=? AND agency_id=? AND family_id=?''',
+                    (search.destination_ids[0],selected['agency_id'],selected['family_id'])).fetchone())
+            if fast_options:
+                option_where=['x.agency_id=?','x.family_id=?','x.qualified=1','x.checked<=?','x.checked>=?',
+                              '(x.valid_until IS NULL OR x.valid_until>?)']
+                option_args=[selected['agency_id'],selected['family_id'],now,now-86400,now]
+                if filters.direction=='hotel_first' and filters.accommodation_key:
+                    date_where=[*option_where,'x.start IS NOT NULL','x.accommodation_key=?'];date_args=[*option_args,filters.accommodation_key]
+                    date_rows=db.execute(f'''WITH scoped AS (
+                            SELECT x.*,COUNT(*) OVER(PARTITION BY x.kind,x.start,x.end) option_count,
+                                ROW_NUMBER() OVER(PARTITION BY x.kind,x.start,x.end
+                                    ORDER BY x.price_sort IS NULL,x.price_sort,x.result_id) position
+                            FROM offer_search_options x WHERE {' AND '.join(date_where)})
+                        SELECT kind,start,end,option_count,price_irr AS price_min_irr,result_id FROM scoped
+                        WHERE position=1 ORDER BY start,end''',date_args).fetchall()
+                else:
+                    date_rows=db.execute('''SELECT kind,start,NULLIF(end,'') AS end,option_count,price_irr AS price_min_irr,result_id
+                        FROM offer_search_option_dates WHERE agency_id=? AND family_id=? ORDER BY start,end''',
+                        (selected['agency_id'],selected['family_id'])).fetchall()
+            else:
+                date_conditions=['(d.valid_until IS NULL OR d.valid_until>?)','d.start IS NOT NULL'];date_args=[now]
+                if filters.direction=='hotel_first' and filters.accommodation_key:
+                    date_conditions.append('r.accommodation_key=?');date_args.append(filters.accommodation_key)
+                date_rows=db.execute(f'''WITH distinct_options AS (
+                        SELECT DISTINCT d.kind,d.start,d.end,r.result_id,r.price_irr,r.price_sort
+                        FROM ({card_sql}) r JOIN offer_search_dates d ON d.result_id=r.result_id
+                        WHERE {' AND '.join(date_conditions)}
+                    ), ranked AS (
+                        SELECT distinct_options.*,
+                            COUNT(*) OVER(PARTITION BY kind,start,end) option_count,
+                            ROW_NUMBER() OVER(PARTITION BY kind,start,end
+                                ORDER BY price_sort IS NULL,price_sort,result_id) position
+                        FROM distinct_options)
+                    SELECT kind,start,end,option_count,price_irr AS price_min_irr,result_id
+                    FROM ranked WHERE position=1 ORDER BY start,end''',
+                    card_args+date_args).fetchall()
+            from travel_crawlers.search_projection import jalali
+            representative_ids=[r['result_id'] for r in date_rows]
+            representative_prices={}
+            if representative_ids:
+                marks=','.join('?' for _ in representative_ids)
+                for row in db.execute(f'SELECT result_id,payload_json FROM offer_search WHERE result_id IN ({marks})',
+                                      representative_ids):
+                    representative_prices[row['result_id']]=json.loads(row['payload_json']).get('price')
+            dates=[dict(kind=r['kind'],start=r['start'],end=r['end'],start_jalali=jalali(r['start']),
+                        option_count=r['option_count'],price_min_irr=r['price_min_irr'],
+                        price=representative_prices.get(r['result_id'])) for r in date_rows]
+            option_date=filters.option_date
+            if not option_date and filters.direction=='date_first':
+                option_date=next((d['start'] for d in dates),None)
+
+            if fast_options:
+                group_where=['x.agency_id=?','x.family_id=?','x.start_scope=?'];group_args=[selected['agency_id'],selected['family_id'],option_date or '']
+                if filters.hotel_query:group_where.append('instr(x.hotel_name_key,?)>0');group_args.append(text_key(filters.hotel_query))
+                native_order={'price':'price_sort IS NULL,price_sort,hotel_name_key',
+                              'stars':'stars IS NULL,stars DESC,hotel_name_key',
+                              'name':'hotel_name_key,price_sort IS NULL,price_sort'}[filters.option_sort]
+                total=db.execute(f'''SELECT COUNT(*) FROM offer_search_option_axes x
+                    WHERE {' AND '.join(group_where)}''',group_args).fetchone()[0]
+                groups=db.execute(f'''SELECT accommodation_key,hotel_key,hotel_name_key,stars,board_key,compatible_offer_count,
+                        price_irr AS price_min_irr,result_id,price_sort FROM offer_search_option_axes x WHERE {' AND '.join(group_where)}
+                    ORDER BY {native_order} LIMIT ? OFFSET ?''',group_args+[filters.limit,offset]).fetchall()
+                facet_groups=db.execute(f'''SELECT x.stars,x.board_key,COUNT(*) n
+                    FROM offer_search_option_axes x WHERE {' AND '.join(group_where)} GROUP BY x.stars,x.board_key''',group_args).fetchall()
+            else:
+                scope=[];scope_args=[]
+                if option_date:
+                    scope.append('EXISTS(SELECT 1 FROM offer_search_dates od WHERE od.result_id=r.result_id AND od.start=? AND (od.valid_until IS NULL OR od.valid_until>?))')
+                    scope_args += [option_date,now]
+                if filters.hotel_query:
+                    scope.append('instr(r.hotel_name_key,?)>0');scope_args.append(text_key(filters.hotel_query))
+                scope.append('r.accommodation_key IS NOT NULL')
+                where=' AND '.join(scope)
+                scoped_args=card_args+scope_args
+                groups=db.execute(f'''SELECT r.accommodation_key,r.hotel_key,r.hotel_name_key,r.stars,r.board_key,
+                        COUNT(*) compatible_offer_count,MIN(r.price_irr COLLATE DECIMAL) price_min_irr
+                    FROM ({card_sql}) r WHERE {where}
+                    GROUP BY r.accommodation_key,r.hotel_key,r.hotel_name_key,r.stars,r.board_key''',scoped_args).fetchall()
+            if fast_options:
+                page_groups=groups
+            elif filters.option_sort=='price':
+                group_key=lambda r:(r['price_min_irr'] is None,
+                    Decimal(r['price_min_irr']) if r['price_min_irr'] is not None else Decimal(0),r['hotel_name_key'] or '')
+            elif filters.option_sort=='stars':
+                group_key=lambda r:(r['stars'] is None,-(r['stars'] or 0),r['hotel_name_key'] or '')
+            else:
+                group_key=lambda r:(r['hotel_name_key'] or '',r['price_min_irr'] is None,
+                    Decimal(r['price_min_irr']) if r['price_min_irr'] is not None else Decimal(0))
+            if not fast_options:
+                groups=sorted(groups,key=group_key);total=len(groups)
+                page_groups=groups[offset:offset+filters.limit]
+            page_keys=[r['accommodation_key'] for r in page_groups]
+            rows=[]
+            if fast_options and page_groups:
+                result_ids=[r['result_id'] for r in page_groups]
+                marks=','.join('?' for _ in result_ids)
+                fetched=db.execute(f'SELECT * FROM offer_search WHERE result_id IN ({marks})',result_ids).fetchall()
+                by_id={r['result_id']:r for r in fetched};rows=[by_id[r['result_id']] for r in page_groups]
+            elif page_keys:
+                placeholders=','.join('?' for _ in page_keys)
+                ranked_order='price_irr IS NULL,price_irr COLLATE DECIMAL,result_id'
+                rows=db.execute(f'''WITH scoped AS (
+                        SELECT r.* FROM ({card_sql}) r WHERE {where} AND r.accommodation_key IN ({placeholders})
+                    ), ranked AS (
+                        SELECT scoped.*,ROW_NUMBER() OVER(PARTITION BY accommodation_key ORDER BY {ranked_order}) option_position
+                        FROM scoped)
+                    SELECT * FROM ranked WHERE option_position=1''',scoped_args+page_keys).fetchall()
+                rows_by_key={r['accommodation_key']:r for r in rows}
+                rows=[rows_by_key[k] for k in page_keys if k in rows_by_key]
+            counts={r['accommodation_key']:r['compatible_offer_count'] for r in page_groups}
+            accommodations=[];offers=[]
+            for row in rows:
+                value=self._public_result(row,ps,now,search)
+                item=dict(value.get('accommodation') or {},offer_id=value['offer_id'],tour_id=value['tour_id'],
+                          price=value['price'],availability=value['availability'],transport_modes=value['transport_modes'],
+                          compatible_offer_count=counts[row['accommodation_key']],source_url=value['source_url'])
+                accommodations.append(item);offers.append(value)
+            selected_offer=None
+            if filters.accommodation_key:
+                if fast_options:
+                    chosen_where=[*option_where,'x.accommodation_key=?'];chosen_args=[*option_args,filters.accommodation_key]
+                    if option_date:chosen_where.append('x.start=?');chosen_args.append(option_date)
+                    chosen_id=db.execute(f'''SELECT x.result_id FROM offer_search_options x WHERE {' AND '.join(chosen_where)}
+                        ORDER BY x.price_sort IS NULL,x.price_sort,x.result_id LIMIT 1''',chosen_args).fetchone()
+                    chosen=db.execute('SELECT * FROM offer_search WHERE result_id=?',(chosen_id[0],)).fetchone() if chosen_id else None
+                else:
+                    chosen_conditions=['r.accommodation_key=?'];chosen_args=[filters.accommodation_key]
+                    if option_date:
+                        chosen_conditions.append('EXISTS(SELECT 1 FROM offer_search_dates cd WHERE cd.result_id=r.result_id AND cd.start=? AND (cd.valid_until IS NULL OR cd.valid_until>?))')
+                        chosen_args += [option_date,now]
+                    chosen=db.execute(f'''SELECT * FROM ({card_sql}) r WHERE {' AND '.join(chosen_conditions)}
+                        ORDER BY price_irr IS NULL,price_irr COLLATE DECIMAL,result_id LIMIT 1''',card_args+chosen_args).fetchone()
+                if chosen:selected_offer=self._public_result(chosen,ps,now,search)
+            party_pricing=dict(supported=False,reason='select_date',date=option_date,capacity=None,
+                price_kind=None,observed_at=None,lines=[])
+            if option_date:
+                party_accommodation=filters.accommodation_key or selected['accommodation_key']
+                if fast_options:
+                    party_where=[*option_where,'x.start=?'];party_args=[*option_args,option_date]
+                    if party_accommodation:party_where.append('x.accommodation_key=?');party_args.append(party_accommodation)
+                    party_rows=db.execute(f'''SELECT o.payload_json FROM offer_search_options x
+                        JOIN offer_search o ON o.result_id=x.result_id WHERE {' AND '.join(party_where)}
+                        GROUP BY x.result_id ORDER BY x.result_id LIMIT 101''',party_args).fetchall()
+                else:
+                    party_base,party_args=self._base(SearchFilters(agency_ids=[selected['agency_id']]),now)
+                    party_base+=' AND o.agency_id=? AND o.family_id=? AND EXISTS(SELECT 1 FROM offer_search_dates pd WHERE pd.result_id=o.result_id AND pd.start=? AND (pd.valid_until IS NULL OR pd.valid_until>?))'
+                    party_args += [selected['agency_id'],selected['family_id'],option_date,now]
+                    if party_accommodation:party_base+=' AND o.accommodation_key=?';party_args.append(party_accommodation)
+                    party_rows=db.execute('SELECT payload_json FROM offer_search o WHERE '+party_base+
+                        ' ORDER BY result_id LIMIT 101',party_args).fetchall()
+                lines=[];capacities=set();kinds=set();observed=[];seen=set()
+                for party_row in party_rows[:100]:
+                    payload=json.loads(party_row['payload_json'])
+                    capacity=payload.get('availability',{}).get('remaining_capacity')
+                    if isinstance(capacity,int) and capacity>0:capacities.add(capacity)
+                    kind=payload.get('price',{}).get('kind')
+                    if kind:kinds.add(kind)
+                    stamp=payload.get('price',{}).get('observed_at')
+                    if stamp:observed.append(stamp)
+                    for line in payload.get('party_price_lines') or []:
+                        identity=canonical_json({k:v for k,v in line.items() if k!='id'})
+                        if identity in seen:continue
+                        seen.add(identity);lines.append(line)
+                lines.sort(key=lambda line:(line.get('quantity_constraints',{}).get('source_position') is None,
+                    line.get('quantity_constraints',{}).get('source_position') or 0,line.get('label') or '',line.get('id') or ''))
+                fixed=next((line.get('quantity_constraints',{}).get('fixed_count') for line in lines
+                    if line.get('quantity_constraints',{}).get('fixed_count')),None)
+                reason=('too_many_price_rows' if len(party_rows)>100 else 'fixed_party' if fixed else
+                    'adult_price_missing' if lines and not any(line.get('traveler_category')=='adult' for line in lines) else
+                    None if lines else 'no_per_traveler_prices')
+                party_pricing=dict(supported=reason is None,reason=reason,date=option_date,
+                    accommodation_key=party_accommodation,capacity=next(iter(capacities)) if len(capacities)==1 else None,
+                    price_kind=next(iter(kinds)) if len(kinds)==1 else 'unknown',observed_at=min(observed) if observed else None,
+                    fixed_count=fixed,lines=lines)
+            star_counts={};meal_counts={}
+            for group in (facet_groups if fast_options else groups):
+                weight=group['n'] if fast_options else 1
+                if group['stars'] is not None:
+                    key=str(group['stars']);star_counts[key]=star_counts.get(key,0)+weight
+                for meal in filter(None,(group['board_key'] or '').split('|')):
+                    meal_counts[meal]=meal_counts.get(meal,0)+weight
+            stars=[dict(id=key,count=value) for key,value in sorted(star_counts.items(),key=lambda item:float(item[0]))]
+            meal_plans=[dict(id=key,count=value) for key,value in sorted(meal_counts.items())]
+            token=base64.urlsafe_b64encode(canonical_json(dict(version=version,request=fingerprint,
+                offset=offset+len(rows))).encode()).decode().rstrip('=') if offset+len(rows)<total else None
+            response=dict(card_id=selected['family_id'],tour_id=tour_id,direction=filters.direction,
+                selected_date=option_date,selected_accommodation_key=filters.accommodation_key,
+                dates=dates,accommodations=accommodations,offers=offers,selected_offer=selected_offer,total=total,next_cursor=token,
+                facets=dict(stars=stars,meal_plans=meal_plans),party_pricing=party_pricing,
+                catalog_version=version,applied=normalized)
+            # Defensive serialized ceiling; normal 20-row pages are far smaller.
+            while len(canonical_json(response).encode())>256*1024 and accommodations:
+                accommodations.pop();offers.pop();response['next_cursor']=token or 'truncated'
+            response['payload_bytes']=len(canonical_json(response).encode())
+            return response
 
     def _trim_cache(self):
         # Cache is limited by both entry count and serialized retained size.
@@ -627,6 +1208,7 @@ class UnifiedTours:
     async def meta(self):return await self._run(self._meta)
     async def places(self,query='',limit=10,include_empty=False):return await self._run(self._places,query,limit,include_empty)
     async def detail(self,tour_id,filters):return await self._run(self._detail,tour_id,filters)
+    async def options(self,tour_id,filters):return await self._run(self._options,tour_id,filters)
 
 
 def utc_from_timestamp(value):
