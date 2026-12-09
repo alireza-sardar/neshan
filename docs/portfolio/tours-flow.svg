@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="148" viewBox="0 0 720 148" role="img" aria-labelledby="title">
+  <title id="title">پیشنهاد آژانس‌ها، بررسی عرضه، مقایسهٔ تورها</title>
+  <rect width="720" height="148" rx="22" fill="#0b202b"/>
+  <g fill="none" stroke="#ffbe9b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M580 56h32V34h-32zM590 34v-6h12v6m-22 10h32m-19 0h6"/>
+    <path d="m360 27 14 5v13c0 8-14 16-14 16s-14-8-14-16V32Z"/>
+    <path d="m354 44 4 4 8-9M110 38h28m-28 13h28"/><circle cx="119" cy="38" r="4" fill="#0b202b"/><circle cx="130" cy="51" r="4" fill="#0b202b"/>
+  </g>
+  <g fill="none" stroke="#81b8b4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M514 77h-61m9-8-9 8 9 8M274 77h-61m9-8-9 8 9 8"/>
+  </g>
+  <g fill="#effdf8" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-size="26" font-weight="600">
+    <text x="596" y="109" direction="rtl">پیشنهاد آژانس‌ها</text>
+    <text x="360" y="109" direction="rtl">بررسی عرضه</text>
+    <text x="124" y="109" direction="rtl">مقایسهٔ تورها</text>
+  </g>
+</svg>
