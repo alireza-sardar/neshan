@@ -237,7 +237,7 @@ Verification / supporting evidence: [openspec/README.md](../openspec/README.md).
 
 ## Existing usage and protocol documents
 
-- [Neshan and agency usage](../README.md)
+- [Neshan and agency usage](../docs/OPERATOR_GUIDE.md)
 - [Google Maps and ranking](../docs/GOOGLE_MAPS.md)
 - [Global geography](../docs/GLOBAL_GEOGRAPHY.md)
 - [Neshan protocol audit](../docs/PROTOCOL_AUDIT.md)
