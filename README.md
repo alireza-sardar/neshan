@@ -1,86 +1,111 @@
-<p align="center"><img src="docs/portfolio/cover.webp" width="920" alt="Street network with a travel route between two map pins"></p>
+<div align="center" dir="rtl">
 
-# Neshan · Maps & Tours
+<img src="docs/portfolio/cover.webp" width="920" alt="شبکهٔ خیابان‌ها و مسیر سفر بین دو نشان روی نقشه">
 
-<p align="right"><a href="README.fa.md">نسخهٔ فارسی</a></p>
+<h1>نقشه‌خوان و تورهای سفر</h1>
+<p><strong>داده‌های پراکندهٔ وب رو جمع می‌کنه، مرتبشون می‌کنه و یه محصول قابل جست‌وجو تحویل می‌ده.</strong></p>
+<p><a href="#screens">تصاویر برنامه</a> · <a href="#pipeline">معماری</a> · <a href="#highlights">رویکرد فنی</a> · <a href="#demo">امتحان کردن دمو</a> · <a href="#stack">ابزارها</a> · <a href="README.en.md">English</a></p>
 
-**End-to-end automation pipelines that turn scattered public web data into a searchable product.**
+</div>
 
-Neshan collects place data from Neshan and Google Maps and tour offers from seven Iranian travel agencies. It normalizes them into a validated catalog and serves the results in a Persian Telegram Mini App. The pipeline covers every stage: source reverse-engineering, resumable collection, raw archiving, normalization, quality gates, indexed search, authenticated serving and scheduled operation.
+<div dir="rtl">
 
-[Screens](#inside-the-app) · [Try the demo](#try-the-mini-app) · [Architecture](#end-to-end-pipeline) · [Engineering highlights](#engineering-highlights) · [Tech stack](#tech-stack) · [Operator guide](docs/OPERATOR_GUIDE.md)
+<p>این پروژه دو تا کار انجام می‌ده. اطلاعات مکان‌ها رو از نشان و گوگل‌مپ جمع می‌کنه، پیشنهادهای تور هفت آژانس مسافرتی ایرانی رو هم درمیاره. بعد همه رو یکدست می‌کنه، توی یه کاتالوگ معتبر نگه می‌داره و توی یه مینی‌اپ فارسی تلگرام نشونشون می‌ده.</p>
 
-| ~34k | ~12.5k | 624 | 7 | 30 | 70+ |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| lines of Python | lines of tests | Python tests + Node UI suites | agency providers | canonical specs | spec-driven changes shipped |
+</div>
 
-## Inside the app
+<div dir="rtl">
 
-Real Mini App screens. The place search uses demo data; tour prices are from when the screenshot was taken.
+<a name="screens"></a>
+<h2>📱 داخل برنامه چه خبره؟</h2>
+<p>این‌ها عکس‌های خود مینی‌اپن. جست‌وجوی مکان با دادهٔ آزمایشی گرفته شده و قیمت تورها مال همون روزیه که عکس گرفته شده.</p>
+
+</div>
 
 <p align="center">
-  <a href="docs/portfolio/app-map-results.webp"><img src="docs/portfolio/app-map-results.webp" width="224" alt="Café search results with rating, distance, hours and a review"></a>
-  <a href="docs/portfolio/app-tour-search.webp"><img src="docs/portfolio/app-tour-search.webp" width="224" alt="Tours screen with destination, origin, date and agency filters"></a>
-  <a href="docs/portfolio/app-tour-options.webp"><img src="docs/portfolio/app-tour-options.webp" width="224" alt="Tour detail comparing dates, hotels and prices"></a>
+  <a href="docs/portfolio/app-map-results.webp"><img src="docs/portfolio/app-map-results.webp" width="224" alt="نتیجهٔ جست‌وجوی کافه با امتیاز، فاصله، ساعت کار و نظر"></a>
+  <a href="docs/portfolio/app-tour-search.webp"><img src="docs/portfolio/app-tour-search.webp" width="224" alt="صفحهٔ تورها با انتخاب مقصد، مبدأ، تاریخ و آژانس"></a>
+  <a href="docs/portfolio/app-tour-options.webp"><img src="docs/portfolio/app-tour-options.webp" width="224" alt="جزئیات تور با انتخاب تاریخ و مقایسهٔ هتل و قیمت"></a>
 </p>
 
-## End-to-end pipeline
+<div dir="rtl">
+
+<a name="pipeline"></a>
+<h2>🔄 مسیر داده از سایت تا تلگرام</h2>
+
+</div>
 
 ```mermaid
 flowchart LR
-    subgraph Acquire
-        obs["Observe source<br/>Playwright over CDP"] --> col["Collect<br/>pooled aiohttp · bounded browser fallback"]
+    subgraph A["گردآوری"]
+        obs["رصد سایت<br/>Playwright + CDP"] --> col["جمع‌آوری<br/>aiohttp با اتصال مشترک"]
     end
-    subgraph Persist
-        col --> raw["Raw archives<br/>gzip · SQLite checkpoints"]
-        raw --> norm["Normalize & validate<br/>Pydantic bundles · provenance"]
+    subgraph B["نگه‌داری"]
+        col --> raw["آرشیو خام<br/>gzip · چک‌پوینت SQLite"]
+        raw --> norm["یکدست‌سازی و اعتبارسنجی<br/>Pydantic · منبع هر داده"]
     end
-    subgraph Serve
-        norm --> cat["Catalog<br/>SQLite WAL · FTS5 · versioned projection"]
-        cat --> api["aiohttp API<br/>HMAC-verified Telegram sessions"]
-        api --> ui["Persian RTL Mini App"]
+    subgraph C["سرویس"]
+        norm --> cat["کاتالوگ<br/>SQLite WAL · FTS5"]
+        cat --> api["API با aiohttp<br/>احراز هویت HMAC تلگرام"]
+        api --> ui["مینی‌اپ فارسی"]
     end
-    ops["systemd timer · tunnel supervisor · health checks"] -.-> col
+    ops["تایمر systemd · تونل · پایش سلامت"] -.-> col
     ops -.-> api
 ```
 
-Each stage owns its data. Checkpoints, raw archives and the normalized catalog are stored separately. A failure in one agency or one stage does not corrupt the others, and every run can resume.
+<div dir="rtl">
 
-## Engineering highlights
+<p>هر مرحله دادهٔ خودش رو داره: چک‌پوینت‌ها، آرشیو خام و کاتالوگ نهایی از هم جدان. اگه یه آژانس یا یه مرحله خطا بده، بقیه خراب نمی‌شن و هر اجرا می‌تونه از جایی که مونده ادامه بده.</p>
 
-**Source reverse-engineering and acquisition**
-- Attaches Playwright to a persistent Chrome session over the Chrome DevTools Protocol. Inspects rendered DOM, pagination and network traffic to find the internal APIs each site uses.
-- Uses those observed contracts for direct HTTP/API collection with pooled `aiohttp` connectors and semaphores. Browser automation is kept for the few operations that require it.
-- Parses JSON APIs, JSON-LD, sitemaps, WordPress content and free-form Persian prose. Narrative day programs become deterministic, fixture-tested extraction rules instead of per-page LLM calls.
+<a name="highlights"></a>
+<h2>🛠️ رویکرد فنی</h2>
+<p>این سامانه یک پایپ‌لاین دادهٔ سرتاسری است که از شناسایی منبع تا ارائهٔ نتیجه به کاربر را به‌صورت خودکار، پایدار و قابل‌پیگیری انجام می‌دهد. طراحی آن بر چهار اصل استوار است: دقت داده، تاب‌آوری در برابر خطا، مصرف کنترل‌شدهٔ منابع و توسعه‌پذیری.</p>
 
-**Pipeline orchestration and reliability**
-- A shared `BaseTravelCrawler` abstract class and provider registry define the stages `discover → collect → normalize → validate → persist` with typed crawl events. A new agency only implements source-specific logic.
-- Every run has bounded concurrency, request budgets, timeouts and retries. Pacing persists across runs and honors `Retry-After`. Resumable SQLite checkpoints keep partial progress and report partial status.
-- Adaptive geographic tiling over Natural Earth polygons covers 31 Iranian provinces and worldwide regions. Dense or truncated tiles are refined, and productive areas are visited first.
+<h3>شناسایی منبع و گردآوری داده</h3>
+<p>رفتار هر وب‌سایت پیش از پیاده‌سازی، از طریق اتصال <bdi>Playwright</bdi> به مرورگر و پروتکل <bdi>Chrome DevTools</bdi> بررسی می‌شود تا ساختار صفحات، صفحه‌بندی و APIهای داخلی آن مشخص شود. گردآوری اصلی سپس به‌جای خودکارسازی کامل مرورگر، با درخواست‌های مستقیم و ناهمگام <bdi>aiohttp</bdi> و اتصال‌های مشترک انجام می‌شود و مرورگر تنها در موارد ضروری به کار می‌رود. داده‌ها از منابع متنوعی شامل API، <bdi>JSON-LD</bdi>، نقشهٔ سایت و متن آزاد فارسی، با قواعد استخراج قطعی و آزموده استخراج می‌شوند.</p>
 
-**Data modeling and quality**
-- Pydantic models define a normalized tour bundle. Each offer is tied to its own dates, origin, ordered stops, transport, hotel, room, meal plan, price basis and currency.
-- Each source is qualified against a written quality gate before a crawler is built. Source-specific classifiers publish an offer only with fresh positive evidence of availability. Sold-out, past and uncertain offers go to an evidence archive with reasons.
-- SHA-256 content hashing over canonical JSON versions immutable bundles. Unknown facts stay unknown and are never inferred.
+<h3>معماری و پایداری پایپ‌لاین</h3>
+<p>همهٔ خزنده‌ها از یک کلاس پایهٔ انتزاعی مشترک و یک رجیستری مرکزی پیروی می‌کنند که مراحل کشف، گردآوری، یکدست‌سازی، اعتبارسنجی و ذخیره را تعریف می‌کند؛ بنابراین افزودن منبع جدید تنها به پیاده‌سازی منطق اختصاصی همان منبع نیاز دارد. هر اجرا دارای سقف هم‌زمانی، بودجهٔ درخواست، مهلت زمانی و سیاست تلاش مجدد است و با چک‌پوینت‌های پایدار، در صورت توقف از همان نقطه ادامه می‌یابد. پوشش جغرافیایی نیز با شبکه‌بندی تطبیقی بر پایهٔ مرزهای <bdi>Natural Earth</bdi>، سراسر ایران و جهان را در بر می‌گیرد.</p>
 
-**Storage, search and ranking**
-- SQLite in WAL mode with an FTS5 index and a versioned search projection. Projections can be rebuilt per agency, and a failed rebuild keeps the previous projection.
-- Offer-level queries support facets, exact location and alias filters, cursor pagination and LRU caching. Benchmark scripts check search and option-page latency on large catalogs.
-- Explainable place ranking combines rating priors, review volume, query relevance and distance. It uses only public facts.
+<h3>کیفیت و صحت داده</h3>
+<p>هر منبع پیش از ساخت خزنده با معیار کیفیت مکتوب ارزیابی می‌شود. داده‌ها در مدل‌های <bdi>Pydantic</bdi> یکدست می‌شوند و هر پیشنهاد به تاریخ، مسیر، وسیلهٔ سفر، اقامتگاه و مبنای قیمت خود پیوند می‌خورد. تنها پیشنهادهایی منتشر می‌شوند که شواهد تازه و مثبتی از موجود بودنشان در دست باشد؛ موارد منقضی یا نامطمئن همراه با دلیل در آرشیو جداگانه نگه‌داری می‌شوند. اطلاعات نامعلوم حدس زده نمی‌شود و نسخهٔ هر بستهٔ داده با هش محتوایی ثبت می‌شود.</p>
 
-**Serving and product**
-- `aiohttp` web service with Telegram `initData` HMAC verification, background search jobs and a reader that does not open a source connection.
-- Framework-free JavaScript frontend with Persian RTL layout, Jalali dates (`jdatetime`), locally served Vazirmatn fonts, responsive layouts and reduced-motion support.
-- Telegram Bot API integration for the menu button and alerts. A supervised Cloudflare Quick Tunnel or Tailscale Funnel provides public HTTPS, with health checks and URL recovery.
+<h3>ذخیره‌سازی، جست‌وجو و ارائه</h3>
+<p>کاتالوگ بر پایهٔ <bdi>SQLite</bdi> در حالت <bdi>WAL</bdi> و نمایهٔ متنی <bdi>FTS5</bdi> ساخته شده و لایهٔ جست‌وجوی نسخه‌دار آن برای هر منبع به‌طور مستقل بازسازی می‌شود. سرویس وب مبتنی بر <bdi>aiohttp</bdi>، هویت کاربران تلگرام را با امضای <bdi>HMAC</bdi> تأیید می‌کند و نتایج را در یک مینی‌اپ فارسی راست‌چین، واکنش‌گرا و بدون وابستگی به فریم‌ورک ارائه می‌دهد. رتبه‌بندی مکان‌ها نیز شفاف و تنها بر پایهٔ داده‌های عمومی انجام می‌شود.</p>
 
-**Operations and quality engineering**
-- A hardened `systemd` service and timer refresh tours every six hours. Deployments check their own identity, and a public health endpoint reports status.
-- 624 Python `unittest` cases on recorded source fixtures, Node `node:test` suites for UI logic, and Playwright UI checks for RTL, pickers, quotes and launch flows.
-- Spec-driven development with OpenSpec: each feature, fix and migration has a proposal, design, spec delta, tasks and recorded verification before it is archived.
+<h3>استقرار، آزمون و فرایند توسعه</h3>
+<p>به‌روزرسانی دوره‌ای داده‌ها با سرویس و زمان‌بند <bdi>systemd</bdi> انجام می‌شود و دسترسی عمومی امن از طریق تونل <bdi>Cloudflare</bdi> یا <bdi>Tailscale</bdi> با پایش مداوم سلامت فراهم است. صحت سامانه با بیش از ۶۰۰ آزمون خودکار روی داده‌های ضبط‌شده از منابع واقعی، آزمون‌های رابط کاربری و بنچمارک‌های کارایی تضمین می‌شود. تمام تغییرات، از قابلیت‌های جدید تا مهاجرت داده، با رویکرد توسعهٔ مبتنی بر مشخصات (<bdi>OpenSpec</bdi>) طراحی، مستند و راستی‌آزمایی می‌شوند.</p>
 
-## Try the Mini App
+<a name="maps"></a>
+<h2>📍 از جست‌وجو روی نقشه تا یه فهرست به‌دردبخور</h2>
+<p>فرض کن برای یه قرار کاری توی تهران دنبال کافه‌ای. توی تلگرام شهر رو انتخاب کن و بنویس «کافه». نتیجه‌ها رو می‌تونی بر اساس امتیاز، تعداد نظر یا فاصله تا مرکز شهر مرتب کنی. اگه ساعت کاری و نظرها منتشر شده باشن، همون‌جا روی کارت می‌بینیشون.</p>
+<img src="docs/portfolio/maps-flow.svg" width="720" alt="مسیر کشف مکان، تکمیل جزئیات و ساخت فهرست مرتب‌شده">
+<p>اگه خروجی می‌خوای، ابزار خط فرمان با نشان و گوگل‌مپ کار می‌کنه و نتیجهٔ یه استان کامل رو توی فایل <bdi>JSON</bdi> ذخیره می‌کنه. <a href="docs/OPERATOR_GUIDE.md#search-one-province-english-or-persian">راهنمای نشان</a> · <a href="docs/GOOGLE_MAPS.md">راهنمای گوگل‌مپ</a> · <a href="docs/GLOBAL_GEOGRAPHY.md">پوشش جهانی</a></p>
 
-Run this from the repository root with Python 3.10 or newer:
+</div>
+
+```sh
+.venv/bin/neshan-search 'داروخانه' --province Tehran --max-requests 100 > pharmacies.json
+```
+
+<div dir="rtl">
+
+<a name="tours"></a>
+<h2>✈️ تورها رو یه‌جا ببین و سبک‌سنگین کن</h2>
+<p>می‌خوای از تهران بری دبی؟ مبدأ، مقصد و تاریخ رو انتخاب کن تا پیشنهاد آژانس‌ها توی یه فهرست بیاد. هر تور رو باز کنی، معلومه قیمت برای کدوم تاریخ و هتله. توی تورهای گروهی هم برنامهٔ روزها و محل حرکت رو می‌بینی، البته اگه آژانس اعلامشون کرده باشه.</p>
+<img src="docs/portfolio/tours-flow.svg" width="720" alt="مسیر گردآوری پیشنهاد آژانس‌ها، بررسی شواهد و مقایسهٔ تورها">
+<p>تورهای طاهاگشت، دالاهو، آرند تور، نارون اکوتور، علی‌بابا و الی گشت یه‌جا جست‌وجو می‌شن و هیپرسیا هم آرشیو شده. مبنای قیمت همیشه معلومه و پیشنهادهای قدیمی خودشون از فهرست می‌رن. قیمت نهایی و ظرفیت رو قبل از رزرو از خود آژانس بپرس. <a href="docs/UNIFIED_TOURS_SEARCH.md">راهنمای جست‌وجوی تور</a> · <a href="docs/AGENCY_SOURCE_QUALITY.md">معیار کیفیت آژانس‌ها</a></p>
+
+<a name="demo"></a>
+<h2>▶️ روی سیستم خودت امتحانش کن</h2>
+<p>همین رابط فارسی با چند مکان و تور نمونه اجرا می‌شه. نه حساب تلگرام لازمه، نه کلید دسترسی.</p>
+<ol>
+  <li><strong>مکان‌ها:</strong> تهران و «کافه» رو امتحان کن و روی «جزئیات، ساعت کار و نظرات» یکی از کارت‌ها بزن.</li>
+  <li><strong>تورهای سفر:</strong> اول دبی رو انتخاب کن و هتل‌ها رو ببین. بعد فیلتر مقصد رو بردار و برنامهٔ تور گروهی کاشان رو باز کن.</li>
+</ol>
+<p>با پایتون ۳٫۱۰ یا جدیدتر، این دستورها رو توی پوشهٔ پروژه اجرا کن:</p>
+
+</div>
 
 ```sh
 python3 -m venv .venv
@@ -88,58 +113,33 @@ python3 -m venv .venv
 .venv/bin/python -m scripts.serve_portfolio_demo
 ```
 
-Open [http://localhost:8798](http://localhost:8798). The demo runs the real Persian interface with fictional places, dates, hotels and prices. It runs locally and needs no Telegram account, provider credentials or live catalog.
+<div dir="rtl">
 
-1. **Maps ·** Select Tehran, search for **کافه**, and switch from rating to distance. Open a card to see its hours and example review.
-2. **Tours ·** Open **تورهای سفر**, pick **دبی** as the destination, and open the package to compare dates, hotels and prices. Return to the full list to see the guided-trip example.
+<p><a href="http://localhost:8798"><strong>باز کردن دمو بعد از اجرا ↗</strong></a></p>
+<p><a href="docs/OPERATOR_GUIDE.md">راهنمای نصب و اجرا</a> · <a href="docs/TELEGRAM_MINIAPP.md">مینی‌اپ تلگرام</a> · <a href="openspec/README.md">مشخصات پروژه</a> · <a href="docs/OPERATOR_GUIDE.md#add-another-agency">اضافه کردن آژانس جدید</a></p>
 
-## 1. Find and shortlist places
+<a name="stack"></a>
+<h2>🧰 ابزارها و فناوری‌ها</h2>
 
-Search a category or a name, scope the area, then review addresses, ratings and opening hours where the source publishes them. In the Mini App, reopen results and sort by rating, review count or distance. Use the CLI or local API for reusable exports and broader geographic coverage.
+</div>
 
-```mermaid
-flowchart LR
-    query["What and where?"] --> sources["Neshan / Google Maps"]
-    sources --> shortlist["Deduplicate and add public details"]
-    shortlist --> results["Rank · review · export"]
-```
+<div dir="rtl">
 
-```sh
-.venv/bin/neshan-search 'داروخانه' --province Tehran --max-requests 100 > pharmacies.json
-```
-
-[Neshan setup](docs/OPERATOR_GUIDE.md#python-installation-and-verification) · [Google Maps usage](docs/GOOGLE_MAPS.md) · [Global coverage](docs/GLOBAL_GEOGRAPHY.md)
-
-## 2. Compare trips across agencies
-
-Filter by destination, origin, dates and agency. Open a package to see the choices tied to it, such as hotel, meal plan, room and flight when published. Guided trips show the meeting point and itinerary where available.
-
-```mermaid
-flowchart LR
-    listings["Agency listings and departures"] --> check["Check dates and availability evidence"]
-    check --> catalog["Link each offer to its own hotel and price"]
-    catalog --> app["Search and compare in Telegram"]
-```
-
-Packages and guided trips share one search, with providers for Tahagasht, Dalahoo, Arand, Narvan, Alibaba and Eligasht, plus an archived Hipersia provider. Price basis stays visible and stale offers age out. Confirm prices and capacity with the agency before booking. [Tours search guide](docs/UNIFIED_TOURS_SEARCH.md) · [Agency quality gate](docs/AGENCY_SOURCE_QUALITY.md)
-
-[Operator guide](docs/OPERATOR_GUIDE.md) · [Telegram Mini App](docs/TELEGRAM_MINIAPP.md) · [Project specs](openspec/README.md) · [Add another agency](docs/OPERATOR_GUIDE.md#add-another-agency)
-
-## Tech stack
-
-| Category | Technologies |
+| دسته | فناوری‌ها |
 |---|---|
-| **Language & runtime** | ![Python](https://img.shields.io/badge/Python_3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white) ![asyncio](https://img.shields.io/badge/asyncio-3776AB?style=for-the-badge&logo=python&logoColor=FFD43B) |
-| **Browser automation & scraping** | ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white) ![Chrome DevTools Protocol](https://img.shields.io/badge/Chrome_CDP-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white) ![aiohttp](https://img.shields.io/badge/aiohttp-2C5BB4?style=for-the-badge&logo=aiohttp&logoColor=white) |
-| **Data modeling & storage** | ![Pydantic](https://img.shields.io/badge/Pydantic-E92063?style=for-the-badge&logo=pydantic&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite_·_FTS5-003B57?style=for-the-badge&logo=sqlite&logoColor=white) ![GeoJSON](https://img.shields.io/badge/GeoJSON-1F6FEB?style=for-the-badge&logo=json&logoColor=white) |
-| **Backend & API** | ![aiohttp](https://img.shields.io/badge/aiohttp_web-2C5BB4?style=for-the-badge&logo=aiohttp&logoColor=white) ![Telegram](https://img.shields.io/badge/Telegram_Bot_&_Mini_App-26A5E4?style=for-the-badge&logo=telegram&logoColor=white) |
-| **Frontend** | ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3_RTL-1572B6?style=for-the-badge&logo=css&logoColor=white) |
-| **DevOps & networking** | ![Linux](https://img.shields.io/badge/systemd-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![Cloudflare](https://img.shields.io/badge/Cloudflare_Tunnel-F38020?style=for-the-badge&logo=cloudflare&logoColor=white) ![Tailscale](https://img.shields.io/badge/Tailscale_Funnel-242424?style=for-the-badge&logo=tailscale&logoColor=white) |
-| **Testing & quality** | ![unittest](https://img.shields.io/badge/unittest-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Node.js](https://img.shields.io/badge/node:test-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white) ![Ruff](https://img.shields.io/badge/Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black) |
-| **Process & docs** | ![OpenSpec](https://img.shields.io/badge/OpenSpec-spec--driven-6E40C9?style=for-the-badge) ![Mermaid](https://img.shields.io/badge/Mermaid-FF3670?style=for-the-badge&logo=mermaid&logoColor=white) ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white) |
+| **زبان و اجرا** | ![Python](https://img.shields.io/badge/Python_3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white) ![asyncio](https://img.shields.io/badge/asyncio-3776AB?style=for-the-badge&logo=python&logoColor=FFD43B) |
+| **اتوماسیون مرورگر و خزش** | ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white) ![Chrome DevTools Protocol](https://img.shields.io/badge/Chrome_CDP-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white) ![aiohttp](https://img.shields.io/badge/aiohttp-2C5BB4?style=for-the-badge&logo=aiohttp&logoColor=white) |
+| **مدل داده و ذخیره‌سازی** | ![Pydantic](https://img.shields.io/badge/Pydantic-E92063?style=for-the-badge&logo=pydantic&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite_·_FTS5-003B57?style=for-the-badge&logo=sqlite&logoColor=white) ![GeoJSON](https://img.shields.io/badge/GeoJSON-1F6FEB?style=for-the-badge&logo=json&logoColor=white) |
+| **بک‌اند و API** | ![aiohttp](https://img.shields.io/badge/aiohttp_web-2C5BB4?style=for-the-badge&logo=aiohttp&logoColor=white) ![Telegram](https://img.shields.io/badge/Telegram_Bot_&_Mini_App-26A5E4?style=for-the-badge&logo=telegram&logoColor=white) |
+| **فرانت‌اند** | ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3_RTL-1572B6?style=for-the-badge&logo=css&logoColor=white) |
+| **استقرار و شبکه** | ![Linux](https://img.shields.io/badge/systemd-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![Cloudflare](https://img.shields.io/badge/Cloudflare_Tunnel-F38020?style=for-the-badge&logo=cloudflare&logoColor=white) ![Tailscale](https://img.shields.io/badge/Tailscale_Funnel-242424?style=for-the-badge&logo=tailscale&logoColor=white) |
+| **تست و کیفیت** | ![unittest](https://img.shields.io/badge/unittest-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Node.js](https://img.shields.io/badge/node:test-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white) ![Ruff](https://img.shields.io/badge/Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black) |
+| **فرایند و مستندسازی** | ![OpenSpec](https://img.shields.io/badge/OpenSpec-spec--driven-6E40C9?style=for-the-badge) ![Mermaid](https://img.shields.io/badge/Mermaid-FF3670?style=for-the-badge&logo=mermaid&logoColor=white) ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white) |
+
+</div>
 
 ---
 
-<p align="center">
-  Designed and built by <b>Alireza Sardaripour</b>
+<p align="center" dir="rtl">
+  طراحی و ساخت: <b>Alireza Sardaripour</b>
 </p>
