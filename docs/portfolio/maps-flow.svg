@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="148" viewBox="0 0 720 148" role="img" aria-labelledby="title">
+  <title id="title">جست‌وجو، تکمیل جزئیات، فهرست مکان‌ها</title>
+  <rect width="720" height="148" rx="22" fill="#0b202b"/>
+  <g fill="none" stroke="#61e6c0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M609 39a13 13 0 0 0-26 0c0 10 13 20 13 20s13-10 13-20Z"/><circle cx="596" cy="39" r="4"/>
+    <path d="M349 27h22v34h-22zM354 37h12M354 44h12M354 51h8"/>
+    <path d="m109 60 12-12 8 6 12-17m-9 0h9v9"/>
+  </g>
+  <g fill="none" stroke="#81b8b4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M514 77h-61m9-8-9 8 9 8M274 77h-61m9-8-9 8 9 8"/>
+  </g>
+  <g fill="#effdf8" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-size="27" font-weight="600">
+    <text x="596" y="109" direction="rtl">جست‌وجو</text>
+    <text x="360" y="109" direction="rtl">تکمیل جزئیات</text>
+    <text x="124" y="109" direction="rtl">فهرست مکان‌ها</text>
+  </g>
+</svg>

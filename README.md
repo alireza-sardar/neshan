@@ -1,14 +1,28 @@
+<p align="center"><img src="docs/portfolio/cover.webp" width="920" alt="Street network with a travel route between two map pins"></p>
+
 # Neshan · Maps & Tours
+
+<p align="right"><a href="README.fa.md">نسخهٔ فارسی</a></p>
 
 **End-to-end automation pipelines that turn scattered public web data into a searchable product.**
 
 Neshan collects place data from Neshan and Google Maps and tour offers from seven Iranian travel agencies. It normalizes them into a validated catalog and serves the results in a Persian Telegram Mini App. The pipeline covers every stage: source reverse-engineering, resumable collection, raw archiving, normalization, quality gates, indexed search, authenticated serving and scheduled operation.
 
-[Try the demo](#try-the-mini-app) · [Architecture](#end-to-end-pipeline) · [Engineering highlights](#engineering-highlights) · [Tech stack](#tech-stack) · [Operator guide](docs/OPERATOR_GUIDE.md)
+[Screens](#inside-the-app) · [Try the demo](#try-the-mini-app) · [Architecture](#end-to-end-pipeline) · [Engineering highlights](#engineering-highlights) · [Tech stack](#tech-stack) · [Operator guide](docs/OPERATOR_GUIDE.md)
 
 | ~34k | ~12.5k | 624 | 7 | 30 | 70+ |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | lines of Python | lines of tests | Python tests + Node UI suites | agency providers | canonical specs | spec-driven changes shipped |
+
+## Inside the app
+
+Real Mini App screens. The place search uses demo data; tour prices are from when the screenshot was taken.
+
+<p align="center">
+  <a href="docs/portfolio/app-map-results.webp"><img src="docs/portfolio/app-map-results.webp" width="224" alt="Café search results with rating, distance, hours and a review"></a>
+  <a href="docs/portfolio/app-tour-search.webp"><img src="docs/portfolio/app-tour-search.webp" width="224" alt="Tours screen with destination, origin, date and agency filters"></a>
+  <a href="docs/portfolio/app-tour-options.webp"><img src="docs/portfolio/app-tour-options.webp" width="224" alt="Tour detail comparing dates, hotels and prices"></a>
+</p>
 
 ## End-to-end pipeline
 
