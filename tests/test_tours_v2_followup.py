@@ -90,9 +90,9 @@ class ContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({x['id']:x['count'] for x in r['facets']['origin_cities']}['place:thr'],0)
         self.assertEqual(len((await self.service.places('Tehran'))['catalog_version']),24)
 
-    async def test_projection_revision_requires_explicit_rebuild(self):
+    async def test_projection_revision_keeps_legacy_snapshot_until_rebuild(self):
         self.catalog.db.execute("UPDATE catalog_meta SET value='offer-search-2' WHERE key='search_projection_version'");self.catalog.db.commit()
-        with self.assertRaises(OSError):await self.service.meta()
+        self.assertEqual((await self.service.search(SearchFilters()))['total'],2)
         from travel_crawlers.search_projection import rebuild
         rebuild(self.catalog)
         self.assertEqual((await self.service.search(SearchFilters()))['total'],2)

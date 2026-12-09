@@ -5,6 +5,8 @@ import json
 import logging
 import secrets
 import time
+import re
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from aiohttp import ClientSession, ClientTimeout
@@ -25,6 +27,22 @@ def public_url(state_dir):
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return None
+
+
+def pending_tunnel_alert(state_dir):
+    """Read only the tunnel supervisor's private, owner-targeted event file."""
+    path = Path(state_dir) / "tunnel-alert.json"
+    try:
+        value = json.loads(path.read_text())
+        target = str(value["chat_id"])
+        kind = str(value["kind"])
+        if not re.fullmatch(r"-?[0-9]{1,20}", target) or kind not in {
+            "tunnel_recovery", "tunnel_recovery_cooldown"
+        }:
+            return None
+        return path, target, kind
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 class TelegramAPI:
@@ -129,6 +147,17 @@ async def poll_bot(app):
                     save("menu_url", url)
                     save("menu_text", menu_text)
                     LOG.info("Telegram app menu configured")
+                alert = pending_tunnel_alert(app["state_dir"])
+                if alert:
+                    path, target, kind = alert
+                    text = (
+                        "بازیابی خودکار تونل مینی‌اپ آغاز شد؛ در صورت موفقیت پیوند منو به‌روزرسانی می‌شود."
+                        if kind == "tunnel_recovery"
+                        else "بازیابی خودکار تونل مینی‌اپ به سقف تلاش رسید و در دوره انتظار است."
+                    )
+                    await api.call("sendMessage", chat_id=target, text=text)
+                    path.unlink(missing_ok=True)
+                    LOG.warning("Tunnel owner alert delivered (%s, id=***%s)", kind, target[-3:])
                 app["bot_status"] = "polling"
                 updates = await api.call(
                     "getUpdates", offset=offset, timeout=25, allowed_updates=["message"]

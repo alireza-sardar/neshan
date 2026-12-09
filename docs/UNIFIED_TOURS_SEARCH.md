@@ -1,6 +1,6 @@
 # Unified Tours backend v2
 
-The backend searches saved offers from all **Tours-enabled registered agencies** together. Tahagasht and Dalahoo are enabled by default; Arand is enabled by `ARAND_TOURS_ENABLED=1` in the production app and refresh service, or `ARAND_TOURS_PREVIEW=1` in an isolated preview. Narvan is disabled by default and joins only with `NARVAN_TOURS_ENABLED=1` after source-qualified bundles are imported and the matching projection is rebuilt. Hipersia is excluded. Agency is a filter. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Existing v1 and `/api/tours/{id}/quote` are unchanged. Rollout is opt-in; frontend integration consumes the feature flag described below.
+The backend searches saved offers from all **Tours-enabled registered agencies** together. Tahagasht and Dalahoo are enabled by default; Arand is enabled by `ARAND_TOURS_ENABLED=1` in the production app and refresh service, or `ARAND_TOURS_PREVIEW=1` in an isolated preview. Narvan is disabled by default and joins only with `NARVAN_TOURS_ENABLED=1` after source-qualified bundles are imported and the matching projection is rebuilt. Hipersia is excluded. Agency is a filter. These endpoints do not crawl, consume Maps quota, select inventory or calculate a payable quote. Mini App interactions use only periodically cached catalog/projection data; the legacy authenticated `/api/tours/{id}/quote` backend contract remains available outside the Mini App. Rollout is opt-in; frontend integration consumes the feature flag described below.
 
 ## Prepare the catalog
 
@@ -25,10 +25,10 @@ All routes require the existing Telegram session. POST routes require `X-CSRF-To
 | `GET /api/tours/v2/meta` | Agency names, evidence capabilities, current offer counts, current tour counts, source freshness and aggregate facets |
 | `GET /api/tours/v2/places?q=تهران&limit=10` | Canonical name/English/alias autocomplete; only represented current places by default |
 | `GET /api/tours/v2/places?q=Tabriz&include_empty=1` | Also include reviewed places with no current offers |
-| `POST /api/tours/v2/search` | Filter, rank and page individual current offers |
-| `POST /api/tours/v2/{tour_id}` | Published detail and current offer choices, optionally preselected by `offer_id` |
+| `POST /api/tours/v2/search` | Filter individual current offers, then rank and page compact travel-family cards |
+| `POST /api/tours/v2/{tour_id}` | Published detail and current related choices, optionally preselected by `offer_id` and `option_date` |
 
-Meta `current_count` counts offers, while `current_tour_count` counts distinct products. Facet counts are distinct offers, never hotel rows or traveler-rate lines. Source freshness is not inventory confirmation. A failure or stale agency is identified in `warnings`; it does not hide healthy agencies.
+Meta `current_count` counts display families, `current_offer_count` counts indexed offers, and `current_tour_count` counts distinct products. Facet counts are distinct families with at least one same-offer match, never hotel rows or traveler-rate lines. Source freshness is not inventory confirmation. A failure or stale agency is identified in `warnings`; it does not hide healthy agencies.
 
 V2 meta/search/detail consistently expose Persian agency `name_fa` labels; bilingual source bundle names stay intact in storage.
 
@@ -72,7 +72,7 @@ Within each equal-relevance tier, `best` interleaves agencies by a deterministic
 
 ### Search response
 
-`results[]` contains `result_id`/`offer_id`, `tour_id`, agency, title, image or null, trip kind, route, date, duration, transport modes, hotel or null, meal plan or null, price, availability, match, freshness, capabilities and source URL. For `best` results it also adds `same_title_count` and 1-based `same_title_position`, counting matching offers of that agency and relevance tier with the same normalized short title. These additive fields do **not** mean that offers are equivalent or have alternative dates; clients can ignore them. The UI's existing agency+tour grouping remains valid. Decimal amounts are strings; dates are ISO with Jalali `{y,m,d,month_name}` parts. Every result has `date.kind`: `fixed`, `window`, `on_request` or `unknown`. An unknown kind has no invented date. Image objects carry `generic:true` for reviewed default flight graphics and airline logos; `generic:false` is not an assertion that the photo is unique. No formatted HTML, source payload, cookie or archive path is returned.
+`results[]` contains one representative same-offer match per `agency.id + card_id` (the compatibility field remains `family_id`), with `result_id`/`offer_id`, `tour_id`, agency, title, image or null, trip kind, route, date, duration, transport modes, hotel or null, meal plan or null, price, availability, match, freshness, capabilities and source URL. A provider can publish a source-owned `card_family_id`, neutral title and supported choice axes for reviewed dynamic packages; otherwise the normalized product id is the card and its offers become option axes. `option_summary` reports matched-offer count, date count/range, hotel count/star range, product count, durations and comparable price range under the active filters. The representative is only the card preview: its hotel, date and price remain one owned offer and are never combined from different rows. For `best` results it also adds `same_title_count` and 1-based `same_title_position`, counting matching cards of that agency and relevance tier with the same normalized short title. Decimal amounts are strings; dates are ISO with Jalali `{y,m,d,month_name}` parts. Every result has `date.kind`: `fixed`, `window`, `on_request` or `unknown`. An unknown kind has no invented date. Image objects carry `generic:true` for reviewed default flight graphics and airline logos; `generic:false` is not an assertion that the photo is unique. No formatted HTML, source payload, cookie or archive path is returned.
 
 Additional fidelity fields:
 
@@ -85,15 +85,21 @@ Additional fidelity fields:
 
 The unified card and detail render a genuinely mixed-currency `components[]` base as ordered, isolated amounts when `original` is null. Known mandatory `additional_costs[]` appear on a separate «هزینهٔ جدا» line, never inside the base sum. For Arand's Kenya execution 9203, ECO's base is **۱٬۲۹۵ دلار** for a double room, the 5-star group's base is **۱٬۵۵۰ دلار**, the approximate **۲۰۵٬۰۰۰٬۰۰۰ تومان airfare** is a separate cost, and the **۴۵ دلار visa** is another cost. Those are two distinct offers with different hotels and rate tables; the airfare is not an IRR package component. Incomplete or malformed amounts render as inquiry; the UI does not convert currencies or imply a payable total.
 
-`total` and `agency_counts` are fully filtered. Each facet is recomputed under the **other** active filters, omitting its own filter group. Useful reviewed canonical places and fixed trip, duration, transport, availability and whole-star options remain present with count zero even if no current offer uses them. Free-text meal plans and noninteger stars retain observed indexed source choices; there is no invented complete meal registry. `/places` still returns only current places by default and accepts `include_empty=1` for empty gazetteer entries. A place whose `name_fa` lacks a reviewed Persian-script label or contains Latin fallback text is omitted from `/places` and place facets; its ID and exact aliases remain valid for direct filters. For a province and city in the same country with the same normalized Persian or English name, compare their **unfiltered, currently eligible destination offer ID sets**. If the sets are identical, including two empty sets, publish only the city in `/places` and destination facets; different sets keep both reviewed choices. This rule avoids context-dependent duplicate choices while preserving distinct province searches. The `availability` facet always has `available`, `limited`, `sold_out`, `unknown`; sold-out offers remain ineligible, so that option has count zero. `applied` normalizes aliases/text, decimal strings and set ordering. `catalog_version` binds revision, eligibility transitions, refresh-status metadata and the reader ranking algorithm. `next_cursor` is opaque and request/version-bound: unchanged requests page stable deterministic ordering; changed filters return 400; a changed version or old-ranking cursor returns 409 with `code=catalog_changed`, prompting a fresh search. Maximum page size is 50. This ranking change does not alter stored `offer-search-4` facts and needs no projection rebuild.
+`total` and `agency_counts` are fully filtered card counts. Every filter group is evaluated against one indexed offer before matching offers are collapsed to a card, so a date from one choice can never satisfy a hotel, star, meal or price constraint from another choice. Each facet is recomputed under the **other** active filters, omitting its own filter group, and counts matching cards. Useful reviewed canonical places and fixed trip, duration, transport, availability and whole-star options remain present with count zero even if no current offer uses them. Free-text meal plans and noninteger stars retain observed indexed source choices; there is no invented complete meal registry. `/places` still returns only current places by default and accepts `include_empty=1` for empty gazetteer entries. A place whose `name_fa` lacks a reviewed Persian-script label or contains Latin fallback text is omitted from `/places` and place facets; its ID and exact aliases remain valid for direct filters. For a province and city in the same country with the same normalized Persian or English name, compare their **unfiltered, currently eligible destination offer ID sets**. If the sets are identical, including two empty sets, publish only the city in `/places` and destination facets; different sets keep both reviewed choices. This rule avoids context-dependent duplicate choices while preserving distinct province searches. The `availability` facet always has `available`, `limited`, `sold_out`, `unknown`; sold-out offers remain ineligible, so that option has count zero. `applied` normalizes aliases/text, decimal strings and set ordering. `catalog_version` binds revision, eligibility transitions, refresh-status metadata and the reader ranking algorithm. `next_cursor` is opaque and request/version-bound: unchanged requests page stable deterministic ordering; changed filters return 400; a changed version or old-ranking cursor returns 409 with `code=catalog_changed`, prompting a fresh search. Maximum search page size is 50. Projection `offer-search-14` requires an explicit rebuild.
+
+The options response may include a `party_pricing` block for its selected date and accommodation. Its bounded normalized lines retain source traveler labels, age/bed/occupancy rules and known IRR/USD/EUR components. The client requires an adult, respects coherent published capacity, sums decimal amounts locally per currency, and shows a source-owned breakdown. A `fixed_count` constraint disables editing and explains the published party size; the client never extrapolates that price.
+
+### Progressive options
+
+`POST /api/tours/v2/{tour_id}/options` accepts inherited search filters plus `offer_id`, `direction` (`date_first` or `hotel_first`), optional ISO `option_date`, `accommodation_key`, hotel query, option sort, option cursor and a maximum limit of 20. It returns the card identity, contextual Jalali date values with counts/minimum comparable prices, star/meal facets, one lazy page of compatible accommodation/room/board/rate rows, an exact selected offer when requested, a version-bound cursor and the serialized payload size. Every returned price, transport and availability fact belongs to one offer satisfying the active relationship constraints. Original currency components remain separate.
 
 ### Detail
 
-Body: search filters plus optional `offer_id`. A preselected offer must be current and belong to this tour/requested origin. Detail includes the existing product/variants/departures/hotels/stays/transport/source-link facts, all current offers in v2 shape, `preselected_offer_id`, itinerary days, services and capabilities. Source-backed option text is `offers[].offer_label` when present. The original normalized offer facts remain in `published_offers`; clients must not confuse them with v2 `offers`. For selected-offer accommodation and room rates, find the matching `published_offers[].id`, follow its `accommodation_option_id` to `accommodation_options[].stay_items`, resolve those `hotel_id`s in `hotels[]`, and read only that offer's `price_lines`. The top-level `hotels[]` is the union for the current tour and must not be shown as one selected option's hotels. Non-origin filters identify `matching_offer_ids` while other current choices remain selectable within the requested origin. An inactive tour returns 404. Unsupported or stale live inventory is not invented.
+Body: search filters plus optional `offer_id` and ISO `option_date`. A preselected offer must be current and belong to this tour/requested origin. Detail includes the existing product/variants/departures/hotels/stays/transport/source-link facts, all current offers in v2 shape, `preselected_offer_id`, itinerary days, services and capabilities. For a multi-product family it also returns `family_id`, the sorted `option_dates`, selected `option_date`, and bounded `family_options` compatible with that exact date. Each family option retains its own `tour_id`, `offer_id`, hotel and price; choosing a different product fetches that product's full detail. `family_option_total` and `family_options_truncated` make the bound explicit. Source-backed option text is `offers[].offer_label` when present. The original normalized offer facts remain in `published_offers`; clients must not confuse them with v2 `offers`. For selected-offer accommodation and room rates, find the matching `published_offers[].id`, follow its `accommodation_option_id` to `accommodation_options[].stay_items`, resolve those `hotel_id`s in `hotels[]`, and read only that offer's `price_lines`. The top-level `hotels[]` is the union for the current product and must not be shown as one selected option's hotels. Non-origin filters identify `matching_offer_ids` while other current choices remain selectable within the requested origin. An inactive tour returns 404. Unsupported or stale live inventory is not invented.
 
 Each detail offer includes `matches_filters`. Its matched/unknown facts and score are evaluated against the actual request even when it remains as an alternative outside the other active filters.
 
-Tahagasht may repeat the same dated-search card in several category listings. When those cards share one source item key and equivalent route, date, price, hotel, transport, availability and quote controls, detail exposes one choice with `offer_ids` containing every underlying ID. `offer_id` and `preselected_offer_id` name its representative; a requested duplicate ID maps to that representative. Distinct facts remain separate. `published_offers` retains the separate stored records for audit. Search still counts and returns underlying offer rows in this release; detail consolidation is the UI choice contract.
+Tahagasht may repeat the same dated-search card in several category listings. When those cards share one source item key and equivalent route, date, price, hotel, transport, availability and quote controls, detail exposes one choice with `offer_ids` containing every underlying ID. `offer_id` and `preselected_offer_id` name its representative; a requested duplicate ID maps to that representative. Distinct facts remain separate. `published_offers` retains the separate stored records for audit. Search retains underlying offer rows in the projection but counts and returns families; detail consolidation remains the UI choice contract.
 
 ## Normalization and evidence
 
@@ -116,9 +122,13 @@ Fresh positive listing evidence expires at 24 hours. Sold-out, excluded, invalid
 .venv/bin/python -m unittest tests.test_unified_tours_v2 tests.test_telegram_tours tests.test_travel_catalog -v
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/benchmark_tour_search.py --samples 120 --output var/tour-search-v2-benchmark.json
+.venv/bin/python scripts/benchmark_tour_option_scale.py --catalog var/private-scale-catalog.sqlite3 \
+  --samples 20 --destination place:ist --output var/tour-option-scale-benchmark.json
 ```
 
-The benchmark uses a local in-process aiohttp server, disposable fixture-auth state and the real saved catalog. It reports HTTP p50/p95, cold observations, process CPU/RSS and coverage; it does not use production identities or browse/crawl. Bounds: one active SQLite worker per service, at most 16 admitted requests, two-second SQL budget, max 50 result payloads, at most 32 cache entries and 4 MiB serialized cache content, SQLite cache 4 MiB. Python object overhead and process baseline are additional; the reported RSS is measured, not a hard process cap. Cancellation waits for the admitted worker to exit. Idle retention is bounded, not zero.
+The benchmark uses a local in-process aiohttp server, disposable fixture-auth state and the real saved catalog. It reports HTTP p50/p95, cold observations, process CPU/RSS and coverage; it does not use production identities or browse/crawl. Bounds: one active SQLite worker per service, at most 16 admitted requests, eight-second SQL interruption budget for large relationship matrices, max 50 result payloads, at most 32 cache entries and 4 MiB serialized cache content, SQLite cache 4 MiB. Python object overhead and process baseline are additional; the reported RSS is measured, not a hard process cap. Cancellation waits for the admitted worker to exit. Idle retention is bounded, not zero.
+
+Projection `offer-search-14` retains every owned offer row and adds rebuild-only card, facet, date and accommodation-axis read models. Unrated accommodation remains eligible but is excluded from numeric star ranges; total and filter-matched option counts are separate. The periodic refresh marks these aggregates dirty while saving bundles and performs one offline projection rebuild after all enabled agency imports finish. Readers use the previous materialized snapshot only while it is complete and current; otherwise they preserve correctness through the offer-row path. The scale benchmark is read-only, requires at least 100,000 offers and a 36,000-row family by default, and fails unless every measured 20-result search is below 1 second and every 20-row option page is below 300 ms. It reports payload, CPU and peak RSS and never treats a synthetic volume fixture as source-coverage evidence.
 
 Dated coverage, source captures, sanitized response example, resource results and limitations live in the change verification archive. Missing geo/date/hotel/inventory facts are explicit data gaps, not a claim of exhaustive location resolution or confirmed availability. No frontend, deployment or service restart is included.
 
@@ -333,77 +343,18 @@ The backend environment flag is **`TELEGRAM_TOURS_V2_ENABLED`**, default **false
 
 The frontend chooses v2 only when this bootstrap value is true; otherwise it uses v1. Authenticated v2 calls while disabled return HTTP 503, `code:"tours_v2_disabled"`; missing authentication/CSRF still returns 401/403 first. Enabled v2 with an unprepared projection returns 503, `code:"catalog_unavailable"`. V1 and the quote endpoint are not gated. Do not enable the flag until code, successful backfill, smoke checks and the frontend are ready. Disabling the flag is the immediate route rollback. This change does not modify a deployed environment.
 
-### Per-offer live quote inputs
+### Cached-only Mini App interactions
 
-Detail `offers[].quote_inputs` is authoritative for building the form. Supported Tahagasht offers expose `origins[]` (actual source `Location` objects), `request_defaults`, `required`, `constraints`, `selection_fields`, and `unsupported_fields`. Unsupported offers return `{supported:false,origins:[],reason:...}`. Only show the form when the selected offer's `capabilities.live_quote` **and** `quote_inputs.supported` are true. Dalahoo is unsupported.
+The periodic crawler is the interaction boundary for Tours. Dates, hotels, rooms, flights, traveler price rows,
+capacity, availability and observation times must be persisted in the catalog and projection before the Mini App
+can show or calculate with them. Search, detail option selection and party totals use those cached facts only and
+never contact an agency site, source API, browser transport or the legacy quote endpoint.
 
-| Form value | Quote request input |
-|---|---|
-| Detail tour identity | `tour_id` from `quote_inputs.request_defaults` / endpoint path |
-| Agency | `agency_id:"tahagasht"` from defaults (endpoint enforces it) |
-| Offer-owned source origin | One complete `quote_inputs.origins[]` object as `origin`; do not construct it from canonical city id |
-| User-selected outbound/return ISO dates | `start_date`, `end_date`; optional `nights` must equal their difference |
-| Stable local traveler ids, category, age | `party.travelers[]`; categories adult/child/infant |
-| Allocation of each traveler exactly once | `party.rooms:[{traveler_ids:[...]}]` |
-| Defaults nationality/currency | `nationality:"IR"`, `requested_currency:"IRR"` |
-| Subsequent live hotel/flight choices | `accommodation_option_id = quote.hotels[].id`, `transport_option_id = quote.flights[].id` |
-
-**Do not submit `offer_id`, a published accommodation id, `variant_id`, or `residency`.** The selected published offer owns the route/form context, not live inventory ids. The first request omits accommodation/transport selection ids; the result supplies valid live choices. No booked inventory or upstream request is produced by detail.
-
-Limits mirror the existing provider: 1–3 rooms, at most 9 travelers; each room 1–4 adults and at most 3 non-adults; adult age at least 12 if supplied, child integer age 3–11, infant integer age 1–2. Age zero is currently unsupported. All traveler ids must be unique and allocated exactly once. Departure must be after the current **UTC date**, no more than 365 days ahead, and the stay 1–30 nights. Currency IRR, nationality IR, cabin Economy only. These are implemented quote constraints, not newly inferred booking capabilities.
-
-Real request defaults came from `tahagasht:tour:445122d8781d88b124baa9dfcf5b` with its THR source origin. A first request derived from that detail is:
-
-```json
-{
-  "agency_id": "tahagasht",
-  "tour_id": "tahagasht:tour:445122d8781d88b124baa9dfcf5b",
-  "origin": {
-    "name": "تهران",
-    "names_by_language": {
-      "fa": "تهران",
-      "en": "Tehran"
-    },
-    "aliases": [
-      "ایران - تهران - همه فرودگاه ها",
-      "تهران",
-      "Tehran",
-      "THR"
-    ],
-    "country_code": "IR",
-    "city": "Tehran",
-    "code": "THR",
-    "code_system": "IATA",
-    "external_ids": {}
-  },
-  "nationality": "IR",
-  "requested_currency": "IRR",
-  "start_date": "2026-10-23",
-  "end_date": "2026-10-26",
-  "party": {
-    "travelers": [
-      {
-        "id": "adult-1",
-        "category": "adult"
-      },
-      {
-        "id": "adult-2",
-        "category": "adult"
-      }
-    ],
-    "rooms": [
-      {
-        "traveler_ids": [
-          "adult-1",
-          "adult-2"
-        ]
-      }
-    ]
-  }
-}
-```
-
-Dates and traveler identifiers above are illustrative form selections, not a collected live quote. Keep the source origin unchanged; the backend revalidates availability and configuration at quote time.
+Detail and option responses expose the cached observation time and public source URL. The UI shows both so the
+traveler can confirm price and capacity at the source. Missing combinations remain unknown until the next
+scheduled refresh; the client does not extrapolate or fetch them on demand. `quote_inputs` and the authenticated
+`POST /api/tours/{id}/quote` endpoint remain legacy backend compatibility fields/contracts and are ignored by the
+Mini App renderers.
 
 ## Projection lifecycle and deployment preparation
 

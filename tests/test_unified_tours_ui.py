@@ -67,6 +67,24 @@ class UnifiedToursPreviewTests(unittest.TestCase):
                 with self.subTest(path=path.name, agency=name):
                     self.assertNotIn(name, source)
 
+    def test_miniapp_tour_interactions_are_cached_only(self):
+        assets = ROOT / "telegram_web/assets"
+        controllers = [assets / "tours.js", assets / "unified-tours.js"]
+        adapter = assets / "unified-tours-adapter.js"
+        for path in controllers + [adapter]:
+            source = path.read_text()
+            with self.subTest(path=path.name):
+                self.assertNotIn("/quote", source)
+                self.assertNotIn("liveQuoteForm", source)
+                self.assertNotIn("renderQuoteForm", source)
+                self.assertNotIn("requestLegacy", source)
+        self.assertNotIn("async quote(", adapter.read_text())
+        for path in controllers:
+            source = path.read_text()
+            with self.subTest(cached_confirmation=path.name):
+                self.assertIn("این اطلاعات از آخرین به‌روزرسانی ذخیره شده است", source)
+                self.assertIn("سایت آژانس", source)
+
     @unittest.skipUnless(shutil.which("node"), "Node is needed for vanilla-JS unit checks")
     def test_javascript_formatters_state_and_adapter(self):
         result = subprocess.run(["node", "tests/unified_tours_ui.test.cjs"], cwd=ROOT, text=True, capture_output=True, check=False)
